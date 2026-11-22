@@ -115,7 +115,8 @@ namespace Code.Run
         internal const int HealPrice = 30;
         internal const int MaxExtraCapacity = 2;
         internal const int MaxExtraMinions = 1;
-        internal const float QuickTrapCooldownSeconds = 3f;
+        // 3 → 3.5초(2026-11-23: 새 규칙 48판에서 3초는 함정만 8 → 36으로 유물 하나가 판을 정했다. 3.5초는 23).
+        internal const float QuickTrapCooldownSeconds = 3.5f;
         internal const int ThickBonesHealth = 4;
         internal const float HeavyLockCarryRatio = 0.5f;
 

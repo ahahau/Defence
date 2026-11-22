@@ -257,7 +257,7 @@ namespace Code.UI.Run
 
         internal static string RelicEffect(RunDemoRelic relic) => relic switch
         {
-            RunDemoRelic.QuickTrap => "함정 충전 4초 → 3초",
+            RunDemoRelic.QuickTrap => "함정 충전 4초 → 3.5초",
             RunDemoRelic.ThickBones => "모든 부하 최대 체력 +4",
             RunDemoRelic.ManaCrystal => "마력 용량 +1",
             RunDemoRelic.HeavyLock => "도적이 한 번에 드는 금화 절반",

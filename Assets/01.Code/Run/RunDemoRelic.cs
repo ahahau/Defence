@@ -8,7 +8,7 @@ namespace Code.Run
     {
         None = 0,
 
-        /// <summary>빠른 태엽: 함정 충전 4초 → 3초.</summary>
+        /// <summary>빠른 태엽: 함정 충전 4초 → 3.5초(2026-11-23 3초에서 바꿈).</summary>
         QuickTrap = 1,
 
         /// <summary>두꺼운 뼈: 모든 부하 최대 체력 +4.</summary>
