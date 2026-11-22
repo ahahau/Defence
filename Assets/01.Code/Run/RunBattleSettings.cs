@@ -93,9 +93,6 @@ namespace Code.Run
         /// <summary>부하 방 수리 속도 배율(유물 수리 망치).</summary>
         internal float RepairMultiplier { get; private set; } = 1f;
 
-        /// <summary>치유 샘이 켜져 있을 때 1초마다 더하는 회복(글 사건 "금화 → 샘 강화").</summary>
-        internal int SpringHealBonus { get; private set; }
-
         /// <summary>같은 파티가 들어오는 횟수(시연판 판마다 정함). 1보다 작으면 1로 본다.</summary>
         internal int WaveCount { get; private set; } = 1;
 
@@ -126,11 +123,10 @@ namespace Code.Run
         }
 
         /// <summary>2026-11-22 더한 유물·방 강화를 <see cref="ForDemo"/> 사본에 얹는다. 에셋의 설정에는 부르지 않는다.</summary>
-        internal RunBattleSettings WithDemoUpgrades(float blastWarningBonusSeconds, float repairMultiplier, int springHealBonus)
+        internal RunBattleSettings WithDemoUpgrades(float blastWarningBonusSeconds, float repairMultiplier)
         {
             BlastWarningBonusSeconds = Math.Max(0f, blastWarningBonusSeconds);
             RepairMultiplier = Math.Max(0f, repairMultiplier);
-            SpringHealBonus = Math.Max(0, springHealBonus);
             return this;
         }
     }

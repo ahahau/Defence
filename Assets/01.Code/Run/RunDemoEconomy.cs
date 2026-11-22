@@ -22,9 +22,9 @@ namespace Code.Run
         /// <summary>"부하 체력 → 유물"에서 잃는 최대 체력 비율.</summary>
         internal float HealthForRelicRatio { get; set; } = 0.5f;
 
-        /// <summary>"금화 → 샘 강화"의 값과 더하는 초당 회복(2026-11-22 제안 값).</summary>
+        /// <summary>"금화 → 샘 강화"의 값과, 방어 승리 뒤 샘이 멀쩡하면 부하가 되찾는 최대 체력 비율(2026-11-22 제안 값).</summary>
         internal int SpringUpgradePrice { get; set; } = 40;
-        internal int SpringUpgradeHeal { get; set; } = 1;
+        internal float SpringRecoveryRatio { get; set; } = 0.2f;
 
         /// <summary>경보 종이 늘리는 예고 초, 수리 망치의 수리 배율(2026-11-22 제안 값).</summary>
         internal float AlarmBellSeconds { get; set; } = 1.5f;

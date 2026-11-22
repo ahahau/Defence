@@ -71,7 +71,7 @@ namespace Code.Run
         internal RunBattleCarryover Carryover { get; private set; }
         internal int TrapBonus { get; private set; }
 
-        /// <summary>글 사건 "금화 → 샘 강화"로 더한 치유 샘 초당 회복(런 동안).</summary>
+        /// <summary>글 사건 "금화 → 샘 강화"를 받았으면 1. 방어 승리 뒤 샘 회복(<see cref="ApplySpringRecovery"/>)을 켠다.</summary>
         internal int SpringBonus { get; private set; }
 
         /// <summary>상인에서 금화로 산 마력 용량(런 동안 유지).</summary>
@@ -142,7 +142,7 @@ namespace Code.Run
                 + (Has(RunDemoRelic.ManaCrystal) ? 1 : 0), TrapBonus, number != 3, DefenseWaves(number), WaveGapSeconds)
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) ? QuickTrapCooldownSeconds : null, Has(RunDemoRelic.HeavyLock) ? HeavyLockCarryRatio : 1f)
             .WithDemoUpgrades(Has(RunDemoRelic.AlarmBell) ? Economy.AlarmBellSeconds : 0f,
-                Has(RunDemoRelic.MendingHammer) ? Economy.MendingHammerRatio : 1f, SpringBonus);
+                Has(RunDemoRelic.MendingHammer) ? Economy.MendingHammerRatio : 1f);
 
         internal RunIntruderEntry[] DefenseParty(int number) => number switch
         {
@@ -177,6 +177,24 @@ namespace Code.Run
             if (!Route.TryResolve(battle.Outcome == RunBattleOutcome.Victory ? RunDemoRoute.Result.Victory : RunDemoRoute.Result.Defeat)) return;
             Carryover = new RunBattleCarryover(battle);
             RevivedMinions = 0;
+            if (battle.Outcome == RunBattleOutcome.Victory) ApplySpringRecovery();
+        }
+
+        /// <summary>
+        /// 샘 강화: 방어에 이겼을 때 치유 샘이 고장 나지 않았으면 살아 있는 부하가 최대 체력의 일부를 되찾는다.
+        /// 초당 회복 +1은 시뮬레이션에서 효과가 없어 바꿨다(2026-11-22 제안, 샘을 지키면 회복이라는 연결).
+        /// </summary>
+        private void ApplySpringRecovery()
+        {
+            if (SpringBonus <= 0) return;
+            int spring = Array.FindIndex(_encounter.GridLayout, room => room.Kind == RunRoomKind.HealingSpring);
+            if (spring < 0 || spring >= Carryover.RoomBroken.Length || Carryover.RoomBroken[spring]) return;
+            for (int i = 0; i < Carryover.MinionHealth.Length; i++)
+            {
+                if (Carryover.MinionHealth[i] <= 0) continue;
+                int max = Minion(i).MaxHealth;
+                Carryover.MinionHealth[i] = Math.Min(max, Carryover.MinionHealth[i] + (int)Math.Ceiling(max * Economy.SpringRecoveryRatio));
+            }
         }
 
         /// <summary>지도에서 칸에 들어간다. 상인·글 사건이면 이번 방문의 제안 두 개를 뽑는다.</summary>
@@ -377,7 +395,7 @@ namespace Code.Run
                 // 방 강화: 샘을 깊게 파 런 동안 회복이 늘어난다. 한 런에 한 번(2026-11-22 제안 값).
                 case RunDemoExchange.GoldForSpring:
                     Carryover.Gold -= Economy.SpringUpgradePrice;
-                    SpringBonus = Economy.SpringUpgradeHeal;
+                    SpringBonus = 1;
                     break;
                 // 마력 칸이 거의 차 있어 용량 +1이 쓸모없었다. 방을 고장 낸 대가로 유물을 준다(2026-11-11 사용자 결정).
                 default:
