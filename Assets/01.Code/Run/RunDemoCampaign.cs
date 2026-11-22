@@ -137,6 +137,12 @@ namespace Code.Run
 
         internal bool Has(RunDemoRelic relic) => (Relics & relic) != 0;
 
+        /// <summary>
+        /// 정산의 강화 포인트. 지금은 남은 금화 1:1이다(2026-11-22 사용자 "정산에서 점수로 바꾸기").
+        /// 기준 기획의 "도달 구역·성과(처치·원정 승리)" 몫은 영구 강화를 만들 때 더한다.
+        /// </summary>
+        internal static int SettlementPoints(int gold) => Math.Max(0, gold);
+
         internal RunBattleSettings DefenseSettings(int number) => _encounter.Settings.ForDemo(
                 (number == 3 && Route.RaidResult == RunDemoRoute.Result.Victory ? 4 : 3) + ExtraCapacity
                 + (Has(RunDemoRelic.ManaCrystal) ? 1 : 0), TrapBonus, number != 3, DefenseWaves(number), WaveGapSeconds)

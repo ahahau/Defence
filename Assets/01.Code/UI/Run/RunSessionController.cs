@@ -619,6 +619,9 @@ namespace Code.UI.Run
             AppendMinions(state, alive: true);
             _text.Append("\n잃은 부하 · ");
             AppendMinions(state, alive: false);
+            // 남은 금화를 1:1로 강화 포인트로 보인다(2026-11-22 사용자 "정산에서 점수로 바꾸기"). 영구 강화는 아직 없어 표시만 한다.
+            // 비용 줄(폭 260, 줄바꿈 없음)에는 넘쳐서 본문(폭 508)에 둔다.
+            _text.Append("\n강화 포인트 · ").Append(RunDemoCampaign.SettlementPoints(state.Gold)).Append(" (남은 금화)");
             int maxHeart = Deployment.Encounter.Settings.HeartHealth;
             string warning = won ? null : state.HeartHealth <= 0 ? "심장이 무너졌습니다" : "방어에 실패했습니다";
             string body = _text.ToString();
