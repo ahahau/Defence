@@ -24,7 +24,7 @@ namespace Code.Run
         };
 
         /// <summary>글 사건 교환 후보(2026-11-22 "금화 → 샘 강화"를 더함). 방문마다 이 중 두 개를 보인다.</summary>
-        private static readonly int[] ExchangeOrder = { 0, 1, 2, 3, 4 };
+        private static readonly int[] ExchangeOrder = { 0, 1, 2, 3, 4, 5 };
 
         /// <summary>유물을 화면에 보이는 순서.</summary>
         internal static IReadOnlyList<RunDemoRelic> AllRelics => RelicOrder;
@@ -387,6 +387,8 @@ namespace Code.Run
                 RunDemoExchange.GoldForUpgrade => Carryover.Gold >= Economy.UpgradePrice && IsMinionAlive(target),
                 RunDemoExchange.HealthForRelic => IsMinionAlive(target) && Relics != RunDemoRelic.All,
                 RunDemoExchange.GoldForSpring => SpringBonus == 0 && Carryover.Gold >= Economy.SpringUpgradePrice && IsSpringRoom(target),
+                RunDemoExchange.HeartForRevive => Carryover.HeartHealth > Economy.ReviveHeartCost
+                    && target >= 0 && target < Carryover.MinionHealth.Length && Carryover.MinionHealth[target] <= 0,
                 // 내구가 이미 남길 값 이하인 방은 대가가 없으므로 고를 수 없다.
                 _ => IsSystemRoom(target) && !Carryover.RoomBroken[target] && Relics != RunDemoRelic.All
                     && (Economy.RoomForRelicDurability <= 0f || Carryover.RoomDurability[target] > Economy.RoomForRelicDurability),
@@ -417,6 +419,11 @@ namespace Code.Run
                 case RunDemoExchange.GoldForSpring:
                     Carryover.Gold -= Economy.SpringUpgradePrice;
                     SpringBonus = 1;
+                    break;
+                case RunDemoExchange.HeartForRevive:
+                    Carryover.HeartHealth -= Economy.ReviveHeartCost;
+                    Carryover.MinionHealth[target] = Math.Max(1, (int)Math.Ceiling(Minion(target).MaxHealth * Economy.ExchangeReviveRatio));
+                    RevivedMinions |= 1 << target;
                     break;
                 // 마력 칸이 거의 차 있어 용량 +1이 쓸모없었다. 방을 고장 낸 대가로 유물을 준다(2026-11-11 사용자 결정).
                 default:

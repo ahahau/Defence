@@ -28,6 +28,10 @@ namespace Code.Run
 
         /// <summary>"금화 → 샘 강화"의 값과, 방어 승리 뒤 샘이 멀쩡하면 부하가 되찾는 최대 체력 비율(2026-11-22 제안 값).</summary>
         internal int SpringUpgradePrice { get; set; } = 40;
+
+        /// <summary>"심장 → 부하 복귀"의 심장 값과 돌아오는 체력 비율(2026-11-22 제안 값).</summary>
+        internal int ReviveHeartCost { get; set; } = 8;
+        internal float ExchangeReviveRatio { get; set; } = 0.5f;
         internal float SpringRecoveryRatio { get; set; } = 0.2f;
 
         /// <summary>강한 유물(빠른 태엽·두꺼운 뼈)의 값(2026-11-22 제안 값).</summary>

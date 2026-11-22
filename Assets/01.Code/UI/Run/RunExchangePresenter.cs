@@ -134,6 +134,8 @@ namespace Code.UI.Run
             RunCombatantSO minion = _demo.Minion(target);
             int health = _demo.Carryover.MinionHealth[target];
             int max = minion.MaxHealth;
+            if (exchange == RunDemoExchange.HeartForRevive)
+                return $"{minion.DisplayName} · 쓰러짐 → 체력 {Math.Max(1, (int)Math.Ceiling(max * _demo.Economy.ExchangeReviveRatio))}/{max}";
             if (exchange == RunDemoExchange.HealthForRelic)
                 return $"{minion.DisplayName} · 체력 {health}/{max} → {Math.Max(1, health - _demo.HealthForRelicLoss(target))}/{max}";
             int bonus = _demo.Economy.UpgradeHealth;
@@ -148,6 +150,7 @@ namespace Code.UI.Run
             RunDemoExchange.GoldForUpgrade => "금화를 내고 부하 강화",
             RunDemoExchange.HealthForRelic => "부하 체력을 내고 유물",
             RunDemoExchange.GoldForSpring => "금화를 내고 샘 강화",
+            RunDemoExchange.HeartForRevive => "심장을 내고 부하 되살리기",
             _ => "방을 내고 유물",
         };
 
@@ -161,6 +164,7 @@ namespace Code.UI.Run
                 RunDemoExchange.GoldForUpgrade => $"금화 -{values.UpgradePrice} · {upgrade}",
                 RunDemoExchange.HealthForRelic => $"고른 부하가 최대 체력의 {UnityEngine.Mathf.RoundToInt(values.HealthForRelicRatio * 100f)}%를 잃음 · 유물 하나",
                 RunDemoExchange.GoldForSpring => $"금화 -{values.SpringUpgradePrice} · 이긴 뒤 샘이 멀쩡하면 부하 체력 +{SpringPercent()}%",
+                RunDemoExchange.HeartForRevive => $"심장 -{values.ReviveHeartCost} · 쓰러진 부하가 체력 {UnityEngine.Mathf.RoundToInt(values.ExchangeReviveRatio * 100f)}%로 돌아옴",
                 _ => values.RoomForRelicDurability <= 0f ? "고른 방이 고장 난 채 다음 전투 시작 · 유물 하나"
                     : $"고른 방 내구 {UnityEngine.Mathf.CeilToInt(values.RoomForRelicDurability)}로 다음 전투 시작 · 유물 하나",
             };
@@ -172,6 +176,7 @@ namespace Code.UI.Run
             RunDemoExchange.GoldForUpgrade => "금화 → 강화",
             RunDemoExchange.HealthForRelic => "체력 → 유물",
             RunDemoExchange.GoldForSpring => "금화 → 샘",
+            RunDemoExchange.HeartForRevive => "심장 → 복귀",
             _ => "방 → 유물",
         };
 
@@ -179,6 +184,7 @@ namespace Code.UI.Run
         {
             RunDemoExchange.HeartForUpgrade or RunDemoExchange.GoldForUpgrade or RunDemoExchange.GoldForSpring => "강화",
             RunDemoExchange.HealthForRelic => "바치기",
+            RunDemoExchange.HeartForRevive => "되살리기",
             _ => "내주기",
         };
 
