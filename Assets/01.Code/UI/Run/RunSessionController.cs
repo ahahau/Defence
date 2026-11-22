@@ -832,7 +832,8 @@ namespace Code.UI.Run
                 }
                 // 자리는 평면도에서 보이므로 카드에는 이름과 체력만 둔다(2026-11-12 사용자 목업 승인).
                 // 상인에서 살린 부하는 체력이 가득이라 체력 대신 "지난 판 쓰러짐"을 보인다(2026-11-12 사용자 결정).
-                string second = _demo.WasRevived(i) ? HudPalette.Paint("지난 판 쓰러짐", HudPalette.Warn)
+                // 글 사건 "심장 → 부하 복귀"는 체력 절반으로 살리므로 체력이 가득일 때만 안내로 바꾼다(2026-11-23).
+                string second = _demo.WasRevived(i) && Battle.Combatants[i].Health >= data.MaxHealth ? HudPalette.Paint("지난 판 쓰러짐", HudPalette.Warn)
                     : $"체력 {Battle.Combatants[i].Health}/{data.MaxHealth}";
                 preparation.SetMinion(i, data.DisplayName + "\n" + second,
                     RunVisualPalette.Affinity(data.Affinity), i == _selection);
