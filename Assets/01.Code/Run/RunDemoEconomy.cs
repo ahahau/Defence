@@ -26,13 +26,16 @@ namespace Code.Run
         /// <summary>"방 → 유물"에서 방에 남기는 내구. 0이면 고장 난 채 다음 전투를 시작한다(2026-11-11 값).</summary>
         internal float RoomForRelicDurability { get; set; } = 4f;
 
-        /// <summary>"금화 → 샘 강화"의 값과, 방어 승리 뒤 샘이 멀쩡하면 부하가 되찾는 최대 체력 비율(2026-11-22 제안 값).</summary>
-        internal int SpringUpgradePrice { get; set; } = 40;
+        /// <summary>
+        /// "금화 → 샘 강화"의 값과 방어 승리 뒤 부하가 되찾는 최대 체력 비율(2026-11-23 제안 값).
+        /// 처음의 "샘이 멀쩡할 때만 20%, 금화 40"은 공병이 샘을 자주 부숴 거의 터지지 않았다. 조건을 빼면 강한 유물만큼 세서 값을 60으로 올렸다.
+        /// </summary>
+        internal int SpringUpgradePrice { get; set; } = 60;
+        internal float SpringRecoveryRatio { get; set; } = 0.15f;
 
         /// <summary>"심장 → 부하 복귀"의 심장 값과 돌아오는 체력 비율(2026-11-22 제안 값).</summary>
         internal int ReviveHeartCost { get; set; } = 8;
         internal float ExchangeReviveRatio { get; set; } = 0.5f;
-        internal float SpringRecoveryRatio { get; set; } = 0.2f;
 
         /// <summary>강한 유물(빠른 태엽·두꺼운 뼈·수리 망치)의 값(2026-11-22 제안 값).</summary>
         internal int StrongRelicPrice { get; set; } = 60;

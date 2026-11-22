@@ -199,14 +199,14 @@ namespace Code.Run
         }
 
         /// <summary>
-        /// 샘 강화: 방어에 이겼을 때 치유 샘이 고장 나지 않았으면 살아 있는 부하가 최대 체력의 일부를 되찾는다.
-        /// 초당 회복 +1은 시뮬레이션에서 효과가 없어 바꿨다(2026-11-22 제안, 샘을 지키면 회복이라는 연결).
+        /// 샘 강화: 방어에 이기면 살아 있는 부하가 최대 체력의 일부를 되찾는다.
+        /// 초당 회복 +1(2026-11-22)과 "샘이 멀쩡할 때만"(2026-11-23까지)은 시뮬레이션에서 거의 터지지 않아 조건을 뺐다.
         /// </summary>
         private void ApplySpringRecovery()
         {
             if (SpringBonus <= 0) return;
             int spring = Array.FindIndex(_encounter.GridLayout, room => room.Kind == RunRoomKind.HealingSpring);
-            if (spring < 0 || spring >= Carryover.RoomBroken.Length || Carryover.RoomBroken[spring]) return;
+            if (spring < 0) return;
             for (int i = 0; i < Carryover.MinionHealth.Length; i++)
             {
                 if (Carryover.MinionHealth[i] <= 0) continue;

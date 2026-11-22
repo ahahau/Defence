@@ -163,7 +163,7 @@ namespace Code.UI.Run
                 RunDemoExchange.HeartForUpgrade => $"심장 -{values.HeartUpgradeCost} · {upgrade}",
                 RunDemoExchange.GoldForUpgrade => $"금화 -{values.UpgradePrice} · {upgrade}",
                 RunDemoExchange.HealthForRelic => $"고른 부하가 최대 체력의 {UnityEngine.Mathf.RoundToInt(values.HealthForRelicRatio * 100f)}%를 잃음 · 유물 하나",
-                RunDemoExchange.GoldForSpring => $"금화 -{values.SpringUpgradePrice} · 이긴 뒤 샘이 멀쩡하면 부하 체력 +{SpringPercent()}%",
+                RunDemoExchange.GoldForSpring => $"금화 -{values.SpringUpgradePrice} · 방어에 이길 때마다 부하 체력 +{SpringPercent()}%",
                 RunDemoExchange.HeartForRevive => $"심장 -{values.ReviveHeartCost} · 쓰러진 부하가 체력 {UnityEngine.Mathf.RoundToInt(values.ExchangeReviveRatio * 100f)}%로 돌아옴",
                 _ => values.RoomForRelicDurability <= 0f ? "고른 방이 고장 난 채 다음 전투 시작 · 유물 하나"
                     : $"고른 방 내구 {UnityEngine.Mathf.CeilToInt(values.RoomForRelicDurability)}로 다음 전투 시작 · 유물 하나",
