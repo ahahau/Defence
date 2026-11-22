@@ -20,12 +20,18 @@ namespace Code.Run
         /// <summary>무거운 자물쇠: 도적이 한 번에 들 수 있는 금화 절반.</summary>
         HeavyLock = 8,
 
-        /// <summary>경보 종: 폭파·화염구 예고가 1.5초 길어진다(2026-11-22 사용자 "추가 기획해서 적용", 제안 값).</summary>
-        AlarmBell = 16,
+        /// <summary>
+        /// 예열 부싯돌: 방어마다 함정이 충전을 마치고 단계가 다 쌓인 채 시작한다(2026-11-22 제안 값).
+        /// 처음의 "경보 종(예고 +1.5초)"은 48판에서 효과가 없어 바꿨다.
+        /// </summary>
+        PrimedFlint = 16,
 
-        /// <summary>수리 망치: 부하가 방 내구를 고치는 속도 2배(2026-11-22 사용자 "추가 기획해서 적용", 제안 값).</summary>
+        /// <summary>
+        /// 수리 망치: 방어에 이기면 시스템 방(함정·샘·문 제어실)이 모두 고쳐진다(2026-11-22 제안 값).
+        /// 처음의 "수리 속도 2배"는 48판에서 효과가 없어 바꿨다.
+        /// </summary>
         MendingHammer = 32,
 
-        All = QuickTrap | ThickBones | ManaCrystal | HeavyLock | AlarmBell | MendingHammer,
+        All = QuickTrap | ThickBones | ManaCrystal | HeavyLock | PrimedFlint | MendingHammer,
     }
 }

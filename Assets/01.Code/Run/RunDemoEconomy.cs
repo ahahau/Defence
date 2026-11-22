@@ -30,8 +30,7 @@ namespace Code.Run
         internal int SpringUpgradePrice { get; set; } = 40;
         internal float SpringRecoveryRatio { get; set; } = 0.2f;
 
-        /// <summary>경보 종이 늘리는 예고 초, 수리 망치의 수리 배율(2026-11-22 제안 값).</summary>
-        internal float AlarmBellSeconds { get; set; } = 1.5f;
-        internal float MendingHammerRatio { get; set; } = 2f;
+        /// <summary>강한 유물(빠른 태엽·두꺼운 뼈)의 값(2026-11-22 제안 값).</summary>
+        internal int StrongRelicPrice { get; set; } = 60;
     }
 }

@@ -20,7 +20,7 @@ namespace Code.Run
         private static readonly RunDemoRelic[] RelicOrder =
         {
             RunDemoRelic.QuickTrap, RunDemoRelic.ThickBones, RunDemoRelic.ManaCrystal, RunDemoRelic.HeavyLock,
-            RunDemoRelic.AlarmBell, RunDemoRelic.MendingHammer,
+            RunDemoRelic.PrimedFlint, RunDemoRelic.MendingHammer,
         };
 
         /// <summary>글 사건 교환 후보(2026-11-22 "금화 → 샘 강화"를 더함). 방문마다 이 중 두 개를 보인다.</summary>
@@ -141,8 +141,7 @@ namespace Code.Run
                 (number == 3 && Route.RaidResult == RunDemoRoute.Result.Victory ? 4 : 3) + ExtraCapacity
                 + (Has(RunDemoRelic.ManaCrystal) ? 1 : 0), TrapBonus, number != 3, DefenseWaves(number), WaveGapSeconds)
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) ? QuickTrapCooldownSeconds : null, Has(RunDemoRelic.HeavyLock) ? HeavyLockCarryRatio : 1f)
-            .WithDemoUpgrades(Has(RunDemoRelic.AlarmBell) ? Economy.AlarmBellSeconds : 0f,
-                Has(RunDemoRelic.MendingHammer) ? Economy.MendingHammerRatio : 1f);
+            .WithDemoUpgrades(Has(RunDemoRelic.PrimedFlint));
 
         internal RunIntruderEntry[] DefenseParty(int number) => number switch
         {
@@ -177,7 +176,20 @@ namespace Code.Run
             if (!Route.TryResolve(battle.Outcome == RunBattleOutcome.Victory ? RunDemoRoute.Result.Victory : RunDemoRoute.Result.Defeat)) return;
             Carryover = new RunBattleCarryover(battle);
             RevivedMinions = 0;
-            if (battle.Outcome == RunBattleOutcome.Victory) ApplySpringRecovery();
+            if (battle.Outcome != RunBattleOutcome.Victory) return;
+            ApplySpringRecovery();
+            if (Has(RunDemoRelic.MendingHammer)) RepairSystemRooms();
+        }
+
+        // 수리 망치: 이긴 뒤 시스템 방을 모두 고친다. 정비의 방 수리(30)를 아끼게 한다(FTL 수리 팔과 비교).
+        private void RepairSystemRooms()
+        {
+            for (int room = 0; room < Carryover.RoomBroken.Length; room++)
+            {
+                if (!IsSystemRoom(room)) continue;
+                Carryover.RoomBroken[room] = false;
+                Carryover.RoomDurability[room] = _encounter.Settings.RoomDurability;
+            }
         }
 
         /// <summary>
@@ -217,9 +229,16 @@ namespace Code.Run
         {
             MerchantItem.Capacity => Economy.MerchantCapacityPrice,
             MerchantItem.NewMinion => Economy.NewMinionPrice,
-            MerchantItem.Relic0 or MerchantItem.Relic1 => Economy.RelicPrice,
+            MerchantItem.Relic0 => RelicPrice(OfferedRelic(0)),
+            MerchantItem.Relic1 => RelicPrice(OfferedRelic(1)),
             _ => MerchantPrice,
         };
+
+        /// <summary>
+        /// 유물 값. 48판에서 승률을 크게 올린 빠른 태엽·두꺼운 뼈는 비싸다(2026-11-22, Slay the Spire 희귀도별 값과 비교).
+        /// </summary>
+        internal int RelicPrice(RunDemoRelic relic) =>
+            relic is RunDemoRelic.QuickTrap or RunDemoRelic.ThickBones ? Economy.StrongRelicPrice : Economy.RelicPrice;
 
         /// <summary>이번 상인 방문에서 살 수 있는 만큼 다 샀는가.</summary>
         internal bool MerchantLimitReached => Economy.MerchantPurchaseLimit > 0 && MerchantBoughtCount >= Economy.MerchantPurchaseLimit;

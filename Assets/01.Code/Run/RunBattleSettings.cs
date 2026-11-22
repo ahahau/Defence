@@ -87,11 +87,8 @@ namespace Code.Run
 
         internal int TrapDamageBonus { get; private set; }
 
-        /// <summary>폭파·화염구 예고에 더하는 초(유물 경보 종).</summary>
-        internal float BlastWarningBonusSeconds { get; private set; }
-
-        /// <summary>부하 방 수리 속도 배율(유물 수리 망치).</summary>
-        internal float RepairMultiplier { get; private set; } = 1f;
+        /// <summary>함정이 충전을 마치고 단계가 다 쌓인 채 전투를 시작한다(유물 예열 부싯돌).</summary>
+        internal bool TrapStartsPrimed { get; private set; }
 
         /// <summary>같은 파티가 들어오는 횟수(시연판 판마다 정함). 1보다 작으면 1로 본다.</summary>
         internal int WaveCount { get; private set; } = 1;
@@ -123,10 +120,9 @@ namespace Code.Run
         }
 
         /// <summary>2026-11-22 더한 유물·방 강화를 <see cref="ForDemo"/> 사본에 얹는다. 에셋의 설정에는 부르지 않는다.</summary>
-        internal RunBattleSettings WithDemoUpgrades(float blastWarningBonusSeconds, float repairMultiplier)
+        internal RunBattleSettings WithDemoUpgrades(bool trapStartsPrimed)
         {
-            BlastWarningBonusSeconds = Math.Max(0f, blastWarningBonusSeconds);
-            RepairMultiplier = Math.Max(0f, repairMultiplier);
+            TrapStartsPrimed = trapStartsPrimed;
             return this;
         }
     }
