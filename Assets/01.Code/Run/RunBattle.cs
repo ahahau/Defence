@@ -131,6 +131,9 @@ namespace Code.Run
         public int HeartHealth { get; private set; }
         public int VaultGold { get; private set; }
 
+        /// <summary>금고 밖에서 쓰러진 도적과 함께 잃은 금화(<see cref="RunBattleSettings.ThiefGoldLostOutsideVault"/>).</summary>
+        public int LostThiefGold { get; private set; }
+
         internal void SetInitialResources(int heartHealth, int gold)
         {
             HeartHealth = Math.Min(Settings.HeartHealth, heartHealth);
@@ -394,7 +397,14 @@ namespace Code.Run
             _telegraphRules.OnDamage(target, actualDamage);
             if (!IsRaid && target.IsDown && target.Side == RunSide.Intruder)
             {
-                VaultGold += Settings.GoldPerKill + target.DropGold();
+                int dropped = target.DropGold();
+                // 금고 밖에서 쓰러진 도적이 든 금화는 돌아오지 않는다. 금고를 지켜야 금화가 남는다(2026-11-23 사용자 결정).
+                if (Settings.ThiefGoldLostOutsideVault && RoomOf(target) != VaultRoom)
+                {
+                    LostThiefGold += dropped;
+                    dropped = 0;
+                }
+                VaultGold += Settings.GoldPerKill + dropped;
             }
         }
 

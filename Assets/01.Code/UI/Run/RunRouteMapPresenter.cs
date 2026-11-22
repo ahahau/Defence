@@ -167,7 +167,8 @@ namespace Code.UI.Run
             switch (node)
             {
                 case RunDemoRoute.Node.ThiefDefense:
-                    AppendParty(1).Append("\n도적이 금고 금화를 노립니다.");
+                    AppendParty(1).Append(_demo.DefenseSettings(1).ThiefGoldLostOutsideVault
+                        ? "\n도적이 금고 금화를 노립니다. 금고 안에서 잡아야 되찾습니다." : "\n도적이 금고 금화를 노립니다.");
                     break;
                 case RunDemoRoute.Node.Merchant:
                     _text.Append("한 번 들를 때 ").Append(_demo.Economy.MerchantPurchaseLimit).Append("개까지 삽니다.");

@@ -114,4 +114,5 @@ MonoBehaviour:
     <RoomGoalsPassDefenders>k__BackingField: 1
     <EscapingThievesPass>k__BackingField: 0
     <SappersPassEntry>k__BackingField: 1
+    <ThiefGoldLostOutsideVault>k__BackingField: 1
   <DemoEliteAppearance>k__BackingField: {fileID: 11400000, guid: daa1222371f323d4c944f6fe5d34916a, type: 2}

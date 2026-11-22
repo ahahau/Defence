@@ -84,6 +84,8 @@ namespace Code.Run
         public bool EscapingThievesPass { get; private set; }
         [field: SerializeField, Tooltip("켜면 공병이 입구 첫 방을 노리지 않고 부하를 지나쳐 그다음 켜진 방으로 간다. 비교용, 기본 꺼짐.")]
         public bool SappersPassEntry { get; private set; }
+        [field: SerializeField, Tooltip("켜면 도적이 금고 밖에서 쓰러질 때 들고 있던 금화가 금고로 돌아오지 않는다(2026-11-23 사용자 결정).")]
+        public bool ThiefGoldLostOutsideVault { get; private set; }
 
         internal int TrapDamageBonus { get; private set; }
 

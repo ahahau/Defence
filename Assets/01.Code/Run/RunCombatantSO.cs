@@ -66,6 +66,14 @@ namespace Code.Run
             return variant;
         }
 
+        /// <summary>시연용 변형이 노리는 방을 바꾼다(2026-11-23 사용자 결정 "전투마다 노리는 방 바꾸기"). 에셋이 아닌 사본에만 쓴다.</summary>
+        internal void SetDemoGoalRoom(RunRoomKind kind)
+        {
+            if (_demoDisplayName == null) throw new System.InvalidOperationException("시연용 변형에만 쓸 수 있습니다.");
+            Goal = RunGoal.Room;
+            GoalRoomKind = kind;
+        }
+
         /// <summary>시연용 변형의 이동 속도를 배율만큼 바꾼다. 에셋이 아닌 <see cref="CreateDemoVariant"/> 사본에만 쓴다.</summary>
         internal void ScaleDemoMoveSpeed(float ratio)
         {

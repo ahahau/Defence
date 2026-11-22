@@ -38,6 +38,8 @@ namespace Code.Run
         private readonly RunCombatantSO _elite;
         // 정예전 공병의 체력 +50% 변형(2026-11-22 사용자 "적 종류·위기 추가").
         private readonly RunCombatantSO _eliteSapper;
+        private readonly RunCombatantSO _archerDoor;
+        private readonly RunCombatantSO _archerTrap;
         private readonly RunCombatantSO _commander;
         private readonly RunCombatantSO _raidArcher;
         // 강화한 부하의 실행 중 사본. 런이 끝날 때 지운다.
@@ -55,6 +57,12 @@ namespace Code.Run
             _mage = Find("RunIntruder_ApprenticeMage");
             _elite = _sword.Combatant.CreateDemoVariant("정예 방패병", encounter.DemoEliteAppearance);
             _eliteSapper = _sapper.Combatant.CreateDemoVariant("정예 공병");
+            // 궁수는 전투마다 노리는 방이 다르다: 도적전 샘(에셋 값) → 공병전 문 제어실 → 정예전 함정 방(2026-11-23 사용자 결정 "A안").
+            // 한 배치(방패병을 샘에)가 세 방어를 모두 막던 것을 깨려고 바꿨다(FTL·Into the Breach처럼 위협하는 방을 섞음).
+            _archerDoor = _archer.Combatant.CreateDemoVariant(_archer.Combatant.DisplayName, healthBonus: 0f);
+            _archerDoor.SetDemoGoalRoom(RunRoomKind.DoorControl);
+            _archerTrap = _archer.Combatant.CreateDemoVariant(_archer.Combatant.DisplayName, healthBonus: 0f);
+            _archerTrap.SetDemoGoalRoom(RunRoomKind.Trap);
             _commander = _sword.Combatant.CreateDemoVariant("진지 대장");
             // 대장 한 명만 잡으면 피해 없이 끝나던 원정을 다친 부하를 데려갈지 고민하게 만든다(2026-11-10 사용자 결정).
             _commander.ScaleDemoHealth(1.5f);
@@ -152,8 +160,8 @@ namespace Code.Run
         internal RunIntruderEntry[] DefenseParty(int number) => number switch
         {
             1 => new[] { _sword, _archer, _thief },
-            2 => new[] { _sword, _sapper, _mage, _archer },
-            _ => new[] { _sword.WithCombatant(_elite), _archer, UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
+            2 => new[] { _sword, _sapper, _mage, _archer.WithCombatant(_archerDoor) },
+            _ => new[] { _sword.WithCombatant(_elite), _archer.WithCombatant(_archerTrap), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
         };
 
         /// <summary>
@@ -546,6 +554,8 @@ namespace Code.Run
             DestroyVariants();
             Destroy(_elite);
             Destroy(_eliteSapper);
+            Destroy(_archerDoor);
+            Destroy(_archerTrap);
             Destroy(_commander);
             Destroy(_raidArcher);
         }

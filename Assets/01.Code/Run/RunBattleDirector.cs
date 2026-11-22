@@ -941,7 +941,8 @@ namespace Code.Run
             string title = _battle.Outcome == RunBattleOutcome.Defeat
                 ? "심장이 무너졌습니다"
                 : $"침입 {session.EncounterNumber}/{RunBattleFlow.EncounterLimit} 방어 성공";
-            int unrecoveredGold = 0;
+            // 금고 밖에서 쓰러진 도적과 함께 잃은 금화도 미회수로 센다(2026-11-23).
+            int unrecoveredGold = _battle.LostThiefGold;
             int survivors = 0;
             foreach (RunCombatant actor in _battle.Combatants)
             {
