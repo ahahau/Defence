@@ -129,7 +129,7 @@ namespace Code.UI.Run
                 string room = RunBattleText.RoomName(_encounter.GridLayout[target].Kind);
                 if (exchange == RunDemoExchange.GoldForSpring)
                     return $"{room} · 이긴 뒤 부하 체력 +{SpringPercent()}% · 금화 {_demo.Carryover.Gold} → {_demo.Carryover.Gold - _demo.Economy.SpringUpgradePrice}";
-                return $"{room} · 내구 {UnityEngine.Mathf.CeilToInt(_demo.Carryover.RoomDurability[target])}/{_encounter.Settings.RoomDurability} → 고장";
+                return $"{room} · 내구 {UnityEngine.Mathf.CeilToInt(_demo.Carryover.RoomDurability[target])}/{_encounter.Settings.RoomDurability} → {RoomAfter(target)}";
             }
             RunCombatantSO minion = _demo.Minion(target);
             int health = _demo.Carryover.MinionHealth[target];
@@ -161,7 +161,8 @@ namespace Code.UI.Run
                 RunDemoExchange.GoldForUpgrade => $"금화 -{values.UpgradePrice} · {upgrade}",
                 RunDemoExchange.HealthForRelic => $"고른 부하가 최대 체력의 {UnityEngine.Mathf.RoundToInt(values.HealthForRelicRatio * 100f)}%를 잃음 · 유물 하나",
                 RunDemoExchange.GoldForSpring => $"금화 -{values.SpringUpgradePrice} · 이긴 뒤 샘이 멀쩡하면 부하 체력 +{SpringPercent()}%",
-                _ => "고른 방이 고장 난 채 다음 전투 시작 · 유물 하나",
+                _ => values.RoomForRelicDurability <= 0f ? "고른 방이 고장 난 채 다음 전투 시작 · 유물 하나"
+                    : $"고른 방 내구 {UnityEngine.Mathf.CeilToInt(values.RoomForRelicDurability)}로 다음 전투 시작 · 유물 하나",
             };
         }
 
@@ -180,6 +181,9 @@ namespace Code.UI.Run
             RunDemoExchange.HealthForRelic => "바치기",
             _ => "내주기",
         };
+
+        private string RoomAfter(int target) => _demo.Economy.RoomForRelicDurability <= 0f ? "고장"
+            : UnityEngine.Mathf.CeilToInt(Math.Min(_demo.Carryover.RoomDurability[target], _demo.Economy.RoomForRelicDurability)).ToString();
 
         private int SpringPercent() => UnityEngine.Mathf.RoundToInt(_demo.Economy.SpringRecoveryRatio * 100f);
 

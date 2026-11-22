@@ -368,7 +368,9 @@ namespace Code.Run
                 RunDemoExchange.GoldForUpgrade => Carryover.Gold >= Economy.UpgradePrice && IsMinionAlive(target),
                 RunDemoExchange.HealthForRelic => IsMinionAlive(target) && Relics != RunDemoRelic.All,
                 RunDemoExchange.GoldForSpring => SpringBonus == 0 && Carryover.Gold >= Economy.SpringUpgradePrice && IsSpringRoom(target),
-                _ => IsSystemRoom(target) && !Carryover.RoomBroken[target] && Relics != RunDemoRelic.All,
+                // 내구가 이미 남길 값 이하인 방은 대가가 없으므로 고를 수 없다.
+                _ => IsSystemRoom(target) && !Carryover.RoomBroken[target] && Relics != RunDemoRelic.All
+                    && (Economy.RoomForRelicDurability <= 0f || Carryover.RoomDurability[target] > Economy.RoomForRelicDurability),
             };
         }
 
@@ -399,8 +401,9 @@ namespace Code.Run
                     break;
                 // 마력 칸이 거의 차 있어 용량 +1이 쓸모없었다. 방을 고장 낸 대가로 유물을 준다(2026-11-11 사용자 결정).
                 default:
-                    Carryover.RoomBroken[target] = true;
-                    Carryover.RoomDurability[target] = 0f;
+                    Carryover.RoomBroken[target] = Economy.RoomForRelicDurability <= 0f;
+                    // 2026-11-22: 고장 대신 내구를 깎은 채 넘긴다. 이미 더 낮으면 그대로 둔다.
+                    Carryover.RoomDurability[target] = Math.Min(Carryover.RoomDurability[target], Math.Max(0f, Economy.RoomForRelicDurability));
                     GainRelic(DrawMissingRelic(23));
                     break;
             }

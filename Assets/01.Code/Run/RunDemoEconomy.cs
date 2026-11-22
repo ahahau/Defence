@@ -14,13 +14,17 @@ namespace Code.Run
         internal int MerchantPurchaseLimit { get; set; } = 2;
 
         /// <summary>"심장 → 부하 강화"에서 내는 심장 체력.</summary>
-        internal int HeartUpgradeCost { get; set; } = 10;
+        // 10 → 5, 비율 0.5 → 0.25, 방은 고장 대신 내구 4(2026-11-22 비교: 글 사건이 그냥 떠나기보다 나빴다).
+        internal int HeartUpgradeCost { get; set; } = 5;
         internal int UpgradePrice { get; set; } = 40;
         internal int UpgradeHealth { get; set; } = 4;
         internal int UpgradeAttack { get; set; } = 1;
 
         /// <summary>"부하 체력 → 유물"에서 잃는 최대 체력 비율.</summary>
-        internal float HealthForRelicRatio { get; set; } = 0.5f;
+        internal float HealthForRelicRatio { get; set; } = 0.25f;
+
+        /// <summary>"방 → 유물"에서 방에 남기는 내구. 0이면 고장 난 채 다음 전투를 시작한다(2026-11-11 값).</summary>
+        internal float RoomForRelicDurability { get; set; } = 4f;
 
         /// <summary>"금화 → 샘 강화"의 값과, 방어 승리 뒤 샘이 멀쩡하면 부하가 되찾는 최대 체력 비율(2026-11-22 제안 값).</summary>
         internal int SpringUpgradePrice { get; set; } = 40;
