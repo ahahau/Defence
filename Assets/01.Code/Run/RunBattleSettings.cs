@@ -119,7 +119,7 @@ namespace Code.Run
             return this;
         }
 
-        /// <summary>2026-11-22 더한 유물·방 강화를 <see cref="ForDemo"/> 사본에 얹는다. 에셋의 설정에는 부르지 않는다.</summary>
+        /// <summary>2026-11-22 더한 유물(예열 부싯돌)을 <see cref="ForDemo"/> 사본에 얹는다. 에셋의 설정에는 부르지 않는다.</summary>
         internal RunBattleSettings WithDemoUpgrades(bool trapStartsPrimed)
         {
             TrapStartsPrimed = trapStartsPrimed;

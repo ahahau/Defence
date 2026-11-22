@@ -23,7 +23,7 @@ namespace Code.Run
             RunDemoRelic.PrimedFlint, RunDemoRelic.MendingHammer,
         };
 
-        /// <summary>글 사건 교환 후보(2026-11-22 "금화 → 샘 강화"를 더함). 방문마다 이 중 두 개를 보인다.</summary>
+        /// <summary>글 사건 교환 후보(2026-11-22 "금화 → 샘 강화"·"심장 → 부하 복귀"를 더함). 방문마다 이 중 두 개를 보인다.</summary>
         private static readonly int[] ExchangeOrder = { 0, 1, 2, 3, 4, 5 };
 
         /// <summary>유물을 화면에 보이는 순서.</summary>
@@ -157,8 +157,8 @@ namespace Code.Run
         };
 
         /// <summary>
-        /// 정예전 공병을 정예 공병(체력 +50%)으로 바꾼다. 안쪽 방까지 살아 와 끊기 판단이 커진다
-        /// (2026-11-22 사용자 "추가 기획해서 적용", 시뮬레이션: 지키기 12 → 11/16, 끊기 15/16 그대로). 시뮬레이션에서 끌 수 있다.
+        /// 정예전 공병을 정예 공병(체력 +50%)으로 바꾼다(2026-11-22 사용자 "추가 기획해서 적용").
+        /// 48판에서 켬/끔 차이는 흔들림 범위였고(함정만 21/23, 지키기 45/46) 적 다양성으로 켜 둔다. 시뮬레이션에서 끌 수 있다.
         /// </summary>
         internal bool UseEliteSapper { get; set; } = true;
 
@@ -421,7 +421,7 @@ namespace Code.Run
                     Carryover.MinionHealth[target] = Math.Max(1, Carryover.MinionHealth[target] - HealthForRelicLoss(target));
                     GainRelic(DrawMissingRelic(17));
                     break;
-                // 방 강화: 샘을 깊게 파 런 동안 회복이 늘어난다. 한 런에 한 번(2026-11-22 제안 값).
+                // 방 강화: 런 동안 방어에 이길 때마다 부하가 회복한다(ApplySpringRecovery). 한 런에 한 번(2026-11-23 제안 값).
                 case RunDemoExchange.GoldForSpring:
                     Carryover.Gold -= Economy.SpringUpgradePrice;
                     SpringBonus = 1;
