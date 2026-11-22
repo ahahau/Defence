@@ -582,7 +582,7 @@ namespace Code.Run
         /// <summary>샘이 1초마다 주는 회복. 담당 규칙이 꺼져 있으면 예전처럼 맞는 부하만 1.5배다.</summary>
         public int SpringHeal(RunRoom room)
         {
-            int baseHeal = Settings.SpringHealPerSecond * room.Mana;
+            int baseHeal = Settings.SpringHealPerSecond * room.Mana + Settings.SpringHealBonus;
             if (!Settings.RoomStaffing) return Boost(room, baseHeal);
             return StaffingOf(room.Index) switch
             {
@@ -658,7 +658,7 @@ namespace Code.Run
             if (room >= 0 && _rooms[room].IsDamaged && minion.Definition.RepairPerSecond > 0f
                 && !(Settings.BlocksRepairOfBrokenRooms && _rooms[room].IsBroken))
             {
-                _rooms[room].RepairBy(minion.Definition.RepairPerSecond * dt);
+                _rooms[room].RepairBy(minion.Definition.RepairPerSecond * Settings.RepairMultiplier * dt);
                 minion.SetActivity(RunActionKind.Repair);
                 return;
             }

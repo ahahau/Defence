@@ -18,7 +18,16 @@ namespace Code.Run
         };
 
         private static readonly RunDemoRelic[] RelicOrder =
-            { RunDemoRelic.QuickTrap, RunDemoRelic.ThickBones, RunDemoRelic.ManaCrystal, RunDemoRelic.HeavyLock };
+        {
+            RunDemoRelic.QuickTrap, RunDemoRelic.ThickBones, RunDemoRelic.ManaCrystal, RunDemoRelic.HeavyLock,
+            RunDemoRelic.AlarmBell, RunDemoRelic.MendingHammer,
+        };
+
+        /// <summary>글 사건 교환 후보(2026-11-22 "금화 → 샘 강화"를 더함). 방문마다 이 중 두 개를 보인다.</summary>
+        private static readonly int[] ExchangeOrder = { 0, 1, 2, 3, 4 };
+
+        /// <summary>유물을 화면에 보이는 순서.</summary>
+        internal static IReadOnlyList<RunDemoRelic> AllRelics => RelicOrder;
 
         private readonly RunEncounterSO _encounter;
         private readonly RunIntruderEntry _sword;
@@ -27,6 +36,8 @@ namespace Code.Run
         private readonly RunIntruderEntry _sapper;
         private readonly RunIntruderEntry _mage;
         private readonly RunCombatantSO _elite;
+        // 정예전 공병의 체력 +50% 변형(2026-11-22 사용자 "적 종류·위기 추가").
+        private readonly RunCombatantSO _eliteSapper;
         private readonly RunCombatantSO _commander;
         private readonly RunCombatantSO _raidArcher;
         // 강화한 부하의 실행 중 사본. 런이 끝날 때 지운다.
@@ -43,6 +54,7 @@ namespace Code.Run
             _sapper = Find("RunIntruder_Sapper");
             _mage = Find("RunIntruder_ApprenticeMage");
             _elite = _sword.Combatant.CreateDemoVariant("정예 방패병", encounter.DemoEliteAppearance);
+            _eliteSapper = _sapper.Combatant.CreateDemoVariant("정예 공병");
             _commander = _sword.Combatant.CreateDemoVariant("진지 대장");
             // 대장 한 명만 잡으면 피해 없이 끝나던 원정을 다친 부하를 데려갈지 고민하게 만든다(2026-11-10 사용자 결정).
             _commander.ScaleDemoHealth(1.5f);
@@ -58,6 +70,9 @@ namespace Code.Run
         internal RunDemoRoute Route { get; private set; }
         internal RunBattleCarryover Carryover { get; private set; }
         internal int TrapBonus { get; private set; }
+
+        /// <summary>글 사건 "금화 → 샘 강화"로 더한 치유 샘 초당 회복(런 동안).</summary>
+        internal int SpringBonus { get; private set; }
 
         /// <summary>상인에서 금화로 산 마력 용량(런 동안 유지).</summary>
         internal int ExtraCapacity { get; private set; }
@@ -125,14 +140,22 @@ namespace Code.Run
         internal RunBattleSettings DefenseSettings(int number) => _encounter.Settings.ForDemo(
                 (number == 3 && Route.RaidResult == RunDemoRoute.Result.Victory ? 4 : 3) + ExtraCapacity
                 + (Has(RunDemoRelic.ManaCrystal) ? 1 : 0), TrapBonus, number != 3, DefenseWaves(number), WaveGapSeconds)
-            .WithDemoRelics(Has(RunDemoRelic.QuickTrap) ? QuickTrapCooldownSeconds : null, Has(RunDemoRelic.HeavyLock) ? HeavyLockCarryRatio : 1f);
+            .WithDemoRelics(Has(RunDemoRelic.QuickTrap) ? QuickTrapCooldownSeconds : null, Has(RunDemoRelic.HeavyLock) ? HeavyLockCarryRatio : 1f)
+            .WithDemoUpgrades(Has(RunDemoRelic.AlarmBell) ? Economy.AlarmBellSeconds : 0f,
+                Has(RunDemoRelic.MendingHammer) ? Economy.MendingHammerRatio : 1f, SpringBonus);
 
         internal RunIntruderEntry[] DefenseParty(int number) => number switch
         {
             1 => new[] { _sword, _archer, _thief },
             2 => new[] { _sword, _sapper, _mage, _archer },
-            _ => new[] { _sword.WithCombatant(_elite), _archer, _sapper, _thief },
+            _ => new[] { _sword.WithCombatant(_elite), _archer, UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
         };
+
+        /// <summary>
+        /// 정예전 공병을 정예 공병(체력 +50%)으로 바꾼다. 안쪽 방까지 살아 와 끊기 판단이 커진다
+        /// (2026-11-22 사용자 "추가 기획해서 적용", 시뮬레이션: 지키기 12 → 11/16, 끊기 15/16 그대로). 시뮬레이션에서 끌 수 있다.
+        /// </summary>
+        internal bool UseEliteSapper { get; set; } = true;
 
         /// <summary>원정 진지를 지키는 적 이름(지도 미리보기용).</summary>
         internal string RaidDefenders => $"{_sword.Combatant.DisplayName}, {_archer.Combatant.DisplayName}, {_commander.DisplayName}";
@@ -326,6 +349,7 @@ namespace Code.Run
                 RunDemoExchange.HeartForUpgrade => Carryover.HeartHealth > Economy.HeartUpgradeCost && IsMinionAlive(target),
                 RunDemoExchange.GoldForUpgrade => Carryover.Gold >= Economy.UpgradePrice && IsMinionAlive(target),
                 RunDemoExchange.HealthForRelic => IsMinionAlive(target) && Relics != RunDemoRelic.All,
+                RunDemoExchange.GoldForSpring => SpringBonus == 0 && Carryover.Gold >= Economy.SpringUpgradePrice && IsSpringRoom(target),
                 _ => IsSystemRoom(target) && !Carryover.RoomBroken[target] && Relics != RunDemoRelic.All,
             };
         }
@@ -349,6 +373,11 @@ namespace Code.Run
                 case RunDemoExchange.HealthForRelic:
                     Carryover.MinionHealth[target] = Math.Max(1, Carryover.MinionHealth[target] - HealthForRelicLoss(target));
                     GainRelic(DrawMissingRelic(17));
+                    break;
+                // 방 강화: 샘을 깊게 파 런 동안 회복이 늘어난다. 한 런에 한 번(2026-11-22 제안 값).
+                case RunDemoExchange.GoldForSpring:
+                    Carryover.Gold -= Economy.SpringUpgradePrice;
+                    SpringBonus = Economy.SpringUpgradeHeal;
                     break;
                 // 마력 칸이 거의 차 있어 용량 +1이 쓸모없었다. 방을 고장 낸 대가로 유물을 준다(2026-11-11 사용자 결정).
                 default:
@@ -442,6 +471,7 @@ namespace Code.Run
             Route = route;
             Carryover = checkpoint.Carryover;
             TrapBonus = checkpoint.TrapBonus;
+            SpringBonus = Math.Max(0, checkpoint.SpringBonus);
             ExtraCapacity = Math.Clamp(checkpoint.ExtraCapacity, 0, MaxExtraCapacity);
             MerchantBought = checkpoint.MerchantBought & MerchantItemMask;
             RevivedMinions = Math.Max(0, checkpoint.RevivedMinions);
@@ -462,6 +492,7 @@ namespace Code.Run
         {
             DestroyVariants();
             Destroy(_elite);
+            Destroy(_eliteSapper);
             Destroy(_commander);
             Destroy(_raidArcher);
         }
@@ -473,6 +504,9 @@ namespace Code.Run
             if (Carryover == null || room < 0 || room >= Carryover.RoomBroken.Length) return false;
             return _encounter.GridLayout[room].Kind is RunRoomKind.Trap or RunRoomKind.HealingSpring or RunRoomKind.DoorControl;
         }
+
+        private bool IsSpringRoom(int room) =>
+            room >= 0 && room < _encounter.GridLayout.Length && _encounter.GridLayout[room].Kind == RunRoomKind.HealingSpring;
 
         private void GainRelic(RunDemoRelic relic)
         {
@@ -500,7 +534,7 @@ namespace Code.Run
 
         private void DrawExchangeOffer()
         {
-            List<int> pool = new() { 0, 1, 2, 3 };
+            List<int> pool = new(ExchangeOrder);
             Shuffle(pool, VisitRandom(2));
             Offer0 = pool[0];
             Offer1 = pool[1];

@@ -216,7 +216,7 @@ namespace Code.UI.Run
                 .Append(" · 금화 ").Append(state.Gold).Append(" · 부하 ").Append(alive).Append('/').Append(state.MinionHealth.Length)
                 .Append(" · 유물 ");
             int start = _text.Length;
-            foreach (RunDemoRelic relic in new[] { RunDemoRelic.QuickTrap, RunDemoRelic.ThickBones, RunDemoRelic.ManaCrystal, RunDemoRelic.HeavyLock })
+            foreach (RunDemoRelic relic in RunDemoCampaign.AllRelics)
             {
                 if (!_demo.Has(relic)) continue;
                 if (_text.Length > start) _text.Append(", ");

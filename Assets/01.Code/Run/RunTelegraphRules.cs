@@ -72,7 +72,9 @@ namespace Code.Run
                 if (effect.Kind == RunTelegraphKind.Fireball) end = _battle.CenterOf(room);
             }
 
-            warning.Begin(room, target, end);
+            // 경보 종: 끊을 수 있는 폭파·화염구만 예고가 길어진다(2026-11-22 제안 값).
+            warning.Begin(room, target, end,
+                effect.Kind is RunTelegraphKind.PowderBlast or RunTelegraphKind.Fireball ? _battle.Settings.BlastWarningBonusSeconds : 0f);
             if (effect.Kind is RunTelegraphKind.Fireball or RunTelegraphKind.Charge)
             {
                 if (!CapturePath(warning))

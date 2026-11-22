@@ -59,7 +59,7 @@ namespace Code.Run
 
         internal void MarkDoorLockedAtStart(int index) => _doorLockedAtStart[index] = true;
 
-        internal void Begin(int room, RunCombatant target, RunPosition end)
+        internal void Begin(int room, RunCombatant target, RunPosition end, float bonusSeconds = 0f)
         {
             Sequence++;
             TargetRoom = room;
@@ -67,7 +67,7 @@ namespace Code.Run
             Origin = Caster.Position;
             End = end;
             ImpactEnd = end;
-            RemainingSeconds = DurationSeconds = Effect.WarningSeconds;
+            RemainingSeconds = DurationSeconds = Effect.WarningSeconds + System.Math.Max(0f, bonusSeconds);
             EndReason = RunTelegraphEndReason.None;
             PathCount = 0;
             IsActive = true;

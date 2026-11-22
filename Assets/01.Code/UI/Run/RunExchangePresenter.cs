@@ -100,7 +100,7 @@ namespace Code.UI.Run
 
         // ── 대상 ──
 
-        private static bool IsRoomExchange(RunDemoExchange exchange) => exchange == RunDemoExchange.RoomForRelic;
+        private static bool IsRoomExchange(RunDemoExchange exchange) => exchange is RunDemoExchange.RoomForRelic or RunDemoExchange.GoldForSpring;
 
         private void CollectTargets(RunDemoExchange exchange)
         {
@@ -127,6 +127,8 @@ namespace Code.UI.Run
             if (IsRoomExchange(exchange))
             {
                 string room = RunBattleText.RoomName(_encounter.GridLayout[target].Kind);
+                if (exchange == RunDemoExchange.GoldForSpring)
+                    return $"{room} · 초당 회복 +{_demo.Economy.SpringUpgradeHeal} · 금화 {_demo.Carryover.Gold} → {_demo.Carryover.Gold - _demo.Economy.SpringUpgradePrice}";
                 return $"{room} · 내구 {UnityEngine.Mathf.CeilToInt(_demo.Carryover.RoomDurability[target])}/{_encounter.Settings.RoomDurability} → 고장";
             }
             RunCombatantSO minion = _demo.Minion(target);
@@ -145,6 +147,7 @@ namespace Code.UI.Run
             RunDemoExchange.HeartForUpgrade => "심장을 내고 부하 강화",
             RunDemoExchange.GoldForUpgrade => "금화를 내고 부하 강화",
             RunDemoExchange.HealthForRelic => "부하 체력을 내고 유물",
+            RunDemoExchange.GoldForSpring => "금화를 내고 샘 강화",
             _ => "방을 내고 유물",
         };
 
@@ -157,6 +160,7 @@ namespace Code.UI.Run
                 RunDemoExchange.HeartForUpgrade => $"심장 -{values.HeartUpgradeCost} · {upgrade}",
                 RunDemoExchange.GoldForUpgrade => $"금화 -{values.UpgradePrice} · {upgrade}",
                 RunDemoExchange.HealthForRelic => $"고른 부하가 최대 체력의 {UnityEngine.Mathf.RoundToInt(values.HealthForRelicRatio * 100f)}%를 잃음 · 유물 하나",
+                RunDemoExchange.GoldForSpring => $"금화 -{values.SpringUpgradePrice} · 치유 샘 초당 회복 +{values.SpringUpgradeHeal}(런 동안)",
                 _ => "고른 방이 고장 난 채 다음 전투 시작 · 유물 하나",
             };
         }
@@ -166,12 +170,13 @@ namespace Code.UI.Run
             RunDemoExchange.HeartForUpgrade => "심장 → 강화",
             RunDemoExchange.GoldForUpgrade => "금화 → 강화",
             RunDemoExchange.HealthForRelic => "체력 → 유물",
+            RunDemoExchange.GoldForSpring => "금화 → 샘",
             _ => "방 → 유물",
         };
 
         private static string ConfirmLabel(RunDemoExchange exchange) => exchange switch
         {
-            RunDemoExchange.HeartForUpgrade or RunDemoExchange.GoldForUpgrade => "강화",
+            RunDemoExchange.HeartForUpgrade or RunDemoExchange.GoldForUpgrade or RunDemoExchange.GoldForSpring => "강화",
             RunDemoExchange.HealthForRelic => "바치기",
             _ => "내주기",
         };

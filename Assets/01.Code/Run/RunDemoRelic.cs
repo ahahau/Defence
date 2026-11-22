@@ -20,6 +20,12 @@ namespace Code.Run
         /// <summary>무거운 자물쇠: 도적이 한 번에 들 수 있는 금화 절반.</summary>
         HeavyLock = 8,
 
-        All = QuickTrap | ThickBones | ManaCrystal | HeavyLock,
+        /// <summary>경보 종: 폭파·화염구 예고가 1.5초 길어진다(2026-11-22 사용자 "추가 기획해서 적용", 제안 값).</summary>
+        AlarmBell = 16,
+
+        /// <summary>수리 망치: 부하가 방 내구를 고치는 속도 2배(2026-11-22 사용자 "추가 기획해서 적용", 제안 값).</summary>
+        MendingHammer = 32,
+
+        All = QuickTrap | ThickBones | ManaCrystal | HeavyLock | AlarmBell | MendingHammer,
     }
 }

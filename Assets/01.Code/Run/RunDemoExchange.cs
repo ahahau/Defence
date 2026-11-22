@@ -14,5 +14,8 @@ namespace Code.Run
 
         /// <summary>고른 방 하나가 고장 난 채 다음 전투를 시작하고, 아직 없는 유물 하나를 얻는다. 2026-11-11 "방 내구 → 마력"에서 바뀜.</summary>
         RoomForRelic = 3,
+
+        /// <summary>금화 -40, 치유 샘 회복 +1/초(런 동안, 한 번만). 2026-11-22 사용자 "추가 기획해서 적용"(방 강화), 제안 값.</summary>
+        GoldForSpring = 4,
     }
 }
