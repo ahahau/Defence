@@ -17,7 +17,8 @@ namespace Code.Run
         // 10 → 5, 비율 0.5 → 0.25, 방은 고장 대신 내구 4(2026-11-22 비교: 글 사건이 그냥 떠나기보다 나빴다).
         internal int HeartUpgradeCost { get; set; } = 5;
         internal int UpgradePrice { get; set; } = 40;
-        internal int UpgradeHealth { get; set; } = 4;
+        // +4 → +8(2026-11-23 비교: +4는 부하 체력의 약 20%라 약했다. 48판 지키기 10 → 19, Slay the Spire 카드 강화 폭과 비교).
+        internal int UpgradeHealth { get; set; } = 8;
         internal int UpgradeAttack { get; set; } = 1;
 
         /// <summary>"부하 체력 → 유물"에서 잃는 최대 체력 비율.</summary>
