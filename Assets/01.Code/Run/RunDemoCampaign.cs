@@ -235,10 +235,10 @@ namespace Code.Run
         };
 
         /// <summary>
-        /// 유물 값. 48판에서 승률을 크게 올린 빠른 태엽·두꺼운 뼈는 비싸다(2026-11-22, Slay the Spire 희귀도별 값과 비교).
+        /// 유물 값. 48판에서 승률을 크게 올린 빠른 태엽·두꺼운 뼈·수리 망치는 비싸다(2026-11-22, Slay the Spire 희귀도별 값과 비교).
         /// </summary>
         internal int RelicPrice(RunDemoRelic relic) =>
-            relic is RunDemoRelic.QuickTrap or RunDemoRelic.ThickBones ? Economy.StrongRelicPrice : Economy.RelicPrice;
+            relic is RunDemoRelic.QuickTrap or RunDemoRelic.ThickBones or RunDemoRelic.MendingHammer ? Economy.StrongRelicPrice : Economy.RelicPrice;
 
         /// <summary>이번 상인 방문에서 살 수 있는 만큼 다 샀는가.</summary>
         internal bool MerchantLimitReached => Economy.MerchantPurchaseLimit > 0 && MerchantBoughtCount >= Economy.MerchantPurchaseLimit;

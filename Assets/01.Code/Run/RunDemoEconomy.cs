@@ -34,7 +34,7 @@ namespace Code.Run
         internal float ExchangeReviveRatio { get; set; } = 0.5f;
         internal float SpringRecoveryRatio { get; set; } = 0.2f;
 
-        /// <summary>강한 유물(빠른 태엽·두꺼운 뼈)의 값(2026-11-22 제안 값).</summary>
+        /// <summary>강한 유물(빠른 태엽·두꺼운 뼈·수리 망치)의 값(2026-11-22 제안 값).</summary>
         internal int StrongRelicPrice { get; set; } = 60;
     }
 }
