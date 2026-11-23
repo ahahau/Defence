@@ -797,6 +797,11 @@ namespace Code.UI.Run
             return true;
         }
 
+        public const string FirstBattleNotice = "첫 판 보호 · 쓰러져도 체력 1로 돌아옴";
+
+        /// <summary>지금 칸이 첫 판 보호(도적전에서 쓰러진 부하는 체력 1로 돌아옴, 2026-11-23)를 받는가.</summary>
+        public bool FirstBattleProtected => _demo != null && _demo.ProtectsFirstBattle && _demo.Route.Current == RunDemoRoute.Node.ThiefDefense;
+
         /// <summary>꽉 찬 방에 놓거나 보낼 때의 한 줄 알림(방 정원, 2026-11-23).</summary>
         public static string RoomFullNotice(int limit) => $"방마다 부하는 {limit}명까지 둡니다";
 

@@ -946,13 +946,18 @@ namespace Code.Run
                 : $"침입 {session.EncounterNumber}/{RunBattleFlow.EncounterLimit} 방어 성공";
             // 금고 밖에서 쓰러진 도적과 함께 잃은 금화도 미회수로 센다(2026-11-23).
             int unrecoveredGold = _battle.LostThiefGold;
-            int survivors = 0;
+            int survivors = 0, downed = 0;
             foreach (RunCombatant actor in _battle.Combatants)
             {
                 if (actor.Side == RunSide.Intruder) unrecoveredGold += actor.CarriedGold;
                 else if (actor.IsActive) survivors++;
+                else if (actor.IsDown) downed++;
             }
-            return $"<size=24>{title}</size>\n<size=18>미회수 금화 {unrecoveredGold} · 심장 {_battle.HeartHealth}/{_battle.Settings.HeartHealth} · 생존 부하 {survivors}</size>";
+            string result = $"<size=24>{title}</size>\n<size=18>미회수 금화 {unrecoveredGold} · 심장 {_battle.HeartHealth}/{_battle.Settings.HeartHealth} · 생존 부하 {survivors}</size>";
+            // 첫 판 보호로 쓰러진 부하가 돌아온다는 것을 결과에서 바로 알린다(2026-11-23).
+            if (_battle.Outcome == RunBattleOutcome.Victory && downed > 0 && session.FirstBattleProtected)
+                result += $"\n<size=18>첫 판 보호 · 쓰러진 부하 {downed}명은 체력 1로 돌아옴</size>";
+            return result;
         }
 
         private string MinionInfo(RunCombatant m)

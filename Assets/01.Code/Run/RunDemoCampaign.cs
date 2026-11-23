@@ -222,12 +222,28 @@ namespace Code.Run
 
         internal void ResolveDefense(RunBattle battle)
         {
+            bool firstBattle = Route.Current == RunDemoRoute.Node.ThiefDefense;
             if (!Route.TryResolve(battle.Outcome == RunBattleOutcome.Victory ? RunDemoRoute.Result.Victory : RunDemoRoute.Result.Defeat)) return;
             Carryover = new RunBattleCarryover(battle);
             RevivedMinions = 0;
             if (battle.Outcome != RunBattleOutcome.Victory) return;
+            if (firstBattle && ProtectsFirstBattle) RestoreDownedMinions();
             ApplySpringRecovery();
             if (Has(RunDemoRelic.MendingHammer)) RepairSystemRooms();
+        }
+
+        /// <summary>
+        /// 첫 판 보호: 도적전(입문 전투)에서 쓰러진 부하는 잃지 않고 체력 1로 돌아온다(2026-11-23 사용자 결정 "첫 판 보호").
+        /// 기본 배치로는 도적전 48판 중 42판에서 부하를 잃어 첫 상인의 부하 복귀가 필수였다. 보호하면 런 전체 난이도는 거의 그대로다
+        /// (48판 보통 41 → 42, 어려움 16 → 13). 시뮬레이션에서 끌 수 있다.
+        /// </summary>
+        internal bool ProtectsFirstBattle { get; set; } = true;
+
+        private void RestoreDownedMinions()
+        {
+            int[] health = Carryover.MinionHealth;
+            for (int i = 0; i < health.Length; i++)
+                if (health[i] <= 0) health[i] = 1;
         }
 
         // 수리 망치: 이긴 뒤 시스템 방을 모두 고친다. 정비의 방 수리(30)를 아끼게 한다(FTL 수리 팔과 비교).
