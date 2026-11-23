@@ -38,7 +38,7 @@ namespace Code.Run
         internal int ReviveHeartCost { get; set; } = 8;
         internal float ExchangeReviveRatio { get; set; } = 0.5f;
 
-        /// <summary>강한 유물(빠른 태엽·두꺼운 뼈·수리 망치)의 값(2026-11-22 제안 값).</summary>
+        /// <summary>강한 유물(빠른 태엽·넓은 덫, 2026-11-23)의 값(제안 값).</summary>
         internal int StrongRelicPrice { get; set; } = 60;
     }
 }

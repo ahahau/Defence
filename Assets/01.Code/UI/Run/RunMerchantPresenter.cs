@@ -250,7 +250,7 @@ namespace Code.UI.Run
             RunDemoRelic.ThickBones => "두꺼운 뼈",
             RunDemoRelic.ManaCrystal => "마력 결정",
             RunDemoRelic.HeavyLock => "무거운 자물쇠",
-            RunDemoRelic.PrimedFlint => "예열 부싯돌",
+            RunDemoRelic.WideSnare => "넓은 덫",
             RunDemoRelic.MendingHammer => "수리 망치",
             _ => string.Empty,
         };
@@ -261,7 +261,7 @@ namespace Code.UI.Run
             RunDemoRelic.ThickBones => "모든 부하 최대 체력 +4",
             RunDemoRelic.ManaCrystal => "마력 용량 +1",
             RunDemoRelic.HeavyLock => "도적이 한 번에 드는 금화 절반",
-            RunDemoRelic.PrimedFlint => "방어마다 함정이 가득 쌓인 채 시작",
+            RunDemoRelic.WideSnare => "함정이 이어진 복도의 적도 침",
             RunDemoRelic.MendingHammer => "방어에 이기면 시스템 방을 모두 고침",
             _ => string.Empty,
         };

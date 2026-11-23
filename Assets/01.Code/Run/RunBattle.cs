@@ -66,13 +66,7 @@ namespace Code.Run
                         throw new ArgumentException("격자 칸이 겹칩니다.", nameof(layout));
                 }
                 _rooms.Add(new RunRoom(i, cell, settings.RoomLength, settings.RoomDurability, MaxManaFor(cell.Kind)));
-                if (cell.Kind == RunRoomKind.Trap && settings.TrapStartsPrimed)
-                {
-                    // 예열 부싯돌: 충전이 끝나고 단계가 다 쌓인 채 시작한다(2026-11-22 제안, FTL 예열기와 비교).
-                    _rooms[i].SetTrapCooldown(0f);
-                    _rooms[i].SetTrapStored((settings.TrapMaxStages - 1) * settings.TrapCooldownSeconds);
-                }
-                else if (cell.Kind == RunRoomKind.Trap) _rooms[i].SetTrapCooldown(settings.TrapCooldownSeconds);
+                if (cell.Kind == RunRoomKind.Trap) _rooms[i].SetTrapCooldown(settings.TrapCooldownSeconds);
                 FloorCount = Math.Max(FloorCount, cell.Floor + 1);
                 if (cell.Kind == RunRoomKind.Heart) HeartRoom = i;
                 if (cell.Kind == RunRoomKind.Vault) VaultRoom = i;

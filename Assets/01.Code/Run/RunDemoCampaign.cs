@@ -20,7 +20,7 @@ namespace Code.Run
         private static readonly RunDemoRelic[] RelicOrder =
         {
             RunDemoRelic.QuickTrap, RunDemoRelic.ThickBones, RunDemoRelic.ManaCrystal, RunDemoRelic.HeavyLock,
-            RunDemoRelic.PrimedFlint, RunDemoRelic.MendingHammer,
+            RunDemoRelic.WideSnare, RunDemoRelic.MendingHammer,
         };
 
         /// <summary>글 사건 교환 후보(2026-11-22 "금화 → 샘 강화"·"심장 → 부하 복귀"를 더함). 방문마다 이 중 두 개를 보인다.</summary>
@@ -156,7 +156,7 @@ namespace Code.Run
                 (number == 3 && Route.RaidResult == RunDemoRoute.Result.Victory ? 4 : 3) + ExtraCapacity
                 + (Has(RunDemoRelic.ManaCrystal) ? 1 : 0), TrapBonus, number != 3, DefenseWaves(number), WaveGapSeconds)
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) ? QuickTrapCooldownSeconds : null, Has(RunDemoRelic.HeavyLock) ? HeavyLockCarryRatio : 1f)
-            .WithDemoUpgrades(Has(RunDemoRelic.PrimedFlint));
+            .WithDemoUpgrades(Has(RunDemoRelic.WideSnare));
 
         internal RunIntruderEntry[] DefenseParty(int number) => number switch
         {
@@ -250,10 +250,11 @@ namespace Code.Run
         };
 
         /// <summary>
-        /// 유물 값. 48판에서 승률을 크게 올린 빠른 태엽·두꺼운 뼈·수리 망치는 비싸다(2026-11-22, Slay the Spire 희귀도별 값과 비교).
+        /// 유물 값. 48판에서 승률을 크게 올린 유물은 비싸다(Slay the Spire 희귀도별 값과 비교).
+        /// 2026-11-23 새 규칙으로 다시 재어 빠른 태엽·넓은 덫만 강한 유물로 남겼다(두꺼운 뼈·수리 망치는 +4~+8로 약해짐).
         /// </summary>
         internal int RelicPrice(RunDemoRelic relic) =>
-            relic is RunDemoRelic.QuickTrap or RunDemoRelic.ThickBones or RunDemoRelic.MendingHammer ? Economy.StrongRelicPrice : Economy.RelicPrice;
+            relic is RunDemoRelic.QuickTrap or RunDemoRelic.WideSnare ? Economy.StrongRelicPrice : Economy.RelicPrice;
 
         /// <summary>이번 상인 방문에서 살 수 있는 만큼 다 샀는가.</summary>
         internal bool MerchantLimitReached => Economy.MerchantPurchaseLimit > 0 && MerchantBoughtCount >= Economy.MerchantPurchaseLimit;

@@ -21,10 +21,10 @@ namespace Code.Run
         HeavyLock = 8,
 
         /// <summary>
-        /// 예열 부싯돌: 방어마다 함정이 충전을 마치고 단계가 다 쌓인 채 시작한다(2026-11-22 제안 값).
-        /// 처음의 "경보 종(예고 +1.5초)"은 48판에서 효과가 없어 바꿨다.
+        /// 넓은 덫: 함정이 함정 방과 이어진 복도의 적도 친다(2026-11-23 제안 값).
+        /// 경보 종(예고 +1.5초) → 예열 부싯돌(단계가 쌓인 채 시작) → 넓은 덫. 앞의 둘은 48판에서 효과가 없었다.
         /// </summary>
-        PrimedFlint = 16,
+        WideSnare = 16,
 
         /// <summary>
         /// 수리 망치: 방어에 이기면 시스템 방(함정·샘·문 제어실)이 모두 고쳐진다(2026-11-22 제안 값).
@@ -32,6 +32,6 @@ namespace Code.Run
         /// </summary>
         MendingHammer = 32,
 
-        All = QuickTrap | ThickBones | ManaCrystal | HeavyLock | PrimedFlint | MendingHammer,
+        All = QuickTrap | ThickBones | ManaCrystal | HeavyLock | WideSnare | MendingHammer,
     }
 }
