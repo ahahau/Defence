@@ -651,6 +651,10 @@ namespace Code.Run
             Shuffle(pool, VisitRandom(2));
             Offer0 = pool[0];
             Offer1 = pool[1];
+            // 잃은 부하가 있으면 "심장 → 부하 복귀"를 늘 하나로 보인다(2026-11-23 제안 값). 무작위 제안이면 글 사건으로 시작한 갈래가
+            // 공병전을 부하 하나 모자란 채 치러 48판 28(상인·상인 41)이었고, 늘 보이면 35~38이 됐다(FTL 사건도 승무원을 들인다).
+            int revive = (int)RunDemoExchange.HeartForRevive;
+            if (FirstLostMinion >= 0 && Offer0 != revive && Offer1 != revive) Offer1 = revive;
         }
 
         private RunDemoRelic DrawMissingRelic(int salt)

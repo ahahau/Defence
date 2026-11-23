@@ -36,7 +36,8 @@ namespace Code.Run
         internal float SpringRecoveryRatio { get; set; } = 0.15f;
 
         /// <summary>"심장 → 부하 복귀"의 심장 값과 돌아오는 체력 비율(2026-11-22 제안 값).</summary>
-        internal int ReviveHeartCost { get; set; } = 8;
+        // 8 → 5(2026-11-23: 정예전 심장 침투 뒤로 심장이 귀해졌다. "글 사건 → 상인" 48판 심장 8은 35, 4는 38).
+        internal int ReviveHeartCost { get; set; } = 5;
         internal float ExchangeReviveRatio { get; set; } = 0.5f;
 
         /// <summary>강한 유물(당번표·마력 결정·넓은 덫·두꺼운 뼈, 2026-11-23 어려움 측정으로 다시 나눔)의 값(제안 값).</summary>
