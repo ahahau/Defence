@@ -1,5 +1,7 @@
 # Sequences
 
+- 2026-11-23 · 기준 기획서 `DungeonFtlDesign.md`에 이날 정한 규칙을 "바뀜"으로 더했다: 금고 밖에서 쓰러진 도적 금화 잃음, 방 하나에 부하 둘까지(인원 한도·배치 규칙), 정예전 마지막 무리 심장 침투와 5초 예고, 런마다 궁수 목표 섞기, 원정 승리 시 부하 모두 회복(제안 값). `DungeonFtlGameComparison.md`의 배치 줄과 원칙(8·9)을 고치고, 시연 런 기획의 미정 현황을 고쳤다.
+
 - 2026-11-23 · 사용자 "둘 다 넣기": 방 정원 둘과 런마다 궁수 목표 섞기를 넣었다. 정원은 `RunBattleSettings.MinionsPerRoom`(`RunEncounter_Stage1` 2)으로 준비 화면 배치(`RunDeployment.Place`·`HasRoomFor`, 새 부하는 빈 방으로)와 전투 이동 명령(`RunBattle.OrderMove`·`HasRoomFor`·`AssignedMinions`)에 걸고, 꽉 차면 "방마다 부하는 2명까지 둡니다" 알림(`RunSessionController.RoomFullNotice`, `RunBattleDirector`). 원정·지나가기·자동 후퇴는 막지 않는다. 섞기는 런 시드로 궁수 목표 순서 여섯 가지 중 하나를 고르고(`RunDemoCampaign.ArcherFor`·`ShuffleArcherTargets`), 지도 "오는 적" 줄에 목표 방을 괄호로 붙였다(`RunRouteMapPresenter`). 빌드 오류 0, Unity 재컴파일, 설정 값 2·가운데 셋째 배치 거절·48개 시드에서 여섯 순서 8번씩을 확인했다. 실제 코드 균형 측정은 진행 중이다. `DungeonFtlDemoRunDesign.md`에 적었다.
 
 - 2026-11-23 · 런마다 궁수 목표를 섞는 안과 방 정원(방마다 둘)을 시뮬레이션 안에서만 비교했다(48판, 지키기, 보통 / 어려움). 섞기만: 방패병 가운데 48/47 → 42/36, 방패병 샘 48/47 → 42/38, 주술사 가운데(셋 모음) 47/47 그대로, 기본 41/16. 정원 둘 + 섞기: 보통에서 네 배치가 41~45, 어려움 최고 38(방패병 샘)·기본 16. 이길 수 있는 배치는 모두 가운데에 검사·저격수, 함정 방에 주술사나 방패병이었다(함정 방이 비면 0~5). 게임 코드는 그대로다. `DungeonFtlDemoRunDesign.md`에 적었다.
