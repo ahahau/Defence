@@ -37,6 +37,8 @@ namespace Code.Run
             public int RevivedMinions;
             // 2026-11-22 글 사건 "금화 → 샘 강화". 예전 저장은 0(강화 없음)으로 읽힌다.
             public int SpringBonus;
+            // 2026-11-23 난이도(RunDemoDifficulty). -1은 아직 고르지 않음. 예전 저장은 -1로 읽히고, 진행 중인 런이면 보통이 된다.
+            public int Difficulty = -1;
 
             internal RunDemoRoute GetRoute() => RunDemoRoute.Restore(Current, Result,
                 Branch == -1 ? null : (RunDemoRoute.Node)Branch, RaidResult,
@@ -75,6 +77,7 @@ namespace Code.Run
                 PostRaidBranch = route.PostRaidBranch,
                 RevivedMinions = campaign.RevivedMinions,
                 SpringBonus = campaign.SpringBonus,
+                Difficulty = campaign.DifficultyChosen ? (int)campaign.Difficulty : -1,
             }, false);
         }
 
@@ -98,7 +101,8 @@ namespace Code.Run
                 Checkpoint value = JsonUtility.FromJson<Checkpoint>(File.ReadAllText(path));
                 if (value == null || value.Version != Version || value.GetRoute() == null || value.TrapBonus is not (0 or 2)
                     || value.ExtraCapacity < 0 || value.ExtraCapacity > RunDemoCampaign.MaxExtraCapacity || value.MerchantBought is < 0 or > RunDemoCampaign.MerchantItemMask
-                    || (value.Relics & ~(int)RunDemoRelic.All) != 0 || value.SpringBonus < 0) return null;
+                    || (value.Relics & ~(int)RunDemoRelic.All) != 0 || value.SpringBonus < 0
+                    || value.Difficulty < -1 || value.Difficulty > (int)RunDemoDifficulty.Hard) return null;
                 // JsonUtility는 null 이월 상태를 빈 배열 객체로 쓴다. 새 게임 체크포인트는 이월 상태가 없는 것으로 읽는다.
                 if (value.Carryover != null && (value.Carryover.MinionHealth == null || value.Carryover.MinionHealth.Length == 0))
                     value.Carryover = null;

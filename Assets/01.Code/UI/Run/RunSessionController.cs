@@ -172,13 +172,48 @@ namespace Code.UI.Run
             _demo = new RunDemoCampaign(encounter, postRaidBranch: true);
             _flow = new RunBattleFlow(encounter, _memory, _demo.DefenseSettings(1), _demo.DefenseParty(1));
             RestoreCheckpoint(encounter);
+            // 막 시작한 런은 고른(또는 저장된) 난이도로 첫 전투를 다시 차린다(어려움은 적이 다르다).
+            if (_demo.Carryover == null) _flow = new RunBattleFlow(encounter, _memory, _demo.DefenseSettings(1), _demo.DefenseParty(1));
             _log?.Dispose();
             _log = RunPlayLog.Open((_demo.Carryover == null ? "새 런" : "이어하기") + " · " + NodeLabel(_demo.Route.Current));
             ShowPreparation(encounter);
             if (_saveBlocked)
                 PopupController.Show(PopupRequest.Notice("시연 저장 확인", "기존 저장을 보존했습니다. 이번 진행은 자동 저장되지 않습니다."));
             else if (IsPreparing) SaveCheckpoint();
+            if (!_demo.DifficultyChosen && !_saveBlocked) ShowDifficultyChoice(encounter);
         }
+
+        /// <summary>
+        /// 새 런 첫 진입 때 난이도를 고른다(2026-11-23 사용자 결정 "B안 팝업"). 런 동안 바꾸지 않고 저장에 넣는다.
+        /// FTL·Into the Breach처럼 출발 전에 고른다. 어려움은 처음부터 열려 있다(한 번 이긴 뒤 열지는 미정).
+        /// </summary>
+        private void ShowDifficultyChoice(RunEncounterSO encounter)
+        {
+            void Choose(RunDemoDifficulty difficulty)
+            {
+                _demo.ChooseDifficulty(difficulty);
+                _flow = new RunBattleFlow(encounter, _memory, _demo.DefenseSettings(1), _demo.DefenseParty(1));
+                _log?.Event("난이도", DifficultyName(difficulty), 0f);
+                ShowPreparation(encounter);
+                if (IsPreparing) SaveCheckpoint();
+            }
+            PopupController.Show(PopupRequest.Choice("난이도 고르기", DifficultyMessage,
+                new[]
+                {
+                    new PopupButtonSpec(DifficultyName(RunDemoDifficulty.Easy), PopupButtonStyle.Secondary, () => Choose(RunDemoDifficulty.Easy)),
+                    new PopupButtonSpec(DifficultyName(RunDemoDifficulty.Normal), PopupButtonStyle.Primary, () => Choose(RunDemoDifficulty.Normal)),
+                    new PopupButtonSpec(DifficultyName(RunDemoDifficulty.Hard), PopupButtonStyle.Secondary, () => Choose(RunDemoDifficulty.Hard)),
+                }));
+        }
+
+        private const string DifficultyMessage = "이번 런 동안 바꿀 수 없습니다.\n쉬움 · 정비 치료가 잃은 체력 1당 금화 1\n보통 · 기본\n어려움 · 모험가 체력 +10%";
+
+        public static string DifficultyName(RunDemoDifficulty difficulty) => difficulty switch
+        {
+            RunDemoDifficulty.Easy => "쉬움",
+            RunDemoDifficulty.Hard => "어려움",
+            _ => "보통",
+        };
 
         public void PrepareNext() => OpenNextEncounter();
 
@@ -365,12 +400,12 @@ namespace Code.UI.Run
                 .WithAccent(HudPalette.Gain, null));
         }
 
-        // 할 수 있는 일의 가격만 적는다(다친 부하가 없으면 치료 가격을 빼는 식).
-        private static string UpkeepPriceLine(int gold, bool repair, bool heal)
+        // 할 수 있는 일의 가격만 적는다(다친 부하가 없으면 치료 가격을 빼는 식). 쉬움은 치료가 잃은 체력만큼이다.
+        private string UpkeepPriceLine(int gold, bool repair, bool heal)
         {
             string line = $"금화 {gold}";
             if (repair) line += $" · 고치기 {RunDemoCampaign.RepairPrice}";
-            if (heal) line += $" · 치료 {RunDemoCampaign.HealPrice}";
+            if (heal) line += _demo.Difficulty == RunDemoDifficulty.Easy ? " · 치료 체력 1당 1" : $" · 치료 {RunDemoCampaign.HealPrice}";
             return line;
         }
 
@@ -435,7 +470,7 @@ namespace Code.UI.Run
             {
                 RunCombatantSO minion = _demo.Roster[minionIndex].Combatant;
                 line = $"{minion.DisplayName} · 체력 {state.MinionHealth[minionIndex]}/{minion.MaxHealth} → {minion.MaxHealth}/{minion.MaxHealth}";
-                price = RunDemoCampaign.HealPrice;
+                price = _demo.HealPriceOf(minionIndex);
                 buy = () => BuyUpkeep(_demo.TryHealMinion(minionIndex));
             }
             bool affordable = state.Gold >= price;
@@ -687,7 +722,13 @@ namespace Code.UI.Run
         private void RestoreCheckpoint(RunEncounterSO encounter)
         {
             RunDemoSave.Checkpoint checkpoint = RunDemoSave.Load(out _saveBlocked);
-            if (checkpoint == null || checkpoint.Carryover == null) return;
+            if (checkpoint == null) return;
+            // 첫 전투 전에 끈 런: 시드(궁수 순서)와 고른 난이도만 되살린다.
+            if (checkpoint.Carryover == null)
+            {
+                _demo.RestoreFresh(checkpoint);
+                return;
+            }
             RunBattleCarryover carryover = checkpoint.Carryover;
             int minions = encounter.Minions.Length + (checkpoint.ExtraMinionKind >= 0 ? 1 : 0);
             if (carryover.MinionHealth.Length != minions || carryover.RoomDurability.Length != encounter.GridLayout.Length)

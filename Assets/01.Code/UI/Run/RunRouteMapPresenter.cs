@@ -218,7 +218,7 @@ namespace Code.UI.Run
             int alive = 0;
             for (int i = 0; i < state.MinionHealth.Length; i++)
                 if (state.MinionHealth[i] > 0) alive++;
-            _text.Clear().Append("심장 ").Append(state.HeartHealth).Append('/').Append(_encounter.Settings.HeartHealth)
+            _text.Clear().Append(RunSessionController.DifficultyName(_demo.Difficulty)).Append(" · 심장 ").Append(state.HeartHealth).Append('/').Append(_encounter.Settings.HeartHealth)
                 .Append(" · 금화 ").Append(state.Gold).Append(" · 부하 ").Append(alive).Append('/').Append(state.MinionHealth.Length)
                 .Append(" · 유물 ");
             int start = _text.Length;

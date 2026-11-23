@@ -1,5 +1,7 @@
 # Sequences
 
+- 2026-11-23 · 사용자 결정 "B안 팝업": 난이도를 넣었다. `RunDemoDifficulty`(보통·쉬움·어려움), 새 런 첫 진입 때 범용 팝업으로 고르고 런 동안 바꾸지 않는다(`RunSessionController.ShowDifficultyChoice`). 쉬움은 정비 치료가 잃은 체력 1당 금화 1(`RunDemoCampaign.HealPriceOf`), 어려움은 모험가 최대 체력 +10% 사본(`Toughen`·`Tough`, 에셋 그대로). 지도 자원 줄 앞에 난이도를 보인다. 저장에 `Difficulty`(-1 = 안 고름)를 넣고, 첫 전투 전에 끈 런은 시드와 난이도를 되살린다(`RestoreFresh`). 빌드 오류 0, Unity 재컴파일, 에디터 확인(적 체력·치료 값·저장 왕복·에셋), 실제 어려움 런 48판 25. 팝업 화면은 플레이로 보지 않았다. 정비 창 "금화 모자람" 판정은 작업 폴더에만.
+
 - 2026-11-23 · 사용자 "난이도 화면 목업": 세 안을 그려 보였다(A 타이틀 새 게임 아래 펼침, B 던전 첫 진입 범용 팝업, C 첫 지도 위 줄 버튼). FTL·Into the Breach·Slay the Spire의 고르는 곳과 비교했다. 승인 전이라 구현하지 않았다. `DungeonFtlDemoRunDesign.md` "난이도 화면 목업"에 적었다.
 
 - 2026-11-23 · `DungeonFtlGameComparison.md`에 이날 후반 결정(입문 전투 손실 → 첫 판 보호, 기본 배치, 상인 고를 거리 그대로)을 줄로 더하고 난이도 줄을 지금 값(새 기본 배치 쉬움 거의 48·보통 45·어려움 25, 예고 피하기 정책 47·34)으로 고쳤다.

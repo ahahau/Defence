@@ -163,12 +163,63 @@ namespace Code.Run
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) ? QuickTrapCooldownSeconds : null)
             .WithDemoUpgrades(Has(RunDemoRelic.WideSnare), Has(RunDemoRelic.DutyRoster));
 
-        internal RunIntruderEntry[] DefenseParty(int number) => number switch
+        internal RunIntruderEntry[] DefenseParty(int number) => Toughen(number switch
         {
             1 => new[] { _sword, _archer.WithCombatant(ArcherFor(1)), _thief },
             2 => new[] { _sword, _sapper, _mage, _archer.WithCombatant(ArcherFor(2)) },
             _ => new[] { _sword.WithCombatant(_elite).WithHeartInfiltration(UseHeartInfiltration), _archer.WithCombatant(ArcherFor(3)), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
-        };
+        });
+
+        // ── 난이도(2026-11-23 사용자 결정 "B안 팝업") ──
+
+        /// <summary>이번 런 난이도. 새 런 첫 진입 때 <see cref="ChooseDifficulty"/>로 한 번 정한다.</summary>
+        internal RunDemoDifficulty Difficulty { get; private set; } = RunDemoDifficulty.Normal;
+
+        /// <summary>이번 런에서 난이도를 골랐는가. 고르기 전에 저장하면 -1로 남아 이어할 때 다시 묻는다.</summary>
+        internal bool DifficultyChosen { get; private set; }
+
+        /// <summary>어려움에서 모험가(침입·원정 적) 최대 체력에 더하는 비율(제안 값, 48판 기본 배치 25/48).</summary>
+        internal const float HardHealthBonus = 0.1f;
+
+        internal void ChooseDifficulty(RunDemoDifficulty difficulty)
+        {
+            Difficulty = difficulty;
+            DifficultyChosen = true;
+            DestroyToughVariants();
+        }
+
+        /// <summary>정비 치료 값. 쉬움은 잃은 체력 1당 금화 1, 나머지는 한 번 <see cref="HealPrice"/>.</summary>
+        internal int HealPriceOf(int index)
+        {
+            if (Difficulty != RunDemoDifficulty.Easy || Carryover == null || index < 0 || index >= Carryover.MinionHealth.Length) return HealPrice;
+            return Math.Max(1, Minion(index).MaxHealth - Carryover.MinionHealth[index]);
+        }
+
+        private readonly Dictionary<RunCombatantSO, RunCombatantSO> _toughVariants = new();
+
+        private RunIntruderEntry[] Toughen(RunIntruderEntry[] party)
+        {
+            for (int i = 0; i < party.Length; i++) party[i] = party[i].WithCombatant(Tough(party[i].Combatant));
+            return party;
+        }
+
+        // 어려움이면 같은 적의 체력 +10% 사본을 돌려준다. 에셋은 바꾸지 않고, 사본은 한 번만 만든다.
+        private RunCombatantSO Tough(RunCombatantSO combatant)
+        {
+            if (Difficulty != RunDemoDifficulty.Hard || combatant == null) return combatant;
+            if (!_toughVariants.TryGetValue(combatant, out RunCombatantSO variant))
+            {
+                variant = combatant.CreateDemoVariant(combatant.DisplayName, healthBonus: HardHealthBonus);
+                _toughVariants[combatant] = variant;
+            }
+            return variant;
+        }
+
+        private void DestroyToughVariants()
+        {
+            foreach (RunCombatantSO variant in _toughVariants.Values) Destroy(variant);
+            _toughVariants.Clear();
+        }
 
         // 궁수가 노리는 방 순서(도적전·공병전·정예전). 0 = 샘(에셋 값), 1 = 문 제어실, 2 = 함정 방.
         private static readonly int[][] ArcherOrders =
@@ -427,9 +478,11 @@ namespace Code.Run
 
         internal bool TryHealMinion(int index)
         {
-            if (!IsMinionHurt(index) || Carryover.Gold < HealPrice) return false;
+            if (!IsMinionHurt(index)) return false;
+            int price = HealPriceOf(index);
+            if (Carryover.Gold < price) return false;
             Carryover.MinionHealth[index] = Minion(index).MaxHealth;
-            Carryover.Gold -= HealPrice;
+            Carryover.Gold -= price;
             return true;
         }
 
@@ -561,9 +614,9 @@ namespace Code.Run
                 minion.MoveTo(raid.EntrancePosition);
                 raid.OrderMove(minion, detour ? 3 : 1);
             }
-            raid.AddCombatant(_sword.Combatant, 1, _sword.OverrideAffinity ? _sword.Affinity : null);
-            raid.AddCombatant(_raidArcher, 1, _archer.OverrideAffinity ? _archer.Affinity : null);
-            raid.RaidCommander = raid.AddCombatant(_commander, 2);
+            raid.AddCombatant(Tough(_sword.Combatant), 1, _sword.OverrideAffinity ? _sword.Affinity : null);
+            raid.AddCombatant(Tough(_raidArcher), 1, _archer.OverrideAffinity ? _archer.Affinity : null);
+            raid.RaidCommander = raid.AddCombatant(Tough(_commander), 2);
             return raid;
         }
 
@@ -610,7 +663,25 @@ namespace Code.Run
             Array.Clear(_minionUpgrades, 0, _minionUpgrades.Length);
             if (checkpoint.MinionUpgrades != null)
                 Array.Copy(checkpoint.MinionUpgrades, _minionUpgrades, Math.Min(_minionUpgrades.Length, checkpoint.MinionUpgrades.Length));
+            RestoreDifficulty(checkpoint.Difficulty, alreadyStarted: true);
             InvalidateRoster();
+        }
+
+        /// <summary>
+        /// 저장된 난이도를 되살린다. -1은 아직 고르지 않음이다. 난이도 칸이 없던 예전 저장도 -1로 읽히므로,
+        /// 이미 진행한 런(<paramref name="alreadyStarted"/>)은 보통으로 고른 것으로 본다.
+        /// </summary>
+        /// <summary>첫 전투 전에 저장한 런을 되살린다. 시드(궁수 순서)와 고른 난이도만 있다.</summary>
+        internal void RestoreFresh(RunDemoSave.Checkpoint checkpoint)
+        {
+            if (checkpoint.Seed != 0) Seed = checkpoint.Seed;
+            RestoreDifficulty(checkpoint.Difficulty, alreadyStarted: false);
+        }
+
+        internal void RestoreDifficulty(int saved, bool alreadyStarted)
+        {
+            if (saved is >= 0 and <= (int)RunDemoDifficulty.Hard) ChooseDifficulty((RunDemoDifficulty)saved);
+            else if (alreadyStarted) ChooseDifficulty(RunDemoDifficulty.Normal);
         }
 
         internal int[] CopyUpgrades() => (int[])_minionUpgrades.Clone();
@@ -618,6 +689,7 @@ namespace Code.Run
         public void Dispose()
         {
             DestroyVariants();
+            DestroyToughVariants();
             Destroy(_elite);
             Destroy(_eliteSapper);
             Destroy(_archerDoor);
