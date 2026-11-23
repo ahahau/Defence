@@ -123,9 +123,6 @@ namespace Code.Run
         // 함정 3마력으로 하려면 방 판의 마력 칸(2개)을 늘려야 해서 화면을 바꾸지 않는 피해 보너스로 했다.
         internal const int ManaCrystalTrapBonus = 2;
 
-        // 원정 승리 보상에 정예전 함정 피해 +2를 더한다(2026-11-23). 마력 +1만으로는 넣을 곳이 문뿐이라 거의 가치가 없었다
-        // (48판 8/30 → 23/35). Slay the Spire의 정예 보상처럼 이겼을 때 손에 잡히는 보상을 준다. 마력 +1(2026-11-06 결정)은 그대로 둔다.
-        internal const int RaidTrapBonus = 2;
         internal const float HeavyLockCarryRatio = 0.5f;
 
         /// <summary>상인 새 항목·교환 값. 기본값이 게임 값이다.</summary>
@@ -163,7 +160,7 @@ namespace Code.Run
         internal RunBattleSettings DefenseSettings(int number) => _encounter.Settings.ForDemo(
                 (number == 3 && Route.RaidResult == RunDemoRoute.Result.Victory ? 4 : 3) + ExtraCapacity
                 + (Has(RunDemoRelic.ManaCrystal) ? 1 : 0),
-                TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0) + (number == 3 && Route.RaidResult == RunDemoRoute.Result.Victory ? RaidTrapBonus : 0),
+                TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0),
                 number != 3, DefenseWaves(number), WaveGapSeconds)
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) ? QuickTrapCooldownSeconds : null, Has(RunDemoRelic.HeavyLock) ? HeavyLockCarryRatio : 1f)
             .WithDemoUpgrades(Has(RunDemoRelic.WideSnare));
@@ -534,7 +531,18 @@ namespace Code.Run
             };
             if (!Route.TryResolve(result)) return;
             for (int i = 0; i < party.Count; i++) Carryover.MinionHealth[party[i]] = raid.Combatants[i].Health;
+            if (result == RunDemoRoute.Result.Victory) HealSurvivors();
             RevivedMinions = 0;
+        }
+
+        // 원정에 이기면 살아 있는 부하가 모두 최대 체력이 된다(2026-11-23, 제안 값). 정예전 마력 +1(2026-11-06 결정)은 그대로다.
+        // 처음 더한 "정예전 함정 피해 +2"는 방패병을 함정 방에 두고 명령 없이 함정만 쏘는 배치를 48판 19 → 46으로 만들어 뺐다.
+        // 회복은 기본 배치 지키기 30 → 40, 그 배치 25(함정 피해 +1도 44, 금화 +30은 기본 31, 심장 +6은 효과 없음).
+        private void HealSurvivors()
+        {
+            int[] health = Carryover.MinionHealth;
+            for (int i = 0; i < health.Length && i < MinionCount; i++)
+                if (health[i] > 0) health[i] = Minion(i).MaxHealth;
         }
 
         // ── 저장 ──

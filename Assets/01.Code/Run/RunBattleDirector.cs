@@ -931,7 +931,7 @@ namespace Code.Run
             if (session.IsRaidNode)
                 return session.RaidResult switch
                 {
-                    RunDemoRoute.Result.Victory => "<size=24>원정 성공</size>\n<size=18>생존 부하 귀환 · 정예전 마력 +1</size>",
+                    RunDemoRoute.Result.Victory => "<size=24>원정 성공</size>\n<size=18>생존 부하 귀환·모두 회복 · 정예전 마력 +1</size>",
                     RunDemoRoute.Result.Retreat => "<size=24>원정 후퇴</size>\n<size=18>귀환 완료</size>",
                     RunDemoRoute.Result.Defeat => "<size=24>원정 실패</size>",
                     _ when !_battle.IsRaid => "원정 준비",
