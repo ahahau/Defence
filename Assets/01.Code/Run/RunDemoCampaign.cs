@@ -122,6 +122,10 @@ namespace Code.Run
         // 마력 결정은 용량 +1에 함정 피해 +2를 더한다(2026-11-23). 넷째 마력은 문에만 들어가 효과가 없었다(48판 8/30 → 28/37).
         // 함정 3마력으로 하려면 방 판의 마력 칸(2개)을 늘려야 해서 화면을 바꾸지 않는 피해 보너스로 했다.
         internal const int ManaCrystalTrapBonus = 2;
+
+        // 원정 승리 보상에 정예전 함정 피해 +2를 더한다(2026-11-23). 마력 +1만으로는 넣을 곳이 문뿐이라 거의 가치가 없었다
+        // (48판 8/30 → 23/35). Slay the Spire의 정예 보상처럼 이겼을 때 손에 잡히는 보상을 준다. 마력 +1(2026-11-06 결정)은 그대로 둔다.
+        internal const int RaidTrapBonus = 2;
         internal const float HeavyLockCarryRatio = 0.5f;
 
         /// <summary>상인 새 항목·교환 값. 기본값이 게임 값이다.</summary>
@@ -158,7 +162,8 @@ namespace Code.Run
 
         internal RunBattleSettings DefenseSettings(int number) => _encounter.Settings.ForDemo(
                 (number == 3 && Route.RaidResult == RunDemoRoute.Result.Victory ? 4 : 3) + ExtraCapacity
-                + (Has(RunDemoRelic.ManaCrystal) ? 1 : 0), TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0),
+                + (Has(RunDemoRelic.ManaCrystal) ? 1 : 0),
+                TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0) + (number == 3 && Route.RaidResult == RunDemoRoute.Result.Victory ? RaidTrapBonus : 0),
                 number != 3, DefenseWaves(number), WaveGapSeconds)
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) ? QuickTrapCooldownSeconds : null, Has(RunDemoRelic.HeavyLock) ? HeavyLockCarryRatio : 1f)
             .WithDemoUpgrades(Has(RunDemoRelic.WideSnare));
