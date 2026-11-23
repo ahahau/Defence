@@ -1,5 +1,7 @@
 # Sequences
 
+- 2026-11-23 · 이날 코드의 낡은 주석을 찾아 고쳤다: 유물 값 주석의 "빠른 태엽·넓은 덫만 강한 유물"(지금은 어려움 측정으로 나눈 단계). 무거운 자물쇠·원정 함정 피해 보상 같은 이전 내용은 바꾼 이유로만 남아 있다. 동작은 그대로다. 빌드 오류 0.
+
 - 2026-11-23 · 첫 판 보호 뒤 갈래와 첫 상인 물건을 다시 쟀다(48판, 지키기). 갈래(보통): 상인·상인 42, 상인·글 사건 41, 글 사건·상인 44, 글 사건·글 사건 40으로 모였다(전에는 31~41). 첫 상인 물건(보통/어려움): 떠나기 39/11, 함정 강화 42/13, 마력 용량 36/9, 복귀 + 유물 41/13. 코드는 그대로다. `DungeonFtlDemoRunDesign.md`에 적었다.
 
 - 2026-11-23 · 사용자 결정 "첫 판 보호": 도적전에 이기면 쓰러진 부하가 체력 1로 돌아온다(`RunDemoCampaign.ResolveDefense`·`RestoreDownedMinions`·`ProtectsFirstBattle`). 결과 띠 셋째 줄(`RunBattleDirector`), 지도 도적 칸(`RunRouteMapPresenter`), 도적전 준비 화면 줄(`RunSessionController.FirstBattleNotice`, 이 줄은 다른 작업의 미커밋 부분이라 작업 폴더에만)에 알린다. 글 폭: 결과 띠 420×96 중 343×66, 준비 304 중 275, 지도 1404 중 245. 빌드 오류 0, Unity 재컴파일, 실제 코드 48판 보통 42·어려움 13. `DungeonFtlDemoRunDesign.md`·`DungeonFtlDesign.md`에 적었다.
