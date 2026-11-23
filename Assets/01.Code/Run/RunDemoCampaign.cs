@@ -57,7 +57,7 @@ namespace Code.Run
             _mage = Find("RunIntruder_ApprenticeMage");
             _elite = _sword.Combatant.CreateDemoVariant("정예 방패병", encounter.DemoEliteAppearance);
             _eliteSapper = _sapper.Combatant.CreateDemoVariant("정예 공병");
-            // 궁수는 전투마다 노리는 방이 다르다: 도적전 샘(에셋 값) → 공병전 문 제어실 → 정예전 함정 방(2026-11-23 사용자 결정 "A안").
+            // 궁수는 전투마다 노리는 방이 다르다(2026-11-23 사용자 결정 "A안", 같은 날 런마다 순서를 섞음: ArcherFor).
             // 한 배치(방패병을 샘에)가 세 방어를 모두 막던 것을 깨려고 바꿨다(FTL·Into the Breach처럼 위협하는 방을 섞음).
             _archerDoor = _archer.Combatant.CreateDemoVariant(_archer.Combatant.DisplayName, healthBonus: 0f);
             _archerDoor.SetDemoGoalRoom(RunRoomKind.DoorControl);
@@ -167,9 +167,31 @@ namespace Code.Run
 
         internal RunIntruderEntry[] DefenseParty(int number) => number switch
         {
-            1 => new[] { _sword, _archer, _thief },
-            2 => new[] { _sword, _sapper, _mage, _archer.WithCombatant(_archerDoor) },
-            _ => new[] { _sword.WithCombatant(_elite).WithHeartInfiltration(UseHeartInfiltration), _archer.WithCombatant(_archerTrap), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
+            1 => new[] { _sword, _archer.WithCombatant(ArcherFor(1)), _thief },
+            2 => new[] { _sword, _sapper, _mage, _archer.WithCombatant(ArcherFor(2)) },
+            _ => new[] { _sword.WithCombatant(_elite).WithHeartInfiltration(UseHeartInfiltration), _archer.WithCombatant(ArcherFor(3)), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
+        };
+
+        // 궁수가 노리는 방 순서(도적전·공병전·정예전). 0 = 샘(에셋 값), 1 = 문 제어실, 2 = 함정 방.
+        private static readonly int[][] ArcherOrders =
+        {
+            new[] { 0, 1, 2 }, new[] { 0, 2, 1 }, new[] { 1, 0, 2 }, new[] { 1, 2, 0 }, new[] { 2, 0, 1 }, new[] { 2, 1, 0 },
+        };
+
+        /// <summary>
+        /// 궁수가 노리는 방을 런마다 세 방어에 섞어 배정한다(2026-11-23 사용자 결정 "둘 다 넣기": 방 정원 + 궁수 목표 섞기).
+        /// Slay the Spire 정예 풀, FTL 구역마다 다른 적처럼 한 배치가 늘 통하지 않게 한다. 시드에서 정해 다시 불러도 같다.
+        /// 끄면 2026-11-23 "A안" 순서(샘 → 문 제어실 → 함정 방)다.
+        /// </summary>
+        internal bool ShuffleArcherTargets { get; set; } = true;
+
+        private int ArcherOrder => ShuffleArcherTargets ? (int)((uint)unchecked(Seed * 31 + 104729) % (uint)ArcherOrders.Length) : 0;
+
+        private RunCombatantSO ArcherFor(int number) => ArcherOrders[ArcherOrder][Math.Clamp(number, 1, 3) - 1] switch
+        {
+            0 => _archer.Combatant,
+            1 => _archerDoor,
+            _ => _archerTrap,
         };
 
         /// <summary>

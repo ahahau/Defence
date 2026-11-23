@@ -256,6 +256,7 @@ namespace Code.Run
             if (roomIndex < 0 || roomIndex >= _rooms.Count) return false;
             if (_rooms[roomIndex].Floor != _rooms[minion.HomeRoom].Floor) return false;
             if (float.IsPositiveInfinity(Distance(minion.Position, CenterOf(roomIndex)))) return false;
+            if (!HasRoomFor(roomIndex, minion)) return false;
             if (minion.IsRetreating) minion.EndRetreat(false);
             // 체력이 낮아도 플레이어 명령이 우선한다. 기준 이상으로 회복할 때까지 자동으로 물러나지 않는다(2026-11-10 사용자 결정).
             if (minion.Health < minion.MaxHealth * Settings.RetreatHealthRatio) minion.SetRetreatSuppressed(true);
@@ -263,6 +264,28 @@ namespace Code.Run
             minion.BeginSlipBack();
             return true;
         }
+
+        /// <summary>
+        /// 방 하나에 둘 수 있는 부하 수. 0이면 제한 없음. 원정은 셋이 함께 방을 옮겨 다녀 쓰지 않는다.
+        /// FTL 방 칸 수, Legend of Keepers 방마다 괴물 수처럼 한 방에 모으는 배치를 막는다(2026-11-23 사용자 결정 "방 정원 둘").
+        /// </summary>
+        public int RoomCapacity => IsRaid ? 0 : Settings.MinionsPerRoom;
+
+        /// <summary>그 방을 자리로 맡은 부하 수(이동 중이면 목적지, 샘으로 물러나는 중이면 돌아갈 방). 지나가는 것은 세지 않는다.</summary>
+        public int AssignedMinions(int roomIndex, RunCombatant except = null)
+        {
+            int count = 0;
+            foreach (RunCombatant c in _combatants)
+            {
+                if (c == except || c.Side != RunSide.Minion || !c.IsActive) continue;
+                int post = c.IsRetreating ? c.ReturnRoom : c.HasMoveOrder ? c.MoveTarget : c.HomeRoom;
+                if (post == roomIndex) count++;
+            }
+            return count;
+        }
+
+        /// <summary>이 부하를 그 방으로 보낼 자리가 있는가.</summary>
+        public bool HasRoomFor(int roomIndex, RunCombatant minion) => RoomCapacity <= 0 || AssignedMinions(roomIndex, minion) < RoomCapacity;
 
         // ── 진행 ──
 

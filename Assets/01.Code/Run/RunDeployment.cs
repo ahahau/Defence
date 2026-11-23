@@ -49,15 +49,41 @@ namespace Code.Run
             for (int i = 0; i < rooms.Length; i++) rooms[i] = i < _rooms.Length ? _rooms[i] : roster[i].Room;
             _roster = roster;
             _rooms = rooms;
+            // 새로 생긴 부하의 시작 방이 가득 찼으면 같은 층의 빈자리로 옮긴다.
+            for (int i = 0; i < rooms.Length; i++)
+            {
+                if (CountIn(rooms[i], i) < RoomLimit || RoomLimit <= 0) continue;
+                for (int room = 0; room < _mana.Length; room++)
+                    if (_encounter.GridLayout[room].Floor == _encounter.GridLayout[rooms[i]].Floor && CountIn(room, i) < RoomLimit)
+                    {
+                        rooms[i] = room;
+                        break;
+                    }
+            }
         }
 
-        /// <summary>한 방에 여러 명을 둘 수 있다. 층 간 배치는 아직 지원하지 않는다.</summary>
+        /// <summary>방 하나에 둘 수 있는 부하 수(<see cref="RunBattleSettings.MinionsPerRoom"/>). 0이면 제한 없음.</summary>
+        public int RoomLimit => _encounter.Settings.MinionsPerRoom;
+
+        /// <summary>이 부하를 그 방에 놓을 자리가 있는가. 이미 그 방에 있으면 참이다.</summary>
+        public bool HasRoomFor(int minion, int room) => RoomLimit <= 0 || CountIn(room, minion) < RoomLimit;
+
+        /// <summary>방마다 <see cref="RoomLimit"/>명까지 둘 수 있다. 층 간 배치는 아직 지원하지 않는다.</summary>
         public bool Place(int minion, int room)
         {
             if (minion < 0 || minion >= _rooms.Length || room < 0 || room >= _mana.Length) return false;
             if (_encounter.GridLayout[room].Floor != _encounter.GridLayout[_rooms[minion]].Floor) return false;
+            if (!HasRoomFor(minion, room)) return false;
             _rooms[minion] = room;
             return true;
+        }
+
+        private int CountIn(int room, int except)
+        {
+            int count = 0;
+            for (int i = 0; i < _rooms.Length; i++)
+                if (i != except && _rooms[i] == room) count++;
+            return count;
         }
 
         public int MaxMana(int room) => _encounter.GridLayout[room].Kind switch

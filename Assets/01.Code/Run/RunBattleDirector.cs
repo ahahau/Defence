@@ -364,7 +364,8 @@ namespace Code.Run
                 else
                 {
                     bool entryHeld = RunEntryGuardRules.IsHeld(_battle, _battle.EntryRoom);
-                    if (_battle.OrderMove(_selected, hoveredRoom))
+                    if (!_battle.HasRoomFor(hoveredRoom, _selected)) session.Notify(RunSessionController.RoomFullNotice(_battle.RoomCapacity));
+                    else if (_battle.OrderMove(_selected, hoveredRoom))
                     {
                         _coachMemory?.MarkDone(RunCoachStep.SendMinion);
                         session.PlayLog?.Event("이동 명령", $"{_selected.Definition.DisplayName} → {session.RoomName(hoveredRoom)}{(_paused ? " (멈춤 중)" : string.Empty)}", _battle.Elapsed);

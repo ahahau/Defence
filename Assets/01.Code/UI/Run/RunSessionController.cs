@@ -785,11 +785,20 @@ namespace Code.UI.Run
 
         public bool Place(int index, int room)
         {
-            if (!CanPlaceMinion(index) || !Deployment.Place(index, room)) return false;
+            if (!CanPlaceMinion(index)) return false;
+            if (!Deployment.HasRoomFor(index, room))
+            {
+                Notify(RoomFullNotice(Deployment.RoomLimit));
+                return false;
+            }
+            if (!Deployment.Place(index, room)) return false;
             RefreshPreparation();
             PlacementChanged?.Invoke();
             return true;
         }
+
+        /// <summary>꽉 찬 방에 놓거나 보낼 때의 한 줄 알림(방 정원, 2026-11-23).</summary>
+        public static string RoomFullNotice(int limit) => $"방마다 부하는 {limit}명까지 둡니다";
 
         private bool CanPlaceMinion(int index) => IsPreparing && index >= 0 && index < Deployment.MinionCount
             && index < Battle.Combatants.Count && Battle.Combatants[index].Side == RunSide.Minion

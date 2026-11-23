@@ -86,6 +86,8 @@ namespace Code.Run
         public bool SappersPassEntry { get; private set; }
         [field: SerializeField, Tooltip("켜면 도적이 금고 밖에서 쓰러질 때 들고 있던 금화가 금고로 돌아오지 않는다(2026-11-23 사용자 결정).")]
         public bool ThiefGoldLostOutsideVault { get; private set; }
+        [field: SerializeField, Min(0), Tooltip("방 하나에 둘 수 있는 부하 수(배치·이동 명령). 0이면 제한 없음. 원정에는 쓰지 않는다(2026-11-23 사용자 결정 \"방 정원 둘\").")]
+        public int MinionsPerRoom { get; private set; }
 
         internal int TrapDamageBonus { get; private set; }
 

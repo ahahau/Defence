@@ -200,6 +200,9 @@ namespace Code.UI.Run
             {
                 if (i > 0) _text.Append(" → ");
                 _text.Append(party[i].Combatant.DisplayName);
+                // 방을 노리는 적은 노리는 방을 붙인다. 궁수 목표가 런마다 섞여 지도에서 미리 읽게 한다(2026-11-23).
+                if (party[i].Combatant.Goal == RunGoal.Room)
+                    _text.Append('(').Append(RunBattleText.RoomName(party[i].Combatant.GoalRoomKind)).Append(')');
             }
             int waves = RunDemoCampaign.DefenseWaves(number);
             if (waves > 1) _text.Append(" · ").Append(waves).Append("무리");
