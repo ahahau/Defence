@@ -1,5 +1,7 @@
 # Sequences
 
+- 2026-11-23 · 사용자 "구현": 정예전 셋째 무리의 정예 방패병이 입구 대신 심장 방에 나타난다(입장 시각은 입구 줄 그대로, 약 40.5초). `RunIntruderEntry.WithHeartInfiltration`·`RunDemoCampaign.UseHeartInfiltration`·`RunEncounterSO.CreateBattle`·`RunBattle.AddInfiltrator`·`RunCombatant.InfiltrationRoom`. 나타나기 5초 전 한 줄 알림 "정예 방패병 · 심장에 곧 침투"(`RunCrisisKind.InfiltrationWarning`, `RunCrisisMonitor`, `RunSessionController`). 기다리는 동안 입구 줄에 그리지 않고 대기 수에서 뺀다(`RunBattleDirector`). 지도 정예 칸에 한 줄을 더했다. 준비 화면 정보 칸은 크기를 확인하지 못해 그대로 뒀다. 빌드 오류 0, Unity 재컴파일, 실제 코드 48판(함정만/지키기/예고) 기본 0/40/42·가운데 0/48/48로 비교 값과 같음, 위기 감지기로 알림 35.55초·심장 진입 40.5초 확인. 플레이 모드 확인은 안 함. `DungeonFtlDemoRunDesign.md`에 적었다.
+
 - 2026-11-23 · 사용자 "심장 침투 정예 비교". 정예전 정예 방패병이 심장 방에 나타나게 시뮬레이션 안에서만 옮겨 비교했다(48판, 게임 코드 그대로). 침투가 있으면 명령 없이 함정만 쓰는 플레이는 모든 배치에서 0/48이다. 지키기 기준 기본 배치: 세 무리 모두 37, 첫째 무리 39, 둘째 무리 24, 셋째 무리 40(5초 전 예고 42), 지금 40. 가운데 방패병 배치는 모든 안에서 48/48. 셋째 무리 침투와 지금 규칙으로 배치 625가지를 훑으니 결과가 거의 같았다(이긴 판 112 대 110). 셋째 무리 침투 + 5초 예고를 알맞은 안으로 `DungeonFtlDemoRunDesign.md`에 적었다(적용은 사용자 결정). FTL 침입자·Into the Breach 등장 칸 예고·Legend of Keepers 방 정원을 웹 검색으로 확인해 비교에 넣었다.
 
 - 2026-11-23 · 원정 회복 보상 뒤 다시 쟀다(에디터 시뮬레이션 48판, 함정만/지키기). 유물을 처음부터 하나 가지면 지키기 44~47이고, 마력 결정은 명령 없이도 15 → 37(함정 피해 +1로 줄여도 36, 피해 5부터 용병 검사가 세 번에 쓰러지는 문턱). 갈래: 상인·상인 15/40, 글 사건·글 사건 7/33, 상인·글 사건 9/33으로 아낀 치료 금화를 쓰는 상인 쪽으로 기운다. 원정 승리 유물 보상은 10/28·9/33·11/37로 고르지만 작다. 게임 코드는 그대로다. `DungeonFtlDemoRunDesign.md`에 적었다.

@@ -193,6 +193,25 @@ namespace Code.Run
             return combatant;
         }
 
+        /// <summary>
+        /// 입구 줄의 차례에 맞춰 입구 대신 방 가운데에 나타나는 적을 세운다(심장 침투, 2026-11-23 사용자 "구현").
+        /// FTL 침입자처럼 길목을 건너뛰고, 화면은 나타나기 전에 알린다(<see cref="RunCrisisMonitor.InfiltrationWarningSeconds"/>).
+        /// </summary>
+        public RunCombatant AddInfiltrator(RunCombatantSO definition, int roomIndex, RunAffinity? affinity = null)
+        {
+            if (definition == null) throw new ArgumentNullException(nameof(definition));
+            if (roomIndex < 0 || roomIndex >= _rooms.Count) throw new ArgumentOutOfRangeException(nameof(roomIndex));
+            float entryTime = _queuedIntruders++ * Settings.EntryIntervalSeconds;
+            RunCombatant combatant = new(_nextId++, definition, CenterOf(roomIndex), roomIndex, entryTime, affinity)
+            {
+                InfiltrationRoom = roomIndex,
+            };
+            _combatants.Add(combatant);
+            _telegraphRules.Register(combatant);
+            _scratch.Capacity = _allies.Capacity = _opponents.Capacity = _combatants.Count;
+            return combatant;
+        }
+
         // ── 마력 ──
 
         /// <summary>방에 넣을 마력을 정한다. 방 한도나 전체 용량을 넘으면 거절한다.</summary>

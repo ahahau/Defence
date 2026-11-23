@@ -638,7 +638,7 @@ namespace Code.Run
                 for (int i = 0; i < _battle.Combatants.Count; i++)
                 {
                     RunCombatant other = _battle.Combatants[i];
-                    if (other.Id < combatant.Id && other.IsActive && !other.HasEntered) waiting++;
+                    if (other.Id < combatant.Id && other.IsActive && !other.HasEntered && !other.IsInfiltrator) waiting++;
                 }
                 return _grid.EntranceOutside + new Vector3(-0.7f - waiting * 0.7f, 1.1f, 0f);
             }
@@ -673,7 +673,9 @@ namespace Code.Run
                 RunActorOverlay overlay = _overlays[i];
 
                 if (c.IsDown && _downSince[i] == -1f) _downSince[i] = Time.time;
-                bool visible = (!session.IsPreparing || c.Side == RunSide.Minion) && ActorFloor(c) == _grid.Floor && (c.IsActive || (c.IsDown && Time.time - _downSince[i] < DownVisibleSeconds));
+                // 심장 침투 적은 입구 줄에 서지 않고 나타날 때까지 숨긴다.
+                bool visible = (!session.IsPreparing || c.Side == RunSide.Minion) && ActorFloor(c) == _grid.Floor && (c.IsActive || (c.IsDown && Time.time - _downSince[i] < DownVisibleSeconds))
+                    && !(c.IsInfiltrator && !c.HasEntered);
                 if (actor.gameObject.activeSelf != visible) actor.gameObject.SetActive(visible);
 
                 int change = c.Health - _lastHealth[i];
@@ -784,7 +786,7 @@ namespace Code.Run
                 RunCombatant c = _battle.Combatants[i];
                 if (c.Side != RunSide.Intruder) continue;
                 total++;
-                if (c.IsActive && !c.HasEntered) waiting++;
+                if (c.IsActive && !c.HasEntered && !c.IsInfiltrator) waiting++;
                 if (c.IsActive) remaining++;
                 if (c.IsOnField && ActorFloor(c) == _grid.Floor) onFloor++;
             }

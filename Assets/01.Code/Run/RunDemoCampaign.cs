@@ -169,8 +169,15 @@ namespace Code.Run
         {
             1 => new[] { _sword, _archer, _thief },
             2 => new[] { _sword, _sapper, _mage, _archer.WithCombatant(_archerDoor) },
-            _ => new[] { _sword.WithCombatant(_elite), _archer.WithCombatant(_archerTrap), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
+            _ => new[] { _sword.WithCombatant(_elite).WithHeartInfiltration(UseHeartInfiltration), _archer.WithCombatant(_archerTrap), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
         };
+
+        /// <summary>
+        /// 정예전 마지막(셋째) 무리의 정예 방패병이 심장 방에 파고 든다(2026-11-23 사용자 "구현", 5초 전 알림).
+        /// 48판 비교: 명령 없이 함정만 쓰는 플레이는 모든 배치 0(지금 기본 15·가운데 35·함정 방 25), 명령을 내리면 기본 40 → 40(예고 대응 42),
+        /// 배치 625가지 판도는 그대로였다. 첫째·둘째 무리 침투는 각각 예고할 틈이 없거나 본대와 겹쳐(기본 24) 뺐다. 시뮬레이션에서 끌 수 있다.
+        /// </summary>
+        internal bool UseHeartInfiltration { get; set; } = true;
 
         /// <summary>
         /// 정예전 공병을 정예 공병(체력 +50%)으로 바꾼다(2026-11-22 사용자 "추가 기획해서 적용").

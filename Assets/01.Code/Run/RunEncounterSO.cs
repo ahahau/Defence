@@ -46,12 +46,20 @@ namespace Code.Run
             if (deployment != null)
                 for (int i = 0; i < GridLayout.Length; i++) battle.SetMana(i, deployment.ManaAt(i));
             // 무리마다 같은 파티가 입장 줄에 다시 선다. 다음 무리는 정한 간격에 맞춰 입장을 시작한다(2026-11-10 사용자 결정).
-            for (int wave = 0; wave < System.Math.Max(1, settings.WaveCount); wave++)
+            int waves = System.Math.Max(1, settings.WaveCount);
+            for (int wave = 0; wave < waves; wave++)
             {
                 if (wave > 0) battle.DelayNextEntryUntil(wave * settings.WaveGapSeconds);
                 foreach (RunIntruderEntry intruder in party)
-                    if (intruder.Combatant != null)
-                        battle.AddIntruderAtEntrance(intruder.Combatant, intruder.OverrideAffinity ? intruder.Affinity : null);
+                {
+                    if (intruder.Combatant == null) continue;
+                    RunAffinity? affinity = intruder.OverrideAffinity ? intruder.Affinity : null;
+                    // 정예전 마지막 무리의 정예는 굴을 파고 심장 방에 나타난다. 입구 줄의 차례(입장 시각)는 그대로 쓴다.
+                    if (intruder.InfiltratesHeartOnLastWave && wave == waves - 1)
+                        battle.AddInfiltrator(intruder.Combatant, battle.HeartRoom, affinity);
+                    else
+                        battle.AddIntruderAtEntrance(intruder.Combatant, affinity);
+                }
             }
             return battle;
         }

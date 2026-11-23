@@ -14,5 +14,8 @@ namespace Code.Run
 
         /// <summary>적이 치유 샘·금고로 가는 잠긴 문을 치기 시작했다(2026-11-11 사용자 결정, 자동 멈춤). Sequence는 문 번호다.</summary>
         DoorUnderAttack = 6,
+
+        /// <summary>심장 침투 적이 곧 나타난다(2026-11-23, 알림만). Room은 나타날 방이다.</summary>
+        InfiltrationWarning = 7,
     }
 }

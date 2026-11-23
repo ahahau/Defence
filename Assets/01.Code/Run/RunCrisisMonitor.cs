@@ -13,7 +13,11 @@ namespace Code.Run
         private readonly bool[] _atHeart;
         private readonly int[] _alertedRoom;
         private readonly int[] _alertedDoor;
+        private readonly bool[] _infiltrationWarned;
         private readonly List<RunCrisis> _events;
+
+        /// <summary>심장 침투 적이 나타나기 몇 초 전에 알리는가(2026-11-23 비교의 "5초 전 예고").</summary>
+        public const float InfiltrationWarningSeconds = 5f;
 
         public RunCrisisMonitor(RunBattle battle)
         {
@@ -25,6 +29,7 @@ namespace Code.Run
             _atHeart = new bool[count];
             _alertedRoom = new int[count];
             _alertedDoor = new int[count];
+            _infiltrationWarned = new bool[count];
             for (int i = 0; i < count; i++) _alertedRoom[i] = _alertedDoor[i] = -1;
             _broken = new bool[battle.Rooms.Count];
             for (int i = 0; i < _broken.Length; i++) _broken[i] = battle.Rooms[i].IsBroken;
@@ -48,6 +53,13 @@ namespace Code.Run
                     _sequences[i] = warning.Sequence;
                 }
                 int current = _battle.RoomOf(actor);
+                // 심장 침투는 나타나기 전에 한 번 알린다(Into the Breach가 적이 나올 칸을 미리 보이듯).
+                if (actor.IsInfiltrator && actor.IsActive && !actor.HasEntered && !_infiltrationWarned[i]
+                    && actor.EntryTime - _battle.Elapsed <= InfiltrationWarningSeconds)
+                {
+                    _events.Add(new RunCrisis(RunCrisisKind.InfiltrationWarning, i, actor.InfiltrationRoom));
+                    _infiltrationWarned[i] = true;
+                }
                 bool stealing = actor.IsOnField && actor.Definition.Goal == RunGoal.Vault && actor.Activity == RunActionKind.Steal;
                 if (stealing && !_stealing[i]) _events.Add(new RunCrisis(RunCrisisKind.ThiefAtVault, i, _battle.VaultRoom));
                 _stealing[i] = stealing;

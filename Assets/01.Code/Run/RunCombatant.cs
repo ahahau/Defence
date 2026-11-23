@@ -50,6 +50,11 @@ namespace Code.Run
         public bool HasEntered { get; private set; }
         public float EntryTime { get; }
 
+        /// <summary>입구 대신 이 방에 나타나는 적(심장 침투, 2026-11-23 사용자 "구현"). 입구로 들어오면 -1.</summary>
+        public int InfiltrationRoom { get; internal set; } = -1;
+
+        public bool IsInfiltrator => InfiltrationRoom >= 0;
+
         /// <summary>부하가 지키는 방. 이동 명령이 끝나면 목적지가 된다.</summary>
         public int HomeRoom { get; private set; }
 
