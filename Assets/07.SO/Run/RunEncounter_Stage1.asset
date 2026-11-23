@@ -48,7 +48,7 @@ MonoBehaviour:
   - <Combatant>k__BackingField: {fileID: 11400000, guid: b0fb92ad243dbfc4bb626e148fbf9041, type: 2}
     <Room>k__BackingField: 0
   - <Combatant>k__BackingField: {fileID: 11400000, guid: d2f3980f32abeff4bbee45ceca21f6de, type: 2}
-    <Room>k__BackingField: 3
+    <Room>k__BackingField: 0
   legacyIntruders:
   - {fileID: 11400000, guid: c0e541b00a4adc0438928463e5f4d8bc, type: 2}
   - {fileID: 11400000, guid: dd31ca830e1c8154bb13b57f2d8685b4, type: 2}
