@@ -30,8 +30,9 @@ namespace Code.Run
         /// <summary>
         /// "금화 → 샘 강화"의 값과 방어 승리 뒤 부하가 되찾는 최대 체력 비율(2026-11-23 제안 값).
         /// 처음의 "샘이 멀쩡할 때만 20%, 금화 40"은 공병이 샘을 자주 부숴 거의 터지지 않았다. 조건을 빼면 강한 유물만큼 세서 값을 60으로 올렸다.
+        /// 새 규칙(금고 밖 도적 금화 잃음)에서는 금화가 줄고 효과도 보통 유물만큼(48판 8/30 → 16/32)이라 40으로 내렸다(2026-11-23).
         /// </summary>
-        internal int SpringUpgradePrice { get; set; } = 60;
+        internal int SpringUpgradePrice { get; set; } = 40;
         internal float SpringRecoveryRatio { get; set; } = 0.15f;
 
         /// <summary>"심장 → 부하 복귀"의 심장 값과 돌아오는 체력 비율(2026-11-22 제안 값).</summary>

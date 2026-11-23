@@ -1,5 +1,7 @@
 # Sequences
 
+- 2026-11-23 · 새 규칙으로 교환 여섯 가지를 다시 쟀다(48판, 떠나기 1/11): 심장 → 강화 2/19, 금화 → 강화 1/22, 체력 → 유물 2/15, 방 → 유물 5/17, 금화 → 샘 1/11(48판 중 3~5번만 살 수 있음), 부하 복귀 2/17. 샘 강화를 처음부터 가지면 16/32라 값을 60 → 40으로 내렸다(`RunDemoEconomy.SpringUpgradePrice`). 빌드 오류 0. `DungeonFtlDemoRunDesign.md`에 적었다.
+
 - 2026-11-23 · 마력 결정을 "마력 용량 +1 · 함정 피해 +2"로 바꿨다(`RunDemoCampaign.ManaCrystalTrapBonus`, 상인 글, 값 60). 용량 +1만으로는 48판 8/30(효과 없음), 바꾼 뒤 28/37. 함정 3마력 안은 방 판 마력 칸이 2개라 화면 작업이 필요해 피해 보너스로 대신했다. `DungeonFtlGameComparison.md`의 유물·도적·난이도 줄을 새 규칙에 맞게 고쳤다. 빌드 오류 0, Unity 재컴파일, 실제 유물로 같은 값 확인. `DungeonFtlDemoRunDesign.md`에 적었다.
 
 - 2026-11-23 · 예열 부싯돌을 넓은 덫(함정이 이어진 복도의 적도 침, `RunDemoRelic.WideSnare`가 `TrapReachesLinks`를 켬)으로 바꿨다. 예열 부싯돌은 무리마다 채워도 10/28, 참을성 정책에서는 손해였다. 넓은 덫 48판 15/45(없음 8/30). 유물 값 단계를 새 규칙으로 다시 맞췄다: 60 = 빠른 태엽·넓은 덫, 40 = 나머지(`RunDemoCampaign.RelicPrice`). 예열 코드(`RunBattle` 생성자, `TrapStartsPrimed`)는 지웠다. 빌드 오류 0, Unity 재컴파일, 실제 유물로 같은 값 확인. `DungeonFtlDemoRunDesign.md`에 적었다.
