@@ -155,13 +155,39 @@ namespace Code.Run
         /// </summary>
         internal static int SettlementPoints(int gold) => Math.Max(0, gold);
 
+        // 방에 넣을 칸보다 큰 용량은 함정 충전 빠르게로 바뀐다(2026-11-23 사용자 결정 "D 적용").
+        // 원정 승리 +1과 상인 용량이 4칸(함정 2·샘 1·문 1)을 두고 겹쳐, 어려움 48판에서 정예전 용량이 43판 넘쳤다.
         internal RunBattleSettings DefenseSettings(int number) => _encounter.Settings.ForDemo(
-                (number == 3 && Route.RaidResult == RunDemoRoute.Result.Victory ? 4 : 3) + ExtraCapacity
-                + (Has(RunDemoRelic.ManaCrystal) ? 1 : 0),
+                Math.Min(DefenseCapacity(number), ManaSlots),
                 TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0),
                 number != 3, DefenseWaves(number), WaveGapSeconds)
-            .WithDemoRelics(Has(RunDemoRelic.QuickTrap) ? QuickTrapCooldownSeconds : null)
+            .WithDemoRelics(Has(RunDemoRelic.QuickTrap) || ManaOverflows(number) ? QuickTrapCooldownSeconds : null)
             .WithDemoUpgrades(Has(RunDemoRelic.WideSnare), Has(RunDemoRelic.DutyRoster));
+
+        /// <summary>침입 한 판의 마력 용량(방 칸으로 자르기 전).</summary>
+        internal int DefenseCapacity(int number) =>
+            (number == 3 && Route.RaidResult == RunDemoRoute.Result.Victory ? 4 : 3) + ExtraCapacity
+            + (Has(RunDemoRelic.ManaCrystal) ? 1 : 0);
+
+        /// <summary>이 침입에서 용량이 방 마력 칸을 넘어 함정 충전이 빨라지는가.</summary>
+        internal bool ManaOverflows(int number) => DefenseCapacity(number) > ManaSlots;
+
+        /// <summary>방에 넣을 수 있는 마력의 합(함정·치유 샘·문 제어실의 최대 마력).</summary>
+        internal int ManaSlots
+        {
+            get
+            {
+                int slots = 0;
+                foreach (RunRoomLayout room in _encounter.GridLayout)
+                    slots += room.Kind switch
+                    {
+                        RunRoomKind.Trap => _encounter.Settings.TrapMaxMana,
+                        RunRoomKind.HealingSpring or RunRoomKind.DoorControl => 1,
+                        _ => 0,
+                    };
+                return slots;
+            }
+        }
 
         internal RunIntruderEntry[] DefenseParty(int number) => Toughen(number switch
         {
