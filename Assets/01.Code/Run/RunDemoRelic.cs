@@ -14,7 +14,7 @@ namespace Code.Run
         /// <summary>두꺼운 뼈: 모든 부하 최대 체력 +4.</summary>
         ThickBones = 2,
 
-        /// <summary>마력 결정: 마력 용량 +1(상인의 용량 구매와 따로 쌓인다).</summary>
+        /// <summary>마력 결정: 마력 용량 +1(상인의 용량 구매와 따로 쌓인다), 함정 피해 +2(2026-11-23 더함).</summary>
         ManaCrystal = 4,
 
         /// <summary>무거운 자물쇠: 도적이 한 번에 들 수 있는 금화 절반.</summary>

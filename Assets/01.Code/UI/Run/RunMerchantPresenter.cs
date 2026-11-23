@@ -259,7 +259,7 @@ namespace Code.UI.Run
         {
             RunDemoRelic.QuickTrap => "함정 충전 4초 → 3.5초",
             RunDemoRelic.ThickBones => "모든 부하 최대 체력 +4",
-            RunDemoRelic.ManaCrystal => "마력 용량 +1",
+            RunDemoRelic.ManaCrystal => "마력 용량 +1 · 함정 피해 +2",
             RunDemoRelic.HeavyLock => "도적이 한 번에 드는 금화 절반",
             RunDemoRelic.WideSnare => "함정이 이어진 복도의 적도 침",
             RunDemoRelic.MendingHammer => "방어에 이기면 시스템 방을 모두 고침",
