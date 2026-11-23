@@ -249,7 +249,7 @@ namespace Code.UI.Run
             RunDemoRelic.QuickTrap => "빠른 태엽",
             RunDemoRelic.ThickBones => "두꺼운 뼈",
             RunDemoRelic.ManaCrystal => "마력 결정",
-            RunDemoRelic.HeavyLock => "무거운 자물쇠",
+            RunDemoRelic.DutyRoster => "당번표",
             RunDemoRelic.WideSnare => "넓은 덫",
             RunDemoRelic.MendingHammer => "수리 망치",
             _ => string.Empty,
@@ -260,7 +260,8 @@ namespace Code.UI.Run
             RunDemoRelic.QuickTrap => "함정 충전 4초 → 3.5초",
             RunDemoRelic.ThickBones => "모든 부하 최대 체력 +4",
             RunDemoRelic.ManaCrystal => "마력 용량 +1 · 함정 피해 +2",
-            RunDemoRelic.HeavyLock => "도적이 한 번에 드는 금화 절반",
+            // 효과 글은 상인 창 값 줄(폭 260, 줄바꿈 없음)에 들어가 짧게 둔다. 세부(함정 충전·샘 회복·문 다시 잠금·금고 이자)는 기획 문서에 있다.
+            RunDemoRelic.DutyRoster => "부하가 있는 켜진 방 효과 강화",
             RunDemoRelic.WideSnare => "함정이 이어진 복도의 적도 침",
             RunDemoRelic.MendingHammer => "방어에 이기면 시스템 방을 모두 고침",
             _ => string.Empty,

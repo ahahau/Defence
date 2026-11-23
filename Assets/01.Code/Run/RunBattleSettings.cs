@@ -114,17 +114,17 @@ namespace Code.Run
         }
 
         /// <summary>시연 유물을 <see cref="ForDemo"/> 사본에 얹는다. 에셋의 설정에는 부르지 않는다.</summary>
-        internal RunBattleSettings WithDemoRelics(float? trapCooldownSeconds, float thiefCarryRatio)
+        internal RunBattleSettings WithDemoRelics(float? trapCooldownSeconds)
         {
             if (trapCooldownSeconds.HasValue) TrapCooldownSeconds = Math.Min(TrapCooldownSeconds, trapCooldownSeconds.Value);
-            ThiefCarryLimit = Math.Max(1, (int)Math.Round(ThiefCarryLimit * thiefCarryRatio));
             return this;
         }
 
-        /// <summary>2026-11-23 더한 유물(넓은 덫)을 <see cref="ForDemo"/> 사본에 얹는다. 에셋의 설정에는 부르지 않는다.</summary>
-        internal RunBattleSettings WithDemoUpgrades(bool trapReachesLinks)
+        /// <summary>2026-11-23 더한 유물(넓은 덫·당번표)을 <see cref="ForDemo"/> 사본에 얹는다. 에셋의 설정에는 부르지 않는다.</summary>
+        internal RunBattleSettings WithDemoUpgrades(bool trapReachesLinks, bool roomStaffing)
         {
             if (trapReachesLinks) TrapReachesLinks = true;
+            if (roomStaffing) RoomStaffing = true;
             return this;
         }
     }

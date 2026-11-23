@@ -19,7 +19,7 @@ namespace Code.Run
 
         private static readonly RunDemoRelic[] RelicOrder =
         {
-            RunDemoRelic.QuickTrap, RunDemoRelic.ThickBones, RunDemoRelic.ManaCrystal, RunDemoRelic.HeavyLock,
+            RunDemoRelic.QuickTrap, RunDemoRelic.ThickBones, RunDemoRelic.ManaCrystal, RunDemoRelic.DutyRoster,
             RunDemoRelic.WideSnare, RunDemoRelic.MendingHammer,
         };
 
@@ -123,8 +123,6 @@ namespace Code.Run
         // 함정 3마력으로 하려면 방 판의 마력 칸(2개)을 늘려야 해서 화면을 바꾸지 않는 피해 보너스로 했다.
         internal const int ManaCrystalTrapBonus = 2;
 
-        internal const float HeavyLockCarryRatio = 0.5f;
-
         /// <summary>상인 새 항목·교환 값. 기본값이 게임 값이다.</summary>
         internal RunDemoEconomy Economy { get; } = new();
 
@@ -162,8 +160,8 @@ namespace Code.Run
                 + (Has(RunDemoRelic.ManaCrystal) ? 1 : 0),
                 TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0),
                 number != 3, DefenseWaves(number), WaveGapSeconds)
-            .WithDemoRelics(Has(RunDemoRelic.QuickTrap) ? QuickTrapCooldownSeconds : null, Has(RunDemoRelic.HeavyLock) ? HeavyLockCarryRatio : 1f)
-            .WithDemoUpgrades(Has(RunDemoRelic.WideSnare));
+            .WithDemoRelics(Has(RunDemoRelic.QuickTrap) ? QuickTrapCooldownSeconds : null)
+            .WithDemoUpgrades(Has(RunDemoRelic.WideSnare), Has(RunDemoRelic.DutyRoster));
 
         internal RunIntruderEntry[] DefenseParty(int number) => number switch
         {
@@ -290,7 +288,10 @@ namespace Code.Run
         /// 2026-11-23 새 규칙으로 다시 재어 빠른 태엽·넓은 덫만 강한 유물로 남겼다(두꺼운 뼈·수리 망치는 +4~+8로 약해짐).
         /// </summary>
         internal int RelicPrice(RunDemoRelic relic) =>
-            relic is RunDemoRelic.QuickTrap or RunDemoRelic.WideSnare or RunDemoRelic.ManaCrystal ? Economy.StrongRelicPrice : Economy.RelicPrice;
+            // 값 단계는 어려움(적 체력 +10%) 48판에서 기본 배치를 얼마나 올리나로 정했다(2026-11-23, 없음 16).
+            // 60: 당번표 39·마력 결정 36·넓은 덫 32·두꺼운 뼈 31. 40: 수리 망치 29·빠른 태엽 26.
+            relic is RunDemoRelic.DutyRoster or RunDemoRelic.ManaCrystal or RunDemoRelic.WideSnare or RunDemoRelic.ThickBones
+                ? Economy.StrongRelicPrice : Economy.RelicPrice;
 
         /// <summary>이번 상인 방문에서 살 수 있는 만큼 다 샀는가.</summary>
         internal bool MerchantLimitReached => Economy.MerchantPurchaseLimit > 0 && MerchantBoughtCount >= Economy.MerchantPurchaseLimit;

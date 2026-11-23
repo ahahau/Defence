@@ -17,8 +17,12 @@ namespace Code.Run
         /// <summary>마력 결정: 마력 용량 +1(상인의 용량 구매와 따로 쌓인다), 함정 피해 +2(2026-11-23 더함).</summary>
         ManaCrystal = 4,
 
-        /// <summary>무거운 자물쇠: 도적이 한 번에 들 수 있는 금화 절반.</summary>
-        HeavyLock = 8,
+        /// <summary>
+        /// 당번표: 부하가 있는 켜진 방이 더 잘 돈다(방 담당 보너스 <see cref="RunBattleSettings.RoomStaffing"/>를 켬, 2026-11-23 제안 값).
+        /// FTL 승무원이 시스템을 맡으면 보너스를 받는 것과 같다. 예전 "무거운 자물쇠"(도적 운반 절반)는 승리를 바꾸지 못하고
+        /// 금화만 약 19 지켜 40금화 값도 못 해 바꿨다. 저장 번호 8은 그대로다.
+        /// </summary>
+        DutyRoster = 8,
 
         /// <summary>
         /// 넓은 덫: 함정이 함정 방과 이어진 복도의 적도 친다(2026-11-23 제안 값).
@@ -32,6 +36,6 @@ namespace Code.Run
         /// </summary>
         MendingHammer = 32,
 
-        All = QuickTrap | ThickBones | ManaCrystal | HeavyLock | WideSnare | MendingHammer,
+        All = QuickTrap | ThickBones | ManaCrystal | DutyRoster | WideSnare | MendingHammer,
     }
 }
