@@ -49,14 +49,20 @@ namespace Code.Run
             for (int i = 0; i < rooms.Length; i++) rooms[i] = i < _rooms.Length ? _rooms[i] : roster[i].Room;
             _roster = roster;
             _rooms = rooms;
-            // 새로 생긴 부하의 시작 방이 가득 찼으면 같은 층의 빈자리로 옮긴다.
-            for (int i = 0; i < rooms.Length; i++)
+            EnforceRoomLimit();
+        }
+
+        // 방 정원을 넘은 부하를 같은 층의 빈자리로 옮긴다. 뒤 번호(새로 들어온 부하)부터 옮겨 앞 부하의 자리는 그대로 둔다.
+        private void EnforceRoomLimit()
+        {
+            if (RoomLimit <= 0) return;
+            for (int i = _rooms.Length - 1; i >= 0; i--)
             {
-                if (CountIn(rooms[i], i) < RoomLimit || RoomLimit <= 0) continue;
+                if (CountIn(_rooms[i], i) < RoomLimit) continue;
                 for (int room = 0; room < _mana.Length; room++)
-                    if (_encounter.GridLayout[room].Floor == _encounter.GridLayout[rooms[i]].Floor && CountIn(room, i) < RoomLimit)
+                    if (_encounter.GridLayout[room].Floor == _encounter.GridLayout[_rooms[i]].Floor && CountIn(room, i) < RoomLimit)
                     {
-                        rooms[i] = room;
+                        _rooms[i] = room;
                         break;
                     }
             }
@@ -117,6 +123,8 @@ namespace Code.Run
             if (other == null || other._encounter != _encounter) return false;
             Array.Copy(other._rooms, _rooms, Math.Min(_rooms.Length, other._rooms.Length));
             Array.Copy(other._mana, _mana, _mana.Length);
+            // 부하 수가 달라 앞쪽만 옮기면 새 부하가 있는 방이 정원을 넘을 수 있다.
+            EnforceRoomLimit();
             return true;
         }
     }
