@@ -537,6 +537,9 @@ namespace Code.Run
                 RunDemoExchange.GoldForSpring => SpringBonus == 0 && Carryover.Gold >= Economy.SpringUpgradePrice && IsSpringRoom(target),
                 RunDemoExchange.HeartForRevive => Carryover.HeartHealth > Economy.ReviveHeartCost
                     && target >= 0 && target < Carryover.MinionHealth.Length && Carryover.MinionHealth[target] <= 0,
+                // 체력 1인 부하는 잃을 것이 없어 고를 수 없다.
+                RunDemoExchange.HealthForHeart => Carryover.HeartHealth < _encounter.Settings.HeartHealth
+                    && IsMinionAlive(target) && Carryover.MinionHealth[target] > 1,
                 // 내구가 이미 남길 값 이하인 방은 대가가 없으므로 고를 수 없다.
                 _ => IsSystemRoom(target) && !Carryover.RoomBroken[target] && Relics != RunDemoRelic.All
                     && (Economy.RoomForRelicDurability <= 0f || Carryover.RoomDurability[target] > Economy.RoomForRelicDurability),
@@ -572,6 +575,10 @@ namespace Code.Run
                     Carryover.HeartHealth -= Economy.ReviveHeartCost;
                     Carryover.MinionHealth[target] = Math.Max(1, (int)Math.Ceiling(Minion(target).MaxHealth * Economy.ExchangeReviveRatio));
                     RevivedMinions |= 1 << target;
+                    break;
+                case RunDemoExchange.HealthForHeart:
+                    Carryover.MinionHealth[target] = Math.Max(1, Carryover.MinionHealth[target] - HealthForHeartLoss(target));
+                    Carryover.HeartHealth = Math.Min(_encounter.Settings.HeartHealth, Carryover.HeartHealth + Economy.HeartFromHealth);
                     break;
                 // 마력 칸이 거의 차 있어 용량 +1이 쓸모없었다. 방을 고장 낸 대가로 유물을 준다(2026-11-11 사용자 결정).
                 default:
@@ -626,6 +633,9 @@ namespace Code.Run
 
         /// <summary>교환 대상 부하가 잃는 체력("부하 체력 → 유물").</summary>
         internal int HealthForRelicLoss(int target) => (int)Math.Round(Minion(target).MaxHealth * Economy.HealthForRelicRatio);
+
+        /// <summary>교환 대상 부하가 잃는 체력("부하 체력 → 심장").</summary>
+        internal int HealthForHeartLoss(int target) => (int)Math.Round(Minion(target).MaxHealth * Economy.HealthForHeartRatio);
 
         // ── 원정 ──
 
@@ -765,6 +775,9 @@ namespace Code.Run
             Shuffle(pool, VisitRandom(2));
             Offer0 = pool[0];
             Offer1 = pool[1];
+            // 심장이 깎였으면 "부하 체력 → 심장"을 첫째 칸에 늘 보인다(2026-11-23 사용자 결정 "B 넣기"). 무작위 목록에는 없다.
+            int heart = (int)RunDemoExchange.HealthForHeart;
+            if (Carryover != null && Carryover.HeartHealth <= _encounter.Settings.HeartHealth - Economy.HeartFromHealth) Offer0 = heart;
             // 잃은 부하가 있으면 "심장 → 부하 복귀"를 늘 하나로 보인다(2026-11-23 제안 값). 무작위 제안이면 글 사건으로 시작한 갈래가
             // 공병전을 부하 하나 모자란 채 치러 48판 28(상인·상인 41)이었고, 늘 보이면 35~38이 됐다(FTL 사건도 승무원을 들인다).
             int revive = (int)RunDemoExchange.HeartForRevive;

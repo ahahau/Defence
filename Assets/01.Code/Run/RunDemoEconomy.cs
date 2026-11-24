@@ -40,6 +40,11 @@ namespace Code.Run
         internal int ReviveHeartCost { get; set; } = 5;
         internal float ExchangeReviveRatio { get; set; } = 0.5f;
 
+        /// <summary>"부하 체력 → 심장"에서 부하가 잃는 최대 체력 비율과 심장 회복량(2026-11-23 사용자 결정 "B 넣기", 제안 값).</summary>
+        // 비율은 "부하 체력 → 유물", 회복량은 상인 심장 수리와 같다. 심장이 이 값 이상 깎였을 때 늘 제안한다.
+        internal float HealthForHeartRatio { get; set; } = 0.25f;
+        internal int HeartFromHealth { get; set; } = 10;
+
         /// <summary>강한 유물(당번표·마력 결정·넓은 덫·두꺼운 뼈, 2026-11-23 어려움 측정으로 다시 나눔)의 값(제안 값).</summary>
         internal int StrongRelicPrice { get; set; } = 60;
     }

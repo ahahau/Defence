@@ -138,6 +138,12 @@ namespace Code.UI.Run
                 return $"{minion.DisplayName} · 쓰러짐 → 체력 {Math.Max(1, (int)Math.Ceiling(max * _demo.Economy.ExchangeReviveRatio))}/{max}";
             if (exchange == RunDemoExchange.HealthForRelic)
                 return $"{minion.DisplayName} · 체력 {health}/{max} → {Math.Max(1, health - _demo.HealthForRelicLoss(target))}/{max}";
+            if (exchange == RunDemoExchange.HealthForHeart)
+            {
+                int heart = _demo.Carryover.HeartHealth;
+                return $"{minion.DisplayName} · 체력 {health}/{max} → {Math.Max(1, health - _demo.HealthForHeartLoss(target))}/{max}"
+                    + $" · 심장 {heart} → {Math.Min(_encounter.Settings.HeartHealth, heart + _demo.Economy.HeartFromHealth)}";
+            }
             int bonus = _demo.Economy.UpgradeHealth;
             return $"{minion.DisplayName} · 체력 {health}/{max} → {Math.Min(max + bonus, health + bonus)}/{max + bonus} · 공격 {minion.Attack} → {minion.Attack + _demo.Economy.UpgradeAttack}";
         }
@@ -151,6 +157,7 @@ namespace Code.UI.Run
             RunDemoExchange.HealthForRelic => "부하 체력을 내고 유물",
             RunDemoExchange.GoldForSpring => "금화를 내고 샘 강화",
             RunDemoExchange.HeartForRevive => "심장을 내고 부하 되살리기",
+            RunDemoExchange.HealthForHeart => "부하 체력을 내고 심장 회복",
             _ => "방을 내고 유물",
         };
 
@@ -165,6 +172,7 @@ namespace Code.UI.Run
                 RunDemoExchange.HealthForRelic => $"고른 부하가 최대 체력의 {UnityEngine.Mathf.RoundToInt(values.HealthForRelicRatio * 100f)}%를 잃음 · 유물 하나",
                 RunDemoExchange.GoldForSpring => $"금화 -{values.SpringUpgradePrice} · 방어에 이길 때마다 부하 체력 +{SpringPercent()}%",
                 RunDemoExchange.HeartForRevive => $"심장 -{values.ReviveHeartCost} · 쓰러진 부하가 체력 {UnityEngine.Mathf.RoundToInt(values.ExchangeReviveRatio * 100f)}%로 돌아옴",
+                RunDemoExchange.HealthForHeart => $"고른 부하가 최대 체력의 {UnityEngine.Mathf.RoundToInt(values.HealthForHeartRatio * 100f)}%를 잃음 · 심장 +{values.HeartFromHealth}",
                 _ => values.RoomForRelicDurability <= 0f ? "고른 방이 고장 난 채 다음 전투 시작 · 유물 하나"
                     : $"고른 방 내구 {UnityEngine.Mathf.CeilToInt(values.RoomForRelicDurability)}로 다음 전투 시작 · 유물 하나",
             };
@@ -177,13 +185,14 @@ namespace Code.UI.Run
             RunDemoExchange.HealthForRelic => "체력 → 유물",
             RunDemoExchange.GoldForSpring => "금화 → 샘",
             RunDemoExchange.HeartForRevive => "심장 → 복귀",
+            RunDemoExchange.HealthForHeart => "체력 → 심장",
             _ => "방 → 유물",
         };
 
         private static string ConfirmLabel(RunDemoExchange exchange) => exchange switch
         {
             RunDemoExchange.HeartForUpgrade or RunDemoExchange.GoldForUpgrade or RunDemoExchange.GoldForSpring => "강화",
-            RunDemoExchange.HealthForRelic => "바치기",
+            RunDemoExchange.HealthForRelic or RunDemoExchange.HealthForHeart => "바치기",
             RunDemoExchange.HeartForRevive => "되살리기",
             _ => "내주기",
         };
