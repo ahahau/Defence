@@ -115,9 +115,10 @@ namespace Code.UI.Run
                     name = "마력 용량 +1";
                     // 산 뒤에는 다음 단계가 아니라 이번에 늘린 값을 보인다(다음 단계를 보이면 안 산 것처럼 읽혔다).
                     detail = bought ? $"이번에 {capacity - 1} → {capacity}로 늘렸습니다"
+                        : _demo.CapacityUseless ? "정예전 마력이 이미 방 칸을 넘었습니다"
                         : left > 0 ? $"{capacity} → {capacity + 1} · " + (capacity + 1 > _demo.ManaSlots ? "방 칸을 넘으면 함정 충전 3.5초" : $"{left}번 더 늘릴 수 있음")
                         : "더 늘릴 수 없습니다";
-                    unavailable = left <= 0 && !bought;
+                    unavailable = (left <= 0 || _demo.CapacityUseless) && !bought;
                     break;
                 case RunDemoCampaign.MerchantItem.NewMinion:
                     name = "새 부하";

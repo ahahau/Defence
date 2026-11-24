@@ -504,7 +504,12 @@ namespace Code.UI.Run
         }
 
         // 유물 알림이 떠 있는 동안에도 왼쪽 부하 카드가 내준 체력을 보이게 한다(2026-11-16 한 판 점검 1번).
-        private void HandleExchanged() => _demo.Carryover.ApplyTo(Battle);
+        // 교환이 성사되면 칸이 끝난 것이라 유물 알림을 닫기 전에 저장한다. 알림 중에 끄면 같은 거래를 다시 고를 수 있었다(2026-11-24 기획 점검).
+        private void HandleExchanged()
+        {
+            _demo.Carryover.ApplyTo(Battle);
+            SaveCheckpoint();
+        }
 
         // 글 사건 "굴 속 거래"가 끝났다(교환 또는 떠나기). 칸은 이미 끝났으므로 이어지는 상태를 보이고 저장한 뒤 다음으로 간다.
         private void HandleExchangeFinished()

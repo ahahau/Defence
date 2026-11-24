@@ -424,12 +424,16 @@ namespace Code.Run
                 MerchantItem.HeartRepair => Carryover.HeartHealth < _encounter.Settings.HeartHealth,
                 MerchantItem.TrapUpgrade => TrapBonus == 0,
                 MerchantItem.Revive => FirstLostMinion >= 0,
-                MerchantItem.Capacity => ExtraCapacity < MaxExtraCapacity,
+                // 원정 뒤 정예전 용량이 이미 방 칸을 넘었으면 더 사도 바뀌는 것이 없다(2026-11-24 기획 점검).
+                MerchantItem.Capacity => ExtraCapacity < MaxExtraCapacity && !CapacityUseless,
                 MerchantItem.NewMinion => ExtraMinionKind < 0,
                 MerchantItem.Relic0 => OfferedRelic(0) != RunDemoRelic.None && !Has(OfferedRelic(0)),
                 _ => OfferedRelic(1) != RunDemoRelic.None && !Has(OfferedRelic(1)),
             };
         }
+
+        /// <summary>남은 전투가 정예전뿐이고 그 용량이 이미 방 칸을 넘어 용량 구매가 효과 없는가.</summary>
+        internal bool CapacityUseless => Route.IsSecondBranch && ManaOverflows(3);
 
         internal bool HasBoughtAtMerchant(int option) => (MerchantBought & (1 << option)) != 0;
         internal bool HasBoughtAtMerchant(MerchantItem item) => HasBoughtAtMerchant((int)item);
@@ -533,7 +537,7 @@ namespace Code.Run
             {
                 RunDemoExchange.HeartForUpgrade => Carryover.HeartHealth > Economy.HeartUpgradeCost && IsMinionAlive(target),
                 RunDemoExchange.GoldForUpgrade => Carryover.Gold >= Economy.UpgradePrice && IsMinionAlive(target),
-                RunDemoExchange.HealthForRelic => IsMinionAlive(target) && Relics != RunDemoRelic.All,
+                RunDemoExchange.HealthForRelic => IsMinionAlive(target) && HasRelicToGain,
                 RunDemoExchange.GoldForSpring => SpringBonus == 0 && Carryover.Gold >= Economy.SpringUpgradePrice && IsSpringRoom(target),
                 RunDemoExchange.HeartForRevive => Carryover.HeartHealth > Economy.ReviveHeartCost
                     && target >= 0 && target < Carryover.MinionHealth.Length && Carryover.MinionHealth[target] <= 0,
@@ -541,7 +545,7 @@ namespace Code.Run
                 RunDemoExchange.HealthForHeart => Carryover.HeartHealth < _encounter.Settings.HeartHealth
                     && IsMinionAlive(target) && Carryover.MinionHealth[target] > 1,
                 // 내구가 이미 남길 값 이하인 방은 대가가 없으므로 고를 수 없다.
-                _ => IsSystemRoom(target) && !Carryover.RoomBroken[target] && Relics != RunDemoRelic.All
+                _ => IsSystemRoom(target) && !Carryover.RoomBroken[target] && HasRelicToGain
                     && (Economy.RoomForRelicDurability <= 0f || Carryover.RoomDurability[target] > Economy.RoomForRelicDurability),
             };
         }
@@ -763,7 +767,7 @@ namespace Code.Run
         private void DrawRelicOffer()
         {
             List<RunDemoRelic> pool = new(RelicOrder.Length);
-            foreach (RunDemoRelic relic in RelicOrder) if (!Has(relic)) pool.Add(relic);
+            foreach (RunDemoRelic relic in RelicOrder) if (CanGain(relic)) pool.Add(relic);
             Shuffle(pool, VisitRandom(1));
             Offer0 = pool.Count > 0 ? (int)pool[0] : -1;
             Offer1 = pool.Count > 1 ? (int)pool[1] : -1;
@@ -772,6 +776,8 @@ namespace Code.Run
         private void DrawExchangeOffer()
         {
             List<int> pool = new(ExchangeOrder);
+            // 샘 강화는 "방어에 이길 때마다" 회복이라 원정 뒤(정예전 하나만 남음)에는 닿을 곳이 없다(2026-11-24 기획 점검).
+            if (Route.IsSecondBranch) pool.Remove((int)RunDemoExchange.GoldForSpring);
             Shuffle(pool, VisitRandom(2));
             Offer0 = pool[0];
             Offer1 = pool[1];
@@ -787,8 +793,30 @@ namespace Code.Run
         private RunDemoRelic DrawMissingRelic(int salt)
         {
             List<RunDemoRelic> pool = new(RelicOrder.Length);
-            foreach (RunDemoRelic relic in RelicOrder) if (!Has(relic)) pool.Add(relic);
+            foreach (RunDemoRelic relic in RelicOrder) if (CanGain(relic)) pool.Add(relic);
             return pool.Count == 0 ? RunDemoRelic.None : pool[VisitRandom(salt).Next(pool.Count)];
+        }
+
+        /// <summary>아직 없고 지금 얻으면 남은 전투에 효과가 있는 유물인가.</summary>
+        private bool CanGain(RunDemoRelic relic) => !Has(relic) && !IsUselessNow(relic);
+
+        // 원정 뒤에는 정예전 하나만 남는다. "이긴 뒤" 효과(수리 망치)는 닿을 곳이 없고, 넘친 용량이 이미 충전을 3.5초로
+        // 만들면 빠른 태엽도 효과가 없다. 그런 유물은 내놓지 않는다(2026-11-24 기획 점검 "구매가 열려 있어도 효과가 없는 경우").
+        private bool IsUselessNow(RunDemoRelic relic) => relic switch
+        {
+            RunDemoRelic.MendingHammer => Route.IsSecondBranch,
+            RunDemoRelic.QuickTrap => Route.IsSecondBranch && ManaOverflows(3),
+            _ => false,
+        };
+
+        /// <summary>교환으로 얻을 유물이 남아 있는가.</summary>
+        private bool HasRelicToGain
+        {
+            get
+            {
+                foreach (RunDemoRelic relic in RelicOrder) if (CanGain(relic)) return true;
+                return false;
+            }
         }
 
         private static void Shuffle<T>(List<T> list, System.Random random)
