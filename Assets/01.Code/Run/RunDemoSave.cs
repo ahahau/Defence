@@ -39,6 +39,8 @@ namespace Code.Run
             public int SpringBonus;
             // 2026-11-23 난이도(RunDemoDifficulty). -1은 아직 고르지 않음. 예전 저장은 -1로 읽히고, 진행 중인 런이면 보통이 된다.
             public int Difficulty = -1;
+            // 2026-11-24 정산 성과 가안의 방어 처치 누계. 예전 저장은 0으로 읽힌다.
+            public int DefenseKills;
 
             internal RunDemoRoute GetRoute() => RunDemoRoute.Restore(Current, Result,
                 Branch == -1 ? null : (RunDemoRoute.Node)Branch, RaidResult,
@@ -78,6 +80,7 @@ namespace Code.Run
                 RevivedMinions = campaign.RevivedMinions,
                 SpringBonus = campaign.SpringBonus,
                 Difficulty = campaign.DifficultyChosen ? (int)campaign.Difficulty : -1,
+                DefenseKills = campaign.DefenseKills,
             }, false);
         }
 

@@ -149,11 +149,38 @@ namespace Code.Run
 
         internal bool Has(RunDemoRelic relic) => (Relics & relic) != 0;
 
-        /// <summary>
-        /// 정산의 강화 포인트. 지금은 남은 금화 1:1이다(2026-11-22 사용자 "정산에서 점수로 바꾸기").
-        /// 기준 기획의 "도달 구역·성과(처치·원정 승리)" 몫은 영구 강화를 만들 때 더한다.
-        /// </summary>
-        internal static int SettlementPoints(int gold) => Math.Max(0, gold);
+        // ── 정산 강화 포인트: 진행·성과 가안(2026-11-24 사용자 결정 "성과 가안으로", 지급량은 기획 가안 값) ──
+        // 남은 금화 1:1은 아무것도 안 사고 지는 플레이가 가장 많이 받았다(48판 보통 22승 183 · 48승 75).
+        // 성과 가안은 가장 잘 이기는 플레이가 가장 많이 받는다(48.0, 아무것도 안 씀 37.0).
+
+        internal const int DefenseWinPoints = 10;
+        internal const int KillsPerPoint = 3;
+        internal const int MaxKillPoints = 8;
+        internal const int RaidWinPoints = 8;
+        internal const int EliteWinPoints = 12;
+
+        /// <summary>방어 전투에서 쓰러뜨린 적의 누계(원정 제외). 결과를 확정할 때 한 번만 더한다.</summary>
+        internal int DefenseKills { get; private set; }
+
+        /// <summary>이긴 도적전·공병전 수. 앞 칸을 이겨야 다음으로 가므로 지금 칸으로 센다.</summary>
+        internal int DefenseWins
+        {
+            get
+            {
+                bool thief = Route.Current != RunDemoRoute.Node.ThiefDefense || Route.CurrentResult == RunDemoRoute.Result.Victory;
+                bool sapper = Route.RaidResult != RunDemoRoute.Result.Pending || Route.Current == RunDemoRoute.Node.OutpostRaid
+                    || (Route.Current == RunDemoRoute.Node.SapperDefense && Route.CurrentResult == RunDemoRoute.Result.Victory);
+                return (thief ? 1 : 0) + (sapper ? 1 : 0);
+            }
+        }
+
+        internal int KillPoints => Math.Min(MaxKillPoints, DefenseKills / KillsPerPoint);
+        internal bool RaidWon => Route.RaidResult == RunDemoRoute.Result.Victory;
+        internal bool EliteWon => Route.Current == RunDemoRoute.Node.EliteDefense && Route.CurrentResult == RunDemoRoute.Result.Victory;
+
+        /// <summary>정산의 강화 포인트. 영구 강화는 아직 없어 정산 화면에 보이기만 한다.</summary>
+        internal int SettlementPoints => DefenseWins * DefenseWinPoints + KillPoints
+            + (RaidWon ? RaidWinPoints : 0) + (EliteWon ? EliteWinPoints : 0);
 
         // 방에 넣을 칸보다 큰 용량은 함정 충전 빠르게로 바뀐다(2026-11-23 사용자 결정 "D 적용").
         // 원정 승리 +1과 상인 용량이 4칸(함정 2·샘 1·문 1)을 두고 겹쳐, 어려움 48판에서 정예전 용량이 43판 넘쳤다.
@@ -301,6 +328,9 @@ namespace Code.Run
         {
             bool firstBattle = Route.Current == RunDemoRoute.Node.ThiefDefense;
             if (!Route.TryResolve(battle.Outcome == RunBattleOutcome.Victory ? RunDemoRoute.Result.Victory : RunDemoRoute.Result.Defeat)) return;
+            // 도망친 도적은 쓰러지지 않아 세지 않는다. 결과 확정은 한 번뿐이라 다시 열어도 두 번 더하지 않는다.
+            foreach (RunCombatant combatant in battle.Combatants)
+                if (combatant.Side == RunSide.Intruder && combatant.IsDown) DefenseKills++;
             Carryover = new RunBattleCarryover(battle);
             RevivedMinions = 0;
             if (battle.Outcome != RunBattleOutcome.Victory) return;
@@ -704,13 +734,11 @@ namespace Code.Run
             if (checkpoint.MinionUpgrades != null)
                 Array.Copy(checkpoint.MinionUpgrades, _minionUpgrades, Math.Min(_minionUpgrades.Length, checkpoint.MinionUpgrades.Length));
             RestoreDifficulty(checkpoint.Difficulty, alreadyStarted: true);
+            // 처치 누계가 없던 예전 저장은 0으로 읽힌다(그 런의 앞 처치는 정산에 들어가지 않는다).
+            DefenseKills = Math.Max(0, checkpoint.DefenseKills);
             InvalidateRoster();
         }
 
-        /// <summary>
-        /// 저장된 난이도를 되살린다. -1은 아직 고르지 않음이다. 난이도 칸이 없던 예전 저장도 -1로 읽히므로,
-        /// 이미 진행한 런(<paramref name="alreadyStarted"/>)은 보통으로 고른 것으로 본다.
-        /// </summary>
         /// <summary>첫 전투 전에 저장한 런을 되살린다. 시드(궁수 순서)와 고른 난이도만 있다.</summary>
         internal void RestoreFresh(RunDemoSave.Checkpoint checkpoint)
         {
@@ -718,6 +746,10 @@ namespace Code.Run
             RestoreDifficulty(checkpoint.Difficulty, alreadyStarted: false);
         }
 
+        /// <summary>
+        /// 저장된 난이도를 되살린다. -1은 아직 고르지 않음이다. 난이도 칸이 없던 예전 저장도 -1로 읽히므로,
+        /// 이미 진행한 런(<paramref name="alreadyStarted"/>)은 보통으로 고른 것으로 본다.
+        /// </summary>
         internal void RestoreDifficulty(int saved, bool alreadyStarted)
         {
             if (saved is >= 0 and <= (int)RunDemoDifficulty.Hard) ChooseDifficulty((RunDemoDifficulty)saved);
