@@ -187,7 +187,7 @@ namespace Code.UI.Run
                     break;
                 default:
                     AppendParty(3).Append("\n마지막 침입 · 마력 용량 ").Append(_demo.DefenseSettings(3).StartingManaCapacity);
-                    if (_demo.UseHeartInfiltration) _text.Append("\n마지막 무리의 정예 방패병은 심장 방에 파고 듭니다.");
+                    if (_demo.UseHeartInfiltration) _text.Append("\n마지막 무리의 정예 방패병은 심장 방에 파고듭니다.");
                     break;
             }
             return _text.ToString();

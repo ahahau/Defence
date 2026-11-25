@@ -49,7 +49,7 @@ namespace Code.UI.Run
 
         private void Refresh()
         {
-            _view.SetHeader($"골라 둔 부하 {_picked.Count}/{MaxRaiders}", "진지 대장 처치 · 남은 부하는 본진에 남습니다");
+            _view.SetHeader($"골라 둔 부하 {_picked.Count}/{MaxRaiders}", "진지 대장 처치 · 안 보낸 부하는 본진 대기");
             for (int i = 0; i < _view.CardCount; i++)
             {
                 if (i >= _demo.MinionCount)
