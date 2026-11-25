@@ -114,6 +114,13 @@ namespace Code.Run
         }
 
         /// <summary>시연 유물을 <see cref="ForDemo"/> 사본에 얹는다. 에셋의 설정에는 부르지 않는다.</summary>
+        /// <summary>영구 강화 시작 금화를 <see cref="ForDemo"/> 사본의 첫 금고에 더한다. 이어지는 전투는 이월 금화를 쓴다.</summary>
+        internal RunBattleSettings WithStartingGoldBonus(int gold)
+        {
+            if (gold > 0) VaultGold += gold;
+            return this;
+        }
+
         internal RunBattleSettings WithDemoRelics(float? trapCooldownSeconds)
         {
             if (trapCooldownSeconds.HasValue) TrapCooldownSeconds = Math.Min(TrapCooldownSeconds, trapCooldownSeconds.Value);

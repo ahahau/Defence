@@ -191,6 +191,8 @@ namespace Code.UI.Run
         {
             void Choose(RunDemoDifficulty difficulty)
             {
+                // 새 런이 정해지는 때라 영구 강화를 여기서 확정한다(2026-11-25). 런 도중에 사면 다음 런부터다.
+                _demo.ApplyMeta(RunDemoMeta.Load());
                 _demo.ChooseDifficulty(difficulty);
                 _flow = new RunBattleFlow(encounter, _memory, _demo.DefenseSettings(1), _demo.DefenseParty(1));
                 _log?.Event("난이도", DifficultyName(difficulty), 0f);
@@ -673,15 +675,66 @@ namespace Code.UI.Run
                 .Append(" · 처치 ").Append(_demo.KillPoints)
                 .Append(" · 원정 ").Append(_demo.RaidWon ? RunDemoCampaign.RaidWinPoints : 0)
                 .Append(" · 정예 ").Append(_demo.EliteWon ? RunDemoCampaign.EliteWinPoints : 0).Append(')');
+            // 런마다 한 번 영구 프로필에 적립한다(2026-11-25 사용자 결정 "A 정산 창에서"). 프로필을 먼저 저장해 두 번 오르지 않는다.
+            RunDemoMetaProfile meta = RunDemoMeta.Load();
+            if (!_demo.MetaPaid && RunDemoMeta.Settle(meta, _demo.RunId, _demo.SettlementPoints))
+            {
+                _demo.MarkMetaPaid();
+                SaveCheckpoint();
+            }
+            _text.Append("\n쌓인 포인트 · ").Append(meta.Points);
             int maxHeart = Deployment.Encounter.Settings.HeartHealth;
             string warning = won ? null : state.HeartHealth <= 0 ? "심장이 무너졌습니다" : "방어에 실패했습니다";
             string body = _text.ToString();
             // 상태 줄이 같은 글 버퍼를 쓰므로 본문을 먼저 꺼내 둔다.
             _log?.Finish((won ? "방어 성공" : "패배") + " · " + body.Replace('\n', ' ') + " · " + PlayState());
-            PopupController.Show(PopupRequest.Notice(won ? "시연 런 방어 성공" : "시연 런 패배", body,
-                    () => UnityEngine.SceneManagement.SceneManager.LoadScene("Start"), "타이틀로")
-                .WithLines($"심장 {state.HeartHealth}/{maxHeart} · 금화 {state.Gold}", warning)
-                .WithAccent(HudPalette.Accent, "1구역 시연 런 결과"));
+            string title = won ? "시연 런 방어 성공" : "시연 런 패배";
+            string cost = $"심장 {state.HeartHealth}/{maxHeart} · 금화 {state.Gold}";
+            void Open()
+            {
+                PopupController.Show(PopupRequest.Choice(title, body,
+                        new[]
+                        {
+                            new PopupButtonSpec("강화", PopupButtonStyle.Secondary, () => ShowMetaShop(Open)),
+                            new PopupButtonSpec("타이틀로", PopupButtonStyle.Primary, () => UnityEngine.SceneManagement.SceneManager.LoadScene("Start")),
+                        }, () => { })
+                    .WithLines(cost, warning)
+                    .WithAccent(HudPalette.Accent, "1구역 시연 런 결과"));
+            }
+            Open();
+        }
+
+        // 버튼이 흐린 이유를 경고 줄에 보인다(2026-11-25 UI 점검 "막힌 이유는 글로").
+        private static string MetaShopWarning(RunDemoMetaProfile meta)
+        {
+            if (RunDemoMeta.CanBuyHealth(meta) || RunDemoMeta.CanBuyGold(meta)) return null;
+            bool allMax = meta.HealthLevel >= RunDemoMeta.MaxHealthLevel && meta.GoldLevel >= RunDemoMeta.MaxGoldLevel;
+            return allMax ? "모두 최대 단계입니다" : "포인트가 모자랍니다";
+        }
+
+        /// <summary>영구 강화 창(범용 팝업, 2026-11-25 사용자 목업 승인 "A 정산 창에서"). 산 강화는 다음 런부터 적용한다.</summary>
+        private void ShowMetaShop(Action back)
+        {
+            RunDemoMetaProfile meta = RunDemoMeta.Load();
+            static string Line(string name, int level, int max, int per, string unit) => level >= max
+                ? $"{name} {level}/{max} · 최대 {unit}+{level * per}"
+                : $"{name} {level}/{max} · 다음 {unit}+{(level + 1) * per} · {RunDemoMeta.PriceOf(level)}점";
+            string body = Line("부하 최대 체력", meta.HealthLevel, RunDemoMeta.MaxHealthLevel, RunDemoMeta.HealthPerLevel, "")
+                + "\n" + Line("시작 금화", meta.GoldLevel, RunDemoMeta.MaxGoldLevel, RunDemoMeta.GoldPerLevel, "");
+            void Buy(bool health)
+            {
+                if (RunDemoMeta.TryBuy(RunDemoMeta.Load(), health)) ShowMetaShop(back);
+                else PopupController.Show(PopupRequest.Notice("영구 강화", "포인트가 모자라거나 저장하지 못했습니다.", () => ShowMetaShop(back)));
+            }
+            PopupController.Show(PopupRequest.Choice("영구 강화", body,
+                    new[]
+                    {
+                        new PopupButtonSpec("뒤로", PopupButtonStyle.Secondary, back),
+                        new PopupButtonSpec("부하 체력", PopupButtonStyle.Primary, () => Buy(true), RunDemoMeta.CanBuyHealth(meta)),
+                        new PopupButtonSpec("시작 금화", PopupButtonStyle.Primary, () => Buy(false), RunDemoMeta.CanBuyGold(meta)),
+                    }, back)
+                .WithLines($"쌓인 포인트 {meta.Points}", MetaShopWarning(meta))
+                .WithAccent(HudPalette.Gain, "다음 런부터 적용"));
         }
 
         // 지나온 칸만 "도적 승리"처럼 짧게 붙인다. 앞 칸은 이겨야 다음으로 가므로 지금 칸만 결과를 따로 읽는다.

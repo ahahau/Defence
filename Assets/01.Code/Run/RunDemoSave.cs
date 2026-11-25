@@ -41,6 +41,11 @@ namespace Code.Run
             public int Difficulty = -1;
             // 2026-11-24 정산 성과 가안의 방어 처치 누계. 예전 저장은 0으로 읽힌다.
             public int DefenseKills;
+            // 2026-11-25 영구 강화: 런 식별자, 시작 때 확정한 강화, 정산 적립 여부. 예전 저장은 빈 값·0·false로 읽힌다.
+            public string RunId;
+            public int MetaMinionHealth;
+            public int MetaStartGold;
+            public bool MetaPaid;
 
             internal RunDemoRoute GetRoute() => RunDemoRoute.Restore(Current, Result,
                 Branch == -1 ? null : (RunDemoRoute.Node)Branch, RaidResult,
@@ -81,6 +86,10 @@ namespace Code.Run
                 SpringBonus = campaign.SpringBonus,
                 Difficulty = campaign.DifficultyChosen ? (int)campaign.Difficulty : -1,
                 DefenseKills = campaign.DefenseKills,
+                RunId = campaign.RunId,
+                MetaMinionHealth = campaign.MetaMinionHealth,
+                MetaStartGold = campaign.MetaStartGold,
+                MetaPaid = campaign.MetaPaid,
             }, false);
         }
 

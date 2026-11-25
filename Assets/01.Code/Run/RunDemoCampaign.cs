@@ -73,6 +73,37 @@ namespace Code.Run
             Route = new RunDemoRoute(postRaidBranch);
             Seed = seed != 0 ? seed : NewSeed();
             _minionUpgrades = new int[encounter.Minions.Length + MaxExtraMinions];
+            RunId = Guid.NewGuid().ToString("N");
+        }
+
+        // ── 영구 강화(2026-11-25 사용자 결정 "부하 체력 + 시작 금화", "A 정산 창에서") ──
+
+        /// <summary>런 식별자. 정산 포인트를 런마다 한 번만 적립하는 데 쓴다.</summary>
+        internal string RunId { get; private set; }
+
+        /// <summary>새 런을 고를 때 확정한 영구 강화. 런 도중에 사도 다음 런부터 적용한다.</summary>
+        internal int MetaMinionHealth { get; private set; }
+        internal int MetaStartGold { get; private set; }
+
+        /// <summary>이 런의 정산 포인트를 영구 프로필에 적립했는가.</summary>
+        internal bool MetaPaid { get; private set; }
+
+        internal void ApplyMeta(RunDemoMetaProfile profile)
+        {
+            MetaMinionHealth = RunDemoMeta.MinionHealthBonus(profile);
+            MetaStartGold = RunDemoMeta.StartGoldBonus(profile);
+            InvalidateRoster();
+        }
+
+        internal void MarkMetaPaid() => MetaPaid = true;
+
+        private void RestoreMeta(RunDemoSave.Checkpoint checkpoint)
+        {
+            if (!string.IsNullOrEmpty(checkpoint.RunId)) RunId = checkpoint.RunId;
+            MetaMinionHealth = Math.Clamp(checkpoint.MetaMinionHealth, 0, RunDemoMeta.MaxHealthLevel * RunDemoMeta.HealthPerLevel);
+            MetaStartGold = Math.Clamp(checkpoint.MetaStartGold, 0, RunDemoMeta.MaxGoldLevel * RunDemoMeta.GoldPerLevel);
+            MetaPaid = checkpoint.MetaPaid;
+            InvalidateRoster();
         }
 
         internal RunDemoRoute Route { get; private set; }
@@ -188,6 +219,7 @@ namespace Code.Run
                 Math.Min(DefenseCapacity(number), ManaSlots),
                 TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0),
                 number != 3, DefenseWaves(number), WaveGapSeconds)
+            .WithStartingGoldBonus(number == 1 ? MetaStartGold : 0)
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) || ManaOverflows(number) ? QuickTrapCooldownSeconds : null)
             .WithDemoUpgrades(Has(RunDemoRelic.WideSnare), Has(RunDemoRelic.DutyRoster));
 
@@ -739,7 +771,7 @@ namespace Code.Run
             RestoreDifficulty(checkpoint.Difficulty, alreadyStarted: true);
             // 처치 누계가 없던 예전 저장은 0으로 읽힌다(그 런의 앞 처치는 정산에 들어가지 않는다).
             DefenseKills = Math.Max(0, checkpoint.DefenseKills);
-            InvalidateRoster();
+            RestoreMeta(checkpoint);
         }
 
         /// <summary>첫 전투 전에 저장한 런을 되살린다. 시드(궁수 순서)와 고른 난이도만 있다.</summary>
@@ -747,6 +779,7 @@ namespace Code.Run
         {
             if (checkpoint.Seed != 0) Seed = checkpoint.Seed;
             RestoreDifficulty(checkpoint.Difficulty, alreadyStarted: false);
+            RestoreMeta(checkpoint);
         }
 
         /// <summary>
@@ -871,7 +904,7 @@ namespace Code.Run
             for (int i = 0; i < count; i++)
             {
                 RunPlacement source = i < assets.Length ? assets[i] : new RunPlacement(assets[ExtraMinionKind].Combatant, HeartRoom());
-                int health = (Has(RunDemoRelic.ThickBones) ? ThickBonesHealth : 0) + _minionUpgrades[i] * Economy.UpgradeHealth;
+                int health = (Has(RunDemoRelic.ThickBones) ? ThickBonesHealth : 0) + _minionUpgrades[i] * Economy.UpgradeHealth + MetaMinionHealth;
                 int attack = _minionUpgrades[i] * Economy.UpgradeAttack;
                 if (source.Combatant == null || (health == 0 && attack == 0))
                 {
