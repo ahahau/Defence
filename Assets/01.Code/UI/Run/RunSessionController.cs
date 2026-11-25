@@ -504,6 +504,13 @@ namespace Code.UI.Run
         }
 
         // 유물 알림이 떠 있는 동안에도 왼쪽 부하 카드가 내준 체력을 보이게 한다(2026-11-16 한 판 점검 1번).
+        /// <summary>
+        /// 체력 글에 문턱 색을 입힌다. 2/3 이하는 주의, 1/3 이하는 위험이고 숫자는 그대로 둔다(2026-11-25 UI 점검,
+        /// 체력 막대 문턱 강조). 심장 방 핏자국이 늘어나는 단계(2/3·1/3)와 같다.
+        /// </summary>
+        internal static string TintHealth(string text, int value, int max) =>
+            max <= 0 || value * 3 > max * 2 ? text : HudPalette.Paint(text, value * 3 <= max ? HudPalette.Danger : HudPalette.Warn);
+
         // 교환이 성사되면 칸이 끝난 것이라 유물 알림을 닫기 전에 저장한다. 알림 중에 끄면 같은 거래를 다시 고를 수 있었다(2026-11-24 기획 점검).
         private void HandleExchanged()
         {
@@ -898,7 +905,7 @@ namespace Code.UI.Run
                 // 상인에서 살린 부하는 체력이 가득이라 체력 대신 "지난 판 쓰러짐"을 보인다(2026-11-12 사용자 결정).
                 // 글 사건 "심장 → 부하 복귀"는 체력 절반으로 살리므로 체력이 가득일 때만 안내로 바꾼다(2026-11-23).
                 string second = _demo.WasRevived(i) && Battle.Combatants[i].Health >= data.MaxHealth ? HudPalette.Paint("지난 판 쓰러짐", HudPalette.Warn)
-                    : $"체력 {Battle.Combatants[i].Health}/{data.MaxHealth}";
+                    : TintHealth($"체력 {Battle.Combatants[i].Health}/{data.MaxHealth}", Battle.Combatants[i].Health, data.MaxHealth);
                 preparation.SetMinion(i, data.DisplayName + "\n" + second,
                     RunVisualPalette.Affinity(data.Affinity), i == _selection);
             }

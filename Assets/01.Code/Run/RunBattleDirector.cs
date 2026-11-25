@@ -778,7 +778,9 @@ namespace Code.Run
                 _shownManaUse = manaUse;
                 _shownManaCap = _battle.ManaCapacity;
                 // 방 수·"다 못 켬"은 준비 화면이 이미 알려 줘서 전투 중 위 띠에서는 뺀다(2026-11-10 사용자 목업 승인).
-                hud.ShowLedger($"금화 {_shownGold}   심장 {_shownHeart}/{_battle.Settings.HeartHealth}   마력 {_shownManaUse}/{_shownManaCap}");
+                // 심장은 2/3·1/3 아래에서 색이 바뀐다(2026-11-25 UI 점검). 숫자는 그대로라 색만으로 읽지 않아도 된다.
+                string heart = RunSessionController.TintHealth($"심장 {_shownHeart}/{_battle.Settings.HeartHealth}", _shownHeart, _battle.Settings.HeartHealth);
+                hud.ShowLedger($"금화 {_shownGold}   {heart}   마력 {_shownManaUse}/{_shownManaCap}");
             }
 
             int total = 0, remaining = 0, onFloor = 0, waiting = 0;
