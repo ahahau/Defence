@@ -18,7 +18,7 @@
 | [DungeonFtlThreeEncounterDesign](DungeonFtlThreeEncounterDesign.md) | 반영 | 연속 침입 3판(손실 이월). 시연 런의 바탕 |
 | [DungeonFtlPresentationDesign](DungeonFtlPresentationDesign.md) | 반영 | 연출·HUD·첫 판 안내. 알림 우선순위·심장 침투 초읽기·폭파 경고 반영 |
 | [DungeonFtlGameComparison](DungeonFtlGameComparison.md) | 기준(근거) | 비슷한 게임과의 비교. 결정의 근거 모음 |
-| [DungeonFtlMetaProgressionDesign](DungeonFtlMetaProgressionDesign.md) | 반영 | 영구 강화. 부하 체력 +2×2·시작 금화 +10×3·가격 25/50/75 적용(제안 값), 그 밖의 후보는 미정 |
+| [DungeonFtlMetaProgressionDesign](DungeonFtlMetaProgressionDesign.md) | 반영 | 영구 강화. 부하 체력 +2×2·시작 금화 +10×3·가격 15/50/75 적용(첫 단계 15는 사용자 결정, 나머지는 제안 값), 그 밖의 후보는 미정 |
 | [DungeonFtlDesignReview](DungeonFtlDesignReview.md) | 점검 | 기획과 코드의 차이 점검, 다음 확인 순서 |
 
 ## 2. 시연 개선 후보 (지금 1구역 시연에 바로 닿는 것)

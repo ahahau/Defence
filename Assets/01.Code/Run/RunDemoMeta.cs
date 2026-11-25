@@ -33,7 +33,8 @@ namespace Code.Run
         internal const int MaxHealthLevel = 2;
         internal const int GoldPerLevel = 10;
         internal const int MaxGoldLevel = 3;
-        private static readonly int[] Prices = { 25, 50, 75 };
+        // 첫 단계는 15다(2026-11-25 사용자 결정 "첫 단계 15점"). 공병전 패배 런은 보통 13~15점이라 25면 첫 강화도 못 샀다.
+        private static readonly int[] Prices = { 15, 50, 75 };
 
         internal static int PriceOf(int level) => level >= 0 && level < Prices.Length ? Prices[level] : int.MaxValue;
 
