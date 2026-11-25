@@ -147,7 +147,7 @@ namespace Code.UI.Run
         {
             RunDemoRoute.Node.ThiefDefense => "도적 침입",
             RunDemoRoute.Node.Merchant => "상인",
-            RunDemoRoute.Node.StoryEvent => "글 사건",
+            RunDemoRoute.Node.StoryEvent => "사건",
             RunDemoRoute.Node.SapperDefense => "공병 침입",
             RunDemoRoute.Node.OutpostRaid => "진지 원정",
             _ => "정예 침입",

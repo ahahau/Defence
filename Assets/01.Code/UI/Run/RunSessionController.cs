@@ -521,7 +521,7 @@ namespace Code.UI.Run
         // 글 사건 "굴 속 거래"가 끝났다(교환 또는 떠나기). 칸은 이미 끝났으므로 이어지는 상태를 보이고 저장한 뒤 다음으로 간다.
         private void HandleExchangeFinished()
         {
-            _log?.Event("글 사건 끝", PlayState());
+            _log?.Event("사건 끝", PlayState());
             _demo.Carryover.ApplyTo(Battle);
             SaveCheckpoint();
             OpenNextEncounter();
@@ -729,7 +729,7 @@ namespace Code.UI.Run
         {
             RunDemoRoute.Node.ThiefDefense => "도적 침입",
             RunDemoRoute.Node.Merchant => "상인",
-            RunDemoRoute.Node.StoryEvent => "글 사건",
+            RunDemoRoute.Node.StoryEvent => "사건",
             RunDemoRoute.Node.SapperDefense => "공병 침입",
             RunDemoRoute.Node.OutpostRaid => "모험가 진지 원정",
             _ => "정예 침입",
@@ -1116,7 +1116,7 @@ namespace Code.UI.Run
                 return route.Current switch
                 {
                     RunDemoRoute.Node.Merchant => "상인",
-                    RunDemoRoute.Node.StoryEvent => "글 사건",
+                    RunDemoRoute.Node.StoryEvent => "사건",
                     RunDemoRoute.Node.OutpostRaid => "원정 파견",
                     _ => "결과 화면",
                 };
