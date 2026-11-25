@@ -1,5 +1,12 @@
 # Sequences
 
+- 2026-11-25 · 기획 점검이 짚은 "기준 문서 속 낡은 설명"을 지금 코드에 맞게 고쳤다.
+  - `DungeonFtlDesign.md`: 금고 회수를 "금고 안에서 잡아야 되찾음"으로 정리하고 예전 규칙은 이력으로 남겼다.
+  - `DungeonFtlRoadmapDesign.md`: 다섯째 마력이 "쓸 곳 없음"이던 설명을 넘친 마력 → 함정 충전 3.5초(D)로 바꿨다.
+  - `DungeonFtlImplementationDesign.md`: 자동 멈춤을 없앴다고 적었다(한 줄 알림, Space로 멈춤). 방 정원 둘, 도적·특정 방 목표 적의 통과(`RoomGoalsPassDefenders`), 공병의 입구 첫 방 지나치기(`SappersPassEntry`)도 적었다.
+
+  코드는 그대로다.
+
 - 2026-11-25 · 사용자 위임 "다른 게임과 비교하고 리스크·리턴 보고 적용": 열린 후보 일곱 가지를 표로 골랐다.
   - 적용: 어려움에 함정 충전 5초를 더했다(`RunDemoCampaign.HardTrapCooldownSeconds`, `RunBattleSettings.WithTrapCooldownAtLeast`). FTL 어려움처럼 자원을 빠듯하게 하고, "차단은 방, 대피는 부하" 차이를 남긴다. 측정값은 런 48판 46 → 47승, 금화 48 → 34다. 난이도 팝업 글과 빠른 태엽 설명도 고쳤다.
   - 뺀 것: 둘째 무리 앞당기기(쉬워짐), 체력·공격력 올리기(대피가 쓸모없어짐), 추가 준비 칸(리스크 높음), 방 최대 마력 강화(UI 변경 필요).
