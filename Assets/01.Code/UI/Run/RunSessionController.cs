@@ -206,7 +206,7 @@ namespace Code.UI.Run
                 }));
         }
 
-        private const string DifficultyMessage = "이번 런 동안 바꿀 수 없습니다.\n쉬움 · 정비 치료가 잃은 체력 1당 금화 1\n보통 · 기본\n어려움 · 모험가 체력 +10%";
+        private const string DifficultyMessage = "이번 런 동안 바꿀 수 없습니다.\n쉬움 · 정비 치료가 잃은 체력 1당 금화 1\n보통 · 기본\n어려움 · 모험가 체력 +10% · 함정 충전 5초";
 
         public static string DifficultyName(RunDemoDifficulty difficulty) => difficulty switch
         {

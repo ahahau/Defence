@@ -259,7 +259,7 @@ namespace Code.UI.Run
 
         internal static string RelicEffect(RunDemoRelic relic) => relic switch
         {
-            RunDemoRelic.QuickTrap => "함정 충전 4초 → 3.5초",
+            RunDemoRelic.QuickTrap => "함정 충전 3.5초로 빨라짐",
             RunDemoRelic.ThickBones => "모든 부하 최대 체력 +4",
             RunDemoRelic.ManaCrystal => "마력 용량 +1 · 함정 피해 +2",
             // 효과 글은 상인 창 값 줄(폭 260, 줄바꿈 없음)에 들어가 짧게 둔다. 세부(함정 충전·샘 회복·문 다시 잠금·금고 이자)는 기획 문서에 있다.
