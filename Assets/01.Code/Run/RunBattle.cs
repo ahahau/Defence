@@ -611,7 +611,21 @@ namespace Code.Run
                 DealDamage(null, intruder, RunAffinityRules.Damage(damage, room.TrapAffinity, intruder.Affinity));
             room.SetTrapCooldown(Settings.TrapCooldownSeconds);
             room.SetTrapStored(0f);
+            TrapActivations++;
             return true;
+        }
+
+        /// <summary>이 전투에서 함정이 실제로 터진 횟수. 첫 판 안내는 버튼이 아니라 이 값으로 끝낸다(예약이 취소될 수 있다).</summary>
+        public int TrapActivations { get; private set; }
+
+        /// <summary>지금 함정이 닿는 적 수. 함정 패널이 "범위에 N명"으로 보여 쏠지 기다릴지 고르게 한다(2026-11-25 사용자 결정).</summary>
+        public int TrapTargetCount(int roomIndex)
+        {
+            if (roomIndex < 0 || roomIndex >= _rooms.Count) return 0;
+            int count = 0;
+            foreach (RunCombatant actor in _combatants)
+                if (actor.IsOnField && actor.Side == RunSide.Intruder && IsInTrapReach(actor, roomIndex)) count++;
+            return count;
         }
 
         private void UpdateSpring(RunRoom room, float dt)

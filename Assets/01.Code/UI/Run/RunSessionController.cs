@@ -57,6 +57,10 @@ namespace Code.UI.Run
 
         /// <summary>함정 조작 패널과 그 방. 전투 화면이 패널을 함정 방 옆에 붙인다.</summary>
         public RectTransform TrapPanel => trapControl != null ? trapControl.Panel : null;
+
+        /// <summary>멈춤 중에 함정 발동을 예약해 두었는가. 재개 직전에 판정한다.</summary>
+        internal bool IsTrapQueued => _queuedTrap >= 0;
+
         public int TrapRoom => _trapRoom;
 
         /// <summary>상인에서 살린 부하인가(다음 전투가 끝나기 전까지). 준비 화면 자리 안내에 쓴다.</summary>

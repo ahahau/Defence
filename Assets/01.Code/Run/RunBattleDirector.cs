@@ -87,7 +87,6 @@ namespace Code.Run
         private RunCoachMemory _coachMemory;
         private System.Predicate<RunCoachStep> _coachDone;
         private System.Predicate<int> _coachRevived;
-        private System.Action _trapActivated;
 
         private void Start()
         {
@@ -126,8 +125,6 @@ namespace Code.Run
                 _coachMemory = new RunCoachMemory();
                 _coachDone = _coachMemory.IsDone;
                 _coachRevived = session.WasRevived;
-                _trapActivated = () => _coachMemory.MarkDone(RunCoachStep.FireTrap);
-                if (trapControl != null) trapControl.Activated += _trapActivated;
             }
             LayoutPanels();
             ApplyTime();
@@ -151,7 +148,6 @@ namespace Code.Run
             hud.SpeedClicked -= SetSpeed;
             hud.RosterClicked -= OnRosterClicked;
             hud.FloorClicked -= OnFloorClicked;
-            if (trapControl != null && _trapActivated != null) trapControl.Activated -= _trapActivated;
             if (_pipHandlers != null)
             {
                 for (int i = 0; i < _pipHandlers.Length; i++)
@@ -891,6 +887,8 @@ namespace Code.Run
         private void RefreshCoach()
         {
             if (coach == null || _coachMemory == null) return;
+            // 함정 안내는 버튼을 누를 때가 아니라 실제로 터졌을 때 끝낸다. 예약이 재개 때 취소되면 안내가 남는다(2026-11-25 사용자 결정 A).
+            if (_battle != null && _battle.TrapActivations > 0 && !_coachDone(RunCoachStep.FireTrap)) _coachMemory.MarkDone(RunCoachStep.FireTrap);
             RunCoachHint hint = RunCoachRules.Pick(_battle, session.IsPreparing, session.TrapRoom, _coachDone, _coachRevived, _paused);
             bool roomShown = hint.Room >= 0 && _battle.Rooms[hint.Room].Floor == _grid.Floor;
             switch (hint.Step)
@@ -899,7 +897,8 @@ namespace Code.Run
                     && roomPanels[hint.Room].TryGetManaScreenRect(out Rect pips):
                     coach.Show("구슬 눌러 함정 켜기", pips);
                     return;
-                case RunCoachStep.FireTrap when roomShown && trapControl != null:
+                // 예약해 둔 동안에는 다시 누르라고 하지 않는다.
+                case RunCoachStep.FireTrap when roomShown && trapControl != null && !session.IsTrapQueued:
                     coach.Show("지금 누르기", trapControl.ActivateRect);
                     return;
                 case RunCoachStep.SendMinion when roomShown:

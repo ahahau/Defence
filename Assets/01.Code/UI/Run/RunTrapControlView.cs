@@ -85,12 +85,14 @@ namespace Code.UI.Run
             if (tenth != _shownTenth) { _shownTenth = tenth; seconds.SetText(halted ? string.Empty : _tenths[tenth]); }
             int value = _battle.TrapDamage(_room);
             int stage = _battle.TrapStage(_room);
-            // 다 찬 뒤에도 모으면 단계가 올라 피해가 커진다(2026-11-10 사용자 결정). 판에는 피해만 보인다(2026-11-12 목업 승인).
+            // 다 찬 뒤에도 모으면 단계가 올라 피해가 커진다(2026-11-10 사용자 결정). 피해만 보이면 기다려서 커지는지,
+            // 다 쌓였는지 알 수 없어 단계를 함께 적는다(2026-11-25 사용자 결정 C, 2026-11-12 목업의 "피해만"을 바꿈).
             int shown = value * 10 + stage;
             if (shown != _shownDamage)
             {
                 _shownDamage = shown;
-                damage.SetText("피해 {0}", value);
+                if (stage >= _battle.Settings.TrapMaxStages) damage.SetText("피해 {0} · {1}단계(최대)", (float)value, (float)stage);
+                else damage.SetText("피해 {0} · {1}단계", (float)value, (float)stage);
             }
             float duration = _battle.Settings.TrapCooldownSeconds;
             charge.fillAmount = halted ? 0f : duration > 0f ? Mathf.Clamp01(1f - room.TrapCooldown / duration) : 1f;
