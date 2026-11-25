@@ -678,11 +678,14 @@ namespace Code.UI.Run
                 SaveCheckpoint();
             }
             // 본문 칸은 6줄이라 쌓인 포인트를 따로 두면 잘렸다(2026-11-25 플레이 확인). 이번 몫과 쌓인 값을 한 줄에 둔다.
-            _text.Append("\n강화 포인트 +").Append(_demo.SettlementPoints).Append(" → ").Append(meta.Points)
-                .Append(" (방어 ").Append(_demo.DefenseWins * RunDemoCampaign.DefenseWinPoints)
+            // 프로필 저장에 실패하면 포인트가 되돌아가므로 "→ 쌓인 값" 대신 적립 못 함을 적는다. 이 런을 다시 열면 다시 적립한다.
+            _text.Append("\n강화 포인트 +").Append(_demo.SettlementPoints);
+            if (_demo.MetaPaid) _text.Append(" → ").Append(meta.Points);
+            _text.Append(" (방어 ").Append(_demo.DefenseWins * RunDemoCampaign.DefenseWinPoints)
                 .Append(" · 처치 ").Append(_demo.KillPoints)
                 .Append(" · 원정 ").Append(_demo.RaidWon ? RunDemoCampaign.RaidWinPoints : 0)
                 .Append(" · 정예 ").Append(_demo.EliteWon ? RunDemoCampaign.EliteWinPoints : 0).Append(')');
+            if (!_demo.MetaPaid) _text.Append(" · 적립 못 함");
             int maxHeart = Deployment.Encounter.Settings.HeartHealth;
             string warning = won ? null : state.HeartHealth <= 0 ? "심장이 무너졌습니다" : "방어에 실패했습니다";
             string body = _text.ToString();
