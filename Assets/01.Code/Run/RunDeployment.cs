@@ -9,6 +9,8 @@ namespace Code.Run
         private RunPlacement[] _roster;
         private int[] _rooms;
         private readonly int[] _mana;
+        // 마지막으로 불러온 배치의 용량. 불러온 적이 없으면 -1이다(기본 마력에서 늘어난 용량을 셀 때 쓴다).
+        private int _loadedCapacity = -1;
 
         public RunDeployment(RunEncounterSO encounter)
         {
@@ -103,16 +105,26 @@ namespace Code.Run
         /// 켜진 마력이 하나도 없으면 함정 방 → 치유 샘 → 문 제어실 순으로 용량만큼 채운다(2026-11-25 사용자 결정 "기본 마력 켜 두기").
         /// 사람 플레이 기록에서 준비 3초 만에 마력 없이 시작한 런이 있었고, 마력 없이는 런 48판 0승이다(함정 2·샘 1은 48승).
         /// FTL처럼 처음부터 전력이 나뉘어 있고, 준비 화면에서 바꿀 수 있다.
+        /// 직전 배치를 불러왔는데 그때보다 용량이 늘었으면(원정 승리 등) 늘어난 만큼만 같은 순서로 빈 칸에 넣는다
+        /// (2026-11-25 사용자 결정 "늘어난 만큼만 채움"). 플레이어가 일부러 비워 둔 마력은 그대로 둔다.
         /// </summary>
         internal void ApplyDefaultMana()
         {
-            if (ManaInUse > 0) return;
+            int budget = ManaInUse == 0 ? Capacity
+                : _loadedCapacity >= 0 ? Math.Min(Capacity - _loadedCapacity, Capacity - ManaInUse) : 0;
+            // 늘어난 용량은 한 번만 채운다. 다시 불려도 플레이어가 비워 둔 칸을 채우지 않는다.
+            _loadedCapacity = Capacity;
             foreach (RunRoomKind kind in new[] { RunRoomKind.Trap, RunRoomKind.HealingSpring, RunRoomKind.DoorControl })
-                for (int room = 0; room < _mana.Length; room++)
+                for (int room = 0; room < _mana.Length && budget > 0; room++)
                 {
                     if (_encounter.GridLayout[room].Kind != kind) continue;
-                    for (int amount = MaxMana(room); amount > 0; amount--)
-                        if (SetMana(room, amount)) break;
+                    int current = _mana[room];
+                    for (int amount = Math.Min(MaxMana(room), current + budget); amount > current; amount--)
+                        if (SetMana(room, amount))
+                        {
+                            budget -= amount - current;
+                            break;
+                        }
                 }
         }
 
@@ -140,6 +152,7 @@ namespace Code.Run
             if (other == null || other._encounter != _encounter) return false;
             Array.Copy(other._rooms, _rooms, Math.Min(_rooms.Length, other._rooms.Length));
             Array.Copy(other._mana, _mana, _mana.Length);
+            _loadedCapacity = other.Capacity;
             // 부하 수가 달라 앞쪽만 옮기면 새 부하가 있는 방이 정원을 넘을 수 있다.
             EnforceRoomLimit();
             return true;
