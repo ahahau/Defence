@@ -462,13 +462,14 @@ namespace Code.UI.Run
             UpkeepTarget(ordinal, out int room, out int minionIndex);
             RunBattleCarryover state = _demo.Carryover;
             int price;
-            string line;
+            string line, effect;
             System.Action buy;
             if (room >= 0)
             {
                 int max = Deployment.Encounter.Settings.RoomDurability;
                 string name = RunBattleText.RoomName(Deployment.Encounter.GridLayout[room].Kind);
                 line = state.RoomBroken[room] ? $"{name} · 고장 → 내구 가득" : $"{name} · 내구 {Mathf.CeilToInt(state.RoomDurability[room])}/{max} → {max}/{max}";
+                effect = state.RoomBroken[room] ? RepairEffect(state, room) : "지금도 작동 중 · 내구만 채움";
                 price = RunDemoCampaign.RepairPrice;
                 buy = () => BuyUpkeep(_demo.TryRepairRoom(room));
             }
@@ -476,19 +477,40 @@ namespace Code.UI.Run
             {
                 RunCombatantSO minion = _demo.Roster[minionIndex].Combatant;
                 line = $"{minion.DisplayName} · 체력 {state.MinionHealth[minionIndex]}/{minion.MaxHealth} → {minion.MaxHealth}/{minion.MaxHealth}";
+                // 체력이 후퇴 기준 아래면 다음 전투가 시작되자마자 샘으로 물러난다(RunBattle 자동 후퇴).
+                effect = state.MinionHealth[minionIndex] < minion.MaxHealth * Deployment.Encounter.Settings.RetreatHealthRatio
+                    ? "지금 체력이면 전투 시작부터 샘으로 물러남" : "다음 전투를 체력 가득으로 시작";
                 price = _demo.HealPriceOf(minionIndex);
                 buy = () => BuyUpkeep(_demo.TryHealMinion(minionIndex));
             }
             bool affordable = state.Gold >= price;
-            PopupController.Show(PopupRequest.Choice("던전 정비 · 수리·치료", $"{line} ({ordinal + 1}/{count})",
+            // 다음 전투에서 달라지는 것과 남는 금화를 함께 보인다(2026-11-25 사용자 목업 승인 "정비 상세에 효과").
+            // 비용 줄은 폭 260에 줄바꿈이 없어 "가진 금화 · 남는 금화" 대신 짧게 쓴다(목업 글은 278로 넘쳤다).
+            string cost = affordable ? $"금화 {state.Gold} · 가격 {price} · 남음 {state.Gold - price}" : $"금화 {state.Gold} · 가격 {price}";
+            PopupController.Show(PopupRequest.Choice("던전 정비 · 수리·치료", $"{line} ({ordinal + 1}/{count})\n{effect}",
                     new[]
                     {
                         new PopupButtonSpec("뒤로", PopupButtonStyle.Secondary, ShowUpkeep),
                         new PopupButtonSpec("다음 대상", PopupButtonStyle.Secondary, () => ShowUpkeepTarget(ordinal + 1), count > 1),
                         new PopupButtonSpec(room >= 0 ? "고치기" : "치료", PopupButtonStyle.Primary, buy, affordable),
                     }, ShowUpkeep)
-                .WithLines($"가진 금화 {state.Gold} · 가격 금화 {price}", affordable ? null : "금화가 모자라 살 수 없습니다")
+                .WithLines(cost, affordable ? null : $"{price - state.Gold}금화 모자랍니다")
                 .WithAccent(HudPalette.Gain, null));
+        }
+
+        // 고장 난 방을 고치면 무엇이 돌아오나. 끊겼던 다른 방이 다시 이어지면 그 방들을 적는다.
+        private string RepairEffect(RunBattleCarryover state, int room)
+        {
+            var reconnected = new List<int>();
+            RunRepairEffects.ReconnectedBy(Battle, state.RoomBroken, room, reconnected);
+            if (reconnected.Count == 0) return "고치면 · 다시 작동";
+            _text.Clear();
+            for (int i = 0; i < reconnected.Count; i++)
+            {
+                if (i > 0) _text.Append('·');
+                _text.Append(RunBattleText.RoomName(Deployment.Encounter.GridLayout[reconnected[i]].Kind));
+            }
+            return "고치면 · " + _text + "에 다시 마력이 흐름";
         }
 
         private void BuyUpkeep(bool bought)
