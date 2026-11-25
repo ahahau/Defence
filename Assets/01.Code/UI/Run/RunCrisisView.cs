@@ -84,9 +84,11 @@ namespace Code.UI.Run
         /// </summary>
         public void NotifyPinned(string text)
         {
-            _pinned = text;
+            // 붙박인 알림이 남아 있으면 밀어내지 않고 아래 줄에 붙인다(2026-11-25: 정예전 48판 붙박이 205번 중
+            // 12번이 4초 안에 다음 급한 알림에 밀려났고, 모두 심장·침투 알림이었다).
+            _pinned = _pinnedLeft > 0f && !string.IsNullOrEmpty(_pinned) && _pinned != text ? _pinned + "\n" + text : text;
             _pinnedLeft = NoticeSeconds;
-            ShowNotice(text);
+            ShowNotice(_pinned);
         }
 
         private void ShowNotice(string text)
