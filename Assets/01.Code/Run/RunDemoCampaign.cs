@@ -119,7 +119,7 @@ namespace Code.Run
         internal const float QuickTrapCooldownSeconds = 3.5f;
         internal const int ThickBonesHealth = 4;
 
-        // 마력 결정은 용량 +1에 함정 피해 +2를 더한다(2026-11-23). 넷째 마력은 문에만 들어가 효과가 없었다(48판 8/30 → 28/37).
+        // 마력 결정은 용량 +1에 함정 피해 +2를 더한다(2026-11-23). 처음 잰 때는 넷째 마력이 문에만 들어가 효과가 없었다(48판 8/30 → 28/37). 심장 침투 뒤로는 문 제어실 넷째 마력이 어려움 40 → 45로 쓸모가 있다(2026-11-23).
         // 함정 3마력으로 하려면 방 판의 마력 칸(2개)을 늘려야 해서 화면을 바꾸지 않는 피해 보너스로 했다.
         internal const int ManaCrystalTrapBonus = 2;
 
@@ -232,7 +232,7 @@ namespace Code.Run
         /// <summary>이번 런에서 난이도를 골랐는가. 고르기 전에 저장하면 -1로 남아 이어할 때 다시 묻는다.</summary>
         internal bool DifficultyChosen { get; private set; }
 
-        /// <summary>어려움에서 모험가(침입·원정 적) 최대 체력에 더하는 비율(제안 값, 48판 기본 배치 25/48).</summary>
+        /// <summary>어려움에서 모험가(침입·원정 적) 최대 체력에 더하는 비율(제안 값). 48판 25승은 모두 치료하고 넷째 마력을 안 쓰는 정책 값이고, 아껴 쓰는 정책은 46승이다.</summary>
         internal const float HardHealthBonus = 0.1f;
 
         // 어려움 함정 충전 4 → 5초(2026-11-25 사용자 위임 "리스크·리턴 보고 적용"). 체력 +20%·공격력 +1·충전 6초는 승률을 내렸지만
