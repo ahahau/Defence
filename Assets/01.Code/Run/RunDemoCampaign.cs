@@ -188,7 +188,6 @@ namespace Code.Run
                 Math.Min(DefenseCapacity(number), ManaSlots),
                 TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0),
                 number != 3, DefenseWaves(number), WaveGapSeconds)
-            .WithTrapCooldownAtLeast(Difficulty == RunDemoDifficulty.Hard ? HardTrapCooldownSeconds : null)
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) || ManaOverflows(number) ? QuickTrapCooldownSeconds : null)
             .WithDemoUpgrades(Has(RunDemoRelic.WideSnare), Has(RunDemoRelic.DutyRoster));
 
@@ -235,10 +234,8 @@ namespace Code.Run
         /// <summary>어려움에서 모험가(침입·원정 적) 최대 체력에 더하는 비율(제안 값). 48판 25승은 모두 치료하고 넷째 마력을 안 쓰는 정책 값이고, 아껴 쓰는 정책은 46승이다.</summary>
         internal const float HardHealthBonus = 0.1f;
 
-        // 어려움 함정 충전 4 → 5초(2026-11-25 사용자 위임 "리스크·리턴 보고 적용"). 체력 +20%·공격력 +1·충전 6초는 승률을 내렸지만
-        // 대피가 부하를 못 지켜 "차단은 방, 대피는 부하" 판단이 사라졌다. 5초는 그 차이를 남기고 금화·부하 체력을 더 쓰게 한다
-        // (아껴 쓰는 정책 런 48판 46 → 47승, 런 끝 금화 48 → 34). FTL 어려움이 고철을 덜 주는 쪽(자원 압박)과 같다.
-        internal const float HardTrapCooldownSeconds = 5f;
+        // 어려움 함정 충전 5초는 넣었다가 되돌렸다(2026-11-25). 금화만 14 줄이고(48판 47승), 부하 체력이 귀해져
+        // 심장 위험 상태의 글 사건이 상인 42 · 글 사건 41에서 47 · 25로 무너졌다. 글 사건을 고를 이유가 남는 쪽을 택했다.
 
         internal void ChooseDifficulty(RunDemoDifficulty difficulty)
         {
