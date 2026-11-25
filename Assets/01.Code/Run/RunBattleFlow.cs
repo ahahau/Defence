@@ -25,6 +25,7 @@ namespace Code.Run
             Deployment = new RunDeployment(encounter);
             if (settings != null) Deployment.Capacity = settings.StartingManaCapacity;
             _memory.Restore(Deployment);
+            Deployment.ApplyDefaultMana();
             Battle = CreateBattle();
         }
 
@@ -40,6 +41,7 @@ namespace Code.Run
             if (!CanPrepareNext) return false;
             _carryover = new RunBattleCarryover(Battle);
             _memory.Restore(Deployment);
+            Deployment.ApplyDefaultMana();
             Battle = CreateBattle();
             EncounterNumber++;
             Phase = RunBattlePhase.Preparation;
@@ -55,6 +57,7 @@ namespace Code.Run
             Deployment.SetRoster(roster);
             Deployment.Capacity = settings.StartingManaCapacity;
             _memory.Restore(Deployment);
+            Deployment.ApplyDefaultMana();
             Battle = CreateBattle();
             EncounterNumber = number;
             Phase = RunBattlePhase.Preparation;

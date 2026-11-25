@@ -99,6 +99,23 @@ namespace Code.Run
             _ => 0,
         };
 
+        /// <summary>
+        /// 켜진 마력이 하나도 없으면 함정 방 → 치유 샘 → 문 제어실 순으로 용량만큼 채운다(2026-11-25 사용자 결정 "기본 마력 켜 두기").
+        /// 사람 플레이 기록에서 준비 3초 만에 마력 없이 시작한 런이 있었고, 마력 없이는 런 48판 0승이다(함정 2·샘 1은 48승).
+        /// FTL처럼 처음부터 전력이 나뉘어 있고, 준비 화면에서 바꿀 수 있다.
+        /// </summary>
+        internal void ApplyDefaultMana()
+        {
+            if (ManaInUse > 0) return;
+            foreach (RunRoomKind kind in new[] { RunRoomKind.Trap, RunRoomKind.HealingSpring, RunRoomKind.DoorControl })
+                for (int room = 0; room < _mana.Length; room++)
+                {
+                    if (_encounter.GridLayout[room].Kind != kind) continue;
+                    for (int amount = MaxMana(room); amount > 0; amount--)
+                        if (SetMana(room, amount)) break;
+                }
+        }
+
         public bool SetMana(int room, int amount)
         {
             if (room < 0 || room >= _mana.Length || amount < 0 || amount > MaxMana(room)) return false;
