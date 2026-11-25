@@ -16,7 +16,9 @@ namespace Code.Run
         {
         }
 
-        internal RunBattleFlow(RunEncounterSO encounter, RunDeploymentMemory memory, RunBattleSettings settings, RunIntruderEntry[] party)
+        /// <param name="defaultMana">거짓이면 마력을 기본으로 켜지 않는다. 튜토리얼은 함정 켜기부터 해 본다.</param>
+        internal RunBattleFlow(RunEncounterSO encounter, RunDeploymentMemory memory, RunBattleSettings settings, RunIntruderEntry[] party,
+            bool defaultMana = true)
         {
             _encounter = encounter;
             _memory = memory;
@@ -25,7 +27,7 @@ namespace Code.Run
             Deployment = new RunDeployment(encounter);
             if (settings != null) Deployment.Capacity = settings.StartingManaCapacity;
             _memory.Restore(Deployment);
-            Deployment.ApplyDefaultMana();
+            if (defaultMana) Deployment.ApplyDefaultMana();
             Battle = CreateBattle();
         }
 

@@ -132,6 +132,21 @@ namespace Code.UI
             SceneManager.LoadScene(StageSceneName);
         }
 
+        /// <summary>
+        /// 별도 튜토리얼 전투(2026-11-23 확정, 2026-11-25 구성 결정). 던전 화면을 다시 쓰고 시연 저장은 읽거나 쓰지 않는다.
+        /// </summary>
+        public void StartTutorial()
+        {
+            int demoScene = DemoSceneIndex;
+            if (demoScene < 0)
+            {
+                GameSfxPlayer.Play(GameSfxCue.UiFail);
+                return;
+            }
+            GameSfxPlayer.Play(GameSfxCue.UiClick);
+            Code.UI.Run.RunTutorialEntry.Load(demoScene);
+        }
+
         public void OpenSettings()
         {
             GameSfxPlayer.Play(GameSfxCue.UiClick);

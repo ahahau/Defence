@@ -31,6 +31,8 @@ namespace Code.UI.Run
         public event Action RestoreClicked;
         public event Action<int> Selected;
         public event Action<int, Vector2> Dropped;
+        /// <summary>튜토리얼 안내가 가리킬 전투 시작 버튼.</summary>
+        public RectTransform StartRect => startButton != null ? (RectTransform)startButton.transform : null;
         public int PartyCapacity => partyCards.Length;
         public int MinionCapacity => minionCards.Length;
 

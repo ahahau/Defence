@@ -97,6 +97,9 @@ namespace Code.Run
         /// <summary>무리가 들어오기 시작하는 간격(초).</summary>
         internal float WaveGapSeconds { get; private set; }
 
+        /// <summary>첫 무리가 들어오기 시작하는 시각(초). 튜토리얼이 함정을 쌓을 시간을 준다. 시연 침입은 0이다.</summary>
+        internal float FirstWaveSeconds { get; private set; }
+
         // 전투 깊이 비교 시뮬레이션용(2026-11-09 사용자 승인). 저장하지 않고 기본은 꺼져 있어 게임 규칙은 그대로다.
         // TrapReachesLinks는 2026-11-23부터 유물 "넓은 덫"이 켠다(WithDemoUpgrades).
         internal bool TrapReachesLinks { get; set; }
@@ -113,7 +116,6 @@ namespace Code.Run
             return copy;
         }
 
-        /// <summary>시연 유물을 <see cref="ForDemo"/> 사본에 얹는다. 에셋의 설정에는 부르지 않는다.</summary>
         /// <summary>영구 강화 시작 금화를 <see cref="ForDemo"/> 사본의 첫 금고에 더한다. 이어지는 전투는 이월 금화를 쓴다.</summary>
         internal RunBattleSettings WithStartingGoldBonus(int gold)
         {
@@ -121,6 +123,16 @@ namespace Code.Run
             return this;
         }
 
+        /// <summary>튜토리얼 편성을 <see cref="ForDemo"/> 사본에 얹는다(2026-11-25 사용자 결정 "도적 2명 · 15초·30초").</summary>
+        internal RunBattleSettings WithTutorialWaves(float firstWaveSeconds, int waves, float waveGapSeconds)
+        {
+            FirstWaveSeconds = Math.Max(0f, firstWaveSeconds);
+            WaveCount = Math.Max(1, waves);
+            WaveGapSeconds = Math.Max(0f, waveGapSeconds);
+            return this;
+        }
+
+        /// <summary>시연 유물을 <see cref="ForDemo"/> 사본에 얹는다. 에셋의 설정에는 부르지 않는다.</summary>
         internal RunBattleSettings WithDemoRelics(float? trapCooldownSeconds)
         {
             if (trapCooldownSeconds.HasValue) TrapCooldownSeconds = Math.Min(TrapCooldownSeconds, trapCooldownSeconds.Value);

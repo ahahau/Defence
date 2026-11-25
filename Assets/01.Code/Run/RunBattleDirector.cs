@@ -275,7 +275,7 @@ namespace Code.Run
                 if (_dropUiHits.Count > 0) return;
             }
             Pick(point, out _, out int room);
-            if (room >= 0 && session.Place(index, room)) _coachMemory?.MarkDone(RunCoachStep.MoveMinion);
+            if (room >= 0 && session.Place(index, room)) MarkCoach(RunCoachStep.MoveMinion);
         }
 
         private void HandlePreparationPointer(Mouse mouse, Vector2 point, bool overUi)
@@ -289,7 +289,7 @@ namespace Code.Run
                     _dragMinion = actor.Id;
                     _dragStart = point;
                 }
-                else if (room >= 0 && _selected != null && session.Place(_selected.Id, room)) _coachMemory?.MarkDone(RunCoachStep.MoveMinion);
+                else if (room >= 0 && _selected != null && session.Place(_selected.Id, room)) MarkCoach(RunCoachStep.MoveMinion);
             }
             if (_dragMinion < 0) return;
             if (mouse.leftButton.isPressed && (point - _dragStart).sqrMagnitude > 36f)
@@ -363,7 +363,7 @@ namespace Code.Run
                     if (!_battle.HasRoomFor(hoveredRoom, _selected)) session.Notify(RunSessionController.RoomFullNotice(_battle.RoomCapacity));
                     else if (_battle.OrderMove(_selected, hoveredRoom))
                     {
-                        _coachMemory?.MarkDone(RunCoachStep.SendMinion);
+                        MarkCoach(RunCoachStep.SendMinion);
                         session.PlayLog?.Event("이동 명령", $"{_selected.Definition.DisplayName} → {session.RoomName(hoveredRoom)}{(_paused ? " (멈춤 중)" : string.Empty)}", _battle.Elapsed);
                         // 입구 첫 방의 마지막 부하를 빼는 명령이면 매번 알린다(2026-11-17 사용자 목업 승인 A, 첫 판 안내와 달리 경고라 끝나지 않는다).
                         if (!_battle.IsRaid && entryHeld && !RunEntryGuardRules.IsHeld(_battle, _battle.EntryRoom))
@@ -403,7 +403,7 @@ namespace Code.Run
             int current = _battle.Rooms[room].Mana;
             int wanted = current == pip + 1 ? pip : pip + 1;
             if (session.ChangeMana(room, wanted) && wanted > 0 && room == session.TrapRoom)
-                _coachMemory?.MarkDone(RunCoachStep.PowerTrap);
+                MarkCoach(RunCoachStep.PowerTrap);
             _grid.Refresh();
             RefreshSlow();
         }
@@ -413,7 +413,7 @@ namespace Code.Run
             if (session.IsPreparing || session.IsResult) return;
             if (session.IsCrisis) { session.Resume(); _grid.SetHighlights(null); RefreshSlow(); }
             _paused = !_paused;
-            if (_paused) _coachMemory?.MarkDone(RunCoachStep.Pause);
+            if (_paused) MarkCoach(RunCoachStep.Pause);
             session.PlayLog?.Pause(_paused, _battle.Elapsed);
             ApplyTime();
         }
@@ -886,6 +886,12 @@ namespace Code.Run
         /// <summary>첫 판 안내 하나를 골라 누를 곳에 띄운다(2026-11-12 사용자 목업 승인, 한 번 해 보면 다시 안 뜸).</summary>
         private void RefreshCoach()
         {
+            // 튜토리얼은 본편 첫 판 안내 기록을 건드리지 않고 자기 단계만 보인다.
+            if (coach != null && session.Tutorial != null)
+            {
+                RefreshTutorialCoach(session.Tutorial);
+                return;
+            }
             if (coach == null || _coachMemory == null) return;
             // 함정 안내는 버튼을 누를 때가 아니라 실제로 터졌을 때 끝낸다. 예약이 재개 때 취소되면 안내가 남는다(2026-11-25 사용자 결정 A).
             if (_battle != null && _battle.TrapActivations > 0 && !_coachDone(RunCoachStep.FireTrap)) _coachMemory.MarkDone(RunCoachStep.FireTrap);
@@ -920,6 +926,77 @@ namespace Code.Run
                     return;
             }
             coach.Hide();
+        }
+
+        // 본편 첫 판 안내 기록. 튜토리얼에서 한 조작은 본편 안내를 끝내지 않는다(기록이 따로다).
+        private void MarkCoach(RunCoachStep step)
+        {
+            if (session.Tutorial == null) _coachMemory?.MarkDone(step);
+        }
+
+        /// <summary>튜토리얼 단계 안내(2026-11-25 사용자 승인 안). 아직 하지 않은 첫 조작 하나를 누를 곳에 띄운다.</summary>
+        private void RefreshTutorialCoach(RunTutorialProgress tutorial)
+        {
+            if (_battle == null)
+            {
+                coach.Hide();
+                return;
+            }
+            int trap = session.TrapRoom;
+            int vault = _battle.VaultRoom;
+            tutorial.Observe(_battle, session.IsPreparing, _paused, trap, vault);
+            switch (tutorial.Current)
+            {
+                case RunTutorialStep.PowerTrap when trap >= 0 && trap < roomPanels.Length && roomPanels[trap] != null
+                    && roomPanels[trap].TryGetManaScreenRect(out Rect pips):
+                    coach.Show("구슬 눌러 함정 켜기", pips);
+                    return;
+                case RunTutorialStep.StartBattle when session.PreparationStartRect != null:
+                    coach.Show("함정이 켜졌으면 전투 시작", session.PreparationStartRect);
+                    return;
+                case RunTutorialStep.Pause when _battle.Elapsed >= RunTutorialProgress.PauseHintSeconds:
+                    coach.Show("도적이 곧 옵니다 · Space로 멈추기", hud.PauseRect);
+                    return;
+                case RunTutorialStep.SendToVault when vault >= 0:
+                    // 부하를 고르기 전에는 금고에 가장 가까운 근접 부하 카드를, 고른 뒤에는 금고를 가리킨다.
+                    if (_selected != null && _selected.IsActive)
+                    {
+                        coach.Show("금고 누르기", ScreenRectOf(_grid.RoomRect(vault)));
+                        return;
+                    }
+                    RunCombatant guard = TutorialVaultGuard(vault);
+                    int card = guard != null ? _visibleMinions.IndexOf(guard) : -1;
+                    if (card < 0) break;
+                    coach.Show(guard.Definition.DisplayName + " 누르고 → 금고 누르기", hud.RosterCardRect(card));
+                    return;
+                case RunTutorialStep.Resume:
+                    coach.Show("Space로 다시 흐르게", hud.PauseRect);
+                    return;
+                case RunTutorialStep.FireTrap when trapControl != null && !session.IsTrapQueued && !session.IsPreparing:
+                    if (_battle.CanActivateTrap(trap) && _battle.TrapInboundThiefCount(trap) > 0)
+                        coach.Show("금고 가는 도적 · 지금 누르기", trapControl.ActivateRect);
+                    else
+                        coach.Show("도적이 함정 방에 오면 발동", trapControl.Panel);
+                    return;
+            }
+            coach.Hide();
+        }
+
+        // 금고로 보낼 부하: 금고에 가장 가까운 근접 부하(기본 배치에서는 가운데의 해골 검사).
+        private RunCombatant TutorialVaultGuard(int vault)
+        {
+            RunCombatant best = null;
+            float bestDistance = float.PositiveInfinity;
+            RunPosition center = _battle.CenterOf(vault);
+            foreach (RunCombatant minion in _battle.Combatants)
+            {
+                if (minion.Side != RunSide.Minion || !minion.IsOnField || minion.Definition.IsRanged) continue;
+                float distance = _battle.Distance(minion.Position, center);
+                if (distance >= bestDistance) continue;
+                best = minion;
+                bestDistance = distance;
+            }
+            return best;
         }
 
         private Rect ScreenRectOf(Rect world)

@@ -49,7 +49,8 @@ namespace Code.Run
             int waves = System.Math.Max(1, settings.WaveCount);
             for (int wave = 0; wave < waves; wave++)
             {
-                if (wave > 0) battle.DelayNextEntryUntil(wave * settings.WaveGapSeconds);
+                float start = settings.FirstWaveSeconds + wave * settings.WaveGapSeconds;
+                if (start > 0f) battle.DelayNextEntryUntil(start);
                 foreach (RunIntruderEntry intruder in party)
                 {
                     if (intruder.Combatant == null) continue;

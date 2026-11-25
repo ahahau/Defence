@@ -33,6 +33,8 @@ namespace Code.UI.Run
         private RunBattle _raid;
         private readonly List<int> _raiders = new(3);
         private bool _saveBlocked;
+        private bool _tutorialRequested;
+        private RunTutorialProgress _tutorial;
         // 끝난 방어·원정 칸에서 던전 정비 창을 이미 지나갔는가. 새 칸에 들어가면 다시 띄운다.
         private bool _upkeepDone;
         private RunCrisisMonitor _monitor;
@@ -167,9 +169,23 @@ namespace Code.UI.Run
             EnterDemoNode(node);
         }
 
+        /// <summary>타이틀의 [튜토리얼]이 씬을 열 때 부른다. <see cref="Prepare"/> 전에 불려야 한다.</summary>
+        internal void RequestTutorial() => _tutorialRequested = true;
+
+        /// <summary>준비 화면의 전투 시작 버튼(튜토리얼 안내용).</summary>
+        internal RectTransform PreparationStartRect => preparation != null && IsPreparing ? preparation.StartRect : null;
+
+        /// <summary>튜토리얼 진행. 본편이면 null이다.</summary>
+        internal RunTutorialProgress Tutorial => _tutorial;
+
         public void Prepare(RunEncounterSO encounter)
         {
             Bind();
+            if (_tutorialRequested)
+            {
+                PrepareTutorial(encounter);
+                return;
+            }
             _demo?.Dispose();
             _raid = null;
             // 원정과 정예 침입 사이에도 상인/글 사건 갈래를 둔다(2026-11-11 사용자 결정). 예전 저장은 저장된 지도대로 이어진다.
@@ -227,6 +243,12 @@ namespace Code.UI.Run
         {
             if (PopupController.IsOpen || (routeMap != null && routeMap.IsOpen) || (_merchant != null && _merchant.IsOpen)
                 || (_raidSelect != null && _raidSelect.IsOpen)) return;
+            // 튜토리얼에는 지도·정산이 없다. 결과 띠의 버튼은 튜토리얼 결과를 다시 연다.
+            if (_tutorial != null)
+            {
+                if (IsResult) ShowTutorialResult();
+                return;
+            }
             if (_raid != null && !IsResult)
             {
                 if (!_raid.IsRaidRetreating)
@@ -852,8 +874,46 @@ namespace Code.UI.Run
                     ? RunBattleOutcome.Defeat : RunBattleOutcome.Victory);
         }
 
+        // ── 튜토리얼(2026-11-25 사용자 결정: A 단계별 · 도적 2명 15초·30초 · 질 수 없음) ──
+
+        private void PrepareTutorial(RunEncounterSO encounter)
+        {
+            _demo?.Dispose();
+            _raid = null;
+            // 시연 캠페인은 명단·설정을 만드는 데만 쓴다. 저장을 읽거나 쓰지 않고, 난이도 창·플레이 기록도 열지 않는다.
+            _demo = new RunDemoCampaign(encounter, postRaidBranch: true);
+            _tutorial = new RunTutorialProgress();
+            RunIntruderEntry[] party = Array.FindAll(_demo.DefenseParty(1), e => e.Combatant != null && e.Combatant.IntruderRole == RunIntruderRole.Thief);
+            if (party.Length > 1) party = new[] { party[0] };
+            RunBattleSettings settings = _demo.DefenseSettings(1)
+                .WithTutorialWaves(RunTutorialProgress.FirstThiefSeconds, RunTutorialProgress.ThiefCount, RunTutorialProgress.ThiefGapSeconds);
+            _flow = new RunBattleFlow(encounter, new RunDeploymentMemory(), settings, party, defaultMana: false);
+            ShowPreparation(encounter);
+        }
+
+        private void ShowTutorialResult()
+        {
+            static string Line(RunTutorialProgress progress, RunTutorialStep step, string name) =>
+                name + " · " + (progress.IsDone(step) ? "해 봄" : HudPalette.Paint("놓침", HudPalette.Warn));
+            string body = Line(_tutorial, RunTutorialStep.PowerTrap, "함정 켜기") + "   " + Line(_tutorial, RunTutorialStep.StartBattle, "전투 시작")
+                + "\n" + Line(_tutorial, RunTutorialStep.Pause, "멈추기") + "   " + Line(_tutorial, RunTutorialStep.SendToVault, "금고로 보내기")
+                + "\n" + Line(_tutorial, RunTutorialStep.Resume, "다시 흐르게") + "   " + Line(_tutorial, RunTutorialStep.FireTrap, "함정 발동")
+                + "\n금고에서 훔친 도적을 금고 안에서 잡으면 금화를 되찾습니다.";
+            string cost = $"금고 금화 {Battle.VaultGold}";
+            PopupController.Show(PopupRequest.Choice("튜토리얼 끝", body,
+                    new[]
+                    {
+                        new PopupButtonSpec("타이틀로", PopupButtonStyle.Secondary, () => UnityEngine.SceneManagement.SceneManager.LoadScene("Start")),
+                        new PopupButtonSpec("다시 연습", PopupButtonStyle.Primary,
+                            () => RunTutorialEntry.Load(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex)),
+                    }, () => { })
+                .WithLines(cost, _tutorial.Current == RunTutorialStep.Done ? null : "놓친 조작은 다시 연습에서 해 볼 수 있습니다")
+                .WithAccent(HudPalette.Accent, "튜토리얼"));
+        }
+
         private void SaveCheckpoint()
         {
+            if (_tutorial != null) return;
             if (_saveBlocked || RunDemoSave.Save(_demo)) return;
             _saveBlocked = true;
             PopupController.Show(PopupRequest.Notice("시연 자동 저장 중단", "기존 저장을 보존했습니다. 이번 진행은 이어하기에 반영되지 않습니다."));
@@ -1028,6 +1088,13 @@ namespace Code.UI.Run
             }
             if (_raid != null) _raid.Tick(seconds);
             else _flow.Advance(seconds);
+            if (IsResult && _tutorial != null)
+            {
+                // 튜토리얼은 런·저장·기록을 건드리지 않고 해 본 조작만 보인다.
+                crisisView.ClearNotice();
+                ShowTutorialResult();
+                return;
+            }
             if (IsResult)
             {
                 RunDemoRoute.Node finished = _demo.Route.Current;
