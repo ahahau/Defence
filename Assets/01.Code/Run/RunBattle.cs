@@ -628,6 +628,20 @@ namespace Code.Run
             return count;
         }
 
+        /// <summary>
+        /// 함정이 닿는 적 중 아직 훔치지 않고 금고로 가는 도적 수. 나가는 길에 쓰러진 도적의 금화는 돌아오지 않아,
+        /// 들어오는 도적에게 함정을 써야 금화가 남는다(2026-11-25 사용자 결정 "범위 줄에 도적 표시", 48판 126 대 100).
+        /// </summary>
+        public int TrapInboundThiefCount(int roomIndex)
+        {
+            if (roomIndex < 0 || roomIndex >= _rooms.Count) return 0;
+            int count = 0;
+            foreach (RunCombatant actor in _combatants)
+                if (actor.IsOnField && actor.Side == RunSide.Intruder && !actor.IsEscaping
+                    && actor.Definition.IntruderRole == RunIntruderRole.Thief && IsInTrapReach(actor, roomIndex)) count++;
+            return count;
+        }
+
         private void UpdateSpring(RunRoom room, float dt)
         {
             if (!IsPowered(room.Index))
