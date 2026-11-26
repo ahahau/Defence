@@ -132,6 +132,13 @@ namespace Code.Run
             return this;
         }
 
+        /// <summary>시연 난이도의 함정 충전 하한을 <see cref="ForDemo"/> 사본에 얹는다. 유물(<see cref="WithDemoRelics"/>)보다 먼저 부른다.</summary>
+        internal RunBattleSettings WithTrapCooldownAtLeast(float? seconds)
+        {
+            if (seconds.HasValue) TrapCooldownSeconds = Math.Max(TrapCooldownSeconds, seconds.Value);
+            return this;
+        }
+
         /// <summary>시연 유물을 <see cref="ForDemo"/> 사본에 얹는다. 에셋의 설정에는 부르지 않는다.</summary>
         internal RunBattleSettings WithDemoRelics(float? trapCooldownSeconds)
         {

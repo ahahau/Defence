@@ -220,6 +220,7 @@ namespace Code.Run
                 TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0),
                 number != 3, DefenseWaves(number), WaveGapSeconds)
             .WithStartingGoldBonus(number == 1 ? MetaStartGold : 0)
+            .WithTrapCooldownAtLeast(Difficulty == RunDemoDifficulty.Hard ? HardTrapCooldownSeconds : null)
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) || ManaOverflows(number) ? QuickTrapCooldownSeconds : null)
             .WithDemoUpgrades(Has(RunDemoRelic.WideSnare), Has(RunDemoRelic.DutyRoster));
 
@@ -266,8 +267,11 @@ namespace Code.Run
         /// <summary>어려움에서 모험가(침입·원정 적) 최대 체력에 더하는 비율(제안 값). 48판 25승은 모두 치료하고 넷째 마력을 안 쓰는 정책 값이고, 아껴 쓰는 정책은 46승이다.</summary>
         internal const float HardHealthBonus = 0.1f;
 
-        // 어려움 함정 충전 5초는 넣었다가 되돌렸다(2026-11-25). 금화만 14 줄이고(48판 47승), 부하 체력이 귀해져
-        // 심장 위험 상태의 글 사건이 상인 42 · 글 사건 41에서 47 · 25로 무너졌다. 글 사건을 고를 이유가 남는 쪽을 택했다.
+        // 어려움 함정 충전 4 → 5초(2026-11-26 사용자 결정 "어려움은 빠듯하게 이김", "그래도 다시 넣기"). 승수는 거의 그대로이고
+        // (아껴 쓰는 정책 런 48판 46 → 47승) 런 끝 금화가 48 → 34로 준다. "차단은 방, 대피는 부하" 차이가 남는다.
+        // 2026-11-25에 한 번 넣었다가 되돌린 값이다. 심장 위험 상태의 둘째 갈림길이 상인 42 · 글 사건 41에서 47 · 25로
+        // 기울지만, 어려움에서는 상인 쪽이 나아도 된다고 사용자가 정했다. 빠른 태엽·넘친 마력의 3.5초가 이 값보다 우선한다.
+        internal const float HardTrapCooldownSeconds = 5f;
 
         internal void ChooseDifficulty(RunDemoDifficulty difficulty)
         {
