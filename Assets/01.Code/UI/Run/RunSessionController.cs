@@ -473,6 +473,14 @@ namespace Code.UI.Run
                 if (_demo.IsMinionHurt(i) && ordinal-- == 0) { minion = i; return; }
         }
 
+        /// <summary>
+        /// 공병전 뒤 정비는 다음이 원정이다. 원정 진지에는 샘이 없어 자동 후퇴가 없고, 이기면 살아 있는 부하가 모두 회복된다.
+        /// 어려움 48판에서 이때 모두 치료하면 둘째 상인 금화가 모자라 47 → 28승이었다(2026-11-26 사용자 결정 "정비 화면에 한 줄 · 둘 다 고침").
+        /// </summary>
+        private bool BeforeRaid => _demo.Route.Current == RunDemoRoute.Node.SapperDefense;
+
+        private const string RaidHealNotice = "원정 승리 시 모두 회복";
+
         private void ShowUpkeepTarget(int ordinal)
         {
             int count = UpkeepTargetCount();
@@ -501,7 +509,8 @@ namespace Code.UI.Run
                 RunCombatantSO minion = _demo.Roster[minionIndex].Combatant;
                 line = $"{minion.DisplayName} · 체력 {state.MinionHealth[minionIndex]}/{minion.MaxHealth} → {minion.MaxHealth}/{minion.MaxHealth}";
                 // 체력이 후퇴 기준 아래면 다음 전투가 시작되자마자 샘으로 물러난다(RunBattle 자동 후퇴).
-                effect = state.MinionHealth[minionIndex] < minion.MaxHealth * Deployment.Encounter.Settings.RetreatHealthRatio
+                effect = BeforeRaid ? "원정에서 이기면 치료 없이도 회복"
+                    : state.MinionHealth[minionIndex] < minion.MaxHealth * Deployment.Encounter.Settings.RetreatHealthRatio
                     ? "지금 체력이면 전투 시작부터 샘으로 물러남" : "다음 전투를 체력 가득으로 시작";
                 price = _demo.HealPriceOf(minionIndex);
                 buy = () => BuyUpkeep(_demo.TryHealMinion(minionIndex));
