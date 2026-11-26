@@ -28,3 +28,4 @@
 - 위 파일을 커밋한 뒤 `dotnet build DungeonKeeper.Runtime.csproj`가 오류 0인지 본다.
 - 화면으로는 도적전 함정 패널, 정비 첫 화면(금화 10), 지도 사건 칸(심장 15·부하 잃음), 정예전 가운데 폭파 예고의 이름판을 보면 된다.
 - 이 목록의 줄이 모두 커밋되면 이 문서를 지운다.
+- 마지막 점검(2026-11-26 저녁): 코드 여섯 줄과 문서 셋 모두 작업 폴더에 있고 HEAD에는 아직 없다. `dotnet build DungeonKeeper.Runtime.csproj` 오류 0.
