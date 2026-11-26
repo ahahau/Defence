@@ -19,6 +19,7 @@
 | [DungeonFtlPresentationDesign](DungeonFtlPresentationDesign.md) | 반영 | 연출·HUD·첫 판 안내. 알림 우선순위·심장 침투 초읽기·폭파 경고 반영 |
 | [DungeonFtlGameComparison](DungeonFtlGameComparison.md) | 기준(근거) | 비슷한 게임과의 비교. 결정의 근거 모음 |
 | [DungeonFtlMetaProgressionDesign](DungeonFtlMetaProgressionDesign.md) | 반영 | 영구 강화. 부하 체력 +2×2·시작 금화 +10×3·가격 15/50/75 적용(첫 단계 15는 사용자 결정, 나머지는 제안 값), 그 밖의 후보는 미정 |
+| [DungeonFtlTutorialDesign](DungeonFtlTutorialDesign.md) | 반영 | 별도 튜토리얼 전투. 단계별 여섯 조작·도적 2명·질 수 없음(2026-11-25 사용자 결정, 구현) |
 | [DungeonFtlDesignReview](DungeonFtlDesignReview.md) | 점검 | 기획과 코드의 차이 점검, 다음 확인 순서 |
 
 ## 2. 시연 개선 후보 (지금 1구역 시연에 바로 닿는 것)
@@ -28,7 +29,6 @@
 | 문서 | 다루는 질문 |
 |---|---|
 | [FirstDefenseFeedback](DungeonFtlFirstDefenseFeedbackDesign.md) | 첫 도적전에서 함정을 쓰는 이유, 공병전 전 정비를 읽게 하기 |
-| [Tutorial](DungeonFtlTutorialDesign.md) | 별도 튜토리얼 전투. 타이틀 진입은 확정, 구성·수치는 미정 |
 | [DecisionReadability](DungeonFtlDecisionReadabilityDesign.md) | 정예 위기 읽기, 둘째 갈림길에서 지금 할 수 있는 거래 보이기 |
 | [DecisionLoop](DungeonFtlDecisionLoopDesign.md) | 무엇을 먼저 지키나. 지휘 재미 검토와 클릭 목업 |
 | [PriorityPrototype](DungeonFtlPriorityPrototypeDesign.md) | 우선 후보 다섯 장면의 화면·입력 순서와 목업 |
