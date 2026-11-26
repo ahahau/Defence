@@ -1,0 +1,27 @@
+# 작업 폴더에만 있는 던전 FTL 변경 (2026-11-26 정리)
+
+다른 작업이 아직 커밋하지 않은 코드 위에 올라가 있어 따로 커밋하지 못한 변경 목록이다. 그 작업이 해당 파일을 커밋할 때 **아래 줄을 지우거나 되돌리지 말고 함께 커밋**해야 한다. 각 변경은 플레이 모드로 확인했고 빌드 오류는 0이다. 결정·확인 기록은 `Sequences.md`와 `Docs/Design/DungeonFtlDemoRunDesign.md`에 있다.
+
+## 코드
+
+| 파일 · 위치 | 내 변경 | 기대는 다른 작업의 커밋 전 코드 | 결정 |
+|---|---|---|---|
+| `Assets/01.Code/UI/Run/RunTrapControlView.cs` · `ReadyStatus`, `_readyStatus`, `MaxShownCount`, `Render`의 `ready ?` 줄 | 함정 패널 "발동 가능 · 범위에 N명", 금고로 가는 도적이 있으면 "(금고 가는 도적 N)" | 문자열 상태로 바꾼 `Render`(`_shownStatus`, `ResolveReservation`, `BlockedStatus`) | 2026-11-25 "첫 함정 안내 B", "범위 줄에 도적 표시" |
+| `Assets/01.Code/UI/Run/RunSessionController.cs` · `ShowUpkeep`의 `upkeepFirst` | 살 수 있는 정비가 없으면 "지도로"가 주 버튼 | `canAffordUpkeep`와 경고 "금화가 모자랍니다" | 2026-11-25 "정비 첫 화면 버튼" |
+| `Assets/01.Code/UI/Run/RunSessionController.cs` · `ShowPreparation`의 "앞 칸 결과" 묶음(`_text`) | "원정 승리 · 부하 회복 · 마력 +1" 글, "마력 넘침 · 함정 충전 3.5초" 줄, 첫 판 보호 줄과 그 튜토리얼 조건(`&& _tutorial == null`), 요약 머리 `{heading}\n{_text}{detail}` | 준비 화면 "앞 칸 결과" 묶음(원정 결과·잃은 부하 줄) | 2026-11-23 "D 적용"·"첫 판 보호"·원정 보상, 2026-11-26 튜토리얼 글 |
+| `Assets/01.Code/UI/Run/RunRouteMapPresenter.cs` · `AppendGuaranteedExchanges`와 사건 칸의 호출 한 줄, 원정 칸 글 "승리 시 부하 모두 회복·정예전 마력 +1 · 후퇴해도 런 계속" | 사건 칸 "꼭 나옴 · 부하 체력 → 심장 +10 · 심장 5 → 부하 복귀"(낼 수 없으면 "(부족)") | `Body(node, canEnter)`, `AppendMerchant`, 사건 두 줄 설명, 부상자 수(2026-11-12 지도 변경) | 2026-11-25 "갈림길 거래 한 줄", 원정 보상 |
+| `Assets/01.Code/Run/RunBattleDirector.cs` · `TryBlastStatus`, `PredictBlasts`, `ReachFromHeart`, `PlateStatus`의 첫 폭파 줄 | 폭파 예고 중 이름판 "폭파 · 16→8", "폭파 · 고장", "폭파 · 전력 끊김". 앞선 `HasNeighborBlastRisk`("폭파 · 시설 피해")를 대신한다 | `RunTelegraphSkillEffectSO.NeighborSystemDamage`, `RunTelegraphRules`의 이웃 시설 피해, `RunEffect_PowderBlast.asset` 값 | 2026-11-26 "폭파 피해 구분" |
+
+## 문서
+
+| 파일 | 내 변경 | 사정 |
+|---|---|---|
+| `CLAUDE.md` · 게임 방향의 자원 줄 | 기본 용량 3, 늘리는 길(상인 최대 +2·마력 결정·원정 승리 정예전 +1), 방 칸 합 4와 넘친 용량의 함정 충전 3.5초 | 다른 작업이 CLAUDE.md를 다시 쓰는 중이라 그 안에만 있다 |
+| `Docs/Design/DungeonFtlMetaProgressionDesign.md` · 지금 적용 표 | 가격 15 / 50 / 75 | 다른 작업이 만든 아직 추적하지 않는 문서다 |
+| `Docs/Design/DungeonFtlDesignIndex.md`가 가리키는 기획 문서 53개 | (내 변경 아님) | 아직 추적하지 않아 목록의 링크는 로컬에서만 열린다 |
+
+## 커밋할 때 확인
+
+- 위 파일을 커밋한 뒤 `dotnet build DungeonKeeper.Runtime.csproj`가 오류 0인지 본다.
+- 화면으로는 도적전 함정 패널, 정비 첫 화면(금화 10), 지도 사건 칸(심장 15·부하 잃음), 정예전 가운데 폭파 예고의 이름판을 보면 된다.
+- 이 목록의 줄이 모두 커밋되면 이 문서를 지운다.
