@@ -1,5 +1,7 @@
 # Sequences
 
+- 2026-11-26 · 사용자 "본편 글 바꾸기": 튜토리얼에서 준비 화면 오른쪽 글을 "튜토리얼 · 도적 2명 · 금화 100"으로, 결과 띠 제목을 "튜토리얼 끝"으로, 결과 띠 버튼을 "결과 보기"로 바꾸고 첫 판 보호 줄을 뺐다(`RunSessionController.ShowPreparation`·`NextLabel`, `RunBattleDirector.BuildResultText`). 플레이 확인에서 찾은 것도 고쳤다: 화면 끝에서 잘리던 "함정이 켜졌으면 전투 시작" → "전투 시작 누르기", 결과 뒤에 남던 멈춤 안내 숨김, 잘리던 결과 경고 → "놓친 조작은 다시 연습에서"(폭 250 안). 빌드 오류 0. 저장 폴더는 백업과 같다. 확인 중 내 팝업 닫기 명령(`Choose(-1)` 반복)이 끝나지 않아 Unity 에디터가 멈췄고 사용자가 다시 켰다.
+
 - 2026-11-25 · 사용자 결정 "튜토리얼: A 단계별 · 도적 2명 · 질 수 없음", 구성 안 승인: 타이틀에 [튜토리얼]을 넣고 DungeonRun 화면을 다시 써 연습 전투를 연다(`TitleMenuActions.StartTutorial`, `RunTutorialEntry`, `RunSessionController.PrepareTutorial`·`ShowTutorialResult`, `RunTutorialProgress`, `RunBattleDirector.RefreshTutorialCoach`·`MarkCoach`, `RunBattleSettings.WithTutorialWaves`, `RunBattleFlow`의 `defaultMana`). 도적 15초·30초, 함정 마력 0 시작, 단계 여섯(미리 해도 인정). 시연 저장·난이도 창·플레이 기록·본편 첫 판 안내 기록을 건드리지 않는다. Start 씬 버튼은 에디터 스크립트로 추가했다. 빌드 오류 0. 플레이로 타이틀 → 여섯 단계 → 결과 → 다시 연습을 확인했고 저장 폴더·안내 기록이 그대로임을 대조했다.
 
 - 2026-11-25 · 사용자 "정비 첫 화면 버튼": 정비 첫 화면에서 살 수 있는 정비가 없으면(금화 모자람·고칠 대상 없음) "지도로"를 주 버튼, "수리·치료"를 보조 버튼으로 바꾼다. 모자라도 상세는 열어 효과와 부족한 금화를 볼 수 있게 버튼은 켜 둔다(`RunSessionController.ShowUpkeep`). 빌드 오류 0. 플레이에서 금화 10(지도로 주 버튼)·40(수리·치료 주 버튼)을 확인했고 저장은 되돌렸다. 다른 작업의 커밋 전 "금화가 모자랍니다" 판정 위에 있어 작업 폴더에만 있다.

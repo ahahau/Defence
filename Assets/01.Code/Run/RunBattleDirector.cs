@@ -937,7 +937,8 @@ namespace Code.Run
         /// <summary>튜토리얼 단계 안내(2026-11-25 사용자 승인 안). 아직 하지 않은 첫 조작 하나를 누를 곳에 띄운다.</summary>
         private void RefreshTutorialCoach(RunTutorialProgress tutorial)
         {
-            if (_battle == null)
+            // 전투가 끝나면 결과 창이 할 일을 대신 보인다. 멈춤 안내가 결과 위에 남았다(2026-11-26 플레이 확인).
+            if (_battle == null || session.IsResult)
             {
                 coach.Hide();
                 return;
@@ -952,7 +953,8 @@ namespace Code.Run
                     coach.Show("구슬 눌러 함정 켜기", pips);
                     return;
                 case RunTutorialStep.StartBattle when session.PreparationStartRect != null:
-                    coach.Show("함정이 켜졌으면 전투 시작", session.PreparationStartRect);
+                    // 화면 오른쪽 끝 버튼이라 길면 잘렸다(2026-11-25 플레이 확인).
+                    coach.Show("전투 시작 누르기", session.PreparationStartRect);
                     return;
                 case RunTutorialStep.Pause when _battle.Elapsed >= RunTutorialProgress.PauseHintSeconds:
                     coach.Show("도적이 곧 옵니다 · Space로 멈추기", hud.PauseRect);
@@ -1019,8 +1021,8 @@ namespace Code.Run
                     _ => _battle.IsRaidRetreating ? "원정 · 입구로 후퇴 중" : "원정 · 진지 대장 처치",
                 };
             if (_battle.Outcome == RunBattleOutcome.Ongoing) return null;
-            string title = _battle.Outcome == RunBattleOutcome.Defeat
-                ? "심장이 무너졌습니다"
+            string title = session.Tutorial != null ? "튜토리얼 끝"
+                : _battle.Outcome == RunBattleOutcome.Defeat ? "심장이 무너졌습니다"
                 : $"침입 {session.EncounterNumber}/{RunBattleFlow.EncounterLimit} 방어 성공";
             // 금고 밖에서 쓰러진 도적과 함께 잃은 금화도 미회수로 센다(2026-11-23).
             int unrecoveredGold = _battle.LostThiefGold;
@@ -1033,7 +1035,7 @@ namespace Code.Run
             }
             string result = $"<size=24>{title}</size>\n<size=18>미회수 금화 {unrecoveredGold} · 심장 {_battle.HeartHealth}/{_battle.Settings.HeartHealth} · 생존 부하 {survivors}</size>";
             // 첫 판 보호로 쓰러진 부하가 돌아온다는 것을 결과에서 바로 알린다(2026-11-23).
-            if (_battle.Outcome == RunBattleOutcome.Victory && downed > 0 && session.FirstBattleProtected)
+            if (_battle.Outcome == RunBattleOutcome.Victory && downed > 0 && session.FirstBattleProtected && session.Tutorial == null)
                 result += $"\n<size=18>첫 판 보호 · 쓰러진 부하 {downed}명은 체력 1로 돌아옴</size>";
             return result;
         }

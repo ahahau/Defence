@@ -73,7 +73,8 @@ namespace Code.UI.Run
         public bool IsResult => _raid == null ? _flow.Phase == RunBattlePhase.Result : _raid.Outcome != RunBattleOutcome.Ongoing;
         public int EncounterNumber => _flow.EncounterNumber;
         public bool CanPrepareNext => IsResult || (_raid != null && !_raid.IsRaidRetreating);
-        public string NextLabel => _raid != null && !IsResult ? "후퇴" : _demo.Route.IsFinished ? "정산" : "구역 지도";
+        public string NextLabel => _tutorial != null ? "결과 보기"
+            : _raid != null && !IsResult ? "후퇴" : _demo.Route.IsFinished ? "정산" : "구역 지도";
         public bool IsRaidNode => _demo.Route.Current == RunDemoRoute.Node.OutpostRaid;
         public RunDemoRoute.Result RaidResult => _demo.Route.RaidResult;
         public bool IsCrisis { get; private set; }
@@ -907,7 +908,7 @@ namespace Code.UI.Run
                         new PopupButtonSpec("다시 연습", PopupButtonStyle.Primary,
                             () => RunTutorialEntry.Load(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex)),
                     }, () => { })
-                .WithLines(cost, _tutorial.Current == RunTutorialStep.Done ? null : "놓친 조작은 다시 연습에서 해 볼 수 있습니다")
+                .WithLines(cost, _tutorial.Current == RunTutorialStep.Done ? null : "놓친 조작은 다시 연습에서")
                 .WithAccent(HudPalette.Accent, "튜토리얼"));
         }
 
@@ -1063,8 +1064,12 @@ namespace Code.UI.Run
                     + (data.Skill != null ? data.Skill.DisplayName + ": " + data.Skill.Description : "큰 기술 없음");
             }
             // 칸 수 안내 줄은 뺐다(2026-11-12 사용자 목업 승인).
+            // 튜토리얼은 런의 몇째 침입이 아니라 연습 내용을 적는다(2026-11-25 사용자 "본편 글 바꾸기").
+            string heading = _tutorial != null
+                ? $"튜토리얼 · 도적 {RunTutorialProgress.ThiefCount}명 · 금화 {Battle.VaultGold}"
+                : $"침입 {EncounterNumber}/{RunBattleFlow.EncounterLimit} · 심장 {Battle.HeartHealth} · 금화 {Battle.VaultGold}";
             preparation.SetSummary($"마력 {Deployment.Capacity - Deployment.ManaInUse} 남음",
-                $"침입 {EncounterNumber}/{RunBattleFlow.EncounterLimit} · 심장 {Battle.HeartHealth} · 금화 {Battle.VaultGold}\n{detail}", _memory.HasPrevious);
+                $"{heading}\n{detail}", _memory.HasPrevious);
         }
 
         public void StartBattle()
