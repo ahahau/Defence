@@ -1,5 +1,7 @@
 # Sequences
 
+- 2026-11-26 · 사용자 목업 승인 "폭파 피해 구분": 폭파 예고 중 방 이름판이 폭파 뒤 상태를 보인다("폭파 · 16→8", "폭파 · 고장", "폭파 · 전력 끊김"; `RunBattleDirector.TryBlastStatus`·`PredictBlasts`, 매 프레임 한 번 계산·글은 값이 바뀔 때만 만듦). 목업의 "내구 16→8"은 칸 폭 99를 넘어 "16→8"로 줄였다. 빌드 오류 0. 정예전에서 가운데 폭파를 멈춰 두 상태(내구 16·8)를 확인했고 저장과 첫 판 안내 기록(확인 중 생긴 멈춤 기록 하나 지움)을 되돌렸다. 다른 작업의 커밋 전 이웃 시설 피해 코드 위라 작업 폴더에만 있다.
+
 - 2026-11-26 · 사용자 "본편 글 바꾸기": 튜토리얼에서 준비 화면 오른쪽 글을 "튜토리얼 · 도적 2명 · 금화 100"으로, 결과 띠 제목을 "튜토리얼 끝"으로, 결과 띠 버튼을 "결과 보기"로 바꾸고 첫 판 보호 줄을 뺐다(`RunSessionController.ShowPreparation`·`NextLabel`, `RunBattleDirector.BuildResultText`). 플레이 확인에서 찾은 것도 고쳤다: 화면 끝에서 잘리던 "함정이 켜졌으면 전투 시작" → "전투 시작 누르기", 결과 뒤에 남던 멈춤 안내 숨김, 잘리던 결과 경고 → "놓친 조작은 다시 연습에서"(폭 250 안). 빌드 오류 0. 저장 폴더는 백업과 같다. 확인 중 내 팝업 닫기 명령(`Choose(-1)` 반복)이 끝나지 않아 Unity 에디터가 멈췄고 사용자가 다시 켰다.
 
 - 2026-11-25 · 사용자 결정 "튜토리얼: A 단계별 · 도적 2명 · 질 수 없음", 구성 안 승인: 타이틀에 [튜토리얼]을 넣고 DungeonRun 화면을 다시 써 연습 전투를 연다(`TitleMenuActions.StartTutorial`, `RunTutorialEntry`, `RunSessionController.PrepareTutorial`·`ShowTutorialResult`, `RunTutorialProgress`, `RunBattleDirector.RefreshTutorialCoach`·`MarkCoach`, `RunBattleSettings.WithTutorialWaves`, `RunBattleFlow`의 `defaultMana`). 도적 15초·30초, 함정 마력 0 시작, 단계 여섯(미리 해도 인정). 시연 저장·난이도 창·플레이 기록·본편 첫 판 안내 기록을 건드리지 않는다. Start 씬 버튼은 에디터 스크립트로 추가했다. 빌드 오류 0. 플레이로 타이틀 → 여섯 단계 → 결과 → 다시 연습을 확인했고 저장 폴더·안내 기록이 그대로임을 대조했다.
