@@ -21,6 +21,7 @@
 | `CLAUDE.md` · 게임 방향의 자원 줄 | 기본 용량 3, 늘리는 길(상인 최대 +2·마력 결정·원정 승리 정예전 +1), 방 칸 합 4와 넘친 용량의 함정 충전 3.5초 | 다른 작업이 CLAUDE.md를 다시 쓰는 중이라 그 안에만 있다 |
 | `Docs/Design/DungeonFtlMetaProgressionDesign.md` · 지금 적용 표 | 가격 15 / 50 / 75 | 다른 작업이 만든 아직 추적하지 않는 문서다 |
 | `Docs/Design/DungeonFtlTutorialDesign.md` · 머리와 "지금 구현" 절 | 2026-11-25 구현한 튜토리얼 구성(단계 여섯, 도적 2명, 함정 마력 0 시작) | 다른 작업이 만든 아직 추적하지 않는 문서다 |
+| `Docs/Design/DungeonFtlDesignReview.md` · 맨 위 "2026-11-27 결정 반영과 남은 것" 절, 충전 5초 되돌림 줄과 첫 구매 25점 줄 끝 괄호 | 2026-11-25 우선순위 항목별 지금 상태 표 | 다른 작업이 만든 아직 추적하지 않는 문서다 |
 | `Docs/Design/DungeonFtlDesignIndex.md`가 가리키는 기획 문서 53개 | (내 변경 아님) | 아직 추적하지 않아 목록의 링크는 로컬에서만 열린다 |
 
 ## 커밋할 때 확인
