@@ -30,3 +30,5 @@
 - 화면으로는 도적전 함정 패널, 정비 첫 화면(금화 10), 지도 사건 칸(심장 15·부하 잃음), 정예전 가운데 폭파 예고의 이름판을 보면 된다.
 - 이 목록의 줄이 모두 커밋되면 이 문서를 지운다.
 - 마지막 점검(2026-11-26 저녁): 코드 여섯 줄과 문서 셋 모두 작업 폴더에 있고 HEAD에는 아직 없다. `dotnet build DungeonKeeper.Runtime.csproj` 오류 0.
+- 마지막 점검(2026-11-30): 위 코드 여섯 줄은 모두 작업 폴더에만 있다(HEAD에 없음). 2026-11-29~30에 커밋한 내 변경은 작업 폴더와 HEAD 양쪽에 있다. 확인한 것은 정산 적립 `SettleMeta`, 어려움 충전 5.5초, 정예 궁수 목표 고르기(`EliteArcherTarget`·`ShowEliteArcherChoice`·`SelectedArcherChoice`)다. 작업 폴더 빌드는 오류 0이다.
+- **HEAD 단독 빌드 틈(2026-11-30 발견):** HEAD의 `Assets/01.Code`만 따로 풀어 빌드하면 오류 26개가 난다. 모두 `HudPalette`에 없는 색 이름이다(`DoorLocked`·`DungeonFloor`·`RoomTrap`·`TelegraphBand`·`TargetLine`·`AffinityMagic` 등). 이 색을 쓰는 `RunGridView`·`RunTelegraphView`·`RunVisualPalette`·`RunBattleDirector`는 예전에 커밋됐다. 그런데 색을 정의한 `Assets/01.Code/UI/Hud/HudPalette.cs`의 28줄 추가는 아직 작업 폴더에만 있다. 작업 폴더의 `HudPalette.cs`를 넣으면 HEAD도 오류 0이다. 내 변경이 아니어서 커밋하지 않았다.
