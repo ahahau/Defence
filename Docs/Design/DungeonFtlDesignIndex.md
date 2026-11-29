@@ -1,6 +1,6 @@
 # 던전 FTL 기획 문서 목록
 
-2026-11-25 작성(사용자 "기획 목록 먼저"). 던전 FTL 기획 문서 60개를 상태별로 묶은 한 장짜리 목록이다. 문서 내용은 바꾸지 않았고, 각 문서 머리의 상태 문장을 그대로 옮겼다. 규칙이 서로 다르면 **기준 문서 → 구현 요약 → 시연 런 기록** 순으로 따른다.
+2026-11-25 작성(사용자 "기획 목록 먼저"). 던전 FTL 기획 문서를 상태별로 찾을 수 있는 목록이다. 규칙이 서로 다르면 **기준 문서 → 구현 요약 → 시연 런 기록** 순으로 따른다. 2026-11-29에 구체화한 후보는 아래 후보 묶음과 로드맵에서 볼 수 있다. [최근 비교 순서](DungeonFtlRoadmapDesign.md#2026-11-29-후보를-함께-보기-전에-확인할-것) · [첫 투자부터 원정과 공성까지의 비교](DungeonFtlRoadmapDesign.md#2026-11-29-같은-선택을-원정과-공성까지-따라간다)
 
 상태 표시:
 - **기준**: 사용자가 정한 규칙. 다른 문서가 이것과 다르면 이것이 맞다.
@@ -17,10 +17,12 @@
 | [DungeonFtlRoadmapDesign](DungeonFtlRoadmapDesign.md) | 기준 | 시연 이후 3구역 확장과 왕국 공성까지의 순서 |
 | [DungeonFtlThreeEncounterDesign](DungeonFtlThreeEncounterDesign.md) | 반영 | 연속 침입 3판(손실 이월). 시연 런의 바탕 |
 | [DungeonFtlPresentationDesign](DungeonFtlPresentationDesign.md) | 반영 | 연출·HUD·첫 판 안내. 알림 우선순위·심장 침투 초읽기·폭파 경고 반영 |
-| [DungeonFtlGameComparison](DungeonFtlGameComparison.md) | 기준(근거) | 비슷한 게임과의 비교. 결정의 근거 모음 |
+| [DungeonFtlGameComparison](DungeonFtlGameComparison.md) | 기준(근거) | 비슷한 게임과의 비교. 11-29의 다음 전투·소리·상인·깊은 층 비교와 이전 결정의 근거 |
 | [DungeonFtlMetaProgressionDesign](DungeonFtlMetaProgressionDesign.md) | 반영 | 영구 강화. 부하 체력 +2×2·시작 금화 +10×3·가격 15/50/75 적용(첫 단계 15는 사용자 결정, 나머지는 제안 값), 그 밖의 후보는 미정 |
 | [DungeonFtlTutorialDesign](DungeonFtlTutorialDesign.md) | 반영 | 별도 튜토리얼 전투. 단계별 여섯 조작·도적 2명·질 수 없음(2026-11-25 사용자 결정, 구현) |
-| [DungeonFtlDesignReview](DungeonFtlDesignReview.md) | 점검 | 기획과 코드의 차이 점검, 다음 확인 순서 |
+| [DungeonFtlDesignReview](DungeonFtlDesignReview.md) | 점검 | 기획과 코드의 차이, 첫 도적전의 함정 기회와 실제 발동, 다음 정비에서 볼 것 |
+| [DungeonFtlCandidateAudit](DungeonFtlCandidateAudit.md) | 점검 | 11-27~11-29 후보 106건의 묶음, 문제점(가정값·틱 단위 경계·닫힌 결정 재개·한 문제의 여러 해법·미정 전제·정산 적립 틈), 거르는 문턱과 순서 제안 |
+| [첫 방어에서 2구역까지의 선택 비교](DungeonFtlFirstTwoSectorsComparisonDesign.md) | 후보 | 첫 함정·금고 회수 뒤 달라진 구매, 2구역의 첫 충전과 수리 분담, 두 층 연결과 손실 이월 |
 
 ## 2. 시연 개선 후보 (지금 1구역 시연에 바로 닿는 것)
 
@@ -49,16 +51,16 @@
 | [DamageAffinity](DungeonFtlDamageAffinityDesign.md) | 상성이 처치·예고 대응을 바꾸는 장면 |
 | [DoorControl](DungeonFtlDoorControlDesign.md) | 문 제어와 화염구 차단 |
 | [RunEdgeCases](DungeonFtlRunEdgeCasesDesign.md) | 선택이 사라지는 구간 여덟 장면 |
-| [CrossSystem](DungeonFtlCrossSystemDesign.md) | 전투·정비·경로를 잇는 여섯 비교 |
+| [CrossSystem](DungeonFtlCrossSystemDesign.md) | 전투·정비·경로를 잇는 비교. 같은 심장 수리로 들어오는 후보와 차단 타이밍이 겹치는 경우 |
 
 ## 3. 후보 묶음 (여러 안을 한데 모은 것)
 
 | 문서 | 내용 |
 |---|---|
-| [CandidatePortfolio](DungeonFtlCandidatePortfolioDesign.md) | 추가 기획 후보 10가지 |
+| [CandidatePortfolio](DungeonFtlCandidatePortfolioDesign.md) | 함정 충전·경유 명령·원정·정비·출발 보정 등 10가지의 대조 장면과 보류 기준 |
 | [EncounterAndRouteCandidates](DungeonFtlEncounterAndRouteCandidatesDesign.md) | 침입·원정·경로 후보 9가지 |
-| [RosterAndRewardCandidates](DungeonFtlRosterAndRewardCandidatesDesign.md) | 부하 운용·보상 후보 9가지 |
-| [SystemsAndRunCandidates](DungeonFtlSystemsAndRunCandidatesDesign.md) | 시설·적 행동·런 운영 후보 18가지 |
+| [RosterAndRewardCandidates](DungeonFtlRosterAndRewardCandidatesDesign.md) | 자리 지키기·복도 협공·치료 분배·유물 진열·장비 등 9가지의 대조 장면 |
+| [SystemsAndRunCandidates](DungeonFtlSystemsAndRunCandidatesDesign.md) | 시설·적 행동·런 운영 18가지. 표에서 각 후보의 시간·비용과 대조 조건으로 이동 |
 
 ## 4. 정식판 시스템 후보 (기준 문서에 방향만 있고 시연에는 없는 것)
 
