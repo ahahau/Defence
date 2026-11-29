@@ -44,6 +44,34 @@ namespace Code.UI
         public static readonly Color Magic = new Color32(127, 166, 255, 255);
         public static readonly Color Grade = new Color32(214, 160, 255, 255);
 
+        // ── 던전 FTL 단면·상성·예고 ──
+        public static readonly Color AffinityPhysical = new Color32(244, 167, 90, 255);
+        public static readonly Color AffinityMagic = new Color32(115, 178, 255, 255);
+        public static readonly Color AffinityCurse = new Color32(200, 144, 255, 255);
+        public static readonly Color DungeonEarth = new Color32(42, 36, 32, 255);
+        public static readonly Color DungeonSurface = new Color32(79, 107, 69, 255);
+        public static readonly Color DungeonTunnel = new Color32(28, 25, 22, 255);
+        public static readonly Color DungeonLadder = new Color32(140, 121, 94, 255);
+        public static readonly Color DungeonFloor = new Color32(86, 73, 59, 255);
+        public static readonly Color RoomEntrance = new Color32(30, 27, 25, 255);
+        public static readonly Color RoomTrap = new Color32(46, 34, 40, 255);
+        public static readonly Color RoomSpring = new Color32(32, 40, 42, 255);
+        public static readonly Color RoomDoor = new Color32(37, 35, 46, 255);
+        public static readonly Color RoomVault = new Color32(42, 38, 24, 255);
+        public static readonly Color RoomHeart = new Color32(46, 27, 31, 255);
+        public static readonly Color RoomEntranceBorder = new Color32(110, 90, 58, 255);
+        public static readonly Color RoomTrapBorder = new Color32(176, 107, 90, 255);
+        public static readonly Color RoomSpringBorder = new Color32(90, 165, 154, 255);
+        public static readonly Color RoomDoorBorder = new Color32(138, 122, 176, 255);
+        public static readonly Color RoomVaultBorder = new Color32(201, 162, 74, 255);
+        public static readonly Color RoomHeartBorder = new Color32(226, 75, 74, 255);
+        public static readonly Color DoorLocked = new Color32(181, 157, 241, 255);
+        public static readonly Color DoorOpen = new Color32(94, 82, 111, 255);
+        public static readonly Color TelegraphShade = new Color32(230, 71, 41, 32);
+        public static readonly Color TelegraphHatch = new Color32(255, 107, 79, 115);
+        public static readonly Color TelegraphBand = new Color32(230, 71, 41, 150);
+        public static readonly Color TargetLine = new Color32(230, 71, 41, 180);
+
         // ── 버튼 테두리 상태(테두리 그림에 곱한다) ──
         public static readonly Color Frame = Color.white;
         public static readonly Color FrameHover = new Color32(255, 236, 190, 255);
