@@ -728,13 +728,10 @@ namespace Code.UI.Run
             AppendMinions(state, alive: false);
             // 강화 포인트는 진행·성과 가안이다(2026-11-24 사용자 결정 "성과 가안으로").
             // 비용 줄(폭 260, 줄바꿈 없음)에는 넘쳐서 본문(폭 508)에 둔다. 남은 금화는 비용 줄에 그대로 보인다.
-            // 런마다 한 번 영구 프로필에 적립한다(2026-11-25 사용자 결정 "A 정산 창에서"). 프로필을 먼저 저장해 두 번 오르지 않는다.
-            RunDemoMetaProfile meta = RunDemoMeta.Load();
-            if (!_demo.MetaPaid && RunDemoMeta.Settle(meta, _demo.RunId, _demo.SettlementPoints))
-            {
-                _demo.MarkMetaPaid();
-                SaveCheckpoint();
-            }
+            // 보통은 전투 끝에서 이미 적립했다. 그때 프로필 저장에 실패했으면 여기서 다시 시도한다.
+            bool paidBefore = _demo.MetaPaid;
+            RunDemoMetaProfile meta = SettleMeta();
+            if (!paidBefore && _demo.MetaPaid) SaveCheckpoint();
             // 본문 칸은 6줄이라 쌓인 포인트를 따로 두면 잘렸다(2026-11-25 플레이 확인). 이번 몫과 쌓인 값을 한 줄에 둔다.
             // 프로필 저장에 실패하면 포인트가 되돌아가므로 "→ 쌓인 값" 대신 적립 못 함을 적는다. 이 런을 다시 열면 다시 적립한다.
             _text.Append("\n강화 포인트 +").Append(_demo.SettlementPoints);
@@ -763,6 +760,15 @@ namespace Code.UI.Run
                     .WithAccent(HudPalette.Accent, "1구역 시연 런 결과"));
             }
             Open();
+        }
+
+        // 런마다 한 번 영구 프로필에 적립한다(2026-11-25 사용자 결정 "A 정산 창에서"). 프로필을 먼저 저장해 두 번 오르지 않는다.
+        // 끝난 런을 저장하기 전에 부른다. 정산 창이 뜨기 전에 꺼도 포인트를 잃지 않는다(2026-11-29 사용자 결정 "A 전투 끝에서 적립").
+        private RunDemoMetaProfile SettleMeta()
+        {
+            RunDemoMetaProfile meta = RunDemoMeta.Load();
+            if (!_demo.MetaPaid && RunDemoMeta.Settle(meta, _demo.RunId, _demo.SettlementPoints)) _demo.MarkMetaPaid();
+            return meta;
         }
 
         // 버튼이 흐린 이유를 경고 줄에 보인다(2026-11-25 UI 점검 "막힌 이유는 글로").
@@ -1122,6 +1128,7 @@ namespace Code.UI.Run
                     }, Battle.Elapsed, PlayBattleState());
                 // 끝난 전투의 경고(돌진 예고 등)가 결과 화면 위에 남지 않게 한다(2026-11-16 원정 중 작은 표기).
                 crisisView.ClearNotice();
+                if (_demo.Route.IsFinished) SettleMeta();
                 SaveCheckpoint();
                 // 칸을 끝내면 지도(런이 끝났으면 정산)를 바로 띄운다. 닫아도 결과 띠의 버튼으로 다시 연다.
                 OpenNextEncounter();
