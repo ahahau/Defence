@@ -26,6 +26,18 @@ namespace Code.UI.Run
         /// <summary>고른 칸이 지금 들어갈 수 있는 칸이면 그 칸.</summary>
         internal RunDemoRoute.Node? SelectedEnterable => _route != null && _selected >= 0 && CanEnter(_selected) ? NodeOf(_selected) : null;
 
+        /// <summary>고른 칸이 정예 칸이고 지금 정예 궁수 목표를 고를 수 있다(2026-11-30 사용자 결정 "B map node").</summary>
+        internal bool SelectedArcherChoice => _route != null && _selected >= 0 && NodeOf(_selected) == RunDemoRoute.Node.EliteDefense
+            && _demo.CanChooseEliteArcherTarget;
+
+        /// <summary>고른 칸을 그대로 두고 지도 글만 다시 그린다(정예 궁수 목표를 고른 뒤).</summary>
+        internal void Redraw()
+        {
+            if (_route == null) return;
+            _view.SetResources(Resources());
+            Refresh();
+        }
+
         internal void Show(RunDemoRoute route, RunDemoCampaign demo, RunEncounterSO encounter)
         {
             _route = route;
@@ -61,7 +73,8 @@ namespace Code.UI.Run
                 _view.SetNode(i, Name(NodeOf(i)), StateLabel(i, state), state, i == _selected);
             }
             RunDemoRoute.Node chosen = NodeOf(_selected);
-            _view.SetDetail(Name(chosen), Kind(chosen), Body(chosen), CanEnter(_selected) ? Name(chosen) + " 들어가기" : null);
+            string go = CanEnter(_selected) ? Name(chosen) + " 들어가기" : SelectedArcherChoice ? "궁수 목표 정하기" : null;
+            _view.SetDetail(Name(chosen), Kind(chosen), Body(chosen), go);
         }
 
         // ── 칸 번호 ↔ 지도 칸 ──
@@ -187,6 +200,7 @@ namespace Code.UI.Run
                     break;
                 default:
                     AppendParty(3).Append("\n마지막 침입 · 마력 용량 ").Append(_demo.DefenseSettings(3).StartingManaCapacity);
+                    if (_demo.EliteArcherTarget != RunDemoCampaign.NoEliteArcherTarget) _text.Append(" · 궁수 목표 고름");
                     if (_demo.UseHeartInfiltration) _text.Append("\n마지막 무리의 정예 방패병은 심장 방에 파고듭니다.");
                     break;
             }

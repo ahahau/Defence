@@ -330,12 +330,36 @@ namespace Code.Run
 
         private int ArcherOrder => ShuffleArcherTargets ? (int)((uint)unchecked(Seed * 31 + 104729) % (uint)ArcherOrders.Length) : 0;
 
-        private RunCombatantSO ArcherFor(int number) => ArcherOrders[ArcherOrder][Math.Clamp(number, 1, 3) - 1] switch
+        private RunCombatantSO ArcherFor(int number)
         {
-            0 => _archer.Combatant,
-            1 => _archerDoor,
-            _ => _archerTrap,
-        };
+            int target = number == 3 && EliteArcherTarget is 0 or 1 ? EliteArcherTarget : ArcherOrders[ArcherOrder][Math.Clamp(number, 1, 3) - 1];
+            return target switch
+            {
+                0 => _archer.Combatant,
+                1 => _archerDoor,
+                _ => _archerTrap,
+            };
+        }
+
+        internal const int NoEliteArcherTarget = -1;
+
+        /// <summary>
+        /// 둘째 갈림길 지도의 정예 칸에서 고른 정예전 궁수 목표(2026-11-30 사용자 결정 "B map node").
+        /// -1은 안 고름(시드대로), 0은 샘, 1은 문 제어실. 함정 방은 고를 수 없다(시드가 함정 방이어도 두 칸만 준다).
+        /// 48판 어려움: 샘이면 정예전 쓰러짐 19·끝 금화 23, 문이면 43·60(샘을 지키느라 금고가 엷어지거나 가운데 검사를 잃는다).
+        /// </summary>
+        internal int EliteArcherTarget { get; private set; } = NoEliteArcherTarget;
+
+        /// <summary>원정이 끝나고 둘째 갈림길에 들어가기 전에만 고를 수 있다. 갈림길에 들어가면 고정된다.</summary>
+        internal bool CanChooseEliteArcherTarget => Route != null && Route.PostRaidBranch
+            && Route.Current == RunDemoRoute.Node.OutpostRaid && Route.CurrentResult != RunDemoRoute.Result.Pending;
+
+        internal bool ChooseEliteArcherTarget(int target)
+        {
+            if (!CanChooseEliteArcherTarget || target is not (0 or 1)) return false;
+            EliteArcherTarget = target;
+            return true;
+        }
 
         /// <summary>
         /// 정예전 마지막(셋째) 무리의 정예 방패병이 심장 방에 파고 든다(2026-11-23 사용자 "구현", 5초 전 알림).
@@ -777,6 +801,8 @@ namespace Code.Run
             RestoreDifficulty(checkpoint.Difficulty, alreadyStarted: true);
             // 처치 누계가 없던 예전 저장은 0으로 읽힌다(그 런의 앞 처치는 정산에 들어가지 않는다).
             DefenseKills = Math.Max(0, checkpoint.DefenseKills);
+            // 값이 없던 예전 저장은 -1(안 고름)로 읽혀 시드대로다.
+            EliteArcherTarget = checkpoint.EliteArcherTarget is 0 or 1 ? checkpoint.EliteArcherTarget : NoEliteArcherTarget;
             RestoreMeta(checkpoint);
         }
 

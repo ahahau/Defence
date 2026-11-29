@@ -46,6 +46,8 @@ namespace Code.Run
             public int MetaMinionHealth;
             public int MetaStartGold;
             public bool MetaPaid;
+            // 2026-11-30 정예전 궁수 목표 고르기. -1 안 고름, 0 샘, 1 문 제어실. 예전 저장은 -1로 읽힌다.
+            public int EliteArcherTarget = -1;
 
             internal RunDemoRoute GetRoute() => RunDemoRoute.Restore(Current, Result,
                 Branch == -1 ? null : (RunDemoRoute.Node)Branch, RaidResult,
@@ -90,6 +92,7 @@ namespace Code.Run
                 MetaMinionHealth = campaign.MetaMinionHealth,
                 MetaStartGold = campaign.MetaStartGold,
                 MetaPaid = campaign.MetaPaid,
+                EliteArcherTarget = campaign.EliteArcherTarget,
             }, false);
         }
 

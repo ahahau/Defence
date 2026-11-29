@@ -358,6 +358,12 @@
   - 시드가 함정 방을 골랐던 런도 샘·문 제어실 두 칸만 준다.
   - 고르지 않고 상인·글 사건으로 가면 지금처럼 시드대로다. 고르는 것은 선택 사항이다.
   - 고를 때 대가 한 줄("샘 · 금고가 엷어짐 / 문 · 가운데 검사 위험")을 보여 준다.
+- **구현(2026-11-30 사용자 "Implement it"):**
+  - 원정이 끝나 둘째 갈림길 지도가 열리면, 정예 칸을 눌렀을 때 아래 버튼이 "궁수 목표 정하기"가 된다.
+  - 누르면 범용 팝업 "정예 궁수가 노릴 방"이 뜬다. 버튼은 샘·문 제어실이고 대가 한 줄이 붙는다. ESC로 닫으면 고르지 않은 것이다.
+  - 고르면 바로 저장되고 칸 글의 "궁수(…)"와 "궁수 목표 고름"이 바뀐다. 상인·글 사건에 들어가기 전에는 다시 고를 수 있다.
+  - 코드: `RunDemoCampaign.EliteArcherTarget`·`ChooseEliteArcherTarget`, `RunDemoSave.Checkpoint.EliteArcherTarget`(예전 저장은 -1 = 안 고름), `RunRouteMapPresenter.SelectedArcherChoice`·`Redraw`, `RunSessionController.ShowEliteArcherChoice`.
+  - 빌드·재컴파일 오류 0이다. 플레이로 확인하지 않았다. 지도 위에 팝업이 제대로 뜨는지와 글 넘침도 아직 보지 않았다.
 
 ## 5. 순서 제안 (사용자 결정 전)
 

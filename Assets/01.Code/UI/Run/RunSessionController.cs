@@ -165,10 +165,36 @@ namespace Code.UI.Run
 
         private void EnterSelectedNode()
         {
+            if (_map.SelectedArcherChoice)
+            {
+                ShowEliteArcherChoice();
+                return;
+            }
             if (_map.SelectedEnterable is not RunDemoRoute.Node node) return;
             routeMap.Hide();
             EnterDemoNode(node);
         }
+
+        // 정예전 궁수가 노릴 방을 고른다(2026-11-30 사용자 결정 "B map node": 샘·문 두 칸, 안 고르면 시드대로, 대가 한 줄).
+        // 고르는 즉시 저장한다. 둘째 갈림길에 들어가기 전에는 다시 고를 수 있다.
+        private void ShowEliteArcherChoice()
+        {
+            void Choose(int target)
+            {
+                if (!_demo.ChooseEliteArcherTarget(target)) return;
+                _log?.Event("정예 궁수 목표", target == 0 ? "샘" : "문 제어실", 0f);
+                SaveCheckpoint();
+                _map.Redraw();
+            }
+            PopupController.Show(PopupRequest.Choice("정예 궁수가 노릴 방", EliteArcherChoiceMessage,
+                new[]
+                {
+                    new PopupButtonSpec("샘", PopupButtonStyle.Secondary, () => Choose(0)),
+                    new PopupButtonSpec("문 제어실", PopupButtonStyle.Secondary, () => Choose(1)),
+                }, () => { }));
+        }
+
+        private const string EliteArcherChoiceMessage = "정예전 궁수가 먼저 노릴 방을 정합니다. 고르지 않으면 지도에 보인 방 그대로입니다.\n샘 · 금고가 엷어짐 / 문 제어실 · 가운데 검사 위험";
 
         /// <summary>타이틀의 [튜토리얼]이 씬을 열 때 부른다. <see cref="Prepare"/> 전에 불려야 한다.</summary>
         internal void RequestTutorial() => _tutorialRequested = true;
