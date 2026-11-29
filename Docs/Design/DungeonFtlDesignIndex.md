@@ -21,7 +21,7 @@
 | [DungeonFtlMetaProgressionDesign](DungeonFtlMetaProgressionDesign.md) | 반영 | 영구 강화. 부하 체력 +2×2·시작 금화 +10×3·가격 15/50/75 적용(첫 단계 15는 사용자 결정, 나머지는 제안 값), 그 밖의 후보는 미정 |
 | [DungeonFtlTutorialDesign](DungeonFtlTutorialDesign.md) | 반영 | 별도 튜토리얼 전투. 단계별 여섯 조작·도적 2명·질 수 없음(2026-11-25 사용자 결정, 구현) |
 | [DungeonFtlDesignReview](DungeonFtlDesignReview.md) | 점검 | 기획과 코드의 차이, 첫 도적전의 함정 기회와 실제 발동, 다음 정비에서 볼 것 |
-| [DungeonFtlCandidateAudit](DungeonFtlCandidateAudit.md) | 점검 | 11-27~11-29 후보 106건의 묶음, 문제점(가정값·틱 단위 경계·닫힌 결정 재개·한 문제의 여러 해법·미정 전제·정산 적립 틈), 거르는 문턱과 순서 제안 |
+| [DungeonFtlCandidateAudit](DungeonFtlCandidateAudit.md) | 점검 | 11-27~11-29 후보 106건의 묶음과 문제점, 거르는 문턱(사용자 결정), 시연 전투 후보 48판 비교(보류 11 · 뺌 6 · 남은 7), 시뮬레이션 기준 정책 "기다림". 맨 위 0절이 지금 상태 |
 | [첫 방어에서 2구역까지의 선택 비교](DungeonFtlFirstTwoSectorsComparisonDesign.md) | 후보 | 첫 함정·금고 회수 뒤 달라진 구매, 2구역의 첫 충전과 수리 분담, 두 층 연결과 손실 이월 |
 
 ## 2. 시연 개선 후보 (지금 1구역 시연에 바로 닿는 것)
