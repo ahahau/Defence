@@ -1226,6 +1226,7 @@ namespace Code.UI.Run
             if (item.Kind == RunCrisisKind.RoomBroken)
             {
                 _notice.Append(room).Append(" 고장");
+                AppendLostPower(item.Room);
                 return;
             }
             RunCombatant actor = Battle.Combatants[item.Actor];
@@ -1235,7 +1236,11 @@ namespace Code.UI.Run
                 case RunCrisisKind.LowHealth: _notice.Append("체력 낮음"); break;
                 case RunCrisisKind.HeartEntered: _notice.Append("심장 진입"); break;
                 case RunCrisisKind.ThiefAtVault: _notice.Append("금고 도착"); break;
-                case RunCrisisKind.RoomUnderAttack: _notice.Append(room).Append(" 공격"); break;
+                case RunCrisisKind.RoomUnderAttack:
+                    _notice.Append(room).Append(" 공격");
+                    // 아무도 지키지 않는 방을 치면 덧붙인다(2026-11-30 사용자 결정 "A and B", 시드 15 빈 문 제어실 8.5초).
+                    if (_raid == null && !HasMinionIn(item.Room)) _notice.Append(" · 지키는 부하 없음");
+                    break;
                 case RunCrisisKind.DoorUnderAttack: _notice.Append(room).Append(" 문"); break;
                 case RunCrisisKind.InfiltrationWarning: _notice.Append(room).Append("에 곧 침투"); break;
                 default:
@@ -1243,6 +1248,36 @@ namespace Code.UI.Run
                     _notice.Append(actor.Telegraph.Skill.DisplayName).Append(" 예고");
                     break;
             }
+        }
+
+        // 고장 때문에 심장과 끊긴 시설을 덧붙인다(2026-11-30 사용자 결정 "A and B": "문 제어실 고장 · 함정·샘 전력 끊김").
+        // 마력이 들어 있던 시설만 센다. 원정 진지에는 시설이 없다.
+        private void AppendLostPower(int broken)
+        {
+            if (_raid != null || broken < 0) return;
+            bool first = true;
+            for (int i = 0; i < Battle.Rooms.Count; i++)
+            {
+                RunRoom other = Battle.Rooms[i];
+                if (i == broken || !other.HasSystem || other.IsBroken || other.Mana == 0 || Battle.IsConnected(i)) continue;
+                _notice.Append(first ? " · " : "·").Append(ShortSystemName(other.Kind));
+                first = false;
+            }
+            if (!first) _notice.Append(" 전력 끊김");
+        }
+
+        private static string ShortSystemName(RunRoomKind kind) => kind switch
+        {
+            RunRoomKind.Trap => "함정",
+            RunRoomKind.HealingSpring => "샘",
+            _ => RunBattleText.RoomName(kind),
+        };
+
+        private bool HasMinionIn(int room)
+        {
+            foreach (RunCombatant minion in Battle.Combatants)
+                if (minion.Side == RunSide.Minion && minion.IsOnField && Battle.RoomOf(minion) == room) return true;
+            return false;
         }
 
         /// <summary>복도의 사격 대상과 일자 돌진도 이어진 방을 강조한다.</summary>
