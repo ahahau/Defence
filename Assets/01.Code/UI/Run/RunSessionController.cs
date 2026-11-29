@@ -1238,8 +1238,8 @@ namespace Code.UI.Run
                 case RunCrisisKind.ThiefAtVault: _notice.Append("금고 도착"); break;
                 case RunCrisisKind.RoomUnderAttack:
                     _notice.Append(room).Append(" 공격");
-                    // 아무도 지키지 않는 방을 치면 덧붙인다(2026-11-30 사용자 결정 "A and B", 시드 15 빈 문 제어실 8.5초).
-                    if (_raid == null && !HasMinionIn(item.Room)) _notice.Append(" · 지키는 부하 없음");
+                    // 아무도 지키지 않는 방을 치면 덧붙인다(2026-11-30 사용자 결정 "A and B", 시드 15 빈 문 제어실 8.5초). 긴 이름에서 두 줄이 되어 "빈 방"으로 줄였다.
+                    if (_raid == null && !HasMinionIn(item.Room)) _notice.Append(" · 빈 방");
                     break;
                 case RunCrisisKind.DoorUnderAttack: _notice.Append(room).Append(" 문"); break;
                 case RunCrisisKind.InfiltrationWarning: _notice.Append(room).Append("에 곧 침투"); break;
