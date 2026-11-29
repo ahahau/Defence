@@ -271,7 +271,9 @@ namespace Code.Run
         // (아껴 쓰는 정책 런 48판 46 → 47승) 런 끝 금화가 48 → 34로 준다. "차단은 방, 대피는 부하" 차이가 남는다.
         // 2026-11-25에 한 번 넣었다가 되돌린 값이다. 심장 위험 상태의 둘째 갈림길이 상인 42 · 글 사건 41에서 47 · 25로
         // 기울지만, 어려움에서는 상인 쪽이 나아도 된다고 사용자가 정했다. 빠른 태엽·넘친 마력의 3.5초가 이 값보다 우선한다.
-        internal const float HardTrapCooldownSeconds = 5f;
+        // 5 → 5.5초(2026-11-29 사용자 결정 "Charge 5.5s"). 함정을 기다렸다 쏘는 정책에서 5초는 48판 모두 이겨,
+        // 11-26의 "빠듯하게 이김"에 가장 가까운 46승으로 맞췄다. 체력을 더 올리면 함정 처치 문턱 때문에 31승 이하로 꺾인다.
+        internal const float HardTrapCooldownSeconds = 5.5f;
 
         internal void ChooseDifficulty(RunDemoDifficulty difficulty)
         {
