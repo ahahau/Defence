@@ -1226,7 +1226,8 @@ namespace Code.UI.Run
 
         // 심장 진입·침투 예고·폭파 예고는 4초 붙박아, 그동안 오는 알림은 아래 줄에 붙인다(2026-11-25 UI 점검).
         // 덮어쓰기만 하던 때 정예전 48판에서 심장·침투 알림 101번 중 35번이 덜 급한 알림에 평균 2.3초 만에 덮였다.
-        private bool IsUrgentNotice(RunCrisis item) => item.Kind is RunCrisisKind.HeartEntered or RunCrisisKind.InfiltrationWarning
+        // 자동 후퇴로 방이 비는 알림(C)도 4초 붙박는다. 바로 오는 예고 알림에 1초 안에 덮였다(2026-11-30 사용자 결정 "Pin alert C").
+        private bool IsUrgentNotice(RunCrisis item) => item.Kind is RunCrisisKind.HeartEntered or RunCrisisKind.InfiltrationWarning or RunCrisisKind.RoomLeftEmpty
             || (item.Kind == RunCrisisKind.Telegraph && Battle.Combatants[item.Actor].Telegraph.Kind == RunTelegraphKind.PowderBlast);
 
         /// <summary>멈춤 카드: 누가 · 어디서 · 무엇을 한 줄(해결 방법 줄은 2026-11-12 사용자 목업 승인으로 뺐다).</summary>
