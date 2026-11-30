@@ -33,3 +33,7 @@
 - 마지막 점검(2026-11-30): 위 코드 여섯 줄은 모두 작업 폴더에만 있다(HEAD에 없음). 2026-11-29~30에 커밋한 내 변경은 작업 폴더와 HEAD 양쪽에 있다. 확인한 것은 정산 적립 `SettleMeta`, 어려움 충전 5.5초, 정예 궁수 목표 고르기(`EliteArcherTarget`·`ShowEliteArcherChoice`·`SelectedArcherChoice`)다. 작업 폴더 빌드는 오류 0이다.
 - **HEAD 단독 빌드 틈(2026-11-30 발견):** HEAD의 `Assets/01.Code`만 따로 풀어 빌드하면 오류 26개가 난다. 모두 `HudPalette`에 없는 색 이름이다(`DoorLocked`·`DungeonFloor`·`RoomTrap`·`TelegraphBand`·`TargetLine`·`AffinityMagic` 등). 이 색을 쓰는 `RunGridView`·`RunTelegraphView`·`RunVisualPalette`·`RunBattleDirector`는 예전에 커밋됐다. 그런데 색을 정의한 `Assets/01.Code/UI/Hud/HudPalette.cs`의 28줄 추가는 아직 작업 폴더에만 있다. 작업 폴더의 `HudPalette.cs`를 넣으면 HEAD도 오류 0이다. → 사용자 결정 "Commit those lines"로 이 28줄(색 정의 26줄 + 머리 주석·빈 줄)을 커밋했다. 이 파일의 작업 폴더 변경은 그것뿐이었다.
 - HEAD 단독 빌드 재확인(2026-11-30, HudPalette와 알림 보강 커밋 뒤): HEAD의 `Assets/01.Code` 593개 파일만 따로 풀어 빌드하면 오류 0이다. 작업 폴더에만 있는 새 파일 12개는 뺐다.
+- 마지막 점검(2026-11-30 저녁):
+  - 위 코드 여섯 줄(함정 패널 상태, 정비 첫 화면 버튼·경고 줄, 준비 화면 앞 칸 결과, 지도 사건 칸 거래, 폭파 이름판)은 여전히 작업 폴더에만 있다.
+  - 이날 내가 같은 파일(`RunSessionController`·`RunRouteMapPresenter`·`RunCrisisMonitor`·`RunCrisisKind`)에 넣은 변경은 HEAD 위에 내 줄만 얹어 커밋했고, 작업 폴더에도 같은 줄이 있다. 해당 변경은 정예 궁수 목표 고르기(지도·정비 창 단추), 알림 A·B·C와 C의 4초 고정, 팝업 문구 줄바꿈이다. 그래서 다른 작업이 이 파일들을 커밋할 때 작업 폴더 판을 그대로 커밋해도 내 줄이 빠지지 않는다.
+  - 작업 폴더 빌드 오류 0, HEAD 단독 빌드(593개 파일) 오류 0이다.
