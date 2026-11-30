@@ -37,3 +37,7 @@
   - 위 코드 여섯 줄(함정 패널 상태, 정비 첫 화면 버튼·경고 줄, 준비 화면 앞 칸 결과, 지도 사건 칸 거래, 폭파 이름판)은 여전히 작업 폴더에만 있다.
   - 이날 내가 같은 파일(`RunSessionController`·`RunRouteMapPresenter`·`RunCrisisMonitor`·`RunCrisisKind`)에 넣은 변경은 HEAD 위에 내 줄만 얹어 커밋했고, 작업 폴더에도 같은 줄이 있다. 해당 변경은 정예 궁수 목표 고르기(지도·정비 창 단추), 알림 A·B·C와 C의 4초 고정, 팝업 문구 줄바꿈이다. 그래서 다른 작업이 이 파일들을 커밋할 때 작업 폴더 판을 그대로 커밋해도 내 줄이 빠지지 않는다.
   - 작업 폴더 빌드 오류 0, HEAD 단독 빌드(593개 파일) 오류 0이다.
+- 마지막 점검(2026-11-30 밤):
+  - 위 코드 여섯 줄은 여전히 작업 폴더에만 있다(`MaxShownCount`·`upkeepFirst`·`RetreatWarning`·`RaidHealNotice` 경고 줄·"함정 충전 3.5초"·`AppendGuaranteedExchanges`·`PredictBlasts` 모두 HEAD 0곳).
+  - 저녁 점검 뒤 `Assets/01.Code`에 들어간 커밋은 없다. 그 뒤 커밋은 모두 문서다. 그래서 HEAD 코드는 저녁에 단독 빌드로 확인한 그대로다(오류 0, 다시 풀어 빌드하지는 않음).
+  - 작업 폴더 빌드(`dotnet build DungeonKeeper.Runtime.csproj`)는 오류 0이다.
