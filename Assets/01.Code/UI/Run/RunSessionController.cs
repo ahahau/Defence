@@ -1251,6 +1251,11 @@ namespace Code.UI.Run
                 return;
             }
             RunCombatant actor = Battle.Combatants[item.Actor];
+            if (item.Kind == RunCrisisKind.RoomLeftEmpty)
+            {
+                _notice.Append(actor.Definition.DisplayName).Append(" 후퇴 · ").Append(room).Append(Particle(room, "이", "가")).Append(" 빔");
+                return;
+            }
             _notice.Append(actor.Definition.DisplayName).Append(" · ");
             switch (item.Kind)
             {
