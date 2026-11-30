@@ -177,21 +177,41 @@ namespace Code.UI.Run
 
         // 정예전 궁수가 노릴 방을 고른다(2026-11-30 사용자 결정 "B map node": 샘·문 두 칸, 안 고르면 시드대로, 대가 한 줄).
         // 고르는 즉시 저장한다. 둘째 갈림길에 들어가기 전에는 다시 고를 수 있다.
-        private void ShowEliteArcherChoice()
+        // after가 있으면 고른 뒤나 닫은 뒤 그 창으로 돌아간다(원정 뒤 정비, 2026-11-30 사용자 결정 "B: button in upkeep").
+        private void ShowEliteArcherChoice(Action after = null)
         {
             void Choose(int target)
             {
                 if (!_demo.ChooseEliteArcherTarget(target)) return;
                 _log?.Event("정예 궁수 목표", target == 0 ? "샘" : "문 제어실", 0f);
                 SaveCheckpoint();
-                _map.Redraw();
+                if (after != null) after();
+                else _map.Redraw();
             }
             PopupController.Show(PopupRequest.Choice("정예 궁수가 노릴 방", EliteArcherChoiceMessage,
                 new[]
                 {
                     new PopupButtonSpec("샘", PopupButtonStyle.Secondary, () => Choose(0)),
                     new PopupButtonSpec("문 제어실", PopupButtonStyle.Secondary, () => Choose(1)),
-                }, () => { }));
+                }, after ?? (() => { })));
+        }
+
+        // 원정 뒤 정비에서는 정예전 궁수가 노릴 방을 함께 보인다. 정비에서 금화를 쓰기 전에 고를 수 있다는 것을 알리려고 넣었다(2026-11-30).
+        private void AppendEliteArcherLine()
+        {
+            if (!_demo.CanChooseEliteArcherTarget) return;
+            RunCombatantSO archer = _demo.DefenseParty(3)[1].Combatant;
+            _text.Append("\n정예 궁수 목표 · ").Append(RunBattleText.RoomName(archer.GoalRoomKind));
+            if (_demo.EliteArcherTarget != RunDemoCampaign.NoEliteArcherTarget) _text.Append(" · 고름");
+        }
+
+        private PopupButtonSpec[] WithArcherButton(PopupButtonSpec[] buttons)
+        {
+            if (!_demo.CanChooseEliteArcherTarget) return buttons;
+            var all = new PopupButtonSpec[buttons.Length + 1];
+            Array.Copy(buttons, all, buttons.Length);
+            all[buttons.Length] = new PopupButtonSpec("궁수 목표", PopupButtonStyle.Secondary, () => ShowEliteArcherChoice(ShowUpkeep));
+            return all;
         }
 
         // 본문 폭에서 낱말 중간에 줄이 바뀌어(2026-11-30 화면 확인) 문장마다 줄을 나눈다.
@@ -444,14 +464,15 @@ namespace Code.UI.Run
                 last = minion.DisplayName;
             }
             _text.Append(hurt == 0 ? "다친 부하가 없습니다." : Particle(last, "이", "가") + " 다쳤습니다.");
+            AppendEliteArcherLine();
             // 정비 창은 수리·치료만 한다(2026-11-11 사용자 결정). 상인 안내 줄과 머리 글은 뺐다(2026-11-12 사용자 목업 승인).
             bool anyTarget = UpkeepTargetCount() > 0;
-            PopupController.Show(PopupRequest.Choice("던전 정비", _text.ToString(),
+            PopupController.Show(PopupRequest.Choice("던전 정비", _text.ToString(), WithArcherButton(
                     new[]
                     {
                         new PopupButtonSpec("지도로", PopupButtonStyle.Secondary, LeaveUpkeep),
                         new PopupButtonSpec("수리·치료", PopupButtonStyle.Primary, () => ShowUpkeepTarget(0), anyTarget),
-                    }, LeaveUpkeep)
+                    }), LeaveUpkeep)
                 .WithLines(UpkeepPriceLine(state.Gold, hasDamagedRoom, hurt > 0), null)
                 .WithAccent(HudPalette.Gain, null));
         }
