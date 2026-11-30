@@ -215,7 +215,7 @@ namespace Code.UI.Run
         }
 
         // 본문 폭에서 낱말 중간에 줄이 바뀌어(2026-11-30 화면 확인) 문장마다 줄을 나눈다.
-        private const string EliteArcherChoiceMessage = "정예전 궁수가 먼저 노릴 방을 정합니다.\n안 고르면 지도에 보인 방 그대로입니다.\n샘 · 금고가 엷어짐 / 문 제어실 · 가운데 검사 위험";
+        private const string EliteArcherChoiceMessage = "정예전 궁수가 먼저 노릴 방을 정합니다.\n안 고르면 지도에 보인 방 그대로입니다.\n샘 · 샘·금고 나눠 지킴 / 문 제어실 · 가운데 검사 위험";
 
         /// <summary>타이틀의 [튜토리얼]이 씬을 열 때 부른다. <see cref="Prepare"/> 전에 불려야 한다.</summary>
         internal void RequestTutorial() => _tutorialRequested = true;
