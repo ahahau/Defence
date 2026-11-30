@@ -41,3 +41,7 @@
   - 위 코드 여섯 줄은 여전히 작업 폴더에만 있다(`MaxShownCount`·`upkeepFirst`·`RetreatWarning`·`RaidHealNotice` 경고 줄·"함정 충전 3.5초"·`AppendGuaranteedExchanges`·`PredictBlasts` 모두 HEAD 0곳).
   - 저녁 점검 뒤 `Assets/01.Code`에 들어간 커밋은 없다. 그 뒤 커밋은 모두 문서다. 그래서 HEAD 코드는 저녁에 단독 빌드로 확인한 그대로다(오류 0, 다시 풀어 빌드하지는 않음).
   - 작업 폴더 빌드(`dotnet build DungeonKeeper.Runtime.csproj`)는 오류 0이다.
+- 마지막 점검(2026-11-30 자정 무렵):
+  - 위 코드 여섯 줄은 여전히 작업 폴더에만 있다(HEAD 0곳).
+  - 밤 점검 뒤 코드 커밋은 하나다. 정예 궁수 목표 팝업의 샘 문구 "샘·금고 나눠 지킴"(`RunSessionController.EliteArcherChoiceMessage`)으로, HEAD 위에 이 한 줄만 얹어 커밋했고 작업 폴더에도 같은 줄이 있다.
+  - HEAD 단독 빌드(`Assets/01.Code` 593개 파일, 작업 폴더에만 있는 새 파일 12개 제외) 오류 0, 작업 폴더 빌드 오류 0이다.
