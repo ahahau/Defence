@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Code.Run
 {
-    /// <summary>층 안 격자 칸. 같은 층에서 맞닿은 칸만 연결되며 층 간 이동은 없다.</summary>
+    /// <summary>층 안 격자 칸. 같은 층에서 맞닿은 칸끼리 복도로 잇고, 층과 층은 <see cref="RunFloorLink"/>로 잇는다.</summary>
     [Serializable]
     public struct RunRoomLayout
     {

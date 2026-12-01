@@ -112,7 +112,9 @@ namespace Code.UI.Run
             Floor = floor;
             _entrance.SetActive(_battle.Rooms[_battle.EntryRoom].Floor == floor);
             for (int i = 0; i < _roomRoots.Length; i++) _roomRoots[i].SetActive(_battle.Rooms[i].Floor == floor);
-            for (int i = 0; i < _linkRoots.Length; i++) _linkRoots[i].SetActive(_battle.Rooms[_battle.Links[i].From].Floor == floor);
+            // 층간 복도 그림은 층 경계 표시를 정한 뒤 그린다(2구역 구현 설계 8절). 지금은 숨긴다.
+            for (int i = 0; i < _linkRoots.Length; i++)
+                _linkRoots[i].SetActive(!_battle.Links[i].IsFloorLink && _battle.Rooms[_battle.Links[i].From].Floor == floor);
             _dressing?.ShowFloor(floor);
         }
 

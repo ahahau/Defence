@@ -12,6 +12,7 @@
 | `Assets/01.Code/UI/Run/RunSessionController.cs` · `ShowUpkeep`의 `warning` 줄 `BeforeRaid ? (hurt > 0 ? RaidHealNotice : null)` | 공병전 뒤 정비 경고 줄 "원정 승리 시 모두 회복"(`BeforeRaid`·`RaidHealNotice`와 치료 상세 효과 줄은 커밋함) | 같은 `warning` 줄(`canAffordUpkeep`, `RetreatWarning`) | 2026-11-26 "정비 화면에 한 줄 · 둘 다 고침" |
 | `Assets/01.Code/UI/Run/RunSessionController.cs` · `ShowPreparation`의 "앞 칸 결과" 묶음(`_text`) | "원정 승리 · 부하 회복 · 마력 +1" 글, "마력 넘침 · 함정 충전 3.5초" 줄, 첫 판 보호 줄과 그 튜토리얼 조건(`&& _tutorial == null`), 요약 머리 `{heading}\n{_text}{detail}` | 준비 화면 "앞 칸 결과" 묶음(원정 결과·잃은 부하 줄) | 2026-11-23 "D 적용"·"첫 판 보호"·원정 보상, 2026-11-26 튜토리얼 글 |
 | `Assets/01.Code/UI/Run/RunRouteMapPresenter.cs` · `AppendGuaranteedExchanges`와 사건 칸의 호출 한 줄, 원정 칸 글 "승리 시 부하 모두 회복·정예전 마력 +1 · 후퇴해도 런 계속" | 사건 칸 "꼭 나옴 · 부하 체력 → 심장 +10 · 심장 5 → 부하 복귀"(낼 수 없으면 "(부족)") | `Body(node, canEnter)`, `AppendMerchant`, 사건 두 줄 설명, 부상자 수(2026-11-12 지도 변경) | 2026-11-25 "갈림길 거래 한 줄", 원정 보상 |
+| `Assets/01.Code/Run/RunTelegraphRules.cs` · 폭파의 이웃 방 피해 반복 안 `if (link.IsFloorLink) continue;` | 층간 복도 건너 다른 층 방은 폭파 이웃으로 치지 않음 | 이웃 시설 피해(`NeighborSystemDamage`) 반복 | 2026-12-01 "층간 복도 구현"(확인 전 기본값) |
 | `Assets/01.Code/Run/RunBattleDirector.cs` · `TryBlastStatus`, `PredictBlasts`, `ReachFromHeart`, `PlateStatus`의 첫 폭파 줄 | 폭파 예고 중 이름판 "폭파 · 16→8", "폭파 · 고장", "폭파 · 전력 끊김". 앞선 `HasNeighborBlastRisk`("폭파 · 시설 피해")를 대신한다 | `RunTelegraphSkillEffectSO.NeighborSystemDamage`, `RunTelegraphRules`의 이웃 시설 피해, `RunEffect_PowderBlast.asset` 값 | 2026-11-26 "폭파 피해 구분" |
 
 ## 문서

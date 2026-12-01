@@ -285,7 +285,8 @@ namespace Code.Run
                 for (int i = 0; i < _battle.Links.Count; i++)
                 {
                     RunLink link = _battle.Links[i];
-                    if (link.Axis != axis) continue;
+                    // 돌진은 한 층의 직선을 따라 달린다. 층간 복도로 이어 달리지 않는다.
+                    if (link.Axis != axis || link.IsFloorLink) continue;
                     if (direction > 0 && link.From == room) next = link.To;
                     else if (direction < 0 && link.To == room) next = link.From;
                     if (next >= 0) break;

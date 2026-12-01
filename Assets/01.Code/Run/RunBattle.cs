@@ -39,12 +39,14 @@ namespace Code.Run
             public int Compare(RunCombatant a, RunCombatant b) => _battle.CompareOpponents(a, b);
         }
 
-        public RunBattle(RunBattleSettings settings, IReadOnlyList<RunRoomLayout> layout, int entryRoom = 0)
-            : this(settings, layout, entryRoom, false)
+        public RunBattle(RunBattleSettings settings, IReadOnlyList<RunRoomLayout> layout, int entryRoom = 0,
+            IReadOnlyList<RunFloorLink> floorLinks = null)
+            : this(settings, layout, entryRoom, false, floorLinks)
         {
         }
 
-        internal RunBattle(RunBattleSettings settings, IReadOnlyList<RunRoomLayout> layout, int entryRoom, bool raid)
+        internal RunBattle(RunBattleSettings settings, IReadOnlyList<RunRoomLayout> layout, int entryRoom, bool raid,
+            IReadOnlyList<RunFloorLink> floorLinks = null)
         {
             IsRaid = raid;
             Settings = settings ?? throw new ArgumentNullException(nameof(settings));
@@ -98,6 +100,7 @@ namespace Code.Run
                     _doors.Add(new RunDoor(index, RunPosition.OnLink(index, length * 0.5f), settings.DoorDurability, controller));
                 }
             }
+            AddFloorLinks(floorLinks, settings);
 
             _navigation = new RunNavigation(this);
             _telegraphRules = new RunTelegraphRules(this, _navigation);
@@ -538,6 +541,24 @@ namespace Code.Run
 
         private static bool IsLockedByDoorControl(RunRoomKind neighbor) =>
             neighbor is RunRoomKind.Heart or RunRoomKind.HealingSpring or RunRoomKind.Vault;
+
+        // 층간 복도는 위층 방의 남쪽 끝에서 아래층 방의 북쪽 끝으로 내려간다. 문은 두지 않는다(2026-12-01 사용자 결정 "문 없음").
+        // 복도마다 문 자리를 하나씩 두는 색인 규칙을 맞추려고 잠그는 방이 없는 문을 함께 넣는다.
+        private void AddFloorLinks(IReadOnlyList<RunFloorLink> floorLinks, RunBattleSettings settings)
+        {
+            if (floorLinks == null) return;
+            for (int i = 0; i < floorLinks.Count; i++)
+            {
+                int upper = floorLinks[i].UpperRoom;
+                int lower = floorLinks[i].LowerRoom;
+                if (upper < 0 || upper >= _rooms.Count || lower < 0 || lower >= _rooms.Count || _rooms[upper].Floor == _rooms[lower].Floor)
+                    throw new ArgumentException("층간 복도는 서로 다른 층의 두 방을 이어야 합니다.", nameof(floorLinks));
+                int index = _links.Count;
+                float length = settings.CorridorLength;
+                _links.Add(new RunLink(index, upper, lower, true, length, _rooms[upper].Length, 0f, true));
+                _doors.Add(new RunDoor(index, RunPosition.OnLink(index, length * 0.5f), settings.DoorDurability, -1));
+            }
+        }
 
         private bool IntruderOnLink(int link)
         {

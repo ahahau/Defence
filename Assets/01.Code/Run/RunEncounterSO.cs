@@ -15,6 +15,9 @@ namespace Code.Run
 
         [field: SerializeField] public RunRoomLayout[] GridLayout { get; private set; } = System.Array.Empty<RunRoomLayout>();
         [field: SerializeField, Min(0)] public int EntryRoom { get; private set; }
+
+        /// <summary>두 층 이상일 때 층과 층을 잇는 복도. 1구역(한 층)은 비어 있다.</summary>
+        [field: SerializeField] public RunFloorLink[] FloorLinks { get; private set; } = System.Array.Empty<RunFloorLink>();
         [field: SerializeField] public RunPlacement[] Minions { get; private set; } = System.Array.Empty<RunPlacement>();
 
         [SerializeField, HideInInspector, FormerlySerializedAs("<Intruders>k__BackingField")]
@@ -34,7 +37,7 @@ namespace Code.Run
 
         internal RunBattle CreateBattle(RunDeployment deployment, RunBattleSettings settings, RunIntruderEntry[] party)
         {
-            RunBattle battle = new(settings, GridLayout, EntryRoom);
+            RunBattle battle = new(settings, GridLayout, EntryRoom, FloorLinks);
             // 시연 런은 배치가 가진 부하 목록(새 부하·강화 변형)을 쓴다.
             RunPlacement[] minions = deployment != null ? deployment.Roster : Minions;
             for (int i = 0; i < minions.Length; i++)
