@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Code.Run;
+using TMPro;
 using UnityEngine;
 
 namespace Code.UI.Run
@@ -19,6 +20,18 @@ namespace Code.UI.Run
         private readonly GameObject _entrance;
         private readonly RunFloorDressing _dressing;
         private readonly GameObject[][] _brokenFrames;
+        private readonly List<FloorStub> _floorStubs = new();
+
+        // 층간 복도는 두 층에 반 칸씩 그리고 "↓ 2층"/"↑ 1층" 표지를 붙인다(2026-12-01 사용자 결정 "반 칸 복도 + 표지").
+        private sealed class FloorStub
+        {
+            public GameObject Root;
+            public TextMeshPro Label;
+            public int Floor;
+            public int Link;
+            public string Text;
+            public int Shown = -1;
+        }
 
         /// <param name="art">평면도 그림. 없으면 예전처럼 단색 도형으로 그린다.</param>
         public RunGridView(RunBattle battle, RunWorldPrimitives drawing, Transform parent,
@@ -57,6 +70,8 @@ namespace Code.UI.Run
             if (art != null) _entrance.GetComponent<SpriteRenderer>().enabled = false;
             for (int i = 0; i < battle.Rooms.Count; i++) BuildRoom(i, parent, roomColliders);
             for (int i = 0; i < battle.Links.Count; i++) BuildLink(i, parent, art == null);
+            for (int i = 0; i < battle.Links.Count; i++)
+                if (battle.Links[i].IsFloorLink) BuildFloorStubs(i, parent);
             if (art != null)
             {
                 Transform[] roomRoots = new Transform[_roomRoots.Length];
@@ -83,8 +98,31 @@ namespace Code.UI.Run
         public Vector3 EntranceOutside => ToWorld(_battle.EntrancePosition);
         public Rect RoomRect(int room) => _rooms[room];
 
-        public bool IsVisible(RunPosition position) => _battle.Rooms[position.IsAtEntrance ? _battle.EntryRoom
-            : position.IsInRoom ? position.Room : _battle.Links[position.Link].From].Floor == Floor;
+        public bool IsVisible(RunPosition position)
+        {
+            if (!position.IsAtEntrance && !position.IsInRoom && _battle.Links[position.Link].IsFloorLink)
+            {
+                RunLink link = _battle.Links[position.Link];
+                return _battle.Rooms[link.From].Floor == Floor || _battle.Rooms[link.To].Floor == Floor;
+            }
+            return _battle.Rooms[position.IsAtEntrance ? _battle.EntryRoom
+                : position.IsInRoom ? position.Room : _battle.Links[position.Link].From].Floor == Floor;
+        }
+
+        /// <summary>층간 복도 표지의 적 수를 고친다. 바뀐 표지만 글을 다시 쓴다.</summary>
+        public void RefreshFloorLinks()
+        {
+            foreach (FloorStub stub in _floorStubs)
+            {
+                int count = 0;
+                foreach (RunCombatant actor in _battle.Combatants)
+                    if (actor.IsOnField && actor.Side == RunSide.Intruder && !actor.Position.IsInRoom
+                        && !actor.Position.IsAtEntrance && actor.Position.Link == stub.Link) count++;
+                if (count == stub.Shown) continue;
+                stub.Shown = count;
+                stub.Label.SetText(count > 0 ? $"{stub.Text} · 적 {count}" : stub.Text);
+            }
+        }
 
         /// <summary>방 내부 중심선, 사방 복도, 북쪽 입구 굴을 평면 좌표로 옮긴다.</summary>
         public Vector3 ToWorld(RunPosition position)
@@ -102,10 +140,25 @@ namespace Code.UI.Run
                     : new Vector3(rect.xMin + position.Offset, rect.center.y, 0f);
             }
             RunLink link = _battle.Links[position.Link];
+            float t = link.Length > 0f ? position.Offset / link.Length : 0f;
+            if (link.IsFloorLink)
+            {
+                // 보고 있는 층의 반 칸 위에 그린다. 위층에서는 방 아래로 내려가고, 아래층에서는 방 위에서 내려온다.
+                float stub = FloorStubLength;
+                if (_battle.Rooms[link.To].Floor == Floor)
+                {
+                    Rect lower = _rooms[link.To];
+                    return new Vector3(lower.center.x, lower.yMax + stub * (1f - t), 0f);
+                }
+                Rect upper = _rooms[link.From];
+                return new Vector3(upper.center.x, upper.yMin - stub * t, 0f);
+            }
             Vector3 a = ToWorld(RunPosition.InRoom(link.From, link.Axis, link.FromOffset));
             Vector3 b = ToWorld(RunPosition.InRoom(link.To, link.Axis, link.ToOffset));
-            return Vector3.Lerp(a, b, link.Length > 0f ? position.Offset / link.Length : 0f);
+            return Vector3.Lerp(a, b, t);
         }
+
+        private float FloorStubLength => _battle.Settings.CorridorLength;
 
         public void ShowFloor(int floor)
         {
@@ -115,6 +168,7 @@ namespace Code.UI.Run
             // 층간 복도 그림은 층 경계 표시를 정한 뒤 그린다(2구역 구현 설계 8절). 지금은 숨긴다.
             for (int i = 0; i < _linkRoots.Length; i++)
                 _linkRoots[i].SetActive(!_battle.Links[i].IsFloorLink && _battle.Rooms[_battle.Links[i].From].Floor == floor);
+            foreach (FloorStub stub in _floorStubs) stub.Root.SetActive(stub.Floor == floor);
             _dressing?.ShowFloor(floor);
         }
 
@@ -211,6 +265,14 @@ namespace Code.UI.Run
                 bottom = Mathf.Min(bottom, rect.yMin);
                 top = Mathf.Max(top, rect.yMax);
             }
+            // 층간 복도 반 칸과 표지가 화면 밖으로 잘리지 않게 넓힌다.
+            foreach (FloorStub stub in _floorStubs)
+            {
+                if (stub.Floor != floor) continue;
+                Vector3 label = stub.Label.transform.position;
+                bottom = Mathf.Min(bottom, label.y - 0.3f);
+                top = Mathf.Max(top, label.y + 0.3f);
+            }
             return Rect.MinMaxRect(left, bottom, right, top);
         }
 
@@ -244,6 +306,38 @@ namespace Code.UI.Run
             };
         }
 
+        private void BuildFloorStubs(int index, Transform parent)
+        {
+            RunLink link = _battle.Links[index];
+            float stub = FloorStubLength;
+            float width = _battle.Rooms[link.From].Length * 0.4f;
+            Rect upper = _rooms[link.From];
+            Rect lower = _rooms[link.To];
+            AddStub(index, parent, _battle.Rooms[link.From].Floor, $"↓ {_battle.Rooms[link.To].Floor + 1}층",
+                new Vector3(upper.center.x, upper.yMin, 0f), new Vector3(upper.center.x, upper.yMin - stub, 0f), width,
+                new Vector3(upper.center.x, upper.yMin - stub - 0.4f, 0f));
+            AddStub(index, parent, _battle.Rooms[link.To].Floor, $"↑ {_battle.Rooms[link.From].Floor + 1}층",
+                new Vector3(lower.center.x, lower.yMax + stub, 0f), new Vector3(lower.center.x, lower.yMax, 0f), width,
+                new Vector3(lower.center.x, lower.yMax + stub + 0.4f, 0f));
+        }
+
+        private void AddStub(int link, Transform parent, int floor, string text, Vector3 from, Vector3 to, float width, Vector3 labelAt)
+        {
+            GameObject root = new($"FloorLink_{link}_Floor{floor}");
+            root.transform.SetParent(parent, false);
+            _drawing.Line("Border", from, to, width + 0.12f, HudPalette.DungeonFloor, 3, root.transform);
+            _drawing.Line("Tunnel", from, to, width, HudPalette.DungeonTunnel, 4, root.transform);
+            TextMeshPro label = _drawing.Label("Sign", root.transform, 3.4f, HudPalette.Info, new Vector2(3.6f, 0.6f));
+            // 굴 표지는 방 이름보다 작아지지 않게 크기를 고정한다(2026-12-01 화면 확인).
+            label.enableAutoSizing = false;
+            label.fontSize = 3.4f;
+            label.transform.position = labelAt;
+            label.sortingOrder = 58;
+            label.SetText(text);
+            root.SetActive(floor == Floor);
+            _floorStubs.Add(new FloorStub { Root = root, Label = label, Floor = floor, Link = link, Text = text });
+        }
+
         private void BuildLink(int index, Transform parent, bool drawShapes)
         {
             RunLink link = _battle.Links[index];
@@ -251,6 +345,12 @@ namespace Code.UI.Run
             group.transform.SetParent(parent, false);
             _linkRoots[index] = group;
             if (!drawShapes) return;
+            if (link.IsFloorLink)
+            {
+                // 층간 복도는 반 칸 그림(BuildFloorStubs)으로 그린다. 문 자리는 색인을 맞추려고 두지만 잠기지 않아 보이지 않는다.
+                _doors[index] = _drawing.Quad("Door", Vector3.zero, new Vector2(0.08f, 0.1f), HudPalette.DoorOpen, 6, group.transform);
+                return;
+            }
             Vector3 a = ToWorld(RunPosition.InRoom(link.From, link.Axis, link.FromOffset));
             Vector3 b = ToWorld(RunPosition.InRoom(link.To, link.Axis, link.ToOffset));
             float width = _battle.Rooms[link.From].Length * 0.4f;

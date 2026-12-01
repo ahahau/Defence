@@ -59,6 +59,9 @@ namespace Code.Run
         private System.Action<int>[] _pipHandlers;
         private int _shownWaiting = -1;
         private int _shownFloorEnemies = -1;
+        private int[] _floorEnemies = System.Array.Empty<int>();
+        private int[] _shownFloorCounts = System.Array.Empty<int>();
+        private string[] _floorLabels = System.Array.Empty<string>();
         private int[] _lastHealth;
         private int[] _lastStrikes;
         private int[] _lastGoal;
@@ -471,6 +474,16 @@ namespace Code.Run
         private int ActorFloor(RunCombatant actor) => _battle.Rooms[actor.Position.IsAtEntrance ? _battle.EntryRoom : actor.Position.IsInRoom
             ? actor.Position.Room : _battle.Links[actor.Position.Link].From].Floor;
 
+        // 층간 복도 위의 인물은 잇는 두 층 어느 쪽을 보든 그 반 칸에 보인다(2026-12-01 사용자 결정 "반 칸 복도 + 표지").
+        private bool OnShownFloor(RunCombatant actor) => _grid.IsVisible(actor.Position);
+
+        private bool FloorCountsChanged()
+        {
+            for (int f = 0; f < _floorEnemies.Length; f++)
+                if (_floorEnemies[f] != _shownFloorCounts[f]) return true;
+            return false;
+        }
+
         private void OnFloorClicked(int floor)
         {
             if (floor < 0 || floor >= _battle.FloorCount) return;
@@ -672,7 +685,7 @@ namespace Code.Run
 
                 if (c.IsDown && _downSince[i] == -1f) _downSince[i] = Time.time;
                 // 심장 침투 적은 입구 줄에 서지 않고 나타날 때까지 숨긴다.
-                bool visible = (!session.IsPreparing || c.Side == RunSide.Minion) && ActorFloor(c) == _grid.Floor && (c.IsActive || (c.IsDown && Time.time - _downSince[i] < DownVisibleSeconds))
+                bool visible = (!session.IsPreparing || c.Side == RunSide.Minion) && OnShownFloor(c) && (c.IsActive || (c.IsDown && Time.time - _downSince[i] < DownVisibleSeconds))
                     && !(c.IsInfiltrator && !c.HasEntered);
                 if (actor.gameObject.activeSelf != visible) actor.gameObject.SetActive(visible);
 
@@ -733,7 +746,7 @@ namespace Code.Run
         {
             RunCombatant target = c.Target;
             bool show = c.Side == RunSide.Intruder && c.IsOnField && target != null && target.IsOnField
-                && ActorFloor(c) == _grid.Floor && ActorFloor(target) == _grid.Floor
+                && OnShownFloor(c) && OnShownFloor(target)
                 && (c.Activity == RunActionKind.Attack || c.Activity == RunActionKind.Skill);
             if (!show)
             {
@@ -780,7 +793,15 @@ namespace Code.Run
                 hud.ShowLedger($"금화 {_shownGold}   {heart}   마력 {_shownManaUse}/{_shownManaCap}");
             }
 
-            int total = 0, remaining = 0, onFloor = 0, waiting = 0;
+            int total = 0, remaining = 0, waiting = 0;
+            if (_floorEnemies.Length != _battle.FloorCount)
+            {
+                _floorEnemies = new int[_battle.FloorCount];
+                _shownFloorCounts = new int[_battle.FloorCount];
+                _floorLabels = new string[_battle.FloorCount];
+                _shownFloorEnemies = -1;
+            }
+            System.Array.Clear(_floorEnemies, 0, _floorEnemies.Length);
             for (int i = 0; i < _battle.Combatants.Count; i++)
             {
                 RunCombatant c = _battle.Combatants[i];
@@ -788,8 +809,10 @@ namespace Code.Run
                 total++;
                 if (c.IsActive && !c.HasEntered && !c.IsInfiltrator) waiting++;
                 if (c.IsActive) remaining++;
-                if (c.IsOnField && ActorFloor(c) == _grid.Floor) onFloor++;
+                if (c.IsOnField) _floorEnemies[ActorFloor(c)]++;
             }
+            int onFloor = _floorEnemies[_grid.Floor];
+            _grid.RefreshFloorLinks();
             if (waiting != _shownWaiting)
             {
                 _shownWaiting = waiting;
@@ -802,11 +825,25 @@ namespace Code.Run
                     : $"침입 파티 · 남은 적 {remaining}/{total}", total > 0 ? remaining / (float)total : 0f);
             }
 
-            if (onFloor != _shownFloorEnemies)
+            if (_battle.IsRaid)
+            {
+                if (onFloor != _shownFloorEnemies)
+                {
+                    _shownFloorEnemies = onFloor;
+                    // 원정 진지는 본진의 층이 아니라 "진지"로 적는다.
+                    hud.ShowFloor($"진지 · 적 {onFloor}", _grid.Floor, _battle.FloorCount);
+                }
+            }
+            else if (onFloor != _shownFloorEnemies || FloorCountsChanged())
             {
                 _shownFloorEnemies = onFloor;
-                // 원정 진지는 본진의 층이 아니라 "진지"로 적는다.
-                hud.ShowFloor(_battle.IsRaid ? $"진지 · 적 {onFloor}" : $"{_grid.Floor + 1}층 · 적 {onFloor}", _grid.Floor, _battle.FloorCount);
+                // 모든 층 탭에 적 수를 보인다(2026-12-01 사용자 결정 "모든 층에 적 수").
+                for (int f = 0; f < _floorEnemies.Length; f++)
+                {
+                    _shownFloorCounts[f] = _floorEnemies[f];
+                    _floorLabels[f] = $"{f + 1}층 · 적 {_floorEnemies[f]}";
+                }
+                hud.ShowFloors(_floorLabels, _floorEnemies, _grid.Floor, _battle.FloorCount);
             }
             int second = Mathf.FloorToInt(_battle.Elapsed);
             if (second != _shownSecond)

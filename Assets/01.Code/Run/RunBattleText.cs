@@ -15,7 +15,8 @@ namespace Code.Run
             RunRoomKind.Watch => "감시실",
             RunRoomKind.Prison => "굴 감옥",
             RunRoomKind.Teleporter => "전송 방",
-            RunRoomKind.Stairs => "계단방",
+            // 아래층으로 내려가는 층간 길 입구 방(2026-12-01 사용자 결정 "내려가는 길").
+            RunRoomKind.Stairs => "내려가는 길",
             _ => kind.ToString(),
         };
 

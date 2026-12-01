@@ -166,6 +166,28 @@ namespace Code.UI.Run
             }
         }
 
+        /// <summary>
+        /// 층 탭마다 "n층 · 적 k"를 보인다. 보지 않는 층에 적이 있으면 위험 면(팩 면이 없으면 위험 글자색)으로 알린다
+        /// (2026-12-01 사용자 결정 "모든 층에 적 수"). 층이 하나면 예전처럼 고른 탭의 글만 바꾼다.
+        /// </summary>
+        public void ShowFloors(string[] labels, int[] enemies, int selected, int openFloors)
+        {
+            for (int i = 0; i < floorTabs.Length; i++)
+            {
+                if (floorTabs[i] == null) continue;
+                bool open = i < openFloors;
+                floorTabs[i].gameObject.SetActive(open);
+                if (!open) continue;
+                floorTabs[i].SetSelected(i == selected);
+                if (i < labels.Length) floorTabs[i].SetLabel(labels[i]);
+                if (openFloors <= 1 || i >= enemies.Length) continue;
+                bool alert = i != selected && enemies[i] > 0;
+                if (floorTabs[i].UsesFace)
+                    floorTabs[i].SetFace(alert ? UiFrameButton.FaceRole.Danger : UiFrameButton.FaceRole.Normal);
+                floorTabs[i].SetLabelColor(alert ? HudPalette.Danger : enemies[i] > 0 ? HudPalette.Text : HudPalette.TextMuted);
+            }
+        }
+
         public void ShowFloorNotice(string text)
         {
             if (floorNotice != null) floorNotice.SetText(text);
