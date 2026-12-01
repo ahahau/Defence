@@ -71,7 +71,8 @@ namespace Code.Run
                     _infiltrationWarned[i] = true;
                 }
                 bool stealing = actor.IsOnField && actor.Definition.Goal == RunGoal.Vault && actor.Activity == RunActionKind.Steal;
-                if (stealing && !_stealing[i]) _events.Add(new RunCrisis(RunCrisisKind.ThiefAtVault, i, _battle.VaultRoom));
+                // 금고가 층마다 있으면 도적이 실제로 든 금고를 알린다(2026-12-01).
+                if (stealing && !_stealing[i]) _events.Add(new RunCrisis(RunCrisisKind.ThiefAtVault, i, current));
                 _stealing[i] = stealing;
                 // 같은 적이 같은 방을 다시 칠 때(싸우다 돌아옴)는 다시 멈추지 않는다.
                 bool hitting = actor.IsOnField && actor.Side == RunSide.Intruder && actor.Definition.Goal == RunGoal.Room

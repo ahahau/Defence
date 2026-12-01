@@ -29,6 +29,7 @@ namespace Code.Run
         private RunCombatant _sortingCaster;
         private RunCombatant _focusTarget;
         private readonly IComparer<RunCombatant> _opponentComparer;
+        private readonly List<int> _vaultRooms = new();
 
         private sealed class OpponentComparer : IComparer<RunCombatant>
         {
@@ -71,7 +72,12 @@ namespace Code.Run
                 if (cell.Kind == RunRoomKind.Trap) _rooms[i].SetTrapCooldown(settings.TrapCooldownSeconds);
                 FloorCount = Math.Max(FloorCount, cell.Floor + 1);
                 if (cell.Kind == RunRoomKind.Heart) HeartRoom = i;
-                if (cell.Kind == RunRoomKind.Vault) VaultRoom = i;
+                if (cell.Kind == RunRoomKind.Vault)
+                {
+                    // 층마다 금고가 있으면 첫 금고(위층)를 대표로 둔다. 금화는 한 지갑이다(2026-12-01 사용자 결정).
+                    if (VaultRoom < 0) VaultRoom = i;
+                    _vaultRooms.Add(i);
+                }
             }
             if (HeartRoom < 0)
                 throw new ArgumentException("배치에 심장이 없습니다.", nameof(layout));
@@ -347,12 +353,59 @@ namespace Code.Run
             if (intruder.Definition.Goal == RunGoal.Room)
             {
                 // 꺼진 방도 노린다. 고장 내면 심장으로 넘어간다(2026-11-11 사용자 결정).
-                foreach (RunRoom room in _rooms)
-                    if (room.Kind == intruder.Definition.GoalRoomKind && !room.IsBroken) return room.Index;
-                return HeartRoom;
+                int target = NearestRoomOfKind(intruder.Definition.GoalRoomKind);
+                return target >= 0 ? target : HeartRoom;
             }
             return (intruder.Definition.IntruderRole == RunIntruderRole.Thief || intruder.Definition.Goal == RunGoal.Vault)
-                && VaultRoom >= 0 ? VaultRoom : HeartRoom;
+                && VaultRoom >= 0 ? NearestVault(intruder) : HeartRoom;
+        }
+
+        /// <summary>금고 방인가. 금고가 층마다 있어도 금화는 한 지갑(<see cref="VaultGold"/>)이다(2026-12-01 사용자 결정).</summary>
+        public bool IsVault(int room) => room >= 0 && room < _rooms.Count && _rooms[room].Kind == RunRoomKind.Vault;
+
+        // 도적은 가장 가까운 금고로 간다. 막혀 닿을 수 없는 금고는 건너뛴다(2026-12-01 사용자 결정 "한 지갑·가까운 금고").
+        private int NearestVault(RunCombatant intruder)
+        {
+            if (_vaultRooms.Count <= 1) return VaultRoom;
+            int nearest = -1;
+            float best = float.PositiveInfinity;
+            foreach (int room in _vaultRooms)
+            {
+                float distance = Distance(intruder.Position, CenterOf(room));
+                if (distance < best - Epsilon)
+                {
+                    nearest = room;
+                    best = distance;
+                }
+            }
+            return nearest >= 0 ? nearest : VaultRoom;
+        }
+
+        // 같은 종류의 방이 층마다 있으면 입구에서 가장 가까운 성한 방을 노린다. 고장 나면 다음 방으로 간다
+        // (2026-12-01 사용자 결정 "가장 가까운 층"). 하나뿐이면 거리를 재지 않는다.
+        private int NearestRoomOfKind(RunRoomKind kind)
+        {
+            int first = -1;
+            int count = 0;
+            foreach (RunRoom room in _rooms)
+            {
+                if (room.Kind != kind || room.IsBroken) continue;
+                if (count++ == 0) first = room.Index;
+            }
+            if (count <= 1) return first;
+            int nearest = first;
+            float best = float.PositiveInfinity;
+            foreach (RunRoom room in _rooms)
+            {
+                if (room.Kind != kind || room.IsBroken) continue;
+                float distance = Distance(EntrancePosition, CenterOf(room.Index));
+                if (distance < best - Epsilon)
+                {
+                    nearest = room.Index;
+                    best = distance;
+                }
+            }
+            return nearest;
         }
 
         public float AttackInterval(RunCombatant combatant) =>
@@ -438,7 +491,7 @@ namespace Code.Run
             {
                 int dropped = target.DropGold();
                 // 금고 밖에서 쓰러진 도적이 든 금화는 돌아오지 않는다. 금고를 지켜야 금화가 남는다(2026-11-23 사용자 결정).
-                if (Settings.ThiefGoldLostOutsideVault && RoomOf(target) != VaultRoom)
+                if (Settings.ThiefGoldLostOutsideVault && !IsVault(RoomOf(target)))
                 {
                     LostThiefGold += dropped;
                     dropped = 0;
@@ -887,7 +940,7 @@ namespace Code.Run
                     intruder.SetActivity(RunActionKind.HitHeart);
                     intruder.Leave();
                 }
-                else if (goalRoom == VaultRoom) Steal(intruder, dt);
+                else if (IsVault(goalRoom)) Steal(intruder, dt);
                 return;
             }
             Walk(intruder, goal, dt, true);
@@ -1103,7 +1156,7 @@ namespace Code.Run
         private bool CanPassEngagedDefender(RunCombatant actor, RunCombatant defender)
         {
             return actor.Definition.IntruderRole == RunIntruderRole.Thief && !actor.IsEscaping && VaultRoom >= 0
-                && RoomOf(defender) != VaultRoom && defender.Activity is RunActionKind.Attack or RunActionKind.Skill
+                && !IsVault(RoomOf(defender)) && defender.Activity is RunActionKind.Attack or RunActionKind.Skill
                 && defender.Target != null && defender.Target != actor && defender.Target.Side == actor.Side && defender.Target.IsOnField;
         }
 
