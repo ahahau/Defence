@@ -1352,7 +1352,23 @@ namespace Code.UI.Run
             if (trapControl != null) trapControl.Bind(Battle, _trapRoom);
         }
 
-        /// <summary>멈춤 중에도 명령만 예약한다. 실제 피해는 다음 시간 진행 직전에 판정한다.</summary>
+        /// <summary>
+        /// 보는 층의 함정 방으로 함정 패널을 옮긴다(2026-12-01 사용자 결정 "보는 층 함정만").
+        /// 걸어 둔 예약은 예약한 방에 그대로 남아 다음 진행 직전에 판정한다.
+        /// </summary>
+        public void ShowTrapOnFloor(int floor)
+        {
+            if (Battle == null) return;
+            for (int i = 0; i < Battle.Rooms.Count; i++)
+            {
+                if (Battle.Rooms[i].Kind != RunRoomKind.Trap || Battle.Rooms[i].Floor != floor) continue;
+                if (i == _trapRoom) return;
+                _trapRoom = i;
+                if (trapControl != null) trapControl.Bind(Battle, _trapRoom);
+                return;
+            }
+        }
+
         public void RequestTrap()
         {
             if (IsPreparing || IsResult || !Battle.CanActivateTrap(_trapRoom)) return;
@@ -1443,7 +1459,7 @@ namespace Code.UI.Run
         public void RefreshDisplay(float seconds)
         {
             crisisView.AdvanceDisplay(seconds);
-            if (trapControl != null) trapControl.Render(!IsPreparing && !IsResult, _queuedTrap >= 0, _trapCancelled);
+            if (trapControl != null) trapControl.Render(!IsPreparing && !IsResult, _queuedTrap >= 0 && _queuedTrap == _trapRoom, _trapCancelled);
         }
         public void LayoutCrisis(Camera camera, RunGridView grid) => crisisView.LayoutLinks(camera, grid, _highlighted);
 

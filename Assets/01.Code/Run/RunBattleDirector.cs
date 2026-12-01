@@ -62,6 +62,8 @@ namespace Code.Run
         private int[] _floorEnemies = System.Array.Empty<int>();
         private int[] _shownFloorCounts = System.Array.Empty<int>();
         private string[] _floorLabels = System.Array.Empty<string>();
+        private bool[] _floorTrapReady = System.Array.Empty<bool>();
+        private bool[] _shownTrapReady = System.Array.Empty<bool>();
         private int[] _lastHealth;
         private int[] _lastStrikes;
         private int[] _lastGoal;
@@ -480,7 +482,7 @@ namespace Code.Run
         private bool FloorCountsChanged()
         {
             for (int f = 0; f < _floorEnemies.Length; f++)
-                if (_floorEnemies[f] != _shownFloorCounts[f]) return true;
+                if (_floorEnemies[f] != _shownFloorCounts[f] || _floorTrapReady[f] != _shownTrapReady[f]) return true;
             return false;
         }
 
@@ -489,6 +491,7 @@ namespace Code.Run
             if (floor < 0 || floor >= _battle.FloorCount) return;
             hud.ShowFloorNotice(string.Empty);
             _grid.ShowFloor(floor);
+            session.ShowTrapOnFloor(floor);
             _shownFloorEnemies = -1;
             LayoutPanels();
             RefreshSlow();
@@ -594,6 +597,9 @@ namespace Code.Run
                 PlaceCorner(session.TrapPanel, new Vector3(trap.xMax + 0.25f, trap.yMax, 0f));
             }
             Place(hud.EntryWaitingRect, _grid.EntranceOutside + new Vector3(2.1f, 0.5f, 0f), 3.8f);
+            // "밖에서 대기"는 굴 입구가 있는 층을 볼 때만 보인다(2026-12-01 사용자 결정).
+            if (hud.EntryWaitingRect != null)
+                hud.EntryWaitingRect.gameObject.SetActive(_battle.Rooms[_battle.EntryRoom].Floor == _grid.Floor);
         }
 
         /// <summary>월드 점에 패널의 왼쪽 위 모서리를 맞춘다. 크기는 그대로 둔다.</summary>
@@ -799,9 +805,17 @@ namespace Code.Run
                 _floorEnemies = new int[_battle.FloorCount];
                 _shownFloorCounts = new int[_battle.FloorCount];
                 _floorLabels = new string[_battle.FloorCount];
+                _floorTrapReady = new bool[_battle.FloorCount];
+                _shownTrapReady = new bool[_battle.FloorCount];
                 _shownFloorEnemies = -1;
             }
             System.Array.Clear(_floorEnemies, 0, _floorEnemies.Length);
+            // 보지 않는 층의 함정이 지금 쏠 수 있으면 그 층 탭에 알린다(2026-12-01 사용자 결정 "보는 층 함정만").
+            System.Array.Clear(_floorTrapReady, 0, _floorTrapReady.Length);
+            if (_battle.FloorCount > 1)
+                for (int r = 0; r < _battle.Rooms.Count; r++)
+                    if (_battle.Rooms[r].Kind == RunRoomKind.Trap && _battle.Rooms[r].Floor != _grid.Floor && _battle.CanActivateTrap(r))
+                        _floorTrapReady[_battle.Rooms[r].Floor] = true;
             for (int i = 0; i < _battle.Combatants.Count; i++)
             {
                 RunCombatant c = _battle.Combatants[i];
@@ -841,7 +855,8 @@ namespace Code.Run
                 for (int f = 0; f < _floorEnemies.Length; f++)
                 {
                     _shownFloorCounts[f] = _floorEnemies[f];
-                    _floorLabels[f] = $"{f + 1}층 · 적 {_floorEnemies[f]}";
+                    _shownTrapReady[f] = _floorTrapReady[f];
+                    _floorLabels[f] = _floorTrapReady[f] ? $"{f + 1}층 · 적 {_floorEnemies[f]} · 함정" : $"{f + 1}층 · 적 {_floorEnemies[f]}";
                 }
                 hud.ShowFloors(_floorLabels, _floorEnemies, _grid.Floor, _battle.FloorCount);
             }
