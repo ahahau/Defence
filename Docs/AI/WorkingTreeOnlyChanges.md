@@ -16,6 +16,8 @@
 | `Assets/01.Code/UI/Run/RunSessionController.cs` · `Advance`의 `if (trapControl != null && _queuedTrap == _trapRoom) trapControl.ResolveReservation(activated);`와 `Render(..., _queuedTrap >= 0 && _queuedTrap == _trapRoom)` | 다른 층 함정의 예약 결과를 지금 패널에 쓰지 않음 | 예약 취소 이유 표시(`ResolveReservation`)와 두 인자 `Render` | 2026-12-01 "함정 패널 구현" |
 | `Assets/01.Code/Run/RunBattleDirector.cs` · `TryBlastStatus`, `PredictBlasts`, `ReachFromHeart`, `PlateStatus`의 첫 폭파 줄 | 폭파 예고 중 이름판 "폭파 · 16→8", "폭파 · 고장", "폭파 · 전력 끊김". 앞선 `HasNeighborBlastRisk`("폭파 · 시설 피해")를 대신한다 | `RunTelegraphSkillEffectSO.NeighborSystemDamage`, `RunTelegraphRules`의 이웃 시설 피해, `RunEffect_PowderBlast.asset` 값 | 2026-11-26 "폭파 피해 구분" |
 
+| `Assets/00.Scenes/DungeonRun.unity` · RunHud의 `Ledger` 폭 460, `Goal` x 490, `FloorTabs` x 1014 | 층 탭이 멈춤 버튼에 가리지 않게 위 막대를 왼쪽으로 당김. `RunTopBarLayoutBuilder.Apply()`(커밋함)로 다시 만들 수 있다 | 씬의 다른 미커밋 변경(약 3700줄) | 2026-12-01 "장부·목표 막대를 왼쪽으로" |
+
 ## 문서
 
 | 파일 | 내 변경 | 사정 |
