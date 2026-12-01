@@ -34,6 +34,10 @@ namespace Code.UI.Run
         [field: SerializeField] public Vector2[] TrapVentCells { get; private set; } = System.Array.Empty<Vector2>();
         [field: SerializeField, Min(0.01f)] public float FrameSeconds { get; private set; } = 0.12f;
 
+        [field: Header("층간 복도(2026-12-01 사용자 결정 \"바닥 + 계단\")")]
+        [field: SerializeField, Tooltip("반 칸 끝에 놓는 계단. 위가 방 쪽(난간), 아래로 내려간다. 아래층에서는 위아래를 뒤집는다.")]
+        public RunArtPiece FloorLinkStairs { get; private set; }
+
         [field: Header("문")]
         [field: SerializeField, Tooltip("세로 복도 문(닫힘).")] public RunArtPiece DoorClosed { get; private set; }
         [field: SerializeField, Tooltip("세로 복도 문(열림).")] public RunArtPiece DoorOpen { get; private set; }

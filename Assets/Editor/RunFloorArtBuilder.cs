@@ -101,6 +101,9 @@ public static class RunFloorArtBuilder
             item.FindPropertyRelative("cell").vector2Value = decor[i].Cell;
         }
 
+        // 층간 반 칸 끝의 긴 계단(2026-12-01 사용자 결정 "바닥 + 계단"): 난간 달린 층계참이 위, 계단이 아래로 내려간다.
+        Piece(Prop(so, "FloorLinkStairs"), Cell(sheet, 13, 8, 3, 5));
+
         Piece(Prop(so, "DoorClosed"), Px(door, 0, 0, 48, 32));
         Piece(Prop(so, "DoorOpen"), Px(door, 336, 32, 48, 32));
         Piece(Prop(so, "DoorPost"), Cell(sheet, 11, 20, 1, 4));

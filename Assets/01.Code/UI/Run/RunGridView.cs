@@ -71,7 +71,7 @@ namespace Code.UI.Run
             for (int i = 0; i < battle.Rooms.Count; i++) BuildRoom(i, parent, roomColliders);
             for (int i = 0; i < battle.Links.Count; i++) BuildLink(i, parent, art == null);
             for (int i = 0; i < battle.Links.Count; i++)
-                if (battle.Links[i].IsFloorLink) BuildFloorStubs(i, parent);
+                if (battle.Links[i].IsFloorLink) BuildFloorStubs(i, parent, art == null);
             if (art != null)
             {
                 Transform[] roomRoots = new Transform[_roomRoots.Length];
@@ -306,7 +306,32 @@ namespace Code.UI.Run
             };
         }
 
-        private void BuildFloorStubs(int index, Transform parent)
+        /// <summary>
+        /// 층간 복도가 이 층에 그리는 반 칸의 두 끝. <paramref name="roomEdge"/>는 방 가장자리, <paramref name="end"/>는 반 칸 끝이다.
+        /// 위층은 방 아래로, 아래층은 방 위로 난다. 이 층과 닿지 않는 복도면 거짓이다.
+        /// </summary>
+        public bool TryFloorStub(int link, int floor, out Vector3 roomEdge, out Vector3 end)
+        {
+            roomEdge = end = Vector3.zero;
+            RunLink l = _battle.Links[link];
+            if (!l.IsFloorLink) return false;
+            float stub = FloorStubLength;
+            if (_battle.Rooms[l.From].Floor == floor)
+            {
+                Rect upper = _rooms[l.From];
+                roomEdge = new Vector3(upper.center.x, upper.yMin, 0f);
+                end = new Vector3(upper.center.x, upper.yMin - stub, 0f);
+                return true;
+            }
+            if (_battle.Rooms[l.To].Floor != floor) return false;
+            Rect lower = _rooms[l.To];
+            roomEdge = new Vector3(lower.center.x, lower.yMax, 0f);
+            end = new Vector3(lower.center.x, lower.yMax + stub, 0f);
+            return true;
+        }
+
+        // 그림(타일·계단)이 있으면 반 칸은 RunFloorDressing이 바닥으로 깔고, 여기서는 표지만 단다(2026-12-01 사용자 결정 "바닥 + 계단").
+        private void BuildFloorStubs(int index, Transform parent, bool drawShapes)
         {
             RunLink link = _battle.Links[index];
             float stub = FloorStubLength;
@@ -315,18 +340,22 @@ namespace Code.UI.Run
             Rect lower = _rooms[link.To];
             AddStub(index, parent, _battle.Rooms[link.From].Floor, $"↓ {_battle.Rooms[link.To].Floor + 1}층",
                 new Vector3(upper.center.x, upper.yMin, 0f), new Vector3(upper.center.x, upper.yMin - stub, 0f), width,
-                new Vector3(upper.center.x, upper.yMin - stub - 0.4f, 0f));
+                new Vector3(upper.center.x, upper.yMin - stub - 0.4f, 0f), drawShapes);
             AddStub(index, parent, _battle.Rooms[link.To].Floor, $"↑ {_battle.Rooms[link.From].Floor + 1}층",
                 new Vector3(lower.center.x, lower.yMax + stub, 0f), new Vector3(lower.center.x, lower.yMax, 0f), width,
-                new Vector3(lower.center.x, lower.yMax + stub + 0.4f, 0f));
+                new Vector3(lower.center.x, lower.yMax + stub + 0.4f, 0f), drawShapes);
         }
 
-        private void AddStub(int link, Transform parent, int floor, string text, Vector3 from, Vector3 to, float width, Vector3 labelAt)
+        private void AddStub(int link, Transform parent, int floor, string text, Vector3 from, Vector3 to, float width, Vector3 labelAt,
+            bool drawShapes)
         {
             GameObject root = new($"FloorLink_{link}_Floor{floor}");
             root.transform.SetParent(parent, false);
-            _drawing.Line("Border", from, to, width + 0.12f, HudPalette.DungeonFloor, 3, root.transform);
-            _drawing.Line("Tunnel", from, to, width, HudPalette.DungeonTunnel, 4, root.transform);
+            if (drawShapes)
+            {
+                _drawing.Line("Border", from, to, width + 0.12f, HudPalette.DungeonFloor, 3, root.transform);
+                _drawing.Line("Tunnel", from, to, width, HudPalette.DungeonTunnel, 4, root.transform);
+            }
             TextMeshPro label = _drawing.Label("Sign", root.transform, 3.4f, HudPalette.Info, new Vector2(3.6f, 0.6f));
             // 굴 표지는 방 이름보다 작아지지 않게 크기를 고정한다(2026-12-01 화면 확인).
             label.enableAutoSizing = false;

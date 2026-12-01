@@ -178,6 +178,10 @@ namespace Code.UI.Run
                 Vector3 b = _grid.ToWorld(RunPosition.InRoom(link.To, link.Axis, link.ToOffset));
                 open.Add(Corridor(a, b, _battle.Rooms[link.From].Length * 0.4f));
             }
+            // 층간 반 칸도 바닥·벽 타일로 깐다(2026-12-01 사용자 결정 "바닥 + 계단"). 끝에 계단을 놓는다(아래 PlaceStairs).
+            for (int i = 0; i < _battle.Links.Count; i++)
+                if (_grid.TryFloorStub(i, floor, out Vector3 edge, out Vector3 end))
+                    open.Add(Corridor(edge, end, _battle.Rooms[_battle.Links[i].From].Length * 0.4f));
             if (_battle.Rooms[_battle.EntryRoom].Floor == floor)
             {
                 Rect north = _grid.RoomRect(_battle.EntryRoom);
@@ -231,7 +235,31 @@ namespace Code.UI.Run
                 }
             }
             map.SetTilesBlock(new BoundsInt(minX, minY, 0, width, height, 1), tiles);
+            PlaceStairs(floor, go.transform);
             return go;
+        }
+
+        // 반 칸 안에 계단을 놓는다. 층계참이 방 쪽이고 계단은 반 칸 끝으로 이어진다. 아래층(방 위로 난 반 칸)에서는 위아래를 뒤집는다.
+        // 층 타일 묶음의 자식이라 층을 바꾸면 함께 보이고 숨는다.
+        private void PlaceStairs(int floor, Transform parent)
+        {
+            Sprite stairs = _art.SpriteOf(_art.Data.FloorLinkStairs);
+            if (stairs == null) return;
+            for (int i = 0; i < _battle.Links.Count; i++)
+            {
+                if (!_grid.TryFloorStub(i, floor, out Vector3 edge, out Vector3 end)) continue;
+                Vector2 size = stairs.bounds.size;
+                float length = Vector3.Distance(edge, end);
+                float scale = size.y > length ? length / size.y : 1f;
+                GameObject go = new($"FloorLinkStairs_{i}");
+                go.transform.SetParent(parent, false);
+                go.transform.position = (edge + end) * 0.5f;
+                go.transform.localScale = new Vector3(scale, scale, 1f);
+                SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+                renderer.sprite = stairs;
+                renderer.flipY = end.y > edge.y;
+                renderer.sortingOrder = -5;
+            }
         }
 
         private static Rect Corridor(Vector3 a, Vector3 b, float width)
