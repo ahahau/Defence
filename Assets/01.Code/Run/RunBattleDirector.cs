@@ -425,8 +425,9 @@ namespace Code.Run
             if (session.IsCrisis) return;
             int before = _speed;
             _speed = Mathf.Clamp(speed, 1, 2);
+            // 멈춘 상태에서 배속을 고르면 재개한다(2026-12-01 사용자 결정 "지금대로"). 멈춰 있지 않았으면 멈춤 기록을 남기지 않는다.
+            if (_paused) session.PlayLog?.Pause(false, _battle.Elapsed);
             _paused = false;
-            session.PlayLog?.Pause(false, _battle.Elapsed);
             if (_speed != before) session.PlayLog?.Event("배속", _speed + "배", _battle.Elapsed);
             ApplyTime();
         }
