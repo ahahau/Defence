@@ -45,3 +45,7 @@
   - 위 코드 여섯 줄은 여전히 작업 폴더에만 있다(HEAD 0곳).
   - 밤 점검 뒤 코드 커밋은 하나다. 정예 궁수 목표 팝업의 샘 문구 "샘·금고 나눠 지킴"(`RunSessionController.EliteArcherChoiceMessage`)으로, HEAD 위에 이 한 줄만 얹어 커밋했고 작업 폴더에도 같은 줄이 있다.
   - HEAD 단독 빌드(`Assets/01.Code` 593개 파일, 작업 폴더에만 있는 새 파일 12개 제외) 오류 0, 작업 폴더 빌드 오류 0이다.
+- 마지막 점검(2026-12-01 오후):
+  - 위 코드 여섯 줄은 여전히 작업 폴더에만 있다(HEAD 0곳).
+  - 12-01에 커밋한 내 코드 셋은 HEAD와 작업 폴더 양쪽에 있다. 알림 C 두 틈(`RunCrisisMonitor`의 시작 방 기록·`_emptiedRoom`), 튜토리얼 마지막 한 발(`RunTutorialProgress.ObserveFinish`, `RunSessionController.Advance` 한 줄), 배속 로그(`RunBattleDirector.SetSpeed` 두 줄)다. 세 파일 모두 다른 작업의 변경이 섞여 있어 HEAD 위에 내 줄만 얹어 커밋했다. `RunCrisisMonitor`의 `IsMinionLowHealth` 줄은 다른 작업 것이라 작업 폴더에만 있다.
+  - HEAD 단독 빌드(593개 파일) 오류 0, 작업 폴더 빌드 오류 0이다.
