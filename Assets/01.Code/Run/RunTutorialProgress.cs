@@ -55,6 +55,17 @@ namespace Code.Run
             if (battle.TrapActivations > 0) Mark(RunTutorialStep.FireTrap);
         }
 
+        /// <summary>
+        /// 결과가 열린 진행에서 마지막으로 읽는다. 예약한 함정이 재개와 함께 마지막 도적을 잡으면
+        /// 안내 갱신 전에 결과가 열려 그 재개·발동이 빠졌다(2026-12-01 사용자 결정 "튜토리얼 틈 고치기").
+        /// </summary>
+        public void ObserveFinish(RunBattle battle)
+        {
+            if (battle == null) return;
+            if (IsDone(RunTutorialStep.Pause)) Mark(RunTutorialStep.Resume);
+            if (battle.TrapActivations > 0) Mark(RunTutorialStep.FireTrap);
+        }
+
         private void Mark(RunTutorialStep step) => _done[(int)step] = true;
     }
 }

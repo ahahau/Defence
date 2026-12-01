@@ -1,5 +1,7 @@
 # Sequences
 
+- 2026-12-01 · 사용자 결정 "튜토리얼 틈 고치기": 튜토리얼 결과가 열리는 진행에서 결과를 보이기 직전에 해 본 조작을 한 번 더 읽게 했다(`RunTutorialProgress.ObserveFinish`, `RunSessionController.Advance`). 예약한 함정이 재개와 함께 마지막 도적을 잡아도 "다시 흐르게"(멈춘 적이 있을 때)와 "함정 발동"이 해 봄으로 남는다. 멈춤만 기록된 진행에 발동 1을 넣어 확인하니 재개·발동이 모두 표시됐다. 빌드·재컴파일 오류 0이고 플레이 화면은 보지 않았다.
+
 - 2026-12-01 · 사용자 "남은 코드 후보 넷 확인": 다른 작업이 12-01 기록에 적은 코드 확인 후보 넷을 코드로 읽었다(고치지 않음).
   - 튜토리얼 마지막 한 발(`DungeonFtlTutorialDesign.md` 2026-12-01 절): **실제 틈이다.** 연습 단계는 전투 화면의 안내 갱신(`RunBattleDirector.RefreshTutorialCoach` → `RunTutorialProgress.Observe`)에서만 기록되고, 결과가 열린 뒤에는 그 갱신을 건너뛴다. `RunSessionController.Advance`는 예약한 함정을 먼저 터뜨리고 같은 호출에서 전투를 진행해, 마지막 도적이 그 한 발로 쓰러지면 곧바로 튜토리얼 결과를 연다. 그래서 실제 발동이 1이어도 결과에는 "함정 발동"이 놓침으로 남을 수 있다.
   - 멈춘 상태에서 배속 키·버튼(`DungeonFtlPausedCommandsDesign.md`): **코드가 그렇게 동작한다.** `RunBattleDirector.SetSpeed`는 같은 배속을 골라도 멈춤을 풀고, 멈춰 있지 않았어도 로그에 "멈춤 · 끔"을 남긴다. 의도한 조작인지는 기획에 없다(미정).
@@ -23,6 +25,7 @@
   - Unity 6000.6의 배율 적용 시점과 시연 갱신 순서를 비교해 Space를 누른 프레임의 진행 가능성을 점검 순서에 넣었다. 튜토리얼에서 금고에 미리 둔 부하가 전투 중 보내기를 했다고 표시되는 경우도 따로 적었다. [멈춤 프레임](Docs/Design/DungeonFtlPausedCommandsDesign.md#2026-12-01-space를-누른-프레임에-남아-있던-전투-시간) · [금고 준비와 이동 실습](Docs/Design/DungeonFtlTutorialDesign.md#금고에-미리-배치해도-전투-중-보내기를-해-본-것으로-표시된다)
   - 먼저 회수한 금화가 아직 이탈하지 않은 둘째 도적에게 다시 넘어가는 경우와, 자동으로 아래층까지 추격한 부하가 원래 층의 명령·후퇴 조건을 쓰는 경우를 비교했다. [금고 재탈취](Docs/Design/DungeonFtlVaultDefenseDesign.md#2026-12-01-금고에서-회수한-돈을-다음-도적이-바로-노리는-경우) · [원래 층을 쓰는 복귀](Docs/Design/DungeonFtlSecondSectorPrototypeDesign.md#따라-내려간-검사를-어느-층에서-다시-지시할-수-있는가)
   - 시연 배속 버튼의 글 영역 78에 프로젝트 글꼴의 전진 폭을 맞췄다. 긴 문구 89.76과 짧은 문구 71.48을 대조해 종이 목업에는 짧은 재개 설명을 넣었다. 기존 테스트에서 이미 보는 판정과 새로 확인할 입력·화면을 정리했다. [배속 버튼 글 폭](Docs/Design/DungeonFtlPausedCommandsDesign.md#같은-버튼-폭에-넣을-수-있는-안내) · [기획 점검](Docs/Design/DungeonFtlDesignReview.md#2026-12-01-새-기능을-더하기-전에-지킬-선택과-고칠-신호)
+  - 작업을 이어 공병의 폭파 차단과 검사 대피를 같은 시작 상태에서 봤다. 중앙 내구 8과 9의 차이로 북 함정을 다시 쓰는 데 필요한 수리비가 60 또는 30이 되는 조건을 적고, 원정 전후에 본진 수리를 했을 때의 배치와 지출을 비교했다. [공병 대피와 원정 전후의 수리](Docs/Design/DungeonFtlRaidPreparationHandoffDesign.md#2026-12-01-공병의-폭파를-감수해-검사를-살린-뒤-무엇을-수리할까)
   - 현재 규칙, 계산용 입력, 화면으로 볼 가안을 각 기획에 기록했다. 평온한 구간에서는 1·2배속으로 보는 실제 시간과 무리를 당겼을 때 잃을 게임 내 준비 시간을 비교했다. 이번 기록을 맨 위에 넣은 뒤 11월 29~30일 작업 결산의 원문 링크 244개를 다시 대조했다. [굴 입장의 배속 대조](Docs/Design/DungeonFtlWaveSequencingDesign.md#같은-첫-입장까지-흐르는-시간과-기다린-동안-얻은-것)
 
 - 2026-12-01 · 사용자 "계속 기획해 1시간동안" 요청에 따라 1구역 시연의 첫 함정, 첫 정비, 공병전 수비, 원정 뒤 정예 준비를 다시 대조했다. FTL·Cosmoteer·Thronefall·The Last Spell·Door Kickers 2·Endless Dungeon 등에서 같은 판단이 생기는 조건과 넣었을 때의 부담을 확인했다. [게임별 비교](Docs/Design/DungeonFtlGameComparison.md#2026-12-01-회복과-수리를-배치로-이어-가는-방법) · [확인 순서](Docs/Design/DungeonFtlRoadmapDesign.md#2026-12-01-구현-검토를-시작할-장면)

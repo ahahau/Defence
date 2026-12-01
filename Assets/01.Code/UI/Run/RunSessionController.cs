@@ -1160,6 +1160,7 @@ namespace Code.UI.Run
             {
                 // 튜토리얼은 런·저장·기록을 건드리지 않고 해 본 조작만 보인다.
                 crisisView.ClearNotice();
+                _tutorial.ObserveFinish(Battle);
                 ShowTutorialResult();
                 return;
             }
