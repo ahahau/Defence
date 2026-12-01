@@ -56,6 +56,12 @@ namespace Code.Run
         [field: SerializeField, Min(0)] public int TrapDamagePerMana { get; private set; } = 2;
         [field: SerializeField, Min(0f)] public float TrapCooldownSeconds { get; private set; } = 4f;
         [field: SerializeField, Min(1)] public int TrapMaxMana { get; private set; } = 2;
+
+        /// <summary>마법 방벽 빈 칸 하나가 다시 차는 전투 초(2026-12-01 사용자 결정 "6초").</summary>
+        [field: SerializeField, Min(0.1f)] public float BarrierRechargeSeconds { get; private set; } = 6f;
+
+        /// <summary>마법 방벽 방에 넣을 수 있는 마력(한 칸 = 막기 한 번, 2026-12-01 사용자 결정 "2칸").</summary>
+        public const int BarrierMaxMana = 2;
         [field: SerializeField, Min(1), Tooltip("함정이 다 찬 뒤 충전 시간마다 한 단계씩 더 쌓인다(최대 이 값). 발동하면 단계만큼 피해가 커진다.")]
         public int TrapMaxStages { get; private set; } = 3;
         [field: SerializeField, Min(0)] public int SpringHealPerSecond { get; private set; } = 1;

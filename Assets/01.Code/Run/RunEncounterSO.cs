@@ -54,6 +54,8 @@ namespace Code.Run
             }
             if (deployment != null)
                 for (int i = 0; i < GridLayout.Length; i++) battle.SetMana(i, deployment.ManaAt(i));
+            // 준비에서 넣은 방벽 칸은 찬 채로 시작한다(2026-12-01 사용자 결정 "준비에서만 가득").
+            battle.FillBarriers();
             // 무리마다 같은 파티가 입장 줄에 다시 선다. 다음 무리는 정한 간격에 맞춰 입장을 시작한다(2026-11-10 사용자 결정).
             int waves = System.Math.Max(1, settings.WaveCount);
             for (int wave = 0; wave < waves; wave++)

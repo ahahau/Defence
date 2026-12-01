@@ -22,6 +22,30 @@ public static class RunSectorChainBuilder
         return $"{first.name} -> {second.name}";
     }
 
+    /// <summary>
+    /// 2구역 2층 서쪽 치유 샘을 마법 방벽으로 바꾼다(2026-12-01 사용자 결정 "2구역 2층 샘 자리"). 1층 샘은 그대로다.
+    /// Unity CLI: <c>RunSectorChainBuilder.PlaceSecondFloorBarrier()</c>.
+    /// </summary>
+    public static string PlaceSecondFloorBarrier()
+    {
+        RunEncounterSO second = AssetDatabase.LoadAssetAtPath<RunEncounterSO>(SecondPath);
+        if (second == null) return "encounter asset missing";
+        SerializedObject serialized = new(second);
+        SerializedProperty layout = serialized.FindProperty("<GridLayout>k__BackingField");
+        for (int i = 0; i < layout.arraySize; i++)
+        {
+            SerializedProperty room = layout.GetArrayElementAtIndex(i);
+            SerializedProperty kind = room.FindPropertyRelative("<Kind>k__BackingField");
+            if (room.FindPropertyRelative("<Floor>k__BackingField").intValue != 1 || kind.intValue != (int)RunRoomKind.HealingSpring) continue;
+            kind.intValue = (int)RunRoomKind.MagicBarrier;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(second);
+            AssetDatabase.SaveAssets();
+            return $"room {i} -> MagicBarrier";
+        }
+        return "no second-floor spring";
+    }
+
     private static void Link(RunEncounterSO encounter, RunEncounterSO next)
     {
         SerializedObject serialized = new(encounter);

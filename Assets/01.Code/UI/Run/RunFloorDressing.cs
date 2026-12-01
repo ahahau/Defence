@@ -300,6 +300,8 @@ namespace Code.UI.Run
             {
                 if (decor.Kind != room.Kind) continue;
                 SpriteRenderer renderer = Place("Decor", _art.SpriteOf(decor.Piece), index, decor.Cell, -5, root);
+                // 방벽 바닥 룬은 문 제어실과 같은 격자 무늬의 하늘색 사본이다(2026-12-01 사용자 결정 "하늘색으로 물들여 씀"). 색 조절만 곱한다.
+                if (room.Kind == RunRoomKind.MagicBarrier) renderer.color = data.BarrierRuneTint;
                 if (room.Kind == RunRoomKind.Heart) _heartPillars.Add(renderer);
                 else _devices[index].Add(renderer);
             }

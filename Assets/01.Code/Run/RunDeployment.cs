@@ -100,6 +100,7 @@ namespace Code.Run
         {
             RunRoomKind.Trap => 2,
             RunRoomKind.HealingSpring or RunRoomKind.DoorControl => 1,
+            RunRoomKind.MagicBarrier => RunBattleSettings.BarrierMaxMana,
             _ => 0,
         };
 

@@ -240,6 +240,8 @@ namespace Code.Run
                 _lastHealth[i] = actor.Health;
                 _overlays[i].SetHealth(actor.Health / (float)actor.MaxHealth);
                 _lastStrikes[i] = 0;
+                _barrierSeen[i] = actor.BarrierBlockCount;
+                if (_barrierFx[i] != null) _barrierFx[i].gameObject.SetActive(false);
                 _lastGoal[i] = int.MinValue;
                 if (actor.Side == RunSide.Minion) _minions.Add(actor);
             }
@@ -542,6 +544,10 @@ namespace Code.Run
             int count = _battle.Combatants.Count;
             _lastHealth = new int[count];
             _lastStrikes = new int[count];
+            _barrierSeen = new int[count];
+            _barrierFx = new SpriteRenderer[count];
+            _barrierFxTime = new float[count];
+            _barrierFrames ??= _floorArt != null ? _floorArt.SpritesOf(_floorArt.Data.BarrierBlockFrames) : System.Array.Empty<Sprite>();
             _lastGoal = new int[count];
             _downSince = new float[count];
             _targeted = new bool[count];
@@ -569,6 +575,7 @@ namespace Code.Run
                 overlay.Build(_square, combatant.Side == RunSide.Minion, actor.HeadHeight(headHeight) + 0.08f, _drawing.Dot, RunVisualPalette.Affinity(combatant.Affinity));
                 _overlays.Add(overlay);
                 _faces.Add(FaceOf(combatant));
+                if (combatant.Side == RunSide.Minion && _barrierFrames.Length > 0) _barrierFx[combatant.Id] = BuildBarrierFx(actor);
 
                 for (int dash = 0; dash < 6; dash++)
                 {
@@ -759,6 +766,7 @@ namespace Code.Run
                     _lastStrikes[i] = c.StrikeCount;
                     actor.PlayAttack();
                 }
+                TickBarrierFx(c, i);
 
                 SkillReadiness(c, overlay);
                 overlay.SetSelected(c == _selected);
@@ -950,7 +958,10 @@ namespace Code.Run
                 float fill = room.HasSystem ? room.Durability / room.MaxDurability
                     : room.Kind == RunRoomKind.Heart ? _battle.HeartHealth / (float)_battle.Settings.HeartHealth : 1f;
                 bool showBar = room.HasSystem || room.Kind == RunRoomKind.Heart;
-                roomPanels[i].Show(session.RoomName(i), status, color, fill, showBar, room.Mana, room.MaxMana);
+                // 방벽의 찬 칸. 준비 중에 넣은 칸은 전투를 시작할 때 가득 차므로 마력 칸 수로 보인다.
+                int charged = room.Kind != RunRoomKind.MagicBarrier || _battle.IsRaid ? -1
+                    : session.IsPreparing ? room.Mana : room.BarrierCharges;
+                roomPanels[i].Show(session.RoomName(i), status, color, fill, showBar, room.Mana, room.MaxMana, charged);
             }
 
             _visibleMinions.Clear();
@@ -1218,7 +1229,75 @@ namespace Code.Run
             if (room.Mana > 0 && !_battle.IsConnected(room.Index)) return ("끊김", HudPalette.Warn);
             if (room.Mana == 0) return ("꺼짐", HudPalette.TextMuted);
             if (room.Kind == RunRoomKind.DoorControl && ControlledDoorBroken(room.Index)) return ("문 부서짐", HudPalette.Warn);
+            if (room.Kind == RunRoomKind.MagicBarrier) return (BarrierStatus(room), HudPalette.Info);
             return (string.Empty, HudPalette.TextMuted);
+        }
+
+        // ── 마법 방벽 방패 거품(2026-12-01 사용자 결정 "방패 거품") ──
+        // 부하마다 하나를 미리 만들어 두고, 방벽이 그 부하의 피격을 막을 때마다 장면을 처음부터 한 번 돈다. 멈춤 중에는 멈춘다.
+        private const float BarrierFxLift = 0.45f;
+        private const int BarrierFxOrder = 40;
+        private Sprite[] _barrierFrames;
+        private int[] _barrierSeen;
+        private SpriteRenderer[] _barrierFx;
+        private float[] _barrierFxTime;
+
+        private SpriteRenderer BuildBarrierFx(RunActor actor)
+        {
+            SpriteRenderer fx = new GameObject("BarrierFx").AddComponent<SpriteRenderer>();
+            fx.transform.SetParent(actor.transform, false);
+            fx.transform.position = actor.transform.position + Vector3.up * BarrierFxLift;
+            fx.transform.localScale = Vector3.one * (_floorArt.Data.BarrierBlockScale / Mathf.Max(0.01f, actorScale));
+            fx.sprite = _barrierFrames[0];
+            fx.sortingOrder = BarrierFxOrder;
+            fx.gameObject.SetActive(false);
+            return fx;
+        }
+
+        private void TickBarrierFx(RunCombatant c, int i)
+        {
+            SpriteRenderer fx = _barrierFx[i];
+            if (fx == null) return;
+            if (c.BarrierBlockCount != _barrierSeen[i])
+            {
+                _barrierSeen[i] = c.BarrierBlockCount;
+                _barrierFxTime[i] = 0f;
+                fx.gameObject.SetActive(true);
+            }
+            if (!fx.gameObject.activeSelf) return;
+            int frame = (int)(_barrierFxTime[i] / _floorArt.Data.BarrierBlockFrameSeconds);
+            if (frame >= _barrierFrames.Length)
+            {
+                fx.gameObject.SetActive(false);
+                return;
+            }
+            fx.sprite = _barrierFrames[frame];
+            _barrierFxTime[i] += Time.deltaTime;
+        }
+
+        // ── 마법 방벽 이름판(2026-12-01 사용자 결정 "글 + 점 색") ──
+        // "방벽 1 · 4초"(다음 칸까지 남은 초, 올림), 가득이면 "방벽 2". 준비 중에는 넣은 칸이 차서 시작하므로 마력 칸 수다.
+        private string[] _barrierText;
+        private int[] _barrierKey;
+
+        private string BarrierStatus(RunRoom room)
+        {
+            int i = room.Index;
+            if (_barrierText == null || _barrierText.Length != _battle.Rooms.Count)
+            {
+                _barrierText = new string[_battle.Rooms.Count];
+                _barrierKey = new int[_battle.Rooms.Count];
+                for (int k = 0; k < _barrierKey.Length; k++) _barrierKey[k] = -1;
+            }
+            int charges = session.IsPreparing ? room.Mana : room.BarrierCharges;
+            int seconds = charges >= room.Mana ? 0 : Mathf.CeilToInt(_battle.Settings.BarrierRechargeSeconds - room.BarrierProgress);
+            int key = charges * 1000 + seconds;
+            if (_barrierKey[i] != key)
+            {
+                _barrierKey[i] = key;
+                _barrierText[i] = seconds > 0 ? $"방벽 {charges} · {seconds}초" : $"방벽 {charges}";
+            }
+            return _barrierText[i];
         }
 
         /// <summary>

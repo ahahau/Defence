@@ -84,5 +84,57 @@ namespace Code.Run
         public float TrapStoredSeconds { get; private set; }
 
         internal void SetTrapStored(float seconds) => TrapStoredSeconds = System.Math.Max(0f, seconds);
+
+        // ── 마법 방벽(2026-12-01 사용자 결정, DungeonFtlMagicBarrierDesign.md "첫 구현 규칙") ──
+
+        /// <summary>지금 막을 수 있는 횟수. 마력 칸 수를 넘지 않는다. 전력이 끊겨도 보존된다.</summary>
+        public int BarrierCharges { get; private set; }
+
+        /// <summary>다음 빈 칸이 차기까지 지난 초.</summary>
+        public float BarrierProgress { get; private set; }
+
+        /// <summary>마지막으로 칸을 쓴 공격 번호. 같은 공격이 방 안 다른 부하를 맞혀도 칸을 더 쓰지 않는다.</summary>
+        internal int BarrierAttack { get; private set; } = -1;
+
+        /// <summary>이 전투에서 방벽이 막은 피격 수(화면·기록용).</summary>
+        public int BarrierBlocks { get; private set; }
+
+        internal void FillBarrier()
+        {
+            BarrierCharges = Mana;
+            BarrierProgress = 0f;
+        }
+
+        /// <summary>마력을 뺀 만큼 넘친 충전을 버리고, 전력이 통하는 동안 빈 칸을 하나씩 채운다.</summary>
+        internal void TickBarrier(float dt, bool powered, float rechargeSeconds)
+        {
+            if (BarrierCharges > Mana) BarrierCharges = Mana;
+            if (BarrierCharges >= Mana)
+            {
+                BarrierProgress = 0f;
+                return;
+            }
+            if (!powered) return;
+            BarrierProgress += dt;
+            if (BarrierProgress < rechargeSeconds) return;
+            BarrierProgress -= rechargeSeconds;
+            BarrierCharges++;
+            if (BarrierCharges >= Mana) BarrierProgress = 0f;
+        }
+
+        /// <summary>이 공격을 막는가. 이미 이 공격에 칸을 썼으면 더 쓰지 않고 막는다.</summary>
+        internal bool TryBlock(int attack)
+        {
+            if (attack >= 0 && attack == BarrierAttack)
+            {
+                BarrierBlocks++;
+                return true;
+            }
+            if (BarrierCharges <= 0) return false;
+            BarrierCharges--;
+            BarrierAttack = attack;
+            BarrierBlocks++;
+            return true;
+        }
     }
 }

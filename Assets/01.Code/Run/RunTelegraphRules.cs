@@ -222,13 +222,15 @@ namespace Code.Run
             }
             if (warning.Kind == RunTelegraphKind.PowderBlast)
                 _battle.Rooms[warning.TargetRoom].Damage(warning.Effect.SystemDamage);
+            // 방 전체를 치는 한 번의 발동은 공격 한 건이다. 방벽은 맞은 부하가 여럿이어도 칸 하나로 막는다(2026-12-01 사용자 결정).
+            int attack = _battle.NextAttack();
             for (int i = 0; i < _battle.Combatants.Count; i++)
             {
                 RunCombatant target = _battle.Combatants[i];
                 if (!target.IsOnField || _battle.RoomOf(target) != warning.TargetRoom) continue;
                 if (warning.Kind == RunTelegraphKind.Fireball && target.Side != RunSide.Minion) continue;
                 _battle.DealDamage(warning.Caster, target, warning.Effect.Damage,
-                    warning.Kind == RunTelegraphKind.Fireball ? RunAffinity.Magic : null);
+                    warning.Kind == RunTelegraphKind.Fireball ? RunAffinity.Magic : null, attack);
             }
         }
 
@@ -249,6 +251,7 @@ namespace Code.Run
                 break;
             }
             warning.SetImpactEnd(impactEnd);
+            int attack = _battle.NextAttack();
             for (int i = 0; i < _battle.Combatants.Count; i++)
             {
                 RunCombatant target = _battle.Combatants[i];
@@ -258,7 +261,7 @@ namespace Code.Run
                     RunPosition start = warning.PathStart(segment);
                     RunPosition end = segment == last ? impactEnd : warning.PathEnd(segment);
                     if (!OffsetOnSegment(start, target.Position, out float offset) || !Between(offset, start.Offset, end.Offset)) continue;
-                    _battle.DealDamage(warning.Caster, target, warning.Effect.Damage);
+                    _battle.DealDamage(warning.Caster, target, warning.Effect.Damage, null, attack);
                     break;
                 }
             }

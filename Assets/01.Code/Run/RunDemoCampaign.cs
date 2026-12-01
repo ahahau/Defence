@@ -289,6 +289,7 @@ namespace Code.Run
                     {
                         RunRoomKind.Trap => _encounter.Settings.TrapMaxMana,
                         RunRoomKind.HealingSpring or RunRoomKind.DoorControl => 1,
+                        RunRoomKind.MagicBarrier => RunBattleSettings.BarrierMaxMana,
                         _ => 0,
                     };
                 return slots;

@@ -14,8 +14,10 @@ namespace Code.Run
 
         public override void Apply(RunBattle battle, RunCombatant caster)
         {
+            // 한 번 쓴 기술이 여럿을 맞혀도 공격 한 건이다(마법 방벽은 칸 하나로 막는다).
+            int attack = battle.NextAttack();
             foreach (RunCombatant target in battle.PickOpponents(caster, Targets, MaxTargets))
-                battle.DealDamage(caster, target, Amount);
+                battle.DealDamage(caster, target, Amount, null, attack);
         }
     }
 }

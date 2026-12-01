@@ -125,6 +125,11 @@ namespace Code.Run
             return before - Health;
         }
 
+        /// <summary>마법 방벽이 이 인물의 피격을 막은 횟수. 화면이 바뀐 것을 보고 방패 거품을 띄운다.</summary>
+        public int BarrierBlockCount { get; private set; }
+
+        internal void NoteBarrierBlock() => BarrierBlockCount++;
+
         internal void Enter() => HasEntered = true;
         internal void Leave() => HasLeft = true;
 

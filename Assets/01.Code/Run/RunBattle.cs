@@ -477,13 +477,20 @@ namespace Code.Run
         }
 
         /// <summary>침입자 처치 시 금화를 더하고 훔친 금화를 되찾는다. 전투 중 마력 용량은 유지한다.</summary>
-        public void DealDamage(RunCombatant source, RunCombatant target, int amount, RunAffinity? affinity = null)
+        /// <param name="attack">공격 번호(<see cref="NextAttack"/>). 범위 기술은 대상마다 같은 번호를 넘긴다. 없으면 이 피격이 한 건이다.</param>
+        public void DealDamage(RunCombatant source, RunCombatant target, int amount, RunAffinity? affinity = null, int attack = -1)
         {
             if (target == null || !target.IsActive) return;
             if (source != null)
             {
                 target.NoteAttacker(source);
                 amount = RunAffinityRules.Damage(amount, affinity ?? source.Affinity, target.Affinity);
+            }
+            // 피해 순서: 상성 → 개인 방어 → 방벽 → 체력. 개인 방어 뒤 남은 피해가 없으면 방벽 칸을 아낀다.
+            if (amount - target.Guard > 0 && BlockedByBarrier(target, attack < 0 ? NextAttack() : attack))
+            {
+                amount = 0;
+                target.NoteBarrierBlock();
             }
             int actualDamage = target.TakeDamage(amount);
             _telegraphRules.OnDamage(target, actualDamage);
@@ -551,8 +558,36 @@ namespace Code.Run
                     case RunRoomKind.DoorControl:
                         UpdateDoorRelock(room, dt);
                         break;
+                    case RunRoomKind.MagicBarrier:
+                        room.TickBarrier(dt, IsPowered(room.Index), Settings.BarrierRechargeSeconds);
+                        break;
                 }
             }
+        }
+
+        // ── 마법 방벽(2026-12-01 사용자 결정, DungeonFtlMagicBarrierDesign.md "첫 구현 규칙") ──
+
+        private int _attackSerial;
+
+        /// <summary>
+        /// 공격 한 건의 번호. 한 번 발동한 범위 기술이 여러 부하를 맞히면 같은 번호를 넘겨, 방벽이 칸 하나로 모두 막게 한다.
+        /// </summary>
+        internal int NextAttack() => ++_attackSerial;
+
+        /// <summary>준비에서 넣은 방벽 칸을 가득 채운 채 전투를 시작한다. 전투 중 새로 넣은 칸은 비어 있다가 찬다.</summary>
+        internal void FillBarriers()
+        {
+            foreach (RunRoom room in _rooms)
+                if (room.Kind == RunRoomKind.MagicBarrier) room.FillBarrier();
+        }
+
+        // 켜진 방벽 방 안에 있는 부하의 피격이면 칸 하나로 막는다. 전력이 끊기거나 고장 나면 막지 못하고 충전은 남는다.
+        private bool BlockedByBarrier(RunCombatant target, int attack)
+        {
+            if (target.Side != RunSide.Minion) return false;
+            int room = RoomOf(target);
+            if (room < 0 || _rooms[room].Kind != RunRoomKind.MagicBarrier || !IsPowered(room)) return false;
+            return _rooms[room].TryBlock(attack);
         }
 
         /// <summary>
@@ -1294,6 +1329,7 @@ namespace Code.Run
             RunRoomKind.Trap => Settings.TrapMaxMana,
             RunRoomKind.HealingSpring => 1,
             RunRoomKind.DoorControl => 1,
+            RunRoomKind.MagicBarrier => RunBattleSettings.BarrierMaxMana,
             _ => 0,
         };
     }

@@ -289,6 +289,15 @@ MonoBehaviour:
         width: 32
         height: 48
     cell: {x: 2, y: 1}
+  - kind: 6
+    piece:
+      texture: {fileID: 2800000, guid: b6478f880ec08484a9302c182107cf00, type: 3}
+      pixels:
+        x: 0
+        y: 0
+        width: 64
+        height: 64
+    cell: {x: 1, y: 1}
   <TorchFrames>k__BackingField:
   - texture: {fileID: 2800000, guid: 935d304a88c909e42840dd1a1f4d427e, type: 3}
     pixels:
@@ -419,6 +428,82 @@ MonoBehaviour:
       y: 128
       width: 48
       height: 80
+  <BarrierBlockFrames>k__BackingField:
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 0
+      y: 0
+      width: 160
+      height: 96
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 160
+      y: 0
+      width: 160
+      height: 96
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 320
+      y: 0
+      width: 160
+      height: 96
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 480
+      y: 0
+      width: 160
+      height: 96
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 640
+      y: 0
+      width: 160
+      height: 96
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 800
+      y: 0
+      width: 160
+      height: 96
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 0
+      y: 96
+      width: 160
+      height: 96
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 160
+      y: 96
+      width: 160
+      height: 96
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 320
+      y: 96
+      width: 160
+      height: 96
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 480
+      y: 96
+      width: 160
+      height: 96
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 640
+      y: 96
+      width: 160
+      height: 96
+  - texture: {fileID: 2800000, guid: aa4c95fd1f29ef148881631c37e34208, type: 3}
+    pixels:
+      x: 800
+      y: 96
+      width: 160
+      height: 96
+  <BarrierBlockFrameSeconds>k__BackingField: 0.05
+  <BarrierBlockScale>k__BackingField: 0.4
+  <BarrierRuneTint>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
   <DoorClosed>k__BackingField:
     texture: {fileID: 2800000, guid: b5e1ad53aa9fb8945bbc6c8b11c711a1, type: 3}
     pixels:

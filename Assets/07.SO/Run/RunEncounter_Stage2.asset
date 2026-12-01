@@ -49,7 +49,7 @@ MonoBehaviour:
     <Row>k__BackingField: 1
     <Column>k__BackingField: 1
     <TrapAffinity>k__BackingField: 0
-  - <Kind>k__BackingField: 4
+  - <Kind>k__BackingField: 6
     <Floor>k__BackingField: 1
     <Row>k__BackingField: 1
     <Column>k__BackingField: 0
@@ -125,6 +125,7 @@ MonoBehaviour:
     <TrapDamagePerMana>k__BackingField: 2
     <TrapCooldownSeconds>k__BackingField: 4
     <TrapMaxMana>k__BackingField: 2
+    <BarrierRechargeSeconds>k__BackingField: 6
     <TrapMaxStages>k__BackingField: 3
     <SpringHealPerSecond>k__BackingField: 1
     <RoomStaffing>k__BackingField: 0

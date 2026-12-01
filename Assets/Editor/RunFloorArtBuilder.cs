@@ -22,6 +22,8 @@ public static class RunFloorArtBuilder
     private const string PoolPath = DarkCastle + "Animated Tiles/FG_Dark_Castle_Purple_Pool.png";
     private const string TorchPath = DarkCastle + "Animated Tiles/FG_Dark_Castle_Torch01.png";
     private const string StormPath = "Assets/04.Sprites/Effects/MagicSpell6/StormSpell.png";
+    private const string ShieldPath = "Assets/04.Sprites/Effects/MagicSpell6/KineticShieldStrike.png";
+    public const string RunePath = "Assets/04.Sprites/Tilesets/Generated/RunBarrierRune.png";
     private const int Tile = 16;
 
     [MenuItem("Tools/Dungeon Keeper/Build Run Floor Art")]
@@ -90,6 +92,8 @@ public static class RunFloorArtBuilder
             new(RunRoomKind.DoorControl, Cell(sheet, 1, 28, 4, 4), new Vector2(1f, 1f)),
             new(RunRoomKind.DoorControl, Cell(sheet, 8, 28, 2, 2), new Vector2(2f, 1f)),
             new(RunRoomKind.Heart, Cell(sheet, 30, 25, 2, 3), new Vector2(2f, 1f)),
+            // 마법 방벽 바닥 룬: 문 제어실과 같은 격자 무늬의 하늘색 사본(BuildBlueRune, 2026-12-01 사용자 결정).
+            new(RunRoomKind.MagicBarrier, Px(BuildBlueRune(), 0, 0, Tile * 4, Tile * 4), new Vector2(1f, 1f)),
         };
         SerializedProperty decorList = Prop(so, "Decor");
         decorList.arraySize = decor.Length;
@@ -100,6 +104,11 @@ public static class RunFloorArtBuilder
             Piece(item.FindPropertyRelative("piece"), decor[i].Piece);
             item.FindPropertyRelative("cell").vector2Value = decor[i].Cell;
         }
+
+        // 마법 방벽(2026-12-01 사용자 결정 "방패 거품"): 반구 방패 12장(한 장 160×96, 위 줄 6장 + 아래 줄 6장).
+        RunArtPiece[] shield = new RunArtPiece[12];
+        for (int i = 0; i < 12; i++) shield[i] = Px(Load(ShieldPath), (i % 6) * 160, (i / 6) * 96, 160, 96);
+        Pieces(so, "BarrierBlockFrames", shield);
 
         // 층간 반 칸 끝의 긴 계단(2026-12-01 사용자 결정 "바닥 + 계단"): 난간 달린 층계참이 위, 계단이 아래로 내려간다.
         Piece(Prop(so, "FloorLinkStairs"), Cell(sheet, 13, 8, 3, 5));
@@ -154,6 +163,52 @@ public static class RunFloorArtBuilder
     }
 
     /// <summary>붉은 웅덩이에서 채도 높은 붉은 물 픽셀만 푸른 물로 돌린 사본을 만든다. 테두리 돌은 채도가 낮아 그대로 남는다.</summary>
+    /// <summary>
+    /// 마법 방벽 바닥 룬(2026-12-01 사용자 결정 "하늘색으로 물들여 씀"): 문 제어실 격자 무늬(시트 칸 1·28, 4×4)를 잘라
+    /// 주황 선만 하늘색으로 돌린 사본을 <see cref="RunePath"/>에 만든다. 곱하는 색으로는 주황이 하늘색이 되지 않는다. 팩 원본은 그대로다.
+    /// Unity CLI: <c>RunFloorArtBuilder.BuildBlueRune()</c>.
+    /// </summary>
+    public static Texture2D BuildBlueRune()
+    {
+        Texture2D sheet = new(2, 2, TextureFormat.RGBA32, false);
+        sheet.LoadImage(File.ReadAllBytes(SheetPath));
+        const int size = Tile * 4;
+        int x0 = Tile, y0 = sheet.height - Tile * 28 - size;
+        Color32[] pixels = new Color32[size * size];
+        Color32[] all = sheet.GetPixels32();
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                Color32 p = all[(y0 + y) * sheet.width + x0 + x];
+                if (p.a > 0)
+                {
+                    Color.RGBToHSV(p, out float h, out float s, out float v);
+                    if (s > 0.35f && (h < 0.16f || h > 0.92f))
+                    {
+                        Color blue = Color.HSVToRGB(0.55f, Mathf.Min(1f, s * 0.8f), Mathf.Min(1f, v * 1.1f));
+                        p = new Color32((byte)(blue.r * 255f), (byte)(blue.g * 255f), (byte)(blue.b * 255f), p.a);
+                    }
+                }
+                pixels[y * size + x] = p;
+            }
+        Object.DestroyImmediate(sheet);
+        Texture2D rune = new(size, size, TextureFormat.RGBA32, false);
+        rune.SetPixels32(pixels);
+        rune.Apply();
+        File.WriteAllBytes(RunePath, rune.EncodeToPNG());
+        Object.DestroyImmediate(rune);
+        AssetDatabase.ImportAsset(RunePath, ImportAssetOptions.ForceUpdate);
+        TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(RunePath);
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.spritePixelsPerUnit = Tile;
+        importer.filterMode = FilterMode.Point;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.mipmapEnabled = false;
+        importer.SaveAndReimport();
+        return Load(RunePath);
+    }
+
     private static Texture2D BuildBlueSpring()
     {
         Texture2D source = new(2, 2, TextureFormat.RGBA32, false);

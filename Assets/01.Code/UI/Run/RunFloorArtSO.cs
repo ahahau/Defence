@@ -38,6 +38,15 @@ namespace Code.UI.Run
         [field: SerializeField, Tooltip("반 칸 끝에 놓는 계단. 위가 방 쪽(난간), 아래로 내려간다. 아래층에서는 위아래를 뒤집는다.")]
         public RunArtPiece FloorLinkStairs { get; private set; }
 
+        [field: Header("마법 방벽(2026-12-01 사용자 결정 \"방패 거품\"·\"바닥 룬\")")]
+        [field: SerializeField, Tooltip("방벽이 막을 때 부하를 감싸는 방패 장면(KineticShieldStrike).")]
+        public RunArtPiece[] BarrierBlockFrames { get; private set; } = System.Array.Empty<RunArtPiece>();
+        [field: SerializeField, Min(0.01f)] public float BarrierBlockFrameSeconds { get; private set; } = 0.05f;
+        [field: SerializeField, Min(0.05f), Tooltip("방패 장면 크기 배율(장면 한 장이 160×96픽셀이라 그대로는 크다).")]
+        public float BarrierBlockScale { get; private set; } = 0.4f;
+        [field: SerializeField, Tooltip("방벽 방 바닥 룬(장치 목록의 MagicBarrier 칸, 하늘색 사본 그림)에 곱하는 색. 흰색이면 그림 그대로다.")]
+        public Color BarrierRuneTint { get; private set; } = Color.white;
+
         [field: Header("문")]
         [field: SerializeField, Tooltip("세로 복도 문(닫힘).")] public RunArtPiece DoorClosed { get; private set; }
         [field: SerializeField, Tooltip("세로 복도 문(열림).")] public RunArtPiece DoorOpen { get; private set; }
