@@ -16,6 +16,7 @@ namespace Code.Run
         private readonly bool[] _infiltrationWarned;
         private readonly bool[] _retreating;
         private readonly int[] _lastRoom;
+        private readonly bool[] _emptiedRoom;
         private readonly List<RunCrisis> _events;
 
         /// <summary>심장 침투 적이 나타나기 몇 초 전에 알리는가(2026-11-23 비교의 "5초 전 예고").</summary>
@@ -37,6 +38,10 @@ namespace Code.Run
             for (int i = 0; i < count; i++) _alertedRoom[i] = _alertedDoor[i] = _lastRoom[i] = -1;
             _broken = new bool[battle.Rooms.Count];
             for (int i = 0; i < _broken.Length; i++) _broken[i] = battle.Rooms[i].IsBroken;
+            _emptiedRoom = new bool[battle.Rooms.Count];
+            // 첫 감지 전에 물러나도 떠난 방을 알도록 시작 자리를 적어 둔다(2026-12-01 사용자 결정 "둘 다 고치기").
+            for (int i = 0; i < count; i++)
+                if (battle.Combatants[i].Side == RunSide.Minion) _lastRoom[i] = battle.RoomOf(battle.Combatants[i]);
             _events = new List<RunCrisis>(count * 3 + battle.Rooms.Count);
         }
 
@@ -45,6 +50,7 @@ namespace Code.Run
         public void Scan()
         {
             _events.Clear();
+            System.Array.Clear(_emptiedRoom, 0, _emptiedRoom.Length);
             for (int i = 0; i < _battle.Combatants.Count; i++)
             {
                 RunCombatant actor = _battle.Combatants[i];
@@ -89,8 +95,12 @@ namespace Code.Run
                 _low[i] = low;
                 // 저체력 자동 후퇴로 함정 방·문 제어실이 비면 한 번 알린다(2026-11-30 사용자 결정 "Add alert C", 48판에서 보통 23·어려움 22판).
                 bool retreating = !_battle.IsRaid && actor.IsOnField && actor.Side == RunSide.Minion && actor.IsRetreating;
-                if (retreating && !_retreating[i] && IsGuardPost(_lastRoom[i]) && !HasOtherGuard(_lastRoom[i], actor))
+                if (retreating && !_retreating[i] && IsGuardPost(_lastRoom[i]) && !_emptiedRoom[_lastRoom[i]] && !HasOtherGuard(_lastRoom[i], actor))
+                {
                     _events.Add(new RunCrisis(RunCrisisKind.RoomLeftEmpty, i, _lastRoom[i]));
+                    // 같은 감지에서 같은 방을 떠난 둘째 부하는 줄을 더하지 않는다.
+                    _emptiedRoom[_lastRoom[i]] = true;
+                }
                 _retreating[i] = retreating;
                 if (!retreating && current >= 0 && actor.Side == RunSide.Minion) _lastRoom[i] = current;
                 // 원정 진지에는 지킬 심장이 없다(대장실이 심장 자리를 빌린다). 대장이 제 방에 있는 것을 위기로 읽지 않는다.
