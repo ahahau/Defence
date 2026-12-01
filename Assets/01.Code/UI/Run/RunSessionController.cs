@@ -74,7 +74,16 @@ namespace Code.UI.Run
         public int EncounterNumber => _flow.EncounterNumber;
         public bool CanPrepareNext => IsResult || (_raid != null && !_raid.IsRaidRetreating);
         public string NextLabel => _tutorial != null ? "결과 보기"
-            : _raid != null && !IsResult ? "후퇴" : _demo.Route.IsFinished ? "정산" : "구역 지도";
+            : _raid != null && !IsResult ? "후퇴" : _demo.CanAdvanceSector ? NextSectorLabel : _demo.Route.IsFinished ? "정산" : "구역 지도";
+
+        // 정예전을 이기고 다음 구역이 있으면 결과 띠 버튼이 "n구역으로"가 된다(2026-12-01 사용자 결정 "결과 띠 버튼").
+        // 매 프레임 읽혀서 고정 문자열을 돌려준다.
+        private string NextSectorLabel => _demo.Sector switch
+        {
+            1 => "2구역으로",
+            2 => "3구역으로",
+            _ => "다음 구역으로",
+        };
         public bool IsRaidNode => _demo.Route.Current == RunDemoRoute.Node.OutpostRaid;
         public RunDemoRoute.Result RaidResult => _demo.Route.RaidResult;
         public bool IsCrisis { get; private set; }
@@ -172,6 +181,12 @@ namespace Code.UI.Run
             }
             if (_map.SelectedEnterable is not RunDemoRoute.Node node) return;
             routeMap.Hide();
+            // 새 구역의 첫 칸(도적 침입)은 이미 들어와 있으므로 준비 화면만 연다.
+            if (_map.SelectedSectorStart)
+            {
+                BeginSectorDefense();
+                return;
+            }
             EnterDemoNode(node);
         }
 
@@ -310,18 +325,29 @@ namespace Code.UI.Run
             }
             if (!IsResult) return;
             RunDemoRoute route = _demo.Route;
-            if (route.IsFinished)
+            if (_demo.CanAdvanceSector)
+            {
+                // 정예전 뒤 정비를 마친 다음 구역을 넘긴다.
+                if (!_upkeepDone)
+                {
+                    ShowUpkeep();
+                    return;
+                }
+                AdvanceSector();
+                route = _demo.Route;
+            }
+            else if (route.IsFinished)
             {
                 ShowSettlement();
                 return;
             }
-            if (route.CurrentResult == RunDemoRoute.Result.Pending)
+            if (route.CurrentResult == RunDemoRoute.Result.Pending && !IsSectorStartPending)
             {
                 if (route.Current == RunDemoRoute.Node.OutpostRaid) BeginRaidSelection();
                 else ShowDemoBranch();
                 return;
             }
-            if (!_upkeepDone && route.Current is not (RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent))
+            if (!_upkeepDone && !IsSectorStartPending && route.Current is not (RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent))
             {
                 ShowUpkeep();
                 return;
@@ -331,7 +357,30 @@ namespace Code.UI.Run
                 Debug.LogWarning("구역 지도 창이 연결되지 않았습니다(RunRouteMapBuilder.BuildAll).", this);
                 return;
             }
-            _map.Show(route, _demo, Deployment.Encounter);
+            _map.Show(route, _demo, _demo.Encounter);
+        }
+
+        // 구역을 넘겼지만 아직 새 구역 첫 전투(도적 침입)를 차리지 않았다. 결과 띠 뒤에는 앞 구역 정예전이 남아 있다.
+        private bool IsSectorStartPending => _demo.Sector > 1 && Deployment.Encounter != _demo.Encounter
+            && _demo.Route.Current == RunDemoRoute.Node.ThiefDefense && _demo.Route.CurrentResult == RunDemoRoute.Result.Pending;
+
+        /// <summary>
+        /// 다음 구역으로 넘어간다(2026-12-01 사용자 결정 "결과 띠 버튼"). 저장하고 새 구역 지도를 연다.
+        /// 지도의 도적 칸에서 준비하기를 누르면 새 구역 배치로 준비 화면을 차린다(<see cref="BeginSectorDefense"/>).
+        /// </summary>
+        private void AdvanceSector()
+        {
+            if (!_demo.AdvanceSector()) return;
+            _upkeepDone = false;
+            _log?.Event("구역", $"{_demo.Sector}구역", 0f);
+            SaveCheckpoint();
+        }
+
+        private void BeginSectorDefense()
+        {
+            _flow = new RunBattleFlow(_demo.Encounter, _memory, _demo.DefenseSettings(1), _demo.DefenseParty(1));
+            PrepareDefense(1);
+            SaveCheckpoint();
         }
 
         private void EnterDemoNode(RunDemoRoute.Node node)
@@ -762,6 +811,8 @@ namespace Code.UI.Run
             RunDemoRoute route = _demo.Route;
             bool won = route.CurrentResult == RunDemoRoute.Result.Victory;
             _text.Clear();
+            // 본문이 6줄이라 구역은 첫 줄 앞에 붙인다. 지나온 칸은 지금 구역의 칸이다.
+            if (_demo.Sector > 1) _text.Append(_demo.Sector).Append("구역 · ");
             AppendRouteStep(RunDemoRoute.Node.ThiefDefense, route);
             if (route.ChosenBranch is RunDemoRoute.Node branch && route.Current != RunDemoRoute.Node.ThiefDefense)
                 _text.Append(" → ").Append(NodeLabel(branch));
@@ -784,7 +835,9 @@ namespace Code.UI.Run
             // 프로필 저장에 실패하면 포인트가 되돌아가므로 "→ 쌓인 값" 대신 적립 못 함을 적는다. 이 런을 다시 열면 다시 적립한다.
             _text.Append("\n강화 포인트 +").Append(_demo.SettlementPoints);
             if (_demo.MetaPaid) _text.Append(" → ").Append(meta.Points);
-            _text.Append(" (방어 ").Append(_demo.DefenseWins * RunDemoCampaign.DefenseWinPoints)
+            _text.Append(" (");
+            if (_demo.EarlierSectorPoints > 0) _text.Append("앞 구역 ").Append(_demo.EarlierSectorPoints).Append(" · ");
+            _text.Append("방어 ").Append(_demo.DefenseWins * RunDemoCampaign.DefenseWinPoints)
                 .Append(" · 처치 ").Append(_demo.KillPoints)
                 .Append(" · 원정 ").Append(_demo.RaidWon ? RunDemoCampaign.RaidWinPoints : 0)
                 .Append(" · 정예 ").Append(_demo.EliteWon ? RunDemoCampaign.EliteWinPoints : 0).Append(')');
@@ -914,15 +967,19 @@ namespace Code.UI.Run
                 return;
             }
             RunBattleCarryover carryover = checkpoint.Carryover;
+            // 저장된 구역의 전투 자산으로 방 수를 맞춘다(2026-12-01 구역 순서). 예전 저장은 1구역이다.
+            RunEncounterSO sector = RunDemoCampaign.SectorEncounter(encounter, checkpoint.Sector);
             int minions = encounter.Minions.Length + (checkpoint.ExtraMinionKind >= 0 ? 1 : 0);
-            if (carryover.MinionHealth.Length != minions || carryover.RoomDurability.Length != encounter.GridLayout.Length)
+            if (sector == null || carryover.MinionHealth.Length != minions || carryover.RoomDurability.Length != sector.GridLayout.Length)
             {
                 _saveBlocked = true;
                 Debug.LogWarning("현재 던전 구성과 다른 시연 저장을 보존합니다.", this);
                 return;
             }
             RunDemoRoute route = checkpoint.GetRoute();
+            _demo.RestoreSector(checkpoint.Sector);
             _demo.Restore(route, checkpoint);
+            if (sector != encounter) _flow = new RunBattleFlow(sector, _memory, _demo.DefenseSettings(1), _demo.DefenseParty(1));
             // 원정 뒤 갈래(2026-11-11)는 원정 칸처럼 공병전 결과 화면 뒤에서 이어진다.
             int number = route.Current switch
             {
@@ -1063,7 +1120,7 @@ namespace Code.UI.Run
         public const string FirstBattleNotice = "첫 판 보호 · 쓰러져도 체력 1로 돌아옴";
 
         /// <summary>지금 칸이 첫 판 보호(도적전에서 쓰러진 부하는 체력 1로 돌아옴, 2026-11-23)를 받는가.</summary>
-        public bool FirstBattleProtected => _demo != null && _demo.ProtectsFirstBattle && _demo.Route.Current == RunDemoRoute.Node.ThiefDefense;
+        public bool FirstBattleProtected => _demo != null && _demo.ProtectsFirstBattle && _demo.Sector == 1 && _demo.Route.Current == RunDemoRoute.Node.ThiefDefense;
 
         /// <summary>꽉 찬 방에 놓거나 보낼 때의 한 줄 알림(방 정원, 2026-11-23).</summary>
         public static string RoomFullNotice(int limit) => $"방마다 부하는 {limit}명까지 둡니다";
@@ -1180,7 +1237,7 @@ namespace Code.UI.Run
                     }, Battle.Elapsed, PlayBattleState());
                 // 끝난 전투의 경고(돌진 예고 등)가 결과 화면 위에 남지 않게 한다(2026-11-16 원정 중 작은 표기).
                 crisisView.ClearNotice();
-                if (_demo.Route.IsFinished) SettleMeta();
+                if (_demo.IsRunFinished) SettleMeta();
                 SaveCheckpoint();
                 // 칸을 끝내면 지도(런이 끝났으면 정산)를 바로 띄운다. 닫아도 결과 띠의 버튼으로 다시 연다.
                 OpenNextEncounter();
@@ -1388,7 +1445,7 @@ namespace Code.UI.Run
             RunDemoRoute route = _demo.Route;
             if (_raidSelect != null && _raidSelect.IsOpen) return "원정 파견";
             if (_raid != null) return IsResult ? "원정 결과" : "원정";
-            if (route.IsFinished && IsResult) return "정산";
+            if (_demo.IsRunFinished && IsResult) return "정산";
             if (IsPreparing) return route.Current switch
             {
                 RunDemoRoute.Node.ThiefDefense => "준비 · 도적 침입",

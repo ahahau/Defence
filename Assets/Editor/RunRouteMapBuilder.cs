@@ -53,7 +53,7 @@ public static class RunRouteMapBuilder
         var card = UiKit.Place(UiKit.Rect("Card", panel), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CardWidth, CardHeight));
         UiKit.Panel(card, HudPalette.Surface, HudPalette.Border, true);
 
-        Label(card, "Title", "1구역 지도", 24f, HudPalette.Accent, Pad, 20f, 300f, 36f, true);
+        var title = Label(card, "Title", "1구역 지도", 24f, HudPalette.Accent, Pad, 20f, 300f, 36f, true);
         var resources = Label(card, "Resources", string.Empty, 16f, HudPalette.TextBody, 0f, 24f, 1100f, 30f, false, true, TextAlignmentOptions.MidlineRight);
         UiKit.TopRight(resources.rectTransform, Pad, 24f, 1100f, 30f);
         Divider(card, Pad, 66f, CardWidth - Pad * 2f);
@@ -101,6 +101,7 @@ public static class RunRouteMapBuilder
         var close = UiKit.Button(closeRect, "닫기", UiKit.ButtonKind.Secondary, 16f);
 
         UiKit.Wire(view, "root", panel.gameObject);
+        UiKit.Wire(view, "title", title);
         UiKit.Wire(view, "resources", resources);
         UiKit.WireArray(view, "nodes", nodes);
         UiKit.WireArray(view, "nodeStates", states);
@@ -117,6 +118,28 @@ public static class RunRouteMapBuilder
         Object.DestroyImmediate(rootObject);
         if (!saved)
             Debug.LogError($"{nameof(RunRouteMapBuilder)}: {PrefabPath} 저장 실패");
+    }
+
+    /// <summary>
+    /// 이미 만든 프리팹에 제목 칸(<c>Card/Title</c>)만 잇는다(2026-12-01 구역 순서 "n구역 지도"). 다른 부분은 그대로 둔다.
+    /// Unity CLI: <c>RunRouteMapBuilder.WireTitle()</c>.
+    /// </summary>
+    public static string WireTitle()
+    {
+        GameObject contents = PrefabUtility.LoadPrefabContents(PrefabPath);
+        try
+        {
+            var view = contents.GetComponent<RunRouteMapView>();
+            Transform title = contents.transform.Find("Root/Card/Title");
+            if (view == null || title == null || !title.TryGetComponent(out TMP_Text text)) return "title or view missing";
+            UiKit.Wire(view, "title", text);
+            PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath, out bool saved);
+            return saved ? "title wired" : "save failed";
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(contents);
+        }
     }
 
     /// <summary>DungeonRun에 놓고 세션 컨트롤러에 잇는다. 이 프리팹으로 만든 옛 인스턴스만 지운다.</summary>

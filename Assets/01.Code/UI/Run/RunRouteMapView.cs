@@ -8,6 +8,7 @@ namespace Code.UI.Run
     public class RunRouteMapView : MonoBehaviour, IEscapeClosable
     {
         [SerializeField] private GameObject root;
+        [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text resources;
         [SerializeField] private UiFrameButton[] nodes = Array.Empty<UiFrameButton>();
         [SerializeField] private TMP_Text[] nodeStates = Array.Empty<TMP_Text>();
@@ -75,6 +76,12 @@ namespace Code.UI.Run
         }
 
         public void SetResources(string text) => resources?.SetText(text);
+
+        /// <summary>창 제목("n구역 지도"). 연결되지 않은 예전 프리팹이면 씬에 적힌 글을 그대로 둔다.</summary>
+        public void SetTitle(string text)
+        {
+            if (title != null) title.SetText(text);
+        }
 
         public void SetNode(int index, string name, string state, RunRouteNodeState kind, bool selected)
         {

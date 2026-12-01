@@ -29,6 +29,12 @@ namespace Code.Run
         [field: SerializeField] public RunBattleSettings Settings { get; private set; } = new();
         [field: SerializeField] internal Code.Enemies.EnemyDataSO DemoEliteAppearance { get; private set; }
 
+        /// <summary>
+        /// 시연 런에서 이 구역 정예전을 이긴 뒤 이어지는 다음 구역 전투 자산(2026-12-01 사용자 "이대로 고치기", 구역 순서).
+        /// 비어 있으면 이 구역이 마지막이고 정예전 뒤 정산한다.
+        /// </summary>
+        [field: SerializeField] internal RunEncounterSO NextSector { get; private set; }
+
         /// <summary>이 구성으로 새 전투를 만든다.</summary>
         public RunBattle CreateBattle() => CreateBattle(null);
 

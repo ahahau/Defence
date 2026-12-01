@@ -91,6 +91,7 @@ namespace Code.Run
         private RunBattleOutcome _shownOutcome = (RunBattleOutcome)(-1);
         private Transform _battleVisuals;
         private bool _shownCanContinue;
+        private string _shownNextLabel;
         private string _infoTitle, _infoBody, _tooltipText;
         private RunCoachMemory _coachMemory;
         private System.Predicate<RunCoachStep> _coachDone;
@@ -210,7 +211,9 @@ namespace Code.Run
         private void OnBattleStarted()
         {
             RunBattle next = session.Battle;
-            bool rebuild = _battle.IsRaid != next.IsRaid || _actors.Count != next.Combatants.Count;
+            // 구역을 넘으면 방 배치(방 수·층 수)가 바뀌어 평면도부터 다시 만든다.
+            bool rebuild = _battle.IsRaid != next.IsRaid || _actors.Count != next.Combatants.Count
+                || _battle.Rooms.Count != next.Rooms.Count || _battle.FloorCount != next.FloorCount;
             for (int i = 0; !rebuild && i < next.Combatants.Count; i++)
                 rebuild = _battle.Combatants[i].Definition != next.Combatants[i].Definition
                     || _battle.Combatants[i].Affinity != next.Combatants[i].Affinity;
@@ -914,11 +917,13 @@ namespace Code.Run
                     : $"{second / 60:00}:{second % 60:00} / {limit / 60:00}:{limit % 60:00}");
             }
 
-            if (_battle.Outcome != _shownOutcome || _shownCanContinue != session.CanPrepareNext)
+            // 버튼 글이 바뀌어도(구역을 넘기면 "2구역으로" → "구역 지도") 결과 띠를 다시 그린다. 글은 고정 문자열이다.
+            if (_battle.Outcome != _shownOutcome || _shownCanContinue != session.CanPrepareNext || !ReferenceEquals(_shownNextLabel, session.NextLabel))
             {
                 _shownOutcome = _battle.Outcome;
                 _shownCanContinue = session.CanPrepareNext;
-                hud.ShowBanner(BuildResultText(), _shownCanContinue, session.NextLabel);
+                _shownNextLabel = session.NextLabel;
+                hud.ShowBanner(BuildResultText(), _shownCanContinue, _shownNextLabel);
             }
 
             if (_selected != null && !_selected.IsActive) _selected = null;

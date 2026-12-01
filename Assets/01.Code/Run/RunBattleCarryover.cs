@@ -32,6 +32,24 @@ namespace Code.Run
                 if (actor.Side == RunSide.Minion) MinionHealth[actor.Id] = actor.Health;
         }
 
+        /// <summary>
+        /// 구역을 넘을 때 방 상태를 새 배치로 옮긴다. 같은 번호에 같은 종류 방이 있으면 내구·고장을 그대로 두고,
+        /// 나머지(새 방, 1구역 심장 자리였던 입구 방)는 성한 상태로 시작한다(2026-12-01 사용자 결정 "1층 그대로").
+        /// </summary>
+        internal void RemapRooms(RunRoomLayout[] from, RunRoomLayout[] to, float fullDurability)
+        {
+            float[] durability = new float[to.Length];
+            bool[] broken = new bool[to.Length];
+            for (int i = 0; i < to.Length; i++)
+            {
+                bool same = i < from.Length && i < RoomDurability.Length && from[i].Kind == to[i].Kind;
+                durability[i] = same ? RoomDurability[i] : fullDurability;
+                broken[i] = same && RoomBroken[i];
+            }
+            RoomDurability = durability;
+            RoomBroken = broken;
+        }
+
         internal void ApplyTo(RunBattle battle)
         {
             battle.SetInitialResources(HeartHealth, Gold);

@@ -29,7 +29,8 @@ namespace Code.Run
         /// <summary>유물을 화면에 보이는 순서.</summary>
         internal static IReadOnlyList<RunDemoRelic> AllRelics => RelicOrder;
 
-        private readonly RunEncounterSO _encounter;
+        // 지금 구역의 전투 자산. 구역을 넘으면 다음 구역 자산으로 바뀐다(AdvanceSector).
+        private RunEncounterSO _encounter;
         private readonly RunIntruderEntry _sword;
         private readonly RunIntruderEntry _archer;
         private readonly RunIntruderEntry _thief;
@@ -104,6 +105,45 @@ namespace Code.Run
             MetaStartGold = Math.Clamp(checkpoint.MetaStartGold, 0, RunDemoMeta.MaxGoldLevel * RunDemoMeta.GoldPerLevel);
             MetaPaid = checkpoint.MetaPaid;
             InvalidateRoster();
+        }
+
+        // ── 구역 순서(2026-12-01 사용자 "이대로 고치기": 결과 띠 버튼 · 1구역과 같은 칸 · 방은 1층 그대로) ──
+
+        /// <summary>지금 구역 번호(1부터). 구역을 넘을 때마다 하나 는다.</summary>
+        internal int Sector { get; private set; } = 1;
+
+        /// <summary>지금 구역의 전투 자산.</summary>
+        internal RunEncounterSO Encounter => _encounter;
+
+        /// <summary>끝낸 앞 구역들의 정산 포인트 합. 지금 구역 포인트는 지도에서 센다(<see cref="SettlementPoints"/>).</summary>
+        internal int EarlierSectorPoints { get; private set; }
+
+        /// <summary>이 구역 정예전을 이겼고 다음 구역이 있어 아직 런이 끝나지 않았다.</summary>
+        internal bool CanAdvanceSector => EliteWon && _encounter.NextSector != null;
+
+        /// <summary>런이 끝났다: 어느 구역에서든 졌거나, 마지막 구역 정예전이 끝났다.</summary>
+        internal bool IsRunFinished => Route.IsFinished && !CanAdvanceSector;
+
+        /// <summary>
+        /// 다음 구역으로 넘어간다. 지도·정예 궁수 목표·이번 칸 제안을 새로 시작하고, 앞 구역 포인트를 쌓는다.
+        /// 부하·금화·심장·마력 용량·유물은 그대로 가져간다(2026-12-01 사용자 결정 "이월은 모두").
+        /// 방 상태는 새 배치의 같은 번호·같은 종류 방에만 옮기고 새 방은 성한 상태다(2026-12-01 사용자 결정 "1층 그대로").
+        /// </summary>
+        internal bool AdvanceSector()
+        {
+            if (!CanAdvanceSector || Carryover == null) return false;
+            EarlierSectorPoints += SectorPoints;
+            SectorStartKills = DefenseKills;
+            RunEncounterSO previous = _encounter;
+            _encounter = _encounter.NextSector;
+            Sector++;
+            Route = new RunDemoRoute(Route.PostRaidBranch);
+            EliteArcherTarget = NoEliteArcherTarget;
+            Offer0 = Offer1 = -1;
+            MerchantBought = 0;
+            RevivedMinions = 0;
+            Carryover.RemapRooms(previous.GridLayout, _encounter.GridLayout, _encounter.Settings.RoomDurability);
+            return true;
         }
 
         internal RunDemoRoute Route { get; private set; }
@@ -205,13 +245,19 @@ namespace Code.Run
             }
         }
 
-        internal int KillPoints => Math.Min(MaxKillPoints, DefenseKills / KillsPerPoint);
+        /// <summary>지금 구역의 처치 포인트.</summary>
+        internal int KillPoints => Math.Min(MaxKillPoints, Math.Max(0, DefenseKills - SectorStartKills) / KillsPerPoint);
         internal bool RaidWon => Route.RaidResult == RunDemoRoute.Result.Victory;
         internal bool EliteWon => Route.Current == RunDemoRoute.Node.EliteDefense && Route.CurrentResult == RunDemoRoute.Result.Victory;
 
-        /// <summary>정산의 강화 포인트. 영구 강화는 아직 없어 정산 화면에 보이기만 한다.</summary>
-        internal int SettlementPoints => DefenseWins * DefenseWinPoints + KillPoints
-            + (RaidWon ? RaidWinPoints : 0) + (EliteWon ? EliteWinPoints : 0);
+        /// <summary>정산의 강화 포인트. 끝낸 앞 구역 포인트에 지금 구역 포인트를 더한다.</summary>
+        internal int SettlementPoints => EarlierSectorPoints + SectorPoints;
+
+        /// <summary>지금 구역이 시작될 때의 방어 처치 누계. 처치 포인트 한도(<see cref="MaxKillPoints"/>)를 구역마다 센다.</summary>
+        internal int SectorStartKills { get; private set; }
+
+        // 지금 구역 포인트. 2구역도 1구역과 같은 값·한도다(2026-12-01 사용자 결정 "1구역과 같게").
+        private int SectorPoints => DefenseWins * DefenseWinPoints + KillPoints + (RaidWon ? RaidWinPoints : 0) + (EliteWon ? EliteWinPoints : 0);
 
         // 방에 넣을 칸보다 큰 용량은 함정 충전 빠르게로 바뀐다(2026-11-23 사용자 결정 "D 적용").
         // 원정 승리 +1과 상인 용량이 4칸(함정 2·샘 1·문 1)을 두고 겹쳐, 어려움 48판에서 정예전 용량이 43판 넘쳤다.
@@ -219,7 +265,7 @@ namespace Code.Run
                 Math.Min(DefenseCapacity(number), ManaSlots),
                 TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0),
                 number != 3, DefenseWaves(number), WaveGapSeconds)
-            .WithStartingGoldBonus(number == 1 ? MetaStartGold : 0)
+            .WithStartingGoldBonus(number == 1 && Sector == 1 ? MetaStartGold : 0)
             .WithTrapCooldownAtLeast(Difficulty == RunDemoDifficulty.Hard ? HardTrapCooldownSeconds : null)
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) || ManaOverflows(number) ? QuickTrapCooldownSeconds : null)
             .WithDemoUpgrades(Has(RunDemoRelic.WideSnare), Has(RunDemoRelic.DutyRoster));
@@ -391,7 +437,8 @@ namespace Code.Run
 
         internal void ResolveDefense(RunBattle battle)
         {
-            bool firstBattle = Route.Current == RunDemoRoute.Node.ThiefDefense;
+            // 첫 판 보호는 런의 첫 전투(1구역 도적전)에만 건다(2026-12-01 사용자 승인).
+            bool firstBattle = Sector == 1 && Route.Current == RunDemoRoute.Node.ThiefDefense;
             if (!Route.TryResolve(battle.Outcome == RunBattleOutcome.Victory ? RunDemoRoute.Result.Victory : RunDemoRoute.Result.Defeat)) return;
             // 도망친 도적은 쓰러지지 않아 세지 않는다. 결과 확정은 한 번뿐이라 다시 열어도 두 번 더하지 않는다.
             foreach (RunCombatant combatant in battle.Combatants)
@@ -781,9 +828,32 @@ namespace Code.Run
 
         // ── 저장 ──
 
+        /// <summary>
+        /// 저장된 구역으로 전투 자산을 옮긴다. 다른 복원보다 먼저 부른다(방 수·부하 목록이 구역 자산을 따른다).
+        /// 예전 저장은 0으로 읽혀 1구역이다. 자산 순서에 없는 구역이면 거짓이다.
+        /// </summary>
+        internal bool RestoreSector(int saved)
+        {
+            RunEncounterSO encounter = SectorEncounter(_encounter, saved);
+            if (encounter == null) return false;
+            _encounter = encounter;
+            Sector = Math.Max(1, saved);
+            return true;
+        }
+
+        /// <summary>첫 구역 자산에서 다음 구역을 따라가 저장된 구역(0·1은 1구역)의 자산을 찾는다. 없으면 null.</summary>
+        internal static RunEncounterSO SectorEncounter(RunEncounterSO first, int saved)
+        {
+            RunEncounterSO encounter = first;
+            for (int i = 1; i < saved && encounter != null; i++) encounter = encounter.NextSector;
+            return encounter;
+        }
+
         internal void Restore(RunDemoRoute route, RunDemoSave.Checkpoint checkpoint)
         {
             Route = route;
+            EarlierSectorPoints = Math.Max(0, checkpoint.EarlierSectorPoints);
+            SectorStartKills = Math.Clamp(checkpoint.SectorStartKills, 0, Math.Max(0, checkpoint.DefenseKills));
             Carryover = checkpoint.Carryover;
             TrapBonus = checkpoint.TrapBonus;
             SpringBonus = Math.Max(0, checkpoint.SpringBonus);

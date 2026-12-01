@@ -40,6 +40,7 @@ MonoBehaviour:
     <Column>k__BackingField: 1
     <TrapAffinity>k__BackingField: 0
   <EntryRoom>k__BackingField: 0
+  <FloorLinks>k__BackingField: []
   <Minions>k__BackingField:
   - <Combatant>k__BackingField: {fileID: 11400000, guid: dd54e69f5d0ac874c803b7a3ef06e028, type: 2}
     <Room>k__BackingField: 1
@@ -117,3 +118,4 @@ MonoBehaviour:
     <ThiefGoldLostOutsideVault>k__BackingField: 1
     <MinionsPerRoom>k__BackingField: 2
   <DemoEliteAppearance>k__BackingField: {fileID: 11400000, guid: daa1222371f323d4c944f6fe5d34916a, type: 2}
+  <NextSector>k__BackingField: {fileID: 11400000, guid: 151cc966da914724db8f0765aa734e4e, type: 2}

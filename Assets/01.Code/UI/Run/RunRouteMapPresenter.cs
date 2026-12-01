@@ -24,7 +24,10 @@ namespace Code.UI.Run
         internal RunRouteMapPresenter(RunRouteMapView view) => _view = view;
 
         /// <summary>고른 칸이 지금 들어갈 수 있는 칸이면 그 칸.</summary>
-        internal RunDemoRoute.Node? SelectedEnterable => _route != null && _selected >= 0 && CanEnter(_selected) ? NodeOf(_selected) : null;
+        internal RunDemoRoute.Node? SelectedEnterable => _route != null && _selected >= 0 && (CanEnter(_selected) || IsSectorStart(_selected)) ? NodeOf(_selected) : null;
+
+        /// <summary>고른 칸이 새 구역의 첫 칸(이미 들어와 있는 도적 침입)이라 준비 화면만 열면 된다(2026-12-01 구역 순서).</summary>
+        internal bool SelectedSectorStart => _route != null && _selected >= 0 && IsSectorStart(_selected);
 
         /// <summary>고른 칸이 정예 칸이고 지금 정예 궁수 목표를 고를 수 있다(2026-11-30 사용자 결정 "B map node").</summary>
         internal bool SelectedArcherChoice => _route != null && _selected >= 0 && NodeOf(_selected) == RunDemoRoute.Node.EliteDefense
@@ -50,6 +53,8 @@ namespace Code.UI.Run
                     _selected = i;
                     break;
                 }
+            // 지도 제목에 지금 구역을 적는다(2026-12-01 사용자 결정 "지도 제목에 2구역").
+            _view.SetTitle($"{_demo.Sector}구역 지도");
             _view.SetResources(Resources());
             Refresh();
             _view.Open();
@@ -73,7 +78,8 @@ namespace Code.UI.Run
                 _view.SetNode(i, Name(NodeOf(i)), StateLabel(i, state), state, i == _selected);
             }
             RunDemoRoute.Node chosen = NodeOf(_selected);
-            string go = CanEnter(_selected) ? Name(chosen) + " 들어가기" : SelectedArcherChoice ? "궁수 목표 정하기" : null;
+            bool sectorStart = IsSectorStart(_selected);
+            string go = sectorStart ? Name(chosen) + " 준비하기" : CanEnter(_selected) ? Name(chosen) + " 들어가기" : SelectedArcherChoice ? "궁수 목표 정하기" : null;
             _view.SetDetail(Name(chosen), Kind(chosen), Body(chosen), go);
         }
 
@@ -92,6 +98,10 @@ namespace Code.UI.Run
 
         // 같은 상인·글 사건이라도 원정 전 칸과 원정 뒤 칸을 가른다.
         private bool CanEnter(int slot) => _route.CanEnter(NodeOf(slot)) && (!IsBranch(slot) || IsSecond(slot) == (_route.RaidResult != RunDemoRoute.Result.Pending));
+
+        // 구역을 넘긴 직후: 둘째 구역부터 지도는 도적 침입 칸에 들어와 있고 아직 싸우지 않았다.
+        private bool IsSectorStart(int slot) => _demo.Sector > 1 && slot == (int)RunDemoRoute.Node.ThiefDefense
+            && _route.Current == RunDemoRoute.Node.ThiefDefense && _route.CurrentResult == RunDemoRoute.Result.Pending;
 
         private int SlotOfCurrent()
         {
@@ -182,7 +192,7 @@ namespace Code.UI.Run
                 case RunDemoRoute.Node.ThiefDefense:
                     AppendParty(1).Append(_demo.DefenseSettings(1).ThiefGoldLostOutsideVault
                         ? "\n도적이 금고 금화를 노립니다. 금고 안에서 잡아야 되찾습니다." : "\n도적이 금고 금화를 노립니다.");
-                    if (_demo.ProtectsFirstBattle) _text.Append('\n').Append(RunSessionController.FirstBattleNotice);
+                    if (_demo.ProtectsFirstBattle && _demo.Sector == 1) _text.Append('\n').Append(RunSessionController.FirstBattleNotice);
                     break;
                 case RunDemoRoute.Node.Merchant:
                     _text.Append("한 번 들를 때 ").Append(_demo.Economy.MerchantPurchaseLimit).Append("개까지 삽니다.");

@@ -48,6 +48,12 @@ namespace Code.Run
             public bool MetaPaid;
             // 2026-11-30 정예전 궁수 목표 고르기. -1 안 고름, 0 샘, 1 문 제어실. 예전 저장은 -1로 읽힌다.
             public int EliteArcherTarget = -1;
+            // 2026-12-01 구역 순서: 지금 구역(0·1은 1구역), 끝낸 앞 구역 포인트, 구역 시작 때 처치 누계,
+            // 정예전을 이겼고 다음 구역으로 넘어가기 전인가. 예전 저장은 1구역·0·0·false로 읽힌다.
+            public int Sector;
+            public int EarlierSectorPoints;
+            public int SectorStartKills;
+            public bool SectorAdvancePending;
 
             internal RunDemoRoute GetRoute() => RunDemoRoute.Restore(Current, Result,
                 Branch == -1 ? null : (RunDemoRoute.Node)Branch, RaidResult,
@@ -57,7 +63,7 @@ namespace Code.Run
         public static bool CanContinue()
         {
             Checkpoint checkpoint = Load(out _);
-            return checkpoint != null && !checkpoint.GetRoute().IsFinished;
+            return checkpoint != null && (!checkpoint.GetRoute().IsFinished || checkpoint.SectorAdvancePending);
         }
 
         public static bool BeginNew() => Write(new Checkpoint { Version = Version }, true);
@@ -93,6 +99,10 @@ namespace Code.Run
                 MetaStartGold = campaign.MetaStartGold,
                 MetaPaid = campaign.MetaPaid,
                 EliteArcherTarget = campaign.EliteArcherTarget,
+                Sector = campaign.Sector,
+                EarlierSectorPoints = campaign.EarlierSectorPoints,
+                SectorStartKills = campaign.SectorStartKills,
+                SectorAdvancePending = campaign.CanAdvanceSector,
             }, false);
         }
 
@@ -117,7 +127,8 @@ namespace Code.Run
                 if (value == null || value.Version != Version || value.GetRoute() == null || value.TrapBonus is not (0 or 2)
                     || value.ExtraCapacity < 0 || value.ExtraCapacity > RunDemoCampaign.MaxExtraCapacity || value.MerchantBought is < 0 or > RunDemoCampaign.MerchantItemMask
                     || (value.Relics & ~(int)RunDemoRelic.All) != 0 || value.SpringBonus < 0
-                    || value.Difficulty < -1 || value.Difficulty > (int)RunDemoDifficulty.Hard) return null;
+                    || value.Difficulty < -1 || value.Difficulty > (int)RunDemoDifficulty.Hard
+                    || value.Sector < 0 || value.EarlierSectorPoints < 0 || value.SectorStartKills < 0) return null;
                 // JsonUtility는 null 이월 상태를 빈 배열 객체로 쓴다. 새 게임 체크포인트는 이월 상태가 없는 것으로 읽는다.
                 if (value.Carryover != null && (value.Carryover.MinionHealth == null || value.Carryover.MinionHealth.Length == 0))
                     value.Carryover = null;
