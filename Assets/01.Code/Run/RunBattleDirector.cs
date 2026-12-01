@@ -64,6 +64,9 @@ namespace Code.Run
         private string[] _floorLabels = System.Array.Empty<string>();
         private bool[] _floorTrapReady = System.Array.Empty<bool>();
         private bool[] _shownTrapReady = System.Array.Empty<bool>();
+        // 준비 화면 층 탭의 층별 부하 수. 준비 중에는 탭을 위험 면으로 바꾸지 않으므로 알림 칸은 늘 0이다.
+        private int[] _floorMinions = System.Array.Empty<int>();
+        private int[] _noFloorAlerts = System.Array.Empty<int>();
         private int[] _lastHealth;
         private int[] _lastStrikes;
         private int[] _lastGoal;
@@ -131,6 +134,7 @@ namespace Code.Run
                 _coachDone = _coachMemory.IsDone;
                 _coachRevived = session.WasRevived;
             }
+            ApplyFloorTabsMode();
             LayoutPanels();
             ApplyTime();
             RefreshSlow();
@@ -249,6 +253,7 @@ namespace Code.Run
             _telegraphs.BindBattle(_battle);
             _paused = session.IsPreparing;
             _speed = 1;
+            ApplyFloorTabsMode();
             LayoutPanels();
             ApplyTime();
             RefreshActors();
@@ -265,6 +270,12 @@ namespace Code.Run
         private void OnPreparationSelected(int index)
         {
             _selected = _minions[index];
+            // 카드를 누르면 그 부하가 놓인 층을 보인다(2026-12-01 사용자 승인). 다른 층에 둔 부하를 찾기 쉽게 한다.
+            if (session.IsPreparing && !_battle.IsRaid)
+            {
+                int floor = PreparationFloor(_selected);
+                if (floor != _grid.Floor) OnFloorClicked(floor);
+            }
             RefreshActors();
         }
 
@@ -486,6 +497,32 @@ namespace Code.Run
             return false;
         }
 
+        // 준비 중 부하는 아직 전투 자리에 서지 않았으므로 배치한 방의 층으로 본다.
+        private int PreparationFloor(RunCombatant minion) => _battle.Rooms[session.Deployment.RoomOf(minion.Id)].Floor;
+
+        /// <summary>준비 화면 층 탭에 "n층 · 부하 k"를 적는다(2026-12-01 사용자 결정). 쓰러진 부하는 세지 않는다.</summary>
+        private void RefreshPreparationFloors()
+        {
+            if (_battle.FloorCount <= 1) return;
+            bool changed = _shownFloorEnemies < 0;
+            System.Array.Clear(_floorMinions, 0, _floorMinions.Length);
+            for (int i = 0; i < _minions.Count; i++)
+                if (!_minions[i].IsDown) _floorMinions[PreparationFloor(_minions[i])]++;
+            for (int f = 0; f < _floorMinions.Length; f++)
+                if (_floorMinions[f] != _shownFloorCounts[f]) changed = true;
+            if (!changed) return;
+            // 0은 "그렸음"이다. 층을 바꾸거나 준비·전투가 바뀌면 -1로 되돌려 다시 그린다.
+            _shownFloorEnemies = 0;
+            for (int f = 0; f < _floorMinions.Length; f++)
+            {
+                _shownFloorCounts[f] = _floorMinions[f];
+                _floorLabels[f] = $"{f + 1}층 · 부하 {_floorMinions[f]}";
+            }
+            hud.ShowFloors(_floorLabels, _noFloorAlerts, _grid.Floor, _battle.FloorCount);
+        }
+
+        private void ApplyFloorTabsMode() => hud.SetFloorTabsPreparing(session.IsPreparing, _battle.IsRaid ? 1 : _battle.FloorCount);
+
         private void OnFloorClicked(int floor)
         {
             if (floor < 0 || floor >= _battle.FloorCount) return;
@@ -691,7 +728,8 @@ namespace Code.Run
 
                 if (c.IsDown && _downSince[i] == -1f) _downSince[i] = Time.time;
                 // 심장 침투 적은 입구 줄에 서지 않고 나타날 때까지 숨긴다.
-                bool visible = (!session.IsPreparing || c.Side == RunSide.Minion) && OnShownFloor(c) && (c.IsActive || (c.IsDown && Time.time - _downSince[i] < DownVisibleSeconds))
+                bool shownFloor = session.IsPreparing && c.Side == RunSide.Minion ? PreparationFloor(c) == _grid.Floor : OnShownFloor(c);
+                bool visible = (!session.IsPreparing || c.Side == RunSide.Minion) && shownFloor && (c.IsActive || (c.IsDown && Time.time - _downSince[i] < DownVisibleSeconds))
                     && !(c.IsInfiltrator && !c.HasEntered);
                 if (actor.gameObject.activeSelf != visible) actor.gameObject.SetActive(visible);
 
@@ -807,6 +845,8 @@ namespace Code.Run
                 _floorLabels = new string[_battle.FloorCount];
                 _floorTrapReady = new bool[_battle.FloorCount];
                 _shownTrapReady = new bool[_battle.FloorCount];
+                _floorMinions = new int[_battle.FloorCount];
+                _noFloorAlerts = new int[_battle.FloorCount];
                 _shownFloorEnemies = -1;
             }
             System.Array.Clear(_floorEnemies, 0, _floorEnemies.Length);
@@ -839,7 +879,11 @@ namespace Code.Run
                     : $"침입 파티 · 남은 적 {remaining}/{total}", total > 0 ? remaining / (float)total : 0f);
             }
 
-            if (_battle.IsRaid)
+            if (session.IsPreparing)
+            {
+                if (!_battle.IsRaid) RefreshPreparationFloors();
+            }
+            else if (_battle.IsRaid)
             {
                 if (onFloor != _shownFloorEnemies)
                 {

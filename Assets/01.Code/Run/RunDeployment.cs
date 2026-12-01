@@ -76,11 +76,13 @@ namespace Code.Run
         /// <summary>이 부하를 그 방에 놓을 자리가 있는가. 이미 그 방에 있으면 참이다.</summary>
         public bool HasRoomFor(int minion, int room) => RoomLimit <= 0 || CountIn(room, minion) < RoomLimit;
 
-        /// <summary>방마다 <see cref="RoomLimit"/>명까지 둘 수 있다. 층 간 배치는 아직 지원하지 않는다.</summary>
+        /// <summary>
+        /// 방마다 <see cref="RoomLimit"/>명까지 둘 수 있다. 준비 중에는 다른 층의 방에도 놓는다(2026-12-01 사용자 결정 "준비에도 층 탭").
+        /// 전투 중에는 놓인 층에 머문다.
+        /// </summary>
         public bool Place(int minion, int room)
         {
             if (minion < 0 || minion >= _rooms.Length || room < 0 || room >= _mana.Length) return false;
-            if (_encounter.GridLayout[room].Floor != _encounter.GridLayout[_rooms[minion]].Floor) return false;
             if (!HasRoomFor(minion, room)) return false;
             _rooms[minion] = room;
             return true;

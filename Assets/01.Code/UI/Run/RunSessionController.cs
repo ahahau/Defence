@@ -1112,7 +1112,10 @@ namespace Code.UI.Run
                 // 글 사건 "심장 → 부하 복귀"는 체력 절반으로 살리므로 체력이 가득일 때만 안내로 바꾼다(2026-11-23).
                 string second = _demo.WasRevived(i) && Battle.Combatants[i].Health >= data.MaxHealth ? HudPalette.Paint("지난 판 쓰러짐", HudPalette.Warn)
                     : TintHealth($"체력 {Battle.Combatants[i].Health}/{data.MaxHealth}", Battle.Combatants[i].Health, data.MaxHealth);
-                preparation.SetMinion(i, data.DisplayName + "\n" + second,
+                // 층이 둘 이상이면 이름 끝에 놓인 층을 붙인다(2026-12-01 사용자 결정 "이름 끝에 · n층"). 1구역 카드는 그대로다.
+                string floor = Battle.FloorCount > 1 && !Battle.IsRaid
+                    ? $" · {Deployment.Encounter.GridLayout[Deployment.RoomOf(i)].Floor + 1}층" : string.Empty;
+                preparation.SetMinion(i, data.DisplayName + floor + "\n" + second,
                     RunVisualPalette.Affinity(data.Affinity), i == _selection);
             }
             // 카드는 5장이다(상인 새 부하, 2026-11-11). 부하가 넷이면 남는 카드를 숨긴다.

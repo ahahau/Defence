@@ -54,6 +54,12 @@ namespace Code.UI.Run
         public event Action<int> RosterClicked;
         public event Action<int> FloorClicked;
 
+        // 준비 화면의 층 탭 자리: 준비 위 띠 제목 줄 오른쪽(제목 끝 1116 ~ 전투 시작 버튼 1644 사이, 1920×1080 기준).
+        private static readonly Vector2 PreparationFloorTabsPosition = new(1140f, -20f);
+        // 씬에 놓인 전투 중 층 탭 자리·그리기 순서. 준비 화면에서 옮겼다가 전투에서 되돌린다.
+        private Vector2 _battleFloorTabsPosition;
+        private int _battleFloorTabsSibling = -1;
+
         public int RosterCapacity => rosterCards.Length;
 
         /// <summary>첫 판 안내가 가리킬 멈춤 버튼.</summary>
@@ -186,6 +192,30 @@ namespace Code.UI.Run
                     floorTabs[i].SetFace(alert ? UiFrameButton.FaceRole.Danger : UiFrameButton.FaceRole.Normal);
                 floorTabs[i].SetLabelColor(alert ? HudPalette.Danger : enemies[i] > 0 ? HudPalette.Text : HudPalette.TextMuted);
             }
+        }
+
+        /// <summary>
+        /// 준비 화면에서는 층 탭을 준비 위 띠 제목 줄 오른쪽으로 옮겨 보인다(2026-12-01 사용자 결정 "준비에도 층 탭", "가 제목 줄 오른쪽").
+        /// 층이 하나면 준비 화면에서 숨긴다. 전투에서는 씬의 자리로 되돌리고, 켜고 끄기는 준비 화면 전환이 맡는다.
+        /// </summary>
+        public void SetFloorTabsPreparing(bool preparing, int openFloors)
+        {
+            if (floorTabs.Length == 0 || floorTabs[0] == null || floorTabs[0].transform.parent is not RectTransform group) return;
+            if (_battleFloorTabsSibling < 0)
+            {
+                _battleFloorTabsPosition = group.anchoredPosition;
+                _battleFloorTabsSibling = group.GetSiblingIndex();
+            }
+            if (preparing)
+            {
+                group.anchoredPosition = PreparationFloorTabsPosition;
+                // 준비 위 띠가 뒤에서 덮지 않게 맨 위에 그린다.
+                group.SetAsLastSibling();
+                group.gameObject.SetActive(openFloors > 1);
+                return;
+            }
+            group.anchoredPosition = _battleFloorTabsPosition;
+            group.SetSiblingIndex(_battleFloorTabsSibling);
         }
 
         public void ShowFloorNotice(string text)
