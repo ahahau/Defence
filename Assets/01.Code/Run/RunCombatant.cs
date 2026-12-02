@@ -130,6 +130,11 @@ namespace Code.Run
 
         internal void NoteBarrierBlock() => BarrierBlockCount++;
 
+        /// <summary>굴 감옥에 갇혔는가. 쓰러진 것과 같이 전장에서 빠지지만 처치 금화 대신 포로가 된다.</summary>
+        public bool IsCaptured { get; private set; }
+
+        internal void Capture() => IsCaptured = true;
+
         internal void Enter() => HasEntered = true;
         internal void Leave() => HasLeft = true;
 

@@ -298,6 +298,15 @@ MonoBehaviour:
         width: 64
         height: 64
     cell: {x: 1, y: 1}
+  - kind: 8
+    piece:
+      texture: {fileID: 2800000, guid: 5fba585feca07994ea2d3b91f92a84d6, type: 3}
+      pixels:
+        x: 192
+        y: 256
+        width: 48
+        height: 64
+    cell: {x: 1.5, y: 1}
   <TorchFrames>k__BackingField:
   - texture: {fileID: 2800000, guid: 935d304a88c909e42840dd1a1f4d427e, type: 3}
     pixels:
@@ -504,6 +513,11 @@ MonoBehaviour:
   <BarrierBlockFrameSeconds>k__BackingField: 0.05
   <BarrierBlockScale>k__BackingField: 0.4
   <BarrierRuneTint>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  <PrisonerCells>k__BackingField:
+  - {x: 2.5, y: 4.2}
+  - {x: 3.5, y: 4.2}
+  <PrisonerTint>k__BackingField: {r: 0.6, g: 0.6, b: 0.65, a: 1}
+  <PrisonerScale>k__BackingField: 0.9
   <DoorClosed>k__BackingField:
     texture: {fileID: 2800000, guid: b5e1ad53aa9fb8945bbc6c8b11c711a1, type: 3}
     pixels:

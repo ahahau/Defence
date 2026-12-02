@@ -12,10 +12,19 @@ namespace Code.Run
         public float[] RoomDurability;
         public bool[] RoomBroken;
 
+        // 굴 감옥 포로 수(2026-12-02 사용자 결정). 런 정산 때 포인트로 바뀐다. 예전 저장은 0으로 읽힌다.
+        public int Prisoners;
+
+        // 잡힌 적의 표시 이름(우리 안 그림용). 예전 저장은 비어 있고, 빈 자리는 기본 그림으로 그린다.
+        public string[] PrisonerNames;
+
         internal RunBattleCarryover(RunBattle battle)
         {
             HeartHealth = battle.HeartHealth;
             Gold = battle.VaultGold;
+            Prisoners = battle.Prisoners;
+            PrisonerNames = new string[battle.PrisonerNames.Count];
+            for (int i = 0; i < PrisonerNames.Length; i++) PrisonerNames[i] = battle.PrisonerNames[i];
             RoomDurability = new float[battle.Rooms.Count];
             RoomBroken = new bool[battle.Rooms.Count];
             for (int i = 0; i < RoomDurability.Length; i++)
@@ -53,6 +62,7 @@ namespace Code.Run
         internal void ApplyTo(RunBattle battle)
         {
             battle.SetInitialResources(HeartHealth, Gold);
+            battle.SetInitialPrisoners(Prisoners, PrisonerNames);
             foreach (RunCombatant actor in battle.Combatants)
                 if (actor.Side == RunSide.Minion) actor.SetInitialHealth(MinionHealth[actor.Id]);
             for (int i = 0; i < RoomDurability.Length; i++)

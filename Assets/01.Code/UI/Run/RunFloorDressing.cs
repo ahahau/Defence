@@ -56,6 +56,13 @@ namespace Code.UI.Run
         private readonly int[] _shownState;
         private bool[] _off;
         private float _clock;
+        // 굴 감옥 우리 안 포로(2026-12-02 사용자 결정 "잡힌 적 그대로"). 첫 감옥 방에만 정원만큼 자리를 만든다.
+        private readonly List<SpriteRenderer> _prisoners = new();
+        private int _prisonRoom = -1;
+        private System.Func<string, Sprite> _prisonerLook;
+        private float _prisonerScale = 1f;
+        private int _shownPrisoners = -1;
+        private const int PrisonerOrder = -6;
 
         public RunFloorDressing(RunBattle battle, RunGridView grid, RunFloorArt art, Transform parent,
             Transform[] roomRoots, Transform[] linkRoots)
@@ -104,6 +111,15 @@ namespace Code.UI.Run
             }
             // 새 전투의 방 상태를 처음부터 다시 그린다.
             for (int i = 0; i < _shownState.Length; i++) _shownState[i] = -1;
+            _shownPrisoners = -1;
+        }
+
+        /// <summary>포로 이름으로 그림을 찾는 방법과 크기(전투 인물 크기)를 받는다. 이름을 못 찾으면 null을 돌려주면 기본 그림이 없다.</summary>
+        public void SetPrisonerLook(System.Func<string, Sprite> look, float actorScale)
+        {
+            _prisonerLook = look;
+            _prisonerScale = actorScale * _art.Data.PrisonerScale;
+            _shownPrisoners = -1;
         }
 
         public void ShowFloor(int floor)
@@ -140,6 +156,7 @@ namespace Code.UI.Run
         {
             _clock += deltaTime;
             RefreshStates();
+            RefreshPrisoners();
             int tick = Mathf.FloorToInt(_clock / _art.Data.FrameSeconds);
             foreach (Animated item in _animated)
             {
@@ -322,6 +339,17 @@ namespace Code.UI.Run
                     _heartBlood.Add(blood.gameObject);
                 }
             }
+            if (room.Kind == RunRoomKind.Prison && _prisonRoom < 0)
+            {
+                _prisonRoom = index;
+                for (int i = 0; i < data.PrisonerCells.Length && i < RunBattleSettings.PrisonCapacity; i++)
+                {
+                    SpriteRenderer prisoner = Place("Prisoner", null, index, data.PrisonerCells[i], PrisonerOrder, root);
+                    prisoner.color = data.PrisonerTint;
+                    prisoner.gameObject.SetActive(false);
+                    _prisoners.Add(prisoner);
+                }
+            }
             if (room.HasSystem) _brokenSets[index] = BuildBrokenSet(index, root);
             if (room.Kind == RunRoomKind.Trap)
             {
@@ -364,6 +392,40 @@ namespace Code.UI.Run
             return renderer;
         }
 
+        // ── 굴 감옥 포로 ──
+
+        // 포로 수가 바뀔 때만 다시 그린다. 그림은 발밑(자리 칸)에 맞춰 세운다.
+        private void RefreshPrisoners()
+        {
+            if (_prisoners.Count == 0 || _battle.Prisoners == _shownPrisoners) return;
+            _shownPrisoners = _battle.Prisoners;
+            Rect rect = _grid.RoomRect(_prisonRoom);
+            float size = _art.Data.TileWorldSize;
+            for (int i = 0; i < _prisoners.Count; i++)
+            {
+                SpriteRenderer prisoner = _prisoners[i];
+                string name = i < _battle.PrisonerNames.Count ? _battle.PrisonerNames[i] : string.Empty;
+                Sprite sprite = i < _battle.Prisoners && _prisonerLook != null ? _prisonerLook(name) : null;
+                prisoner.gameObject.SetActive(sprite != null);
+                if (sprite == null) continue;
+                prisoner.sprite = sprite;
+                prisoner.transform.localScale = Vector3.one * _prisonerScale;
+                Vector2 cell = _art.Data.PrisonerCells[i];
+                // 캐릭터 그림은 위아래 여백이 커서 칠해진 모양(타이트 메시)의 아래 끝을 발밑으로 본다.
+                float lift = -MinVertexY(sprite) * _prisonerScale;
+                prisoner.transform.position = new Vector3(rect.xMin + cell.x * size, rect.yMax - cell.y * size + lift, 0f);
+            }
+        }
+
+        private static float MinVertexY(Sprite sprite)
+        {
+            Vector2[] vertices = sprite.vertices;
+            if (vertices == null || vertices.Length == 0) return sprite.bounds.min.y;
+            float min = float.MaxValue;
+            foreach (Vector2 vertex in vertices) min = Mathf.Min(min, vertex.y);
+            return min;
+        }
+
         // ── 방 상태 ──
 
         /// <summary>고장 난 방 바닥의 불길·파편·불씨 묶음. 고장일 때만 켠다.</summary>
@@ -396,7 +458,7 @@ namespace Code.UI.Run
             for (int i = 0; i < _battle.Rooms.Count && i < _shownState.Length; i++)
             {
                 RunRoom room = _battle.Rooms[i];
-                bool off = room.HasSystem && !_battle.IsPowered(i);
+                bool off = room.HasSystem && room.UsesMana && !_battle.IsPowered(i);
                 bool broken = room.HasSystem && room.IsBroken;
                 int state = (off ? 1 : 0) | (broken ? 2 : 0);
                 _off[i] = off;

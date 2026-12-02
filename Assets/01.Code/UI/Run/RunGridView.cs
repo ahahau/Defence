@@ -84,6 +84,9 @@ namespace Code.UI.Run
             Refresh();
         }
 
+        /// <summary>굴 감옥 우리 안 포로 그림을 고르는 방법을 넘긴다. 그림 없는 평면도에서는 그리지 않는다.</summary>
+        public void SetPrisonerLook(System.Func<string, Sprite> look, float actorScale) => _dressing?.SetPrisonerLook(look, actorScale);
+
         public void BindBattle(RunBattle battle)
         {
             _battle = battle;
@@ -203,7 +206,7 @@ namespace Code.UI.Run
                 RunRoom room = _battle.Rooms[i];
                 _borders[i].color = room.IsBroken ? HudPalette.BorderDanger : RunVisualPalette.RoomBorder(room.Kind);
                 Color body = RunVisualPalette.RoomFill(room.Kind);
-                _bodies[i].color = room.HasSystem && !_battle.IsPowered(i) ? Color.Lerp(body, HudPalette.Deep, 0.75f) : body;
+                _bodies[i].color = room.HasSystem && room.UsesMana && !_battle.IsPowered(i) ? Color.Lerp(body, HudPalette.Deep, 0.75f) : body;
                 if (_highlights != null && !_highlights[i])
                 {
                     _bodies[i].color = Color.Lerp(_bodies[i].color, HudPalette.Deep, 0.8f);
@@ -233,7 +236,7 @@ namespace Code.UI.Run
             {
                 RunRoom room = _battle.Rooms[i];
                 float shade = _highlights != null && !_highlights[i] ? 0.7f
-                    : room.HasSystem && !_battle.IsPowered(i) ? 0.5f : 0f;
+                    : room.HasSystem && room.UsesMana && !_battle.IsPowered(i) ? 0.5f : 0f;
                 Color veil = HudPalette.Deep;
                 veil.a = shade;
                 _bodies[i].color = veil;

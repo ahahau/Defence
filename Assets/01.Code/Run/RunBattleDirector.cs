@@ -479,6 +479,7 @@ namespace Code.Run
             _battleVisuals = new GameObject("BattleVisuals").transform;
             _battleVisuals.SetParent(worldRoot != null ? worldRoot : transform, false);
             _grid = new RunGridView(_battle, _drawing, _battleVisuals, _roomByCollider, _floorArt);
+            _grid.SetPrisonerLook(PrisonerSprite, actorScale);
             BuildActors();
             _telegraphs = new RunTelegraphView(_battle, _grid, _drawing, _actors, _battleVisuals);
         }
@@ -746,7 +747,9 @@ namespace Code.Run
                 int change = c.Health - _lastHealth[i];
                 if (change != 0)
                 {
-                    overlay.PopNumber(change);
+                    // 감옥에서 잡힌 적은 피해 숫자 대신 "포획"을 띄운다.
+                    if (c.IsCaptured && c.Health <= 0) overlay.PopText(CaptureText, HudPalette.Info);
+                    else overlay.PopNumber(change);
                     actor.ShowHealth(c.Health);
                     overlay.SetHealth(c.Health / (float)c.MaxHealth);
                     _lastHealth[i] = c.Health;
@@ -1226,6 +1229,7 @@ namespace Code.Run
             if (room.Index == _battle.EntryRoom && TryEntryGuardStatus(out string guard, out Color guardColor))
                 return (guard, guardColor);
             if (!room.HasSystem) return (string.Empty, HudPalette.TextMuted);
+            if (room.Kind == RunRoomKind.Prison) return PrisonStatus();
             if (room.Mana > 0 && !_battle.IsConnected(room.Index)) return ("끊김", HudPalette.Warn);
             if (room.Mana == 0) return ("꺼짐", HudPalette.TextMuted);
             if (room.Kind == RunRoomKind.DoorControl && ControlledDoorBroken(room.Index)) return ("문 부서짐", HudPalette.Warn);
@@ -1274,6 +1278,48 @@ namespace Code.Run
             fx.sprite = _barrierFrames[frame];
             _barrierFxTime[i] += Time.deltaTime;
         }
+
+        // ── 굴 감옥 이름판(2026-12-02 사용자 결정 "가"): "포로 n/2", 가득이면 노란 "포로 가득" ──
+        // 목업의 "포로 2/2 · 가득"은 이름판 글 칸(75px)보다 길어(96px) 잘려서 줄였다.
+        private string[] _prisonText;
+        private const string CaptureText = "포획";
+
+        private (string, Color) PrisonStatus()
+        {
+            int capacity = RunBattleSettings.PrisonCapacity;
+            if (_prisonText == null)
+            {
+                _prisonText = new string[capacity + 1];
+                for (int n = 0; n < capacity; n++) _prisonText[n] = $"포로 {n}/{capacity}";
+                _prisonText[capacity] = "포로 가득";
+            }
+            int prisoners = Mathf.Clamp(_battle.Prisoners, 0, capacity);
+            return (_prisonText[prisoners], prisoners >= capacity ? HudPalette.Warn : HudPalette.TextMuted);
+        }
+
+        // 우리 안 포로 그림(2026-12-02 사용자 결정 "잡힌 적 그대로"): 이번 전투 인물 → 구역 자산의 침입자 순으로 이름을 찾는다.
+        // 이름이 없는(예전 저장) 포로와 못 찾은 이름은 도적 그림으로 그린다.
+        private Sprite PrisonerSprite(string displayName)
+        {
+            if (!string.IsNullOrEmpty(displayName))
+            {
+                foreach (RunCombatant c in _battle.Combatants)
+                    if (c.Side == RunSide.Intruder && c.Definition.DisplayName == displayName) return IdleSprite(c.Definition);
+                for (RunEncounterSO sector = encounter; sector != null; sector = sector.NextSector)
+                    foreach (RunIntruderEntry entry in sector.Party)
+                        if (entry.Combatant != null && entry.Combatant.DisplayName == displayName) return IdleSprite(entry.Combatant);
+            }
+            RunCombatantSO fallback = null;
+            foreach (RunIntruderEntry entry in encounter.Party)
+            {
+                if (entry.Combatant == null) continue;
+                if (fallback == null || entry.Combatant.IntruderRole == RunIntruderRole.Thief) fallback = entry.Combatant;
+                if (entry.Combatant.IntruderRole == RunIntruderRole.Thief) break;
+            }
+            return fallback != null ? IdleSprite(fallback) : null;
+        }
+
+        private static Sprite IdleSprite(RunCombatantSO definition) => definition.ResolveAnimationSet()?.FirstIdleFrame;
 
         // ── 마법 방벽 이름판(2026-12-01 사용자 결정 "글 + 점 색") ──
         // "방벽 1 · 4초"(다음 칸까지 남은 초, 올림), 가득이면 "방벽 2". 준비 중에는 넣은 칸이 차서 시작하므로 마력 칸 수다.
@@ -1335,6 +1381,7 @@ namespace Code.Run
             }
             if (room.IsBroken) return ("고장", HudPalette.Danger);
             if (IsRoomUnderAttack(room.Index)) return ("공격받는 중", HudPalette.Danger);
+            if (room.Kind == RunRoomKind.Prison) return PrisonStatus();
             if (room.Mana > 0 && !_battle.IsConnected(room.Index)) return ("끊김", HudPalette.Warn);
             if (room.Mana == 0) return ("꺼짐", HudPalette.TextMuted);
             if (room.Kind == RunRoomKind.Trap && room.TrapCooldown > 0f)

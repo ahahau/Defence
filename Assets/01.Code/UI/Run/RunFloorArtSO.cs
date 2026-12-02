@@ -47,6 +47,14 @@ namespace Code.UI.Run
         [field: SerializeField, Tooltip("방벽 방 바닥 룬(장치 목록의 MagicBarrier 칸, 하늘색 사본 그림)에 곱하는 색. 흰색이면 그림 그대로다.")]
         public Color BarrierRuneTint { get; private set; } = Color.white;
 
+        [field: Header("굴 감옥(2026-12-02 사용자 결정 \"우리 안에 포로\")")]
+        [field: SerializeField, Tooltip("포로가 앉는 칸(방 왼쪽 위 기준 타일 칸, 발밑). 감옥 정원만큼 쓴다. 우리 장식은 장치 목록의 Prison 칸이다.")]
+        public Vector2[] PrisonerCells { get; private set; } = System.Array.Empty<Vector2>();
+        [field: SerializeField, Tooltip("포로 그림에 곱하는 색(어둡게).")]
+        public Color PrisonerTint { get; private set; } = new(0.6f, 0.6f, 0.65f, 1f);
+        [field: SerializeField, Min(0.05f), Tooltip("포로 그림 크기. 전투 인물 크기에 곱한다.")]
+        public float PrisonerScale { get; private set; } = 0.9f;
+
         [field: Header("문")]
         [field: SerializeField, Tooltip("세로 복도 문(닫힘).")] public RunArtPiece DoorClosed { get; private set; }
         [field: SerializeField, Tooltip("세로 복도 문(열림).")] public RunArtPiece DoorOpen { get; private set; }

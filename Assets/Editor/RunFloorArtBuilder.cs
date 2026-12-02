@@ -94,7 +94,12 @@ public static class RunFloorArtBuilder
             new(RunRoomKind.Heart, Cell(sheet, 30, 25, 2, 3), new Vector2(2f, 1f)),
             // 마법 방벽 바닥 룬: 문 제어실과 같은 격자 무늬의 하늘색 사본(BuildBlueRune, 2026-12-01 사용자 결정).
             new(RunRoomKind.MagicBarrier, Px(BuildBlueRune(), 0, 0, Tile * 4, Tile * 4), new Vector2(1f, 1f)),
+            // 굴 감옥 우리: 기둥·가로대 울타리(2026-12-02 사용자 결정 "울타리 그림 쓰기"). 포로는 그 뒤(순서 -6)에 앉는다.
+            new(RunRoomKind.Prison, Cell(sheet, 12, 16, 3, 4), new Vector2(1.5f, 1f)),
         };
+        Vectors(so, "PrisonerCells", new Vector2(2.5f, 4.2f), new Vector2(3.5f, 4.2f));
+        Prop(so, "PrisonerTint").colorValue = new Color(0.6f, 0.6f, 0.65f, 1f);
+        Prop(so, "PrisonerScale").floatValue = 0.9f;
         SerializedProperty decorList = Prop(so, "Decor");
         decorList.arraySize = decor.Length;
         for (int i = 0; i < decor.Length; i++)

@@ -54,6 +54,17 @@ namespace Code.Run
         [field: SerializeField] public SkillDataSO Skill { get; private set; }
 
         private string _demoDisplayName;
+        [System.NonSerialized] private bool _demoElite;
+
+        /// <summary>시연 정예 적(정예 방패병·정예 공병)인가. 굴 감옥은 정예를 포획하지 않는다(2026-12-02 사용자 결정 "일반 침입자만").</summary>
+        internal bool IsDemoElite => _demoElite;
+
+        /// <summary>시연 정예로 표시한다. 에셋이 아닌 사본에만 쓴다.</summary>
+        internal void MarkDemoElite()
+        {
+            if (_demoDisplayName == null) throw new System.InvalidOperationException("시연용 변형에만 쓸 수 있습니다.");
+            _demoElite = true;
+        }
 
         internal RunCombatantSO CreateDemoVariant(string displayName, EnemyDataSO appearance = null, float healthBonus = 0.5f)
         {
@@ -61,6 +72,8 @@ namespace Code.Run
             variant.hideFlags = HideFlags.DontSave;
             variant.name = displayName;
             variant._demoDisplayName = displayName;
+            // 어려움 체력 사본 등 정예의 사본도 정예다(굴 감옥은 정예를 포획하지 않는다).
+            variant._demoElite = _demoElite;
             if (appearance != null) variant.SourceEnemy = appearance;
             variant.MaxHealth += Mathf.CeilToInt(MaxHealth * healthBonus);
             return variant;

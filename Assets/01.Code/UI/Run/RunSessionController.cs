@@ -840,7 +840,10 @@ namespace Code.UI.Run
             _text.Append("방어 ").Append(_demo.DefenseWins * RunDemoCampaign.DefenseWinPoints)
                 .Append(" · 처치 ").Append(_demo.KillPoints)
                 .Append(" · 원정 ").Append(_demo.RaidWon ? RunDemoCampaign.RaidWinPoints : 0)
-                .Append(" · 정예 ").Append(_demo.EliteWon ? RunDemoCampaign.EliteWinPoints : 0).Append(')');
+                .Append(" · 정예 ").Append(_demo.EliteWon ? RunDemoCampaign.EliteWinPoints : 0);
+            // 굴 감옥 포로는 런 정산 때 포인트로 바뀐다(2026-12-02 사용자 결정). 포로가 있을 때만 적는다.
+            if (_demo.Prisoners > 0) _text.Append(" · 포로 ").Append(_demo.PrisonerPoints);
+            _text.Append(')');
             if (!_demo.MetaPaid) _text.Append(" · 적립 못 함");
             int maxHeart = Deployment.Encounter.Settings.HeartHealth;
             string warning = won ? null : state.HeartHealth <= 0 ? "심장이 무너졌습니다" : "방어에 실패했습니다";

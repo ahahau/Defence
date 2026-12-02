@@ -46,6 +46,30 @@ public static class RunSectorChainBuilder
         return "no second-floor spring";
     }
 
+    /// <summary>
+    /// 2구역 1층 서쪽 치유 샘을 굴 감옥으로 바꾼다(2026-12-02 사용자 결정 "2구역 1층 샘 자리 + 런 끝 정산").
+    /// Unity CLI: <c>RunSectorChainBuilder.PlaceFirstFloorPrison()</c>.
+    /// </summary>
+    public static string PlaceFirstFloorPrison()
+    {
+        RunEncounterSO second = AssetDatabase.LoadAssetAtPath<RunEncounterSO>(SecondPath);
+        if (second == null) return "encounter asset missing";
+        SerializedObject serialized = new(second);
+        SerializedProperty layout = serialized.FindProperty("<GridLayout>k__BackingField");
+        for (int i = 0; i < layout.arraySize; i++)
+        {
+            SerializedProperty room = layout.GetArrayElementAtIndex(i);
+            SerializedProperty kind = room.FindPropertyRelative("<Kind>k__BackingField");
+            if (room.FindPropertyRelative("<Floor>k__BackingField").intValue != 0 || kind.intValue != (int)RunRoomKind.HealingSpring) continue;
+            kind.intValue = (int)RunRoomKind.Prison;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(second);
+            AssetDatabase.SaveAssets();
+            return $"room {i} -> Prison";
+        }
+        return "no first-floor spring";
+    }
+
     private static void Link(RunEncounterSO encounter, RunEncounterSO next)
     {
         SerializedObject serialized = new(encounter);

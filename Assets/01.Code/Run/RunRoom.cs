@@ -46,6 +46,9 @@ namespace Code.Run
         public int Mana { get; private set; }
         public int MaxMana { get; }
 
+        /// <summary>마력을 넣어야 작동하는 방인가. 굴 감옥처럼 마력 칸이 없는 시설 방은 "꺼짐"으로 보지 않는다(2026-12-02).</summary>
+        public bool UsesMana => MaxMana > 0;
+
         /// <summary>함정이 다시 터질 때까지 남은 초.</summary>
         public float TrapCooldown { get; private set; }
 

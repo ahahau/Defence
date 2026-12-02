@@ -58,6 +58,8 @@ namespace Code.Run
             _mage = Find("RunIntruder_ApprenticeMage");
             _elite = _sword.Combatant.CreateDemoVariant("정예 방패병", encounter.DemoEliteAppearance);
             _eliteSapper = _sapper.Combatant.CreateDemoVariant("정예 공병");
+            _elite.MarkDemoElite();
+            _eliteSapper.MarkDemoElite();
             // 궁수는 전투마다 노리는 방이 다르다(2026-11-23 사용자 결정 "A안", 같은 날 런마다 순서를 섞음: ArcherFor).
             // 한 배치(방패병을 샘에)가 세 방어를 모두 막던 것을 깨려고 바꿨다(FTL·Into the Breach처럼 위협하는 방을 섞음).
             _archerDoor = _archer.Combatant.CreateDemoVariant(_archer.Combatant.DisplayName, healthBonus: 0f);
@@ -250,8 +252,16 @@ namespace Code.Run
         internal bool RaidWon => Route.RaidResult == RunDemoRoute.Result.Victory;
         internal bool EliteWon => Route.Current == RunDemoRoute.Node.EliteDefense && Route.CurrentResult == RunDemoRoute.Result.Victory;
 
-        /// <summary>정산의 강화 포인트. 끝낸 앞 구역 포인트에 지금 구역 포인트를 더한다.</summary>
-        internal int SettlementPoints => EarlierSectorPoints + SectorPoints;
+        /// <summary>정산의 강화 포인트. 끝낸 앞 구역 포인트에 지금 구역 포인트와 감옥 포로 포인트를 더한다.</summary>
+        internal int SettlementPoints => EarlierSectorPoints + SectorPoints + PrisonerPoints;
+
+        /// <summary>포로 1명당 강화 포인트(2026-12-02 사용자 결정 "포로당 포인트 2", 다음 구역이 없어 런 정산에서 바뀐다).</summary>
+        internal const int PointsPerPrisoner = 2;
+
+        /// <summary>지금 가진 포로 수. 런을 지든 이기든 정산 때 포인트로 바뀐다.</summary>
+        internal int Prisoners => Carryover?.Prisoners ?? 0;
+
+        internal int PrisonerPoints => Prisoners * PointsPerPrisoner;
 
         /// <summary>지금 구역이 시작될 때의 방어 처치 누계. 처치 포인트 한도(<see cref="MaxKillPoints"/>)를 구역마다 센다.</summary>
         internal int SectorStartKills { get; private set; }

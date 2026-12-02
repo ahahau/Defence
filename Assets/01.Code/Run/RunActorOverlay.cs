@@ -22,6 +22,8 @@ namespace Code.Run
         private TextMeshPro _pop;
         private float _popSeconds;
         private Color _popColor;
+        private float _popFontSize;
+        private const float PopTextScale = 1.8f;
 
         /// <summary>표시를 만든다. 위치는 인물 로컬 좌표(배율 적용 전)다.</summary>
         public void Build(Sprite square, bool isMinion, float headHeight, Sprite dot, Color affinity)
@@ -47,6 +49,7 @@ namespace Code.Run
             affinityDot.sprite = dot;
             _pop = Label("Pop", new Vector3(0.18f, _headHeight + 0.1f, 0f), 2.8f, HudPalette.Loss);
             _pop.SetText("+0000");
+            _popFontSize = _pop.fontSize;
             _pop.gameObject.SetActive(false);
         }
 
@@ -96,6 +99,21 @@ namespace Code.Run
             _popColor = amount < 0 ? HudPalette.Loss : HudPalette.Gain;
             _pop.SetText(amount > 0 ? "+{0}" : "{0}", (float)amount);
             _pop.color = _popColor;
+            _pop.fontSize = _popFontSize;
+            _popSeconds = 0.8f;
+            _pop.gameObject.SetActive(true);
+        }
+
+        /// <summary>
+        /// 숫자 대신 짧은 글을 같은 자리에 띄운다(굴 감옥 "포획", 2026-12-02 사용자 결정).
+        /// 한글은 숫자 크기로는 읽히지 않아 크게 띄운다.
+        /// </summary>
+        public void PopText(string text, Color color)
+        {
+            _popColor = color;
+            _pop.SetText(text);
+            _pop.color = _popColor;
+            _pop.fontSize = _popFontSize * PopTextScale;
             _popSeconds = 0.8f;
             _pop.gameObject.SetActive(true);
         }

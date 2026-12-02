@@ -142,6 +142,39 @@ namespace Code.Run
             HeartHealth = Math.Min(Settings.HeartHealth, heartHealth);
             VaultGold = gold;
         }
+
+        // ── 굴 감옥(2026-12-02 사용자 결정, DungeonFtlSecondSectorImplementationDesign.md 8-14) ──
+
+        /// <summary>지금 감옥에 있는 포로 수. 앞 방어에서 잡은 포로를 포함한다(이월).</summary>
+        public int Prisoners { get; private set; }
+
+        // 잡힌 적의 표시 이름(잡힌 순서). 우리 안 포로 그림을 고르는 데만 쓴다(2026-12-02 사용자 결정 "잡힌 적 그대로").
+        // 예전 저장처럼 이름이 수보다 적으면 빈 자리는 이름 없이 남는다.
+        private readonly List<string> _prisonerNames = new();
+
+        public IReadOnlyList<string> PrisonerNames => _prisonerNames;
+
+        internal void SetInitialPrisoners(int prisoners, string[] names = null)
+        {
+            Prisoners = Math.Clamp(prisoners, 0, RunBattleSettings.PrisonCapacity);
+            _prisonerNames.Clear();
+            if (names == null) return;
+            for (int i = 0; i < names.Length && _prisonerNames.Count < Prisoners; i++) _prisonerNames.Add(names[i]);
+        }
+
+        // 감옥이 온전하고 자리가 있으면, 감옥 방 안에서 쓰러진 정예가 아닌 침입자를 포획한다. 고장 중엔 새 포획만 멈춘다.
+        private bool TryCapture(RunCombatant target)
+        {
+            int room = RoomOf(target);
+            if (room < 0 || _rooms[room].Kind != RunRoomKind.Prison || _rooms[room].IsBroken) return false;
+            if (target.Definition.IsDemoElite || Prisoners >= RunBattleSettings.PrisonCapacity) return false;
+            // 이름 없는 예전 포로 자리를 건너뛰고 지금 포로 순서에 맞춘다.
+            while (_prisonerNames.Count < Prisoners) _prisonerNames.Add(string.Empty);
+            Prisoners++;
+            _prisonerNames.Add(target.Definition.DisplayName);
+            target.Capture();
+            return true;
+        }
         public int ManaCapacity { get; private set; }
 
         /// <summary>전투가 시작된 뒤 흐른 초.</summary>
@@ -497,6 +530,12 @@ namespace Code.Run
             if (!IsRaid && target.IsDown && target.Side == RunSide.Intruder)
             {
                 int dropped = target.DropGold();
+                // 굴 감옥 안에서 쓰러진 일반 침입자는 포로가 된다. 처치 금화는 없고, 든 금화는 금고 밖이라 잃는다(2026-12-02 사용자 결정).
+                if (TryCapture(target))
+                {
+                    LostThiefGold += dropped;
+                    return;
+                }
                 // 금고 밖에서 쓰러진 도적이 든 금화는 돌아오지 않는다. 금고를 지켜야 금화가 남는다(2026-11-23 사용자 결정).
                 if (Settings.ThiefGoldLostOutsideVault && !IsVault(RoomOf(target)))
                 {
