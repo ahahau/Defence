@@ -70,6 +70,31 @@ public static class RunSectorChainBuilder
         return "no first-floor spring";
     }
 
+    /// <summary>
+    /// 2구역 2층 북 함정 방을 감시실, 동 금고를 전송 방으로 바꾼다(2026-12-02 사용자 결정 "2구역 2층 함정·금고 자리").
+    /// Unity CLI: <c>RunSectorChainBuilder.PlaceSecondFloorRaidRooms()</c>.
+    /// </summary>
+    public static string PlaceSecondFloorRaidRooms()
+    {
+        RunEncounterSO second = AssetDatabase.LoadAssetAtPath<RunEncounterSO>(SecondPath);
+        if (second == null) return "encounter asset missing";
+        SerializedObject serialized = new(second);
+        SerializedProperty layout = serialized.FindProperty("<GridLayout>k__BackingField");
+        string result = string.Empty;
+        for (int i = 0; i < layout.arraySize; i++)
+        {
+            SerializedProperty room = layout.GetArrayElementAtIndex(i);
+            if (room.FindPropertyRelative("<Floor>k__BackingField").intValue != 1) continue;
+            SerializedProperty kind = room.FindPropertyRelative("<Kind>k__BackingField");
+            if (kind.intValue == (int)RunRoomKind.Trap) { kind.intValue = (int)RunRoomKind.Watch; result += $"room {i} -> Watch "; }
+            else if (kind.intValue == (int)RunRoomKind.Vault) { kind.intValue = (int)RunRoomKind.Teleporter; result += $"room {i} -> Teleporter "; }
+        }
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(second);
+        AssetDatabase.SaveAssets();
+        return result.Length > 0 ? result : "no second-floor trap or vault";
+    }
+
     private static void Link(RunEncounterSO encounter, RunEncounterSO next)
     {
         SerializedObject serialized = new(encounter);

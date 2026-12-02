@@ -245,7 +245,8 @@ namespace Code.UI.Run
             PlaceBeside(infoPanel, screenPosition, 28f, true);
         }
 
-        public void ShowBanner(string text, bool canContinue = false, string nextLabel = "다음 침입")
+        /// <param name="nextBlocked">버튼은 보이되 흐리게 잠근다(전송 방이 고장 난 원정의 "후퇴 불가", 2026-12-02 사용자 결정 "나").</param>
+        public void ShowBanner(string text, bool canContinue = false, string nextLabel = "다음 침입", bool nextBlocked = false)
         {
             if (banner != null) banner.SetActive(!string.IsNullOrEmpty(text));
             if (bannerText != null) bannerText.text = text ?? string.Empty;
@@ -253,6 +254,7 @@ namespace Code.UI.Run
             {
                 nextEncounterButton.SetLabel(nextLabel);
                 nextEncounterButton.gameObject.SetActive(canContinue);
+                nextEncounterButton.SetInteractable(!nextBlocked);
             }
         }
 

@@ -8,6 +8,7 @@ namespace Code.UI.Run
     /// <summary>층 번호별 십자 평면도와 중심선 위치 변환. 그림 크기는 전투 거리를 바꾸지 않는다.</summary>
     public class RunGridView
     {
+        private const float HiddenRoomShade = 0.95f;
         private RunBattle _battle;
         private bool[] _highlights;
         private readonly RunWorldPrimitives _drawing;
@@ -206,7 +207,8 @@ namespace Code.UI.Run
                 RunRoom room = _battle.Rooms[i];
                 _borders[i].color = room.IsBroken ? HudPalette.BorderDanger : RunVisualPalette.RoomBorder(room.Kind);
                 Color body = RunVisualPalette.RoomFill(room.Kind);
-                _bodies[i].color = room.HasSystem && room.UsesMana && !_battle.IsPowered(i) ? Color.Lerp(body, HudPalette.Deep, 0.75f) : body;
+                _bodies[i].color = _battle.RaidFogged && !_battle.IsRaidRoomVisible(i) ? Color.Lerp(body, HudPalette.Deep, HiddenRoomShade)
+                    : room.HasSystem && room.UsesMana && !_battle.IsPowered(i) ? Color.Lerp(body, HudPalette.Deep, 0.75f) : body;
                 if (_highlights != null && !_highlights[i])
                 {
                     _bodies[i].color = Color.Lerp(_bodies[i].color, HudPalette.Deep, 0.8f);
@@ -235,7 +237,9 @@ namespace Code.UI.Run
             for (int i = 0; i < _rooms.Length; i++)
             {
                 RunRoom room = _battle.Rooms[i];
-                float shade = _highlights != null && !_highlights[i] ? 0.7f
+                // 가려진 원정의 안 보이는 방은 검은 막(2026-12-02 사용자 결정 "감시실", 목업 "가").
+                float shade = _battle.RaidFogged && !_battle.IsRaidRoomVisible(i) ? HiddenRoomShade
+                    : _highlights != null && !_highlights[i] ? 0.7f
                     : room.HasSystem && room.UsesMana && !_battle.IsPowered(i) ? 0.5f : 0f;
                 Color veil = HudPalette.Deep;
                 veil.a = shade;

@@ -10,10 +10,11 @@ namespace Code.UI.Run
     /// </summary>
     internal sealed class RunRaidSelectPresenter
     {
-        internal const int MaxRaiders = 3;
-
         private readonly RunRaidSelectView _view;
-        private readonly List<int> _picked = new(MaxRaiders);
+        private readonly List<int> _picked = new(5);
+
+        // 원정 인원은 전송 방 레벨을 따른다(없으면 3, 2026-12-02 사용자 결정 "전송 방").
+        private int MaxRaiders => _demo != null ? _demo.RaidCapacity : RunDemoCampaign.RaidPartyWithoutTeleporter;
         private readonly System.Text.StringBuilder _text = new();
         private RunDemoCampaign _demo;
         private float _weakRatio;
@@ -49,7 +50,11 @@ namespace Code.UI.Run
 
         private void Refresh()
         {
-            _view.SetHeader($"골라 둔 부하 {_picked.Count}/{MaxRaiders}", "진지 대장 처치 · 안 보낸 부하는 본진 대기");
+            // 감시실·전송 방이 고장 난 채 가면 위 줄에 미리 알린다(2026-12-02 사용자 결정 "나").
+            _text.Clear().Append("진지 대장 처치 · 안 보낸 부하는 본진 대기");
+            if (_demo.RaidRetreatBlocked) _text.Append(" · ").Append(HudPalette.Paint("전송 방 고장 · 후퇴 불가", HudPalette.Warn));
+            if (_demo.RaidFogged) _text.Append(" · ").Append(HudPalette.Paint("감시실 고장 · 진지 가려짐", HudPalette.Warn));
+            _view.SetHeader($"골라 둔 부하 {_picked.Count}/{MaxRaiders}", _text.ToString());
             for (int i = 0; i < _view.CardCount; i++)
             {
                 if (i >= _demo.MinionCount)

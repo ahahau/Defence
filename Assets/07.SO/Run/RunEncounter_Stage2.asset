@@ -39,7 +39,7 @@ MonoBehaviour:
     <Row>k__BackingField: 2
     <Column>k__BackingField: 1
     <TrapAffinity>k__BackingField: 0
-  - <Kind>k__BackingField: 3
+  - <Kind>k__BackingField: 7
     <Floor>k__BackingField: 1
     <Row>k__BackingField: 0
     <Column>k__BackingField: 1
@@ -54,7 +54,7 @@ MonoBehaviour:
     <Row>k__BackingField: 1
     <Column>k__BackingField: 0
     <TrapAffinity>k__BackingField: 0
-  - <Kind>k__BackingField: 2
+  - <Kind>k__BackingField: 9
     <Floor>k__BackingField: 1
     <Row>k__BackingField: 1
     <Column>k__BackingField: 2

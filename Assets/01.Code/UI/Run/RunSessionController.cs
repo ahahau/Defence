@@ -77,7 +77,13 @@ namespace Code.UI.Run
         public int EncounterNumber => _flow.EncounterNumber;
         public bool CanPrepareNext => IsResult || (_raid != null && !_raid.IsRaidRetreating);
         public string NextLabel => _tutorial != null ? "결과 보기"
-            : _raid != null && !IsResult ? "후퇴" : _demo.CanAdvanceSector ? NextSectorLabel : _demo.Route.IsFinished ? "정산" : "구역 지도";
+            : _raid != null && !IsResult ? (_raid.RaidRetreatBlocked ? RetreatBlockedLabel : "후퇴") : _demo.CanAdvanceSector ? NextSectorLabel : _demo.Route.IsFinished ? "정산" : "구역 지도";
+
+        // 전송 방이 고장 난 채 간 원정은 후퇴 버튼을 흐린 글로 잠근다(2026-12-02 사용자 결정 "나").
+        private const string RetreatBlockedLabel = "후퇴 불가 · 전송 방 고장";
+
+        /// <summary>결과 띠 버튼을 보이되 잠근다(후퇴 불가 원정).</summary>
+        public bool NextBlocked => _raid != null && !IsResult && _raid.RaidRetreatBlocked;
 
         // 정예전을 이기고 다음 구역이 있으면 결과 띠 버튼이 "n구역으로"가 된다(2026-12-01 사용자 결정 "결과 띠 버튼").
         // 매 프레임 읽혀서 고정 문자열을 돌려준다.
@@ -342,7 +348,7 @@ namespace Code.UI.Run
             }
             if (_raid != null && !IsResult)
             {
-                if (!_raid.IsRaidRetreating)
+                if (!_raid.IsRaidRetreating && !_raid.RaidRetreatBlocked)
                     PopupController.Show(PopupRequest.Confirm("원정 후퇴", "부하가 진지 입구까지 걸어 나갑니다. 이동 중에도 공격받습니다.",
                         () =>
                         {
@@ -795,7 +801,7 @@ namespace Code.UI.Run
         {
             RunPlacement[] minions = _demo.Roster;
             while (index < minions.Length && _demo.Carryover.MinionHealth[index] <= 0) index++;
-            if (index == minions.Length || _raiders.Count == 3)
+            if (index == minions.Length || _raiders.Count >= _demo.RaidCapacity)
             {
                 if (_raiders.Count != 0) ShowRaidRoute();
                 else if (Array.Exists(_demo.Carryover.MinionHealth, health => health > 0)) BeginRaidSelection();

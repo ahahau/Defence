@@ -221,10 +221,40 @@ namespace Code.Run
         public bool IsRaidRetreating { get; private set; }
         internal RunCombatant RaidCommander { get; set; }
 
+        /// <summary>전송 방이 고장 난 채 시작한 원정이라 후퇴할 수 없다(2026-12-02 사용자 결정 "전송 방").</summary>
+        public bool RaidRetreatBlocked { get; internal set; }
+
+        /// <summary>감시실이 고장 난 채 시작한 원정이라 부하가 있는 방과 옆방만 보인다(2026-12-02 사용자 결정 "감시실"). 화면만 가린다.</summary>
+        public bool RaidFogged { get; internal set; }
+
         public void RequestRaidRetreat()
         {
-            if (!IsRaid || Outcome != RunBattleOutcome.Ongoing) return;
+            if (!IsRaid || Outcome != RunBattleOutcome.Ongoing || RaidRetreatBlocked) return;
             IsRaidRetreating = true;
+        }
+
+        /// <summary>가려진 원정에서 이 방이 보이는가: 부하가 있는 방이거나 그 옆방이다. 가리지 않으면 늘 보인다.</summary>
+        public bool IsRaidRoomVisible(int roomIndex)
+        {
+            if (!RaidFogged) return true;
+            foreach (RunCombatant c in _combatants)
+            {
+                if (c.Side != RunSide.Minion || !c.IsOnField) continue;
+                int room = RoomOf(c);
+                // 입구 바깥(원정 시작 자리)의 부하는 입구 방에 있는 것으로 본다.
+                if (room < 0 && c.Position.IsAtEntrance) room = EntryRoom;
+                if (room == roomIndex) return true;
+                // 복도에 있는 부하는 그 복도 양 끝 방을 본다.
+                if (room < 0)
+                {
+                    int link = c.Position.Link;
+                    if (link >= 0 && link < Links.Count && (Links[link].From == roomIndex || Links[link].To == roomIndex)) return true;
+                    continue;
+                }
+                foreach (RunLink link in Links)
+                    if ((link.From == room && link.To == roomIndex) || (link.To == room && link.From == roomIndex)) return true;
+            }
+            return false;
         }
 
         public int ManaInUse

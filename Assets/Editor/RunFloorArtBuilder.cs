@@ -96,6 +96,10 @@ public static class RunFloorArtBuilder
             new(RunRoomKind.MagicBarrier, Px(BuildBlueRune(), 0, 0, Tile * 4, Tile * 4), new Vector2(1f, 1f)),
             // 굴 감옥 우리: 기둥·가로대 울타리(2026-12-02 사용자 결정 "울타리 그림 쓰기"). 포로는 그 뒤(순서 -6)에 앉는다.
             new(RunRoomKind.Prison, Cell(sheet, 12, 16, 3, 4), new Vector2(1.5f, 1f)),
+            // 감시실: 붉은 눈 석상 둘, 전송 방: 보라 웅덩이 첫 장(2026-12-02 사용자 결정 "감시실·전송 방").
+            new(RunRoomKind.Watch, Cell(sheet, 24, 18, 2, 2), new Vector2(1f, 1.5f)),
+            new(RunRoomKind.Watch, Cell(sheet, 24, 18, 2, 2), new Vector2(3f, 1.5f)),
+            new(RunRoomKind.Teleporter, Px(Load(PoolPath), 0, 48, 48, 48), new Vector2(1.5f, 1.5f)),
         };
         // 앞줄 둘 + 뒷줄 둘(감옥 레벨로 정원 4까지, 2026-12-02 방 레벨).
         Vectors(so, "PrisonerCells", new Vector2(2.5f, 4.2f), new Vector2(3.5f, 4.2f), new Vector2(2.1f, 3.4f), new Vector2(3.1f, 3.4f));

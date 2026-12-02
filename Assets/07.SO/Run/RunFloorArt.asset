@@ -307,6 +307,33 @@ MonoBehaviour:
         width: 48
         height: 64
     cell: {x: 1.5, y: 1}
+  - kind: 7
+    piece:
+      texture: {fileID: 2800000, guid: 5fba585feca07994ea2d3b91f92a84d6, type: 3}
+      pixels:
+        x: 384
+        y: 288
+        width: 32
+        height: 32
+    cell: {x: 1, y: 1.5}
+  - kind: 7
+    piece:
+      texture: {fileID: 2800000, guid: 5fba585feca07994ea2d3b91f92a84d6, type: 3}
+      pixels:
+        x: 384
+        y: 288
+        width: 32
+        height: 32
+    cell: {x: 3, y: 1.5}
+  - kind: 9
+    piece:
+      texture: {fileID: 2800000, guid: 9e19000e8fc337c43a06574fefd33e8f, type: 3}
+      pixels:
+        x: 0
+        y: 48
+        width: 48
+        height: 48
+    cell: {x: 1.5, y: 1.5}
   <TorchFrames>k__BackingField:
   - texture: {fileID: 2800000, guid: 935d304a88c909e42840dd1a1f4d427e, type: 3}
     pixels:

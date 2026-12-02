@@ -741,7 +741,7 @@ namespace Code.Run
                 // 심장 침투 적은 입구 줄에 서지 않고 나타날 때까지 숨긴다.
                 bool shownFloor = session.IsPreparing && c.Side == RunSide.Minion ? PreparationFloor(c) == _grid.Floor : OnShownFloor(c);
                 bool visible = (!session.IsPreparing || c.Side == RunSide.Minion) && shownFloor && (c.IsActive || (c.IsDown && Time.time - _downSince[i] < DownVisibleSeconds))
-                    && !(c.IsInfiltrator && !c.HasEntered);
+                    && !(c.IsInfiltrator && !c.HasEntered) && !IsFoggedIntruder(c);
                 if (actor.gameObject.activeSelf != visible) actor.gameObject.SetActive(visible);
 
                 int change = c.Health - _lastHealth[i];
@@ -934,7 +934,7 @@ namespace Code.Run
                 _shownOutcome = _battle.Outcome;
                 _shownCanContinue = session.CanPrepareNext;
                 _shownNextLabel = session.NextLabel;
-                hud.ShowBanner(BuildResultText(), _shownCanContinue, _shownNextLabel);
+                hud.ShowBanner(BuildResultText(), _shownCanContinue, _shownNextLabel, session.NextBlocked);
             }
 
             if (_selected != null && !_selected.IsActive) _selected = null;
@@ -950,12 +950,29 @@ namespace Code.Run
             hud.ShowInfo(!session.IsPreparing && (_selected != null || _infoRoom >= 0) ? _infoTitle : null, _infoBody, health, skill, anchor);
         }
 
+        // ── 가려진 원정(2026-12-02 사용자 결정 "감시실", 목업 "가") ──
+        // 감시실이 고장 난 채 시작한 원정은 부하가 있는 방과 옆방만 보인다. 안 보이는 방은 검은 막·이름 "?"이고 그 안과 복도의 적을 숨긴다.
+        private const string HiddenRoomTitle = "?";
+
+        private bool IsRoomHidden(int room) => _battle.RaidFogged && !_battle.IsRaidRoomVisible(room);
+
+        private bool IsFoggedIntruder(RunCombatant c)
+        {
+            if (!_battle.RaidFogged || c.Side != RunSide.Intruder) return false;
+            int room = _battle.RoomOf(c);
+            if (room >= 0) return IsRoomHidden(room);
+            int link = c.Position.Link;
+            if (link < 0 || link >= _battle.Links.Count) return false;
+            return IsRoomHidden(_battle.Links[link].From) && IsRoomHidden(_battle.Links[link].To);
+        }
+
         // 방 이름판 제목: 2레벨 이상이면 이름 뒤에 금빛 레벨 숫자(2026-12-02 사용자 목업 "가"). 방·레벨이 바뀔 때만 글을 만든다.
         private string[] _plateTitle;
         private int[] _plateTitleKey;
 
         private string PlateTitle(int index)
         {
+            if (IsRoomHidden(index)) return HiddenRoomTitle;
             if (_plateTitle == null || _plateTitle.Length != _battle.Rooms.Count)
             {
                 _plateTitle = new string[_battle.Rooms.Count];
@@ -979,7 +996,7 @@ namespace Code.Run
             {
                 if (roomPanels[i] == null) continue;
                 RunRoom room = _battle.Rooms[i];
-                (string status, Color color) = PlateStatus(room);
+                (string status, Color color) = IsRoomHidden(i) ? (string.Empty, HudPalette.TextMuted) : PlateStatus(room);
                 float fill = room.HasSystem ? room.Durability / room.MaxDurability
                     : room.Kind == RunRoomKind.Heart ? _battle.HeartHealth / (float)_battle.Settings.HeartHealth : 1f;
                 bool showBar = room.HasSystem || room.Kind == RunRoomKind.Heart;
@@ -1252,6 +1269,8 @@ namespace Code.Run
                 return (guard, guardColor);
             if (!room.HasSystem) return (string.Empty, HudPalette.TextMuted);
             if (room.Kind == RunRoomKind.Prison) return PrisonStatus();
+            // 마력 칸이 없는 시설(감시실·전송 방)은 꺼지지 않는다.
+            if (!room.UsesMana) return (string.Empty, HudPalette.TextMuted);
             if (room.Mana > 0 && !_battle.IsConnected(room.Index)) return ("끊김", HudPalette.Warn);
             if (room.Mana == 0) return ("꺼짐", HudPalette.TextMuted);
             if (room.Kind == RunRoomKind.DoorControl && ControlledDoorBroken(room.Index)) return ("문 부서짐", HudPalette.Warn);
@@ -1406,6 +1425,7 @@ namespace Code.Run
             if (room.IsBroken) return ("고장", HudPalette.Danger);
             if (IsRoomUnderAttack(room.Index)) return ("공격받는 중", HudPalette.Danger);
             if (room.Kind == RunRoomKind.Prison) return PrisonStatus();
+            if (!room.UsesMana) return ("켜짐", HudPalette.Gain);
             if (room.Mana > 0 && !_battle.IsConnected(room.Index)) return ("끊김", HudPalette.Warn);
             if (room.Mana == 0) return ("꺼짐", HudPalette.TextMuted);
             if (room.Kind == RunRoomKind.Trap && room.TrapCooldown > 0f)

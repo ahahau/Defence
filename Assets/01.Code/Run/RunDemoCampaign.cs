@@ -747,7 +747,8 @@ namespace Code.Run
         internal const int UpgradePriceToLevel3 = 60;
 
         /// <summary>올릴 수 있는 방인가: 내구가 있는 방(함정·샘·문·방벽·감옥). 금고·심장·입구·계단방은 아니다.</summary>
-        internal bool IsUpgradableRoom(int room) => IsRepairableRoom(room);
+        internal bool IsUpgradableRoom(int room) =>
+            IsRepairableRoom(room) && _encounter.GridLayout[room].Kind != RunRoomKind.Watch;
 
         internal int RoomLevel(int room)
         {
@@ -943,8 +944,35 @@ namespace Code.Run
             raid.AddCombatant(Tough(_sword.Combatant), 1, _sword.OverrideAffinity ? _sword.Affinity : null);
             raid.AddCombatant(Tough(_raidArcher), 1, _archer.OverrideAffinity ? _archer.Affinity : null);
             raid.RaidCommander = raid.AddCombatant(Tough(_commander), 2);
+            raid.RaidRetreatBlocked = RaidRetreatBlocked;
+            raid.RaidFogged = RaidFogged;
             return raid;
         }
+
+        // ── 감시실·전송 방(2026-12-02 사용자 결정): 마력 없이 작동하고, 원정을 시작할 때 고장 나 있으면 효과가 막힌다 ──
+
+        /// <summary>전송 방이 없는 구역의 원정 인원(지금 1구역).</summary>
+        internal const int RaidPartyWithoutTeleporter = 3;
+
+        private int RoomOfKind(RunRoomKind kind) => Array.FindIndex(_encounter.GridLayout, room => room.Kind == kind);
+
+        /// <summary>원정 인원: 전송 방이 있으면 1·2·3레벨에 3·4·5명, 없으면 3명.</summary>
+        internal int RaidCapacity
+        {
+            get
+            {
+                int teleporter = RoomOfKind(RunRoomKind.Teleporter);
+                return teleporter < 0 ? RaidPartyWithoutTeleporter : RaidPartyWithoutTeleporter - 1 + RoomLevel(teleporter);
+            }
+        }
+
+        /// <summary>전송 방이 고장 나 있어 이번 원정은 후퇴할 수 없다.</summary>
+        internal bool RaidRetreatBlocked => IsRoomBroken(RoomOfKind(RunRoomKind.Teleporter));
+
+        /// <summary>감시실이 고장 나 있어 이번 원정 진지가 가려진다. 감시실이 없는 구역(1구역)은 가리지 않는다.</summary>
+        internal bool RaidFogged => IsRoomBroken(RoomOfKind(RunRoomKind.Watch));
+
+        private bool IsRoomBroken(int room) => Carryover != null && room >= 0 && room < Carryover.RoomBroken.Length && Carryover.RoomBroken[room];
 
         internal void ResolveRaid(RunBattle raid, IReadOnlyList<int> party)
         {

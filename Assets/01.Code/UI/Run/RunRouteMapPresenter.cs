@@ -222,7 +222,7 @@ namespace Code.UI.Run
                         ? "\n공병이 입구를 지나쳐 안쪽의 켜진 방을 폭파합니다." : "\n공병이 켜진 방을 폭파합니다.");
                     break;
                 case RunDemoRoute.Node.OutpostRaid:
-                    _text.Append("부하 최대 3명 · 진지 대장 처치\n지키는 적 · ").Append(_demo.RaidDefenders);
+                    _text.Append("부하 최대 ").Append(_demo.RaidCapacity).Append("명 · 진지 대장 처치\n지키는 적 · ").Append(_demo.RaidDefenders);
                     break;
                 default:
                     AppendParty(3).Append("\n마지막 침입 · 마력 용량 ").Append(_demo.DefenseSettings(3).StartingManaCapacity);

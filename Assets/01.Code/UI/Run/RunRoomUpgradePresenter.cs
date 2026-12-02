@@ -105,6 +105,7 @@ namespace Code.UI.Run
             RunRoomKind.DoorControl => $"문 내구 +{(int)(RunBattle.DoorDurabilityPerLevel * 100f)}%",
             RunRoomKind.MagicBarrier => $"재충전 -{RunBattle.BarrierRechargePerLevel:0}초",
             RunRoomKind.Prison => "감옥 정원 +1",
+            RunRoomKind.Teleporter => "원정 인원 +1",
             _ => "효과 없음",
         };
 
