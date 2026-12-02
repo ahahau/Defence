@@ -683,6 +683,57 @@ namespace Code.Run
 
         // 정비 창의 잃은 부하 고용(60)과 마력 용량(60)은 상인으로 옮겨 지웠다(2026-11-11 사용자 결정 "매번 뜨되 일부만").
 
+        // ── 휴식·수리 칸(2026-12-02 사용자 결정): 부하 전원 회복과 심장·방 수리 중 하나를 고른다 ──
+
+        private bool AtRest => Carryover != null && Route.Current == RunDemoRoute.Node.Rest && Route.CurrentResult == RunDemoRoute.Result.Pending;
+
+        /// <summary>휴식: 살아 있는 부하의 체력을 (강화된) 최대 체력까지 채운다. 쓰러진 부하는 돌아오지 않는다.</summary>
+        internal bool TakeRest()
+        {
+            if (!AtRest) return false;
+            for (int i = 0; i < Carryover.MinionHealth.Length; i++)
+                if (Carryover.MinionHealth[i] > 0) Carryover.MinionHealth[i] = Minion(i).MaxHealth;
+            return Route.TryResolve(RunDemoRoute.Result.Completed);
+        }
+
+        /// <summary>수리: 심장 체력을 가득 채우고, 내구가 있는 모든 방(방벽·감옥 포함)의 내구를 채우고 고장을 고친다.</summary>
+        internal bool TakeRepair()
+        {
+            if (!AtRest) return false;
+            Carryover.HeartHealth = _encounter.Settings.HeartHealth;
+            for (int room = 0; room < Carryover.RoomDurability.Length && room < _encounter.GridLayout.Length; room++)
+            {
+                if (!RunRoom.HasSystemFor(_encounter.GridLayout[room].Kind)) continue;
+                Carryover.RoomBroken[room] = false;
+                Carryover.RoomDurability[room] = _encounter.Settings.RoomDurability;
+            }
+            return Route.TryResolve(RunDemoRoute.Result.Completed);
+        }
+
+        /// <summary>휴식으로 체력이 차는 부하 수(살아 있고 다친 부하).</summary>
+        internal int HurtMinionCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; Carryover != null && i < Carryover.MinionHealth.Length; i++) if (IsMinionHurt(i)) count++;
+                return count;
+            }
+        }
+
+        /// <summary>수리로 고쳐지는 방 수(내구가 깎였거나 고장 난, 내구가 있는 방).</summary>
+        internal int DamagedRoomCount
+        {
+            get
+            {
+                int count = 0;
+                for (int room = 0; Carryover != null && room < Carryover.RoomDurability.Length && room < _encounter.GridLayout.Length; room++)
+                    if (RunRoom.HasSystemFor(_encounter.GridLayout[room].Kind)
+                        && (Carryover.RoomBroken[room] || Carryover.RoomDurability[room] < _encounter.Settings.RoomDurability)) count++;
+                return count;
+            }
+        }
+
         // ── 글 사건: 대가 있는 교환 ──
 
         /// <summary>글 사건 칸(0·1)의 교환. 없으면 null.</summary>

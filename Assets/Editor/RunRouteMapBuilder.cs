@@ -11,6 +11,7 @@ using UnityEngine;
 ///
 /// 카드 1500×580(2026-11-12 설명칸 빈 곳 줄임): 제목·자원 줄, 칸 줄(여섯 열, 둘째·다섯째 열은 상인·글 사건 두 칸), 색 설명 한 줄, 고른 칸 설명(이름·종류·본문·닫기·들어가기).
 /// 칸 순서는 RunDemoRoute.Node 순서(도적·상인·글 사건·공병·원정·정예) 뒤에 원정 뒤 갈래(상인·글 사건)를 붙인다(2026-11-11 원정 뒤 갈래).
+/// 그 뒤 8·9가 두 갈래의 휴식·수리 칸이다(2026-12-02).
 /// </summary>
 public static class RunRouteMapBuilder
 {
@@ -31,9 +32,13 @@ public static class RunRouteMapBuilder
     private const float DetailHeight = 204f;
     private const float DetailBodyHeight = 72f;
 
-    // 칸 순서 → 열. 둘째 열(1)과 다섯째 열(4)에 상인·글 사건이 위아래로 선다.
-    private static readonly int[] NodeColumns = { 0, 1, 1, 2, 3, 5, 4, 4 };
-    private static readonly string[] NodeNames = { "도적 침입", "상인", "글 사건", "공병 침입", "진지 원정", "정예 침입", "상인", "글 사건" };
+    // 칸 순서 → 열. 둘째 열(1)과 다섯째 열(4)에 상인·글 사건·휴식이 위아래로 선다.
+    // 8·9는 휴식·수리 칸(첫 갈래·원정 뒤 갈래, 2026-12-02 사용자 결정 "두 갈래 모두 셋째 칸").
+    private static readonly int[] NodeColumns = { 0, 1, 1, 2, 3, 5, 4, 4, 1, 4 };
+    private static readonly string[] NodeNames = { "도적 침입", "상인", "글 사건", "공병 침입", "진지 원정", "정예 침입", "상인", "글 사건", "휴식·수리", "휴식·수리" };
+    // 갈래 칸 셋이 칸 줄(220) 안에 들도록 갈래 칸만 낮게 둔다(2026-12-02 사용자 목업 "가 갈래 칸 낮게").
+    private const float BranchNodeHeight = 60f;
+    private const float BranchFontSize = 16f;
 
     [MenuItem("Tools/Dungeon Keeper/Build Run Route Map")]
     public static void BuildAll()
@@ -71,12 +76,14 @@ public static class RunRouteMapBuilder
             int column = NodeColumns[i];
             float x = column * (NodeWidth + columnGap);
             float y = center - NodeHeight * 0.5f;
-            if (column is 1 or 4)
+            bool branch = column is 1 or 4;
+            if (branch)
             {
-                y = center - NodeHeight - BranchGap * 0.5f + branchIndex[column] * (NodeHeight + BranchGap);
+                // 칸 순서상 휴식(8·9)이 맨 뒤라 위에서부터 상인·글 사건·휴식 순으로 선다.
+                y = center - (BranchNodeHeight * 3f + BranchGap * 2f) * 0.5f + branchIndex[column] * (BranchNodeHeight + BranchGap);
                 branchIndex[column]++;
             }
-            nodes[i] = BuildNode(strip, i, x, y, out var state);
+            nodes[i] = BuildNode(strip, i, x, y, branch, out var state);
             states[i] = state;
         }
         for (int column = 0; column < Columns - 1; column++)
@@ -169,13 +176,15 @@ public static class RunRouteMapBuilder
     }
 
     /// <summary>칸 하나: 이름은 버튼 글자(위쪽), 상태는 아래 작은 글자. 글자가 둘이라 팩 버튼 면 대신 패널 테두리를 쓴다.</summary>
-    private static UiFrameButton BuildNode(RectTransform strip, int index, float x, float y, out TextMeshProUGUI state)
+    private static UiFrameButton BuildNode(RectTransform strip, int index, float x, float y, bool branch, out TextMeshProUGUI state)
     {
-        var rt = UiKit.TopLeft(UiKit.Rect($"Node{index}", strip), x, y, NodeWidth, NodeHeight);
-        var node = UiKit.Button(rt, NodeNames[index], UiKit.ButtonKind.Secondary, 18f);
-        UiKit.Place(node.Label.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(-16f, 30f));
-        state = UiKit.Text("State", rt, string.Empty, 14f, HudPalette.TextDim, TextAlignmentOptions.Center, false, true);
-        UiKit.Place(state.rectTransform, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(-16f, 24f));
+        float height = branch ? BranchNodeHeight : NodeHeight;
+        float inset = branch ? 5f : 10f;
+        var rt = UiKit.TopLeft(UiKit.Rect($"Node{index}", strip), x, y, NodeWidth, height);
+        var node = UiKit.Button(rt, NodeNames[index], UiKit.ButtonKind.Secondary, branch ? BranchFontSize : 18f);
+        UiKit.Place(node.Label.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, -inset), new Vector2(-16f, branch ? 26f : 30f));
+        state = UiKit.Text("State", rt, string.Empty, branch ? 13f : 14f, HudPalette.TextDim, TextAlignmentOptions.Center, false, true);
+        UiKit.Place(state.rectTransform, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, inset), new Vector2(-16f, branch ? 22f : 24f));
         return node;
     }
 

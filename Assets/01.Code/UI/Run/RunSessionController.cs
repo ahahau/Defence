@@ -351,7 +351,7 @@ namespace Code.UI.Run
                 else ShowDemoBranch();
                 return;
             }
-            if (!_upkeepDone && !IsSectorStartPending && route.Current is not (RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent))
+            if (!_upkeepDone && !IsSectorStartPending && !RunDemoRoute.IsBranchNode(route.Current))
             {
                 ShowUpkeep();
                 return;
@@ -396,6 +396,7 @@ namespace Code.UI.Run
             {
                 case RunDemoRoute.Node.Merchant:
                 case RunDemoRoute.Node.StoryEvent:
+                case RunDemoRoute.Node.Rest:
                     ShowDemoBranch();
                     break;
                 case RunDemoRoute.Node.SapperDefense:
@@ -418,7 +419,37 @@ namespace Code.UI.Run
                 _exchange.Show(_demo, Deployment.Encounter);
                 return;
             }
+            if (_demo.Route.Current == RunDemoRoute.Node.Rest)
+            {
+                ShowRest();
+                return;
+            }
             ShowMerchant();
+        }
+
+        // 휴식·수리 칸(2026-12-02 사용자 결정 "선택 팝업 두 버튼"): 부하 전원 회복과 심장·방 수리 중 하나를 고르면 칸이 끝난다.
+        // 닫기 없이 둘 중 하나를 골라야 끝난다.
+        private void ShowRest()
+        {
+            RunBattleCarryover state = _demo.Carryover;
+            _text.Clear().Append("한 가지를 고릅니다.\n휴식 · 살아 있는 부하 체력 가득 (부상 ").Append(_demo.HurtMinionCount).Append("명)")
+                .Append("\n수리 · 심장 ").Append(state.HeartHealth).Append('/').Append(Deployment.Encounter.Settings.HeartHealth)
+                .Append(" → 가득, 방 ").Append(_demo.DamagedRoomCount).Append("곳 내구·고장 수리");
+            void Choose(bool rest)
+            {
+                if (!(rest ? _demo.TakeRest() : _demo.TakeRepair())) return;
+                _log?.Event("휴식·수리", rest ? "휴식" : "수리", 0f);
+                // 끝난 전투가 지도 뒤 화면을 그리므로 채운 체력·고친 방을 바로 보인다.
+                _demo.Carryover.ApplyTo(Battle);
+                SaveCheckpoint();
+                OpenNextEncounter();
+            }
+            PopupController.Show(PopupRequest.Choice("휴식·수리", _text.ToString(),
+                new[]
+                {
+                    new PopupButtonSpec("휴식", PopupButtonStyle.Secondary, () => Choose(true)),
+                    new PopupButtonSpec("수리", PopupButtonStyle.Secondary, () => Choose(false)),
+                }));
         }
 
         // 범용 팝업 버튼이 3개까지라 상인은 두 단계로 보인다(2026-11-10 사용자 "두 단계 팝업").
@@ -958,6 +989,7 @@ namespace Code.UI.Run
             RunDemoRoute.Node.ThiefDefense => "도적 침입",
             RunDemoRoute.Node.Merchant => "상인",
             RunDemoRoute.Node.StoryEvent => "사건",
+            RunDemoRoute.Node.Rest => "휴식·수리",
             RunDemoRoute.Node.SapperDefense => "공병 침입",
             RunDemoRoute.Node.OutpostRaid => "모험가 진지 원정",
             _ => "정예 침입",
@@ -991,7 +1023,7 @@ namespace Code.UI.Run
             int number = route.Current switch
             {
                 RunDemoRoute.Node.ThiefDefense => 1,
-                RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent => route.IsSecondBranch ? 2 : 1,
+                RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent or RunDemoRoute.Node.Rest => route.IsSecondBranch ? 2 : 1,
                 RunDemoRoute.Node.EliteDefense => 3,
                 _ => 2,
             };
@@ -1471,6 +1503,7 @@ namespace Code.UI.Run
                 {
                     RunDemoRoute.Node.Merchant => "상인",
                     RunDemoRoute.Node.StoryEvent => "사건",
+                    RunDemoRoute.Node.Rest => "휴식·수리",
                     RunDemoRoute.Node.OutpostRaid => "원정 파견",
                     _ => "결과 화면",
                 };

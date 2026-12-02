@@ -6,13 +6,15 @@ namespace Code.UI.Run
     /// <summary>
     /// 시연 지도의 칸 상태와 설명 문구를 정해 <see cref="RunRouteMapView"/>에 넘긴다.
     /// 칸 0~5는 <see cref="RunDemoRoute.Node"/> 순서(도적·상인·글 사건·공병·원정·정예), 6·7은 원정 뒤 갈래(상인·글 사건)다
-    /// (2026-11-11 사용자 결정 "원정 뒤에도 갈래").
+    /// (2026-11-11 사용자 결정 "원정 뒤에도 갈래"). 8·9는 두 갈래의 휴식·수리 칸이다(2026-12-02 사용자 결정 "두 갈래 모두 셋째 칸").
     /// </summary>
     internal sealed class RunRouteMapPresenter
     {
-        private const int NodeCount = 8;
+        private const int NodeCount = 10;
         private const int SecondMerchant = 6;
         private const int SecondEvent = 7;
+        private const int FirstRest = 8;
+        private const int SecondRest = 9;
 
         private readonly RunRouteMapView _view;
         private readonly StringBuilder _text = new();
@@ -85,16 +87,17 @@ namespace Code.UI.Run
 
         // ── 칸 번호 ↔ 지도 칸 ──
 
-        private static bool IsSecond(int slot) => slot >= SecondMerchant;
+        private static bool IsSecond(int slot) => slot is SecondMerchant or SecondEvent or SecondRest;
 
         private static RunDemoRoute.Node NodeOf(int slot) => slot switch
         {
             SecondMerchant => RunDemoRoute.Node.Merchant,
             SecondEvent => RunDemoRoute.Node.StoryEvent,
+            FirstRest or SecondRest => RunDemoRoute.Node.Rest,
             _ => (RunDemoRoute.Node)slot,
         };
 
-        private static bool IsBranch(int slot) => NodeOf(slot) is RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent;
+        private static bool IsBranch(int slot) => RunDemoRoute.IsBranchNode(NodeOf(slot));
 
         // 같은 상인·글 사건이라도 원정 전 칸과 원정 뒤 칸을 가른다.
         private bool CanEnter(int slot) => _route.CanEnter(NodeOf(slot)) && (!IsBranch(slot) || IsSecond(slot) == (_route.RaidResult != RunDemoRoute.Result.Pending));
@@ -105,17 +108,22 @@ namespace Code.UI.Run
 
         private int SlotOfCurrent()
         {
-            if (!_route.IsSecondBranch) return (int)_route.Current;
-            return _route.Current == RunDemoRoute.Node.Merchant ? SecondMerchant : SecondEvent;
+            if (!_route.IsSecondBranch) return _route.Current == RunDemoRoute.Node.Rest ? FirstRest : (int)_route.Current;
+            return _route.Current switch
+            {
+                RunDemoRoute.Node.Merchant => SecondMerchant,
+                RunDemoRoute.Node.Rest => SecondRest,
+                _ => SecondEvent,
+            };
         }
 
         private static int Column(int slot) => slot switch
         {
             0 => 0,
-            1 or 2 => 1,
+            1 or 2 or FirstRest => 1,
             3 => 2,
             4 => 3,
-            SecondMerchant or SecondEvent => 4,
+            SecondMerchant or SecondEvent or SecondRest => 4,
             _ => 5,
         };
 
@@ -142,7 +150,7 @@ namespace Code.UI.Run
             RunRouteNodeState.Done => ResultLabel(slot),
             _ => NodeOf(slot) switch
             {
-                RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent => "들르기",
+                RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent or RunDemoRoute.Node.Rest => "들르기",
                 RunDemoRoute.Node.OutpostRaid => "원정",
                 _ => "방어",
             },
@@ -171,6 +179,7 @@ namespace Code.UI.Run
             RunDemoRoute.Node.ThiefDefense => "도적 침입",
             RunDemoRoute.Node.Merchant => "상인",
             RunDemoRoute.Node.StoryEvent => "사건",
+            RunDemoRoute.Node.Rest => "휴식·수리",
             RunDemoRoute.Node.SapperDefense => "공병 침입",
             RunDemoRoute.Node.OutpostRaid => "진지 원정",
             _ => "정예 침입",
@@ -178,7 +187,7 @@ namespace Code.UI.Run
 
         private static string Kind(RunDemoRoute.Node node) => node switch
         {
-            RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent => "들르는 칸 · 전투 없음",
+            RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent or RunDemoRoute.Node.Rest => "들르는 칸 · 전투 없음",
             RunDemoRoute.Node.OutpostRaid => "공격 칸 · 원정",
             _ => "방어 칸 · 침입",
         };
@@ -200,6 +209,12 @@ namespace Code.UI.Run
                     break;
                 case RunDemoRoute.Node.StoryEvent:
                     _text.Append("굴 속 거래 · 대가를 내고 강화나 유물을 얻습니다.");
+                    break;
+                case RunDemoRoute.Node.Rest:
+                    _text.Append("둘 중 하나를 고릅니다.\n휴식 · 살아 있는 부하 체력 가득 / 수리 · 심장·방 내구 가득, 고장 수리");
+                    if (_demo.Carryover != null)
+                        _text.Append("\n지금 부상 ").Append(_demo.HurtMinionCount).Append("명 · 심장 ").Append(_demo.Carryover.HeartHealth)
+                            .Append('/').Append(_encounter.Settings.HeartHealth).Append(" · 손상된 방 ").Append(_demo.DamagedRoomCount).Append("곳");
                     break;
                 case RunDemoRoute.Node.SapperDefense:
                     AppendParty(2).Append(_demo.DefenseSettings(2).SappersPassEntry

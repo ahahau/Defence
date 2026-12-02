@@ -11,7 +11,12 @@ namespace Code.Run
             SapperDefense,
             OutpostRaid,
             EliteDefense,
+            // 휴식·수리 칸(2026-12-02 사용자 결정 "두 갈래 모두 셋째 칸"). 예전 저장의 칸 번호를 지키려고 맨 끝에 둔다.
+            Rest,
         }
+
+        /// <summary>갈래에서 고르는 들르는 칸(상인·글 사건·휴식)인가.</summary>
+        public static bool IsBranchNode(Node node) => node is Node.Merchant or Node.StoryEvent or Node.Rest;
 
         public enum Result
         {
@@ -39,7 +44,7 @@ namespace Code.Run
         public Result RaidResult { get; private set; }
 
         /// <summary>지금 상인·글 사건 칸이 원정 뒤 갈래인가. 상인 물건과 사건을 다시 뽑는 데 쓴다.</summary>
-        public bool IsSecondBranch => Current is Node.Merchant or Node.StoryEvent && RaidResult != Result.Pending;
+        public bool IsSecondBranch => IsBranchNode(Current) && RaidResult != Result.Pending;
 
         public bool IsFinished => CurrentResult != Result.Pending
             && (Current == Node.EliteDefense || (Current != Node.OutpostRaid && CurrentResult == Result.Defeat));
@@ -50,7 +55,7 @@ namespace Code.Run
             if (CurrentResult != Result.Pending) return false;
             bool allowed = Current switch
             {
-                Node.Merchant or Node.StoryEvent => result == Result.Completed,
+                Node.Merchant or Node.StoryEvent or Node.Rest => result == Result.Completed,
                 Node.OutpostRaid => result is Result.Victory or Result.Defeat or Result.Retreat,
                 _ => result is Result.Victory or Result.Defeat,
             };
@@ -67,10 +72,10 @@ namespace Code.Run
             if (CurrentResult == Result.Pending || IsFinished) return false;
             return Current switch
             {
-                Node.ThiefDefense => node is Node.Merchant or Node.StoryEvent,
-                Node.Merchant or Node.StoryEvent => node == (IsSecondBranch ? Node.EliteDefense : Node.SapperDefense),
+                Node.ThiefDefense => IsBranchNode(node),
+                Node.Merchant or Node.StoryEvent or Node.Rest => node == (IsSecondBranch ? Node.EliteDefense : Node.SapperDefense),
                 Node.SapperDefense => node == Node.OutpostRaid,
-                Node.OutpostRaid => PostRaidBranch ? node is Node.Merchant or Node.StoryEvent : node == Node.EliteDefense,
+                Node.OutpostRaid => PostRaidBranch ? IsBranchNode(node) : node == Node.EliteDefense,
                 _ => false,
             };
         }
@@ -81,7 +86,7 @@ namespace Code.Run
             if (!CanEnter(node)) return false;
             Current = node;
             CurrentResult = Result.Pending;
-            if (node is Node.Merchant or Node.StoryEvent)
+            if (IsBranchNode(node))
             {
                 if (RaidResult == Result.Pending) ChosenBranch = node;
                 else SecondBranch = node;
@@ -93,10 +98,10 @@ namespace Code.Run
             Node? secondBranch = null, bool postRaidBranch = false)
         {
             RunDemoRoute route = new(postRaidBranch);
-            bool atSecond = current is Node.Merchant or Node.StoryEvent && raidResult != Result.Pending;
+            bool atSecond = IsBranchNode(current) && raidResult != Result.Pending;
             if (current != Node.ThiefDefense)
             {
-                if (branch != Node.Merchant && branch != Node.StoryEvent) return null;
+                if (branch == null || !IsBranchNode(branch.Value)) return null;
                 route.TryResolve(Result.Victory);
                 route.TryEnter(branch.Value);
                 if (current != branch || atSecond)
@@ -112,7 +117,7 @@ namespace Code.Run
                             if (!route.TryResolve(raidResult)) return null;
                             if (postRaidBranch)
                             {
-                                if ((secondBranch != Node.Merchant && secondBranch != Node.StoryEvent) || !route.TryEnter(secondBranch.Value)) return null;
+                                if (secondBranch == null || !IsBranchNode(secondBranch.Value) || !route.TryEnter(secondBranch.Value)) return null;
                                 if (current == Node.EliteDefense) route.TryResolve(Result.Completed);
                             }
                             if (current == Node.EliteDefense && !route.TryEnter(Node.EliteDefense)) return null;
