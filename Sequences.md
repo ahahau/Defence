@@ -1,5 +1,10 @@
 # Sequences
 
+- 2026-12-02 · 사용자 "피하기 넣어 재기" → 1구역 시뮬레이션에 예고 피하기 정책을 넣어 쟀다(게임 코드·데이터는 그대로). 정책은 목표 방의 부하를 이웃 방으로 빼고, 끝나면 되돌린다. 돌진은 넣지 않았다. 결과는 [1구역 한 판 깊게](Docs/Design/DungeonFtlSectorOneDepthDesign.md)에 적었다.
+  - 48판 승: 보통은 피하지 않음 40, 쓰러질 때만 피함 30, 늘 피함 10. 어려움은 8·6·2. 피하면 정예전 손실은 줄지만 공병전이 무너진다.
+  - 원인 세 가지. 북 함정 방의 이웃은 가운데 방 하나뿐이고 정원 2가 대개 차 있어 나갈 곳이 없다(6판에 27~108번). 나가는 길에 적이 서 있으면 멈춰 싸우다 방 안에서 맞는다. 함정 방을 비우면 적이 지나간다.
+  - 피하지 않을 때 부하를 쓰러뜨린 것은 정조준 사격(저격수 체력 9 < 14)과 돌진이다. 폭파·화염구로 쓰러진 부하는 없었다.
+
 - 2026-12-02 · 사용자 "계획대로 진행" → [1구역 한 판 깊게](Docs/Design/DungeonFtlSectorOneDepthDesign.md)의 1·2번을 넣었다.
   - 예고 피해를 두 배로 했다: `RunEffect_PowderBlast` 16, `RunEffect_ArcherAimedShot` 14, `RunEffect_Fireball` 12, `RunEffect_Charge` 10. 경고 시간과 폭파의 방 피해는 그대로다.
   - 함정은 3단계까지 채워 쐈을 때만 폭파·화염구 예고를 끊는다. `RunBattle.TryActivateTrap`이 `DealDamage(..., interruptsTelegraph)`로 넘기고, `RunTelegraphRules.OnDamage`는 끊지 않는 피해여도 시전자가 쓰러지면 예고를 끝낸다. 부하 공격은 그대로 끊는다.
