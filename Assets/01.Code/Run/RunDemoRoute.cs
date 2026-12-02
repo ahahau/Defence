@@ -13,10 +13,18 @@ namespace Code.Run
             EliteDefense,
             // 휴식·수리 칸(2026-12-02 사용자 결정 "두 갈래 모두 셋째 칸"). 예전 저장의 칸 번호를 지키려고 맨 끝에 둔다.
             Rest,
+            // 습격 칸(2026-12-02 사용자 결정 "수배도 칸 바꾸기"): 수배 2단계부터 갈래의 한 칸 대신 열리는 방어 전투. 맨 끝에 둔다.
+            Ambush,
         }
 
-        /// <summary>갈래에서 고르는 들르는 칸(상인·글 사건·휴식)인가.</summary>
-        public static bool IsBranchNode(Node node) => node is Node.Merchant or Node.StoryEvent or Node.Rest;
+        /// <summary>갈래에서 고르는 칸(상인·글 사건·휴식, 그리고 그 하나를 대신하는 습격)인가.</summary>
+        public static bool IsBranchNode(Node node) => node is Node.Merchant or Node.StoryEvent or Node.Rest or Node.Ambush;
+
+        /// <summary>전투 없이 들르는 갈래 칸(상인·글 사건·휴식)인가. 습격은 전투라 아니다.</summary>
+        public static bool IsVisitNode(Node node) => node is Node.Merchant or Node.StoryEvent or Node.Rest;
+
+        // 갈래 칸을 끝낸 결과: 들르는 칸은 다녀옴, 습격은 승리(진 습격은 런이 끝나 다음 칸이 없다).
+        private static Result BranchDone(Node node) => node == Node.Ambush ? Result.Victory : Result.Completed;
 
         public enum Result
         {
@@ -73,7 +81,7 @@ namespace Code.Run
             return Current switch
             {
                 Node.ThiefDefense => IsBranchNode(node),
-                Node.Merchant or Node.StoryEvent or Node.Rest => node == (IsSecondBranch ? Node.EliteDefense : Node.SapperDefense),
+                Node.Merchant or Node.StoryEvent or Node.Rest or Node.Ambush => node == (IsSecondBranch ? Node.EliteDefense : Node.SapperDefense),
                 Node.SapperDefense => node == Node.OutpostRaid,
                 Node.OutpostRaid => PostRaidBranch ? IsBranchNode(node) : node == Node.EliteDefense,
                 _ => false,
@@ -106,7 +114,7 @@ namespace Code.Run
                 route.TryEnter(branch.Value);
                 if (current != branch || atSecond)
                 {
-                    route.TryResolve(Result.Completed);
+                    route.TryResolve(BranchDone(branch.Value));
                     route.TryEnter(Node.SapperDefense);
                     if (current is Node.OutpostRaid or Node.EliteDefense || atSecond)
                     {
@@ -118,7 +126,7 @@ namespace Code.Run
                             if (postRaidBranch)
                             {
                                 if (secondBranch == null || !IsBranchNode(secondBranch.Value) || !route.TryEnter(secondBranch.Value)) return null;
-                                if (current == Node.EliteDefense) route.TryResolve(Result.Completed);
+                                if (current == Node.EliteDefense) route.TryResolve(BranchDone(secondBranch.Value));
                             }
                             if (current == Node.EliteDefense && !route.TryEnter(Node.EliteDefense)) return null;
                         }

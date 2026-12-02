@@ -90,7 +90,8 @@ namespace Code.UI.Run
 
         private static bool IsSecond(int slot) => slot is SecondMerchant or SecondEvent or SecondRest;
 
-        private static RunDemoRoute.Node NodeOf(int slot) => slot switch
+        // 자리의 본래 칸. 습격으로 바뀐 자리도 여기서는 본래 칸이다.
+        private static RunDemoRoute.Node BaseNodeOf(int slot) => slot switch
         {
             SecondMerchant => RunDemoRoute.Node.Merchant,
             SecondEvent => RunDemoRoute.Node.StoryEvent,
@@ -98,10 +99,30 @@ namespace Code.UI.Run
             _ => (RunDemoRoute.Node)slot,
         };
 
-        private static bool IsBranch(int slot) => RunDemoRoute.IsBranchNode(NodeOf(slot));
+        // 수배 2단계 이상 갈래에서 바뀐 자리는 습격 칸이다(2026-12-02 사용자 결정 "수배도 칸 바꾸기"). 새 자리를 만들지 않고 이름만 바꾼다.
+        private RunDemoRoute.Node NodeOf(int slot)
+        {
+            RunDemoRoute.Node node = BaseNodeOf(slot);
+            if (!RunDemoRoute.IsVisitNode(node) || _demo == null) return node;
+            bool second = IsSecond(slot);
+            return _demo.HasAmbush(second) && _demo.AmbushReplaces(second) == node ? RunDemoRoute.Node.Ambush : node;
+        }
+
+        private bool IsBranch(int slot) => RunDemoRoute.IsBranchNode(NodeOf(slot));
 
         // 같은 상인·글 사건이라도 원정 전 칸과 원정 뒤 칸을 가른다.
-        private bool CanEnter(int slot) => _route.CanEnter(NodeOf(slot)) && (!IsBranch(slot) || IsSecond(slot) == (_route.RaidResult != RunDemoRoute.Result.Pending));
+        private bool CanEnter(int slot) => _demo.CanEnterNode(NodeOf(slot)) && (!IsBranch(slot) || IsSecond(slot) == (_route.RaidResult != RunDemoRoute.Result.Pending));
+
+        // 습격 칸이 놓인 자리(바뀐 본래 칸의 자리).
+        private int SlotOfAmbush(bool second) => (_demo.AmbushReplaces(second), second) switch
+        {
+            (RunDemoRoute.Node.Merchant, false) => (int)RunDemoRoute.Node.Merchant,
+            (RunDemoRoute.Node.StoryEvent, false) => (int)RunDemoRoute.Node.StoryEvent,
+            (_, false) => FirstRest,
+            (RunDemoRoute.Node.Merchant, true) => SecondMerchant,
+            (RunDemoRoute.Node.StoryEvent, true) => SecondEvent,
+            _ => SecondRest,
+        };
 
         // 구역을 넘긴 직후: 둘째 구역부터 지도는 도적 침입 칸에 들어와 있고 아직 싸우지 않았다.
         private bool IsSectorStart(int slot) => _demo.Sector > 1 && slot == (int)RunDemoRoute.Node.ThiefDefense
@@ -109,6 +130,7 @@ namespace Code.UI.Run
 
         private int SlotOfCurrent()
         {
+            if (_route.Current == RunDemoRoute.Node.Ambush) return SlotOfAmbush(_route.IsSecondBranch);
             if (!_route.IsSecondBranch) return _route.Current == RunDemoRoute.Node.Rest ? FirstRest : (int)_route.Current;
             return _route.Current switch
             {
@@ -162,7 +184,7 @@ namespace Code.UI.Run
             RunDemoRoute.Node node = NodeOf(slot);
             RunDemoRoute.Result result = slot == SlotOfCurrent() ? _route.CurrentResult
                 : node == RunDemoRoute.Node.OutpostRaid ? _route.RaidResult
-                : IsBranch(slot) ? RunDemoRoute.Result.Completed
+                : IsBranch(slot) ? (node == RunDemoRoute.Node.Ambush ? RunDemoRoute.Result.Victory : RunDemoRoute.Result.Completed)
                 : RunDemoRoute.Result.Victory;
             return result switch
             {
@@ -181,6 +203,7 @@ namespace Code.UI.Run
             RunDemoRoute.Node.Merchant => "상인",
             RunDemoRoute.Node.StoryEvent => "사건",
             RunDemoRoute.Node.Rest => "휴식·수리",
+            RunDemoRoute.Node.Ambush => "습격",
             RunDemoRoute.Node.SapperDefense => "공병 침입",
             RunDemoRoute.Node.OutpostRaid => "진지 원정",
             _ => "정예 침입",
@@ -189,6 +212,7 @@ namespace Code.UI.Run
         private static string Kind(RunDemoRoute.Node node) => node switch
         {
             RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent or RunDemoRoute.Node.Rest => "들르는 칸 · 전투 없음",
+            RunDemoRoute.Node.Ambush => "방어 칸 · 습격",
             RunDemoRoute.Node.OutpostRaid => "공격 칸 · 원정",
             _ => "방어 칸 · 침입",
         };
@@ -211,6 +235,9 @@ namespace Code.UI.Run
                 case RunDemoRoute.Node.StoryEvent:
                     _text.Append("굴 속 거래 · 대가를 내고 강화나 유물을 얻습니다.");
                     break;
+                case RunDemoRoute.Node.Ambush:
+                    AppendAmbush(IsSecond(_selected));
+                    break;
                 case RunDemoRoute.Node.Rest:
                     _text.Append("둘 중 하나를 고릅니다.\n휴식 · 살아 있는 부하 체력 가득 / 수리 · 심장·방 내구 가득, 고장 수리");
                     if (_demo.Carryover != null)
@@ -231,6 +258,24 @@ namespace Code.UI.Run
                     break;
             }
             return _text.ToString();
+        }
+
+        // 습격 칸: 오는 적(도적전 파티 한 무리, 수배 강화)과 무엇 대신인지·보상 한 줄(2026-12-02 사용자 결정 "수배도 칸 바꾸기").
+        private void AppendAmbush(bool second)
+        {
+            RunIntruderEntry[] party = _demo.AmbushParty(second);
+            _text.Append("오는 적 · ");
+            for (int i = 0; i < party.Length; i++)
+            {
+                if (i > 0) _text.Append(" → ");
+                _text.Append(party[i].Combatant.DisplayName);
+                if (party[i].Combatant.Goal == RunGoal.Room)
+                    _text.Append('(').Append(RunBattleText.RoomName(party[i].Combatant.GoalRoomKind)).Append(')');
+            }
+            int stage = _demo.BranchWantedStage(second);
+            _text.Append(" · 한 무리 · 수배 체력 +").Append(Mathf.RoundToInt(stage * RunDemoCampaign.WantedHealthBonusPerStage * 100f))
+                .Append("%·금화 +").Append(stage * RunDemoCampaign.WantedKillGoldPerStage);
+            _text.Append("\n수배 ").Append(stage).Append("단계 · ").Append(Name(_demo.AmbushReplaces(second))).Append(" 대신 습격 · 처치 금화만");
         }
 
         private StringBuilder AppendParty(int number)

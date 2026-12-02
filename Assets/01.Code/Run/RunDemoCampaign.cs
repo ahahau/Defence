@@ -275,12 +275,14 @@ namespace Code.Run
 
         // 방에 넣을 칸보다 큰 용량은 함정 충전 빠르게로 바뀐다(2026-11-23 사용자 결정 "D 적용").
         // 원정 승리 +1과 상인 용량이 4칸(함정 2·샘 1·문 1)을 두고 겹쳐, 어려움 48판에서 정예전 용량이 43판 넘쳤다.
-        internal RunBattleSettings DefenseSettings(int number) => _encounter.Settings.ForDemo(
+        internal RunBattleSettings DefenseSettings(int number) => DefenseSettingsFor(number, DefenseWaves(number), WantedStageFor(number));
+
+        private RunBattleSettings DefenseSettingsFor(int number, int waves, int wantedStage) => _encounter.Settings.ForDemo(
                 Math.Min(DefenseCapacity(number), ManaSlots),
                 TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0),
-                number != 3, DefenseWaves(number), WaveGapSeconds)
+                number != 3, waves, WaveGapSeconds)
             .WithStartingGoldBonus(number == 1 && Sector == 1 ? MetaStartGold : 0)
-            .WithKillGoldBonus(WantedStageFor(number) * WantedKillGoldPerStage)
+            .WithKillGoldBonus(wantedStage * WantedKillGoldPerStage)
             .WithTrapCooldownAtLeast(Difficulty == RunDemoDifficulty.Hard ? HardTrapCooldownSeconds : null)
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) || ManaOverflows(number) ? QuickTrapCooldownSeconds : null)
             .WithDemoUpgrades(Has(RunDemoRelic.WideSnare), Has(RunDemoRelic.DutyRoster));
@@ -338,6 +340,46 @@ namespace Code.Run
         };
 
         internal int WantedStage => Wanted / WantedPerStage;
+
+        // ── 습격 칸(2026-12-02 사용자 결정 "수배도 칸 바꾸기"): 수배 2단계부터 갈래 셋 중 한 칸이 습격으로 바뀐다 ──
+        // 바뀌는 칸은 시드·구역·갈래로 정해 다시 불러도 같다. 도적전 파티 한 무리, 처치 금화만(승리 포인트·처치 포인트 없음).
+
+        internal const int AmbushWantedStage = 2;
+
+        private static readonly RunDemoRoute.Node[] VisitNodes = { RunDemoRoute.Node.Merchant, RunDemoRoute.Node.StoryEvent, RunDemoRoute.Node.Rest };
+
+        // 갈래 칸의 수배도(첫 갈래 1, 원정 뒤 갈래 4, 구역마다 6씩).
+        private int BranchWanted(bool second) => (Sector - 1) * WantedNodesPerSector + (second ? 4 : 1);
+
+        internal int BranchWantedStage(bool second) => BranchWanted(second) / WantedPerStage;
+
+        /// <summary>이 갈래에 습격 칸이 있는가.</summary>
+        internal bool HasAmbush(bool second) => BranchWantedStage(second) >= AmbushWantedStage;
+
+        /// <summary>습격 칸이 대신하는 들르는 칸.</summary>
+        internal RunDemoRoute.Node AmbushReplaces(bool second) =>
+            VisitNodes[(int)((uint)unchecked(Seed * 131 + Sector * 17 + (second ? 7 : 3)) % (uint)VisitNodes.Length)];
+
+        // 지금 고를 갈래가 원정 뒤 갈래인가(원정을 끝냈으면 뒤 갈래다).
+        private bool NextBranchIsSecond => Route.RaidResult != RunDemoRoute.Result.Pending;
+
+        /// <summary>
+        /// 지도에서 이 칸에 들어갈 수 있는가. 순서 규칙(<see cref="RunDemoRoute.CanEnter"/>) 위에 습격 칸을 얹는다:
+        /// 습격이 있는 갈래는 바뀐 칸 대신 습격에, 없는 갈래는 습격에 들어갈 수 없다.
+        /// </summary>
+        internal bool CanEnterNode(RunDemoRoute.Node node)
+        {
+            if (!Route.CanEnter(node)) return false;
+            if (!RunDemoRoute.IsBranchNode(node)) return true;
+            bool second = NextBranchIsSecond;
+            if (!HasAmbush(second)) return node != RunDemoRoute.Node.Ambush;
+            return node != AmbushReplaces(second);
+        }
+
+        internal RunBattleSettings AmbushSettings(bool second) => DefenseSettingsFor(second ? 2 : 1, 1, BranchWantedStage(second));
+
+        internal RunIntruderEntry[] AmbushParty(bool second) =>
+            Toughen(new[] { _sword, _archer.WithCombatant(ArcherFor(1)), _thief }, BranchWantedStage(second));
 
         /// <summary>침입 방어 한 판(1 도적·2 공병·3 정예)이 열릴 때의 수배 단계.</summary>
         internal int WantedStageFor(int number) =>
@@ -495,8 +537,10 @@ namespace Code.Run
             bool firstBattle = Sector == 1 && Route.Current == RunDemoRoute.Node.ThiefDefense;
             if (!Route.TryResolve(battle.Outcome == RunBattleOutcome.Victory ? RunDemoRoute.Result.Victory : RunDemoRoute.Result.Defeat)) return;
             // 도망친 도적은 쓰러지지 않아 세지 않는다. 결과 확정은 한 번뿐이라 다시 열어도 두 번 더하지 않는다.
-            foreach (RunCombatant combatant in battle.Combatants)
-                if (combatant.Side == RunSide.Intruder && combatant.IsDown) DefenseKills++;
+            // 습격은 처치 금화만 준다(처치 포인트에 세지 않음, 2026-12-02 사용자 결정).
+            if (Route.Current != RunDemoRoute.Node.Ambush)
+                foreach (RunCombatant combatant in battle.Combatants)
+                    if (combatant.Side == RunSide.Intruder && combatant.IsDown) DefenseKills++;
             Carryover = new RunBattleCarryover(battle);
             RevivedMinions = 0;
             if (battle.Outcome != RunBattleOutcome.Victory) return;
@@ -550,7 +594,7 @@ namespace Code.Run
         /// <summary>지도에서 칸에 들어간다. 상인·글 사건이면 이번 방문의 제안 두 개를 뽑는다.</summary>
         internal bool EnterNode(RunDemoRoute.Node node)
         {
-            if (!Route.TryEnter(node)) return false;
+            if (!CanEnterNode(node) || !Route.TryEnter(node)) return false;
             Offer0 = Offer1 = -1;
             MerchantBought = 0;
             if (node == RunDemoRoute.Node.Merchant) DrawRelicOffer();

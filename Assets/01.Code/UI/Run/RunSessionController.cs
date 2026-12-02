@@ -381,7 +381,7 @@ namespace Code.UI.Run
                 else ShowDemoBranch();
                 return;
             }
-            if (!_upkeepDone && !IsSectorStartPending && !RunDemoRoute.IsBranchNode(route.Current))
+            if (!_upkeepDone && !IsSectorStartPending && !RunDemoRoute.IsVisitNode(route.Current))
             {
                 ShowUpkeep();
                 return;
@@ -434,6 +434,9 @@ namespace Code.UI.Run
                     break;
                 case RunDemoRoute.Node.EliteDefense:
                     PrepareDefense(3);
+                    break;
+                case RunDemoRoute.Node.Ambush:
+                    PrepareAmbush();
                     break;
                 case RunDemoRoute.Node.OutpostRaid:
                     BeginRaidSelection();
@@ -778,6 +781,16 @@ namespace Code.UI.Run
             ShowPreparation(Deployment.Encounter);
         }
 
+        // 습격 칸(2026-12-02 사용자 결정 "수배도 칸 바꾸기"): 도적전 파티 한 무리를 그 갈래의 수배 단계로 막는다.
+        // 판 번호는 갈래 자리(첫 갈래 1, 원정 뒤 갈래 2)로 둬 마력 용량·넘침 계산을 그 자리의 방어와 맞춘다.
+        private void PrepareAmbush()
+        {
+            _raid = null;
+            bool second = _demo.Route.IsSecondBranch;
+            _flow.PrepareDemoDefense(second ? 2 : 1, _demo.AmbushSettings(second), _demo.AmbushParty(second), _demo.Carryover, _demo.Roster);
+            ShowPreparation(Deployment.Encounter);
+        }
+
         private void BeginRaidSelection()
         {
             // 파견 판이 놓여 있으면 카드로 한 번에 고른다(2026-11-16 사용자 A안 승인). 살아 있는 부하가 없으면 예전 경로가 실패를 알린다.
@@ -1020,6 +1033,7 @@ namespace Code.UI.Run
             RunDemoRoute.Node.Merchant => "상인",
             RunDemoRoute.Node.StoryEvent => "사건",
             RunDemoRoute.Node.Rest => "휴식·수리",
+            RunDemoRoute.Node.Ambush => "습격",
             RunDemoRoute.Node.SapperDefense => "공병 침입",
             RunDemoRoute.Node.OutpostRaid => "모험가 진지 원정",
             _ => "정예 침입",
@@ -1053,12 +1067,16 @@ namespace Code.UI.Run
             int number = route.Current switch
             {
                 RunDemoRoute.Node.ThiefDefense => 1,
-                RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent or RunDemoRoute.Node.Rest => route.IsSecondBranch ? 2 : 1,
+                RunDemoRoute.Node.Merchant or RunDemoRoute.Node.StoryEvent or RunDemoRoute.Node.Rest or RunDemoRoute.Node.Ambush => route.IsSecondBranch ? 2 : 1,
                 RunDemoRoute.Node.EliteDefense => 3,
                 _ => 2,
             };
-            _flow.PrepareDemoDefense(number, _demo.DefenseSettings(number), _demo.DefenseParty(number), carryover, _demo.Roster);
-            bool defense = route.Current is RunDemoRoute.Node.ThiefDefense or RunDemoRoute.Node.SapperDefense or RunDemoRoute.Node.EliteDefense;
+            if (route.Current == RunDemoRoute.Node.Ambush)
+                _flow.PrepareDemoDefense(number, _demo.AmbushSettings(route.IsSecondBranch), _demo.AmbushParty(route.IsSecondBranch), carryover, _demo.Roster);
+            else
+                _flow.PrepareDemoDefense(number, _demo.DefenseSettings(number), _demo.DefenseParty(number), carryover, _demo.Roster);
+            bool defense = route.Current is RunDemoRoute.Node.ThiefDefense or RunDemoRoute.Node.SapperDefense or RunDemoRoute.Node.EliteDefense
+                or RunDemoRoute.Node.Ambush;
             if (!defense || route.CurrentResult != RunDemoRoute.Result.Pending)
                 _flow.RestoreDemoResult(route.IsFinished && route.CurrentResult == RunDemoRoute.Result.Defeat
                     ? RunBattleOutcome.Defeat : RunBattleOutcome.Victory);
@@ -1259,6 +1277,7 @@ namespace Code.UI.Run
             // 튜토리얼은 런의 몇째 침입이 아니라 연습 내용을 적는다(2026-11-25 사용자 "본편 글 바꾸기").
             string heading = _tutorial != null
                 ? $"튜토리얼 · 도적 {RunTutorialProgress.ThiefCount}명 · 금화 {Battle.VaultGold}"
+                : _demo.Route.Current == RunDemoRoute.Node.Ambush ? $"습격 · 심장 {Battle.HeartHealth} · 금화 {Battle.VaultGold}"
                 : $"침입 {EncounterNumber}/{RunBattleFlow.EncounterLimit} · 심장 {Battle.HeartHealth} · 금화 {Battle.VaultGold}";
             preparation.SetSummary($"마력 {Deployment.Capacity - Deployment.ManaInUse} 남음",
                 $"{heading}\n{detail}", _memory.HasPrevious);
@@ -1520,12 +1539,14 @@ namespace Code.UI.Run
             {
                 RunDemoRoute.Node.ThiefDefense => "준비 · 도적 침입",
                 RunDemoRoute.Node.SapperDefense => "준비 · 공병 침입",
+                RunDemoRoute.Node.Ambush => "준비 · 습격",
                 _ => "준비 · 정예 침입",
             };
             if (!IsResult) return route.Current switch
             {
                 RunDemoRoute.Node.ThiefDefense => "전투 · 도적 침입",
                 RunDemoRoute.Node.SapperDefense => "전투 · 공병 침입",
+                RunDemoRoute.Node.Ambush => "전투 · 습격",
                 _ => "전투 · 정예 침입",
             };
             if (routeMap != null && routeMap.IsOpen) return "지도";
