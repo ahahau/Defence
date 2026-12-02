@@ -63,7 +63,9 @@ namespace Code.Run
             if (CurrentResult != Result.Pending) return false;
             bool allowed = Current switch
             {
-                Node.Merchant or Node.StoryEvent or Node.Rest => result == Result.Completed,
+                Node.Merchant or Node.Rest => result == Result.Completed,
+                // 글 사건의 전투 선택지(무너진 벽 · 막아 선다)에서 지면 런이 끝난다.
+                Node.StoryEvent => result is Result.Completed or Result.Defeat,
                 Node.OutpostRaid => result is Result.Victory or Result.Defeat or Result.Retreat,
                 _ => result is Result.Victory or Result.Defeat,
             };

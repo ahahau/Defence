@@ -543,15 +543,21 @@ namespace Code.Run
         {
             // 첫 판 보호는 런의 첫 전투(1구역 도적전)에만 건다(2026-12-01 사용자 승인).
             bool firstBattle = Sector == 1 && Route.Current == RunDemoRoute.Node.ThiefDefense;
-            if (!Route.TryResolve(battle.Outcome == RunBattleOutcome.Victory ? RunDemoRoute.Result.Victory : RunDemoRoute.Result.Defeat)) return;
+            bool story = Route.Current == RunDemoRoute.Node.StoryEvent;
+            RunDemoRoute.Result result = battle.Outcome == RunBattleOutcome.Victory
+                ? story ? RunDemoRoute.Result.Completed : RunDemoRoute.Result.Victory
+                : RunDemoRoute.Result.Defeat;
+            if (!Route.TryResolve(result)) return;
             // 도망친 도적은 쓰러지지 않아 세지 않는다. 결과 확정은 한 번뿐이라 다시 열어도 두 번 더하지 않는다.
-            // 습격은 처치 금화만 준다(처치 포인트에 세지 않음, 2026-12-02 사용자 결정).
-            if (Route.Current != RunDemoRoute.Node.Ambush)
+            // 습격·사건 전투는 처치 금화만 준다(처치 포인트에 세지 않음, 2026-12-02 사용자 결정).
+            if (Route.Current != RunDemoRoute.Node.Ambush && !story)
                 foreach (RunCombatant combatant in battle.Combatants)
                     if (combatant.Side == RunSide.Intruder && combatant.IsDown) DefenseKills++;
             Carryover = new RunBattleCarryover(battle);
             RevivedMinions = 0;
             if (battle.Outcome != RunBattleOutcome.Victory) return;
+            // "무너진 벽 너머 · 막고 챙기기"를 이기면 벽 너머 금화를 얻는다(초안 승인).
+            if (story) Carryover.Gold += StoryHoardGold;
             if (firstBattle && ProtectsFirstBattle) RestoreDownedMinions();
             ApplySpringRecovery();
             if (Has(RunDemoRelic.MendingHammer)) RepairSystemRooms();
@@ -605,9 +611,248 @@ namespace Code.Run
             if (!CanEnterNode(node) || !Route.TryEnter(node)) return false;
             Offer0 = Offer1 = -1;
             MerchantBought = 0;
+            StoryBattleFought = false;
             if (node == RunDemoRoute.Node.Merchant) DrawRelicOffer();
-            else if (node == RunDemoRoute.Node.StoryEvent) DrawExchangeOffer();
+            else if (node == RunDemoRoute.Node.StoryEvent && CurrentStoryEvent == RunStoryEvent.Exchange) DrawExchangeOffer();
             return true;
+        }
+
+        // ── 글 사건 묶음(2026-12-02 사용자 결정 "사건 묶음에서 하나", 초안 "초안대로") ──
+        // 한 런의 글 사건 칸은 최대 넷(두 구역 × 두 갈래)이라, 네 사건을 시드로 섞어 들르는 차례(구역·갈래)대로 쓴다.
+        // 같은 사건은 한 런에 두 번 나오지 않고, 저장할 값이 늘지 않는다(시드·지도 위치로 다시 계산).
+
+        internal const int StoryRansomGold = 25;
+        internal const int StoryDigGold = 20;
+        internal const int StoryHoardGold = 45;
+        internal const int StorySmithPrice = 30;
+        internal const int StorySmithHeartCost = 5;
+        internal const int StoryHammerGold = 30;
+        internal const string ShamanName = "오크 주술사";
+        internal const string ShieldName = "해골 방패병";
+
+        private static readonly RunStoryEvent[] StoryEvents = { RunStoryEvent.Exchange, RunStoryEvent.LostAdventurer, RunStoryEvent.Collapse, RunStoryEvent.Smith };
+
+        /// <summary>이 갈래(원정 뒤면 second)의 글 사건.</summary>
+        internal RunStoryEvent StoryEventFor(bool second)
+        {
+            var order = (RunStoryEvent[])StoryEvents.Clone();
+            var random = new System.Random(unchecked(Seed * 7919 + 211));
+            for (int i = order.Length - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                (order[i], order[j]) = (order[j], order[i]);
+            }
+            int visit = Math.Clamp((Sector - 1) * 2 + (second ? 1 : 0), 0, order.Length - 1);
+            return order[visit];
+        }
+
+        /// <summary>지금 들어와 있는 글 사건(칸이 글 사건이 아니면 다음 갈래 기준).</summary>
+        internal RunStoryEvent CurrentStoryEvent => StoryEventFor(Route.Current == RunDemoRoute.Node.StoryEvent ? Route.IsSecondBranch : NextBranchIsSecond);
+
+        /// <summary>이번 글 사건에서 사건 전투(무너진 벽 너머 → 막고 챙기기)를 치렀다. 정비 창을 띄우는 데 쓴다.</summary>
+        internal bool StoryBattleFought { get; private set; }
+
+        private readonly List<RunStoryChoice> _storyChoices = new(6);
+
+        /// <summary>지금 보이는 선택지(특별 선택지는 조건이 맞을 때만). 마지막은 떠나기(무너진 벽 너머는 "그냥 두기"가 대신한다).</summary>
+        internal IReadOnlyList<RunStoryChoice> StoryChoices(RunStoryEvent story)
+        {
+            _storyChoices.Clear();
+            switch (story)
+            {
+                case RunStoryEvent.LostAdventurer:
+                    _storyChoices.Add(RunStoryChoice.Ransom);
+                    _storyChoices.Add(RunStoryChoice.Feed);
+                    if (HasPrisonRoom) _storyChoices.Add(RunStoryChoice.Imprison);
+                    if (MinionAliveByName(ShamanName) >= 0) _storyChoices.Add(RunStoryChoice.StealMemory);
+                    _storyChoices.Add(RunStoryChoice.Leave);
+                    break;
+                case RunStoryEvent.Collapse:
+                    _storyChoices.Add(RunStoryChoice.Dig);
+                    _storyChoices.Add(RunStoryChoice.Defend);
+                    if (HasTrapLevel(2)) _storyChoices.Add(RunStoryChoice.TrapHoard);
+                    _storyChoices.Add(RunStoryChoice.Ignore);
+                    break;
+                case RunStoryEvent.Smith:
+                    _storyChoices.Add(RunStoryChoice.SmithUpgrade);
+                    _storyChoices.Add(RunStoryChoice.SmithRepair);
+                    if (MinionAliveByName(ShieldName) >= 0) _storyChoices.Add(RunStoryChoice.SmithShield);
+                    if (Has(RunDemoRelic.MendingHammer)) _storyChoices.Add(RunStoryChoice.SmithHammer);
+                    _storyChoices.Add(RunStoryChoice.Leave);
+                    break;
+            }
+            return _storyChoices;
+        }
+
+        // StoryChoices와 같은 규칙. 목록을 다시 채우지 않아 StoryChoices를 도는 중에도 부를 수 있다.
+        private bool IsStoryChoiceShown(RunStoryEvent story, RunStoryChoice choice) => story switch
+        {
+            RunStoryEvent.LostAdventurer => choice switch
+            {
+                RunStoryChoice.Ransom or RunStoryChoice.Feed or RunStoryChoice.Leave => true,
+                RunStoryChoice.Imprison => HasPrisonRoom,
+                RunStoryChoice.StealMemory => MinionAliveByName(ShamanName) >= 0,
+                _ => false,
+            },
+            RunStoryEvent.Collapse => choice switch
+            {
+                RunStoryChoice.Dig or RunStoryChoice.Defend or RunStoryChoice.Ignore => true,
+                RunStoryChoice.TrapHoard => HasTrapLevel(2),
+                _ => false,
+            },
+            RunStoryEvent.Smith => choice switch
+            {
+                RunStoryChoice.SmithUpgrade or RunStoryChoice.SmithRepair or RunStoryChoice.Leave => true,
+                RunStoryChoice.SmithShield => MinionAliveByName(ShieldName) >= 0,
+                RunStoryChoice.SmithHammer => Has(RunDemoRelic.MendingHammer),
+                _ => false,
+            },
+            _ => false,
+        };
+
+        /// <summary>조건이 맞아야 보이는 특별 선택지인가.</summary>
+        internal static bool IsSpecialStoryChoice(RunStoryChoice choice) => choice is RunStoryChoice.Imprison or RunStoryChoice.StealMemory
+            or RunStoryChoice.TrapHoard or RunStoryChoice.SmithShield or RunStoryChoice.SmithHammer;
+
+        /// <summary>지금 고를 수 있는가. 못 고르면 이유를 돌려준다(화면에 흐리게 적는다).</summary>
+        internal bool CanTakeStory(RunStoryChoice choice, out string reason)
+        {
+            reason = null;
+            if (Carryover == null) { reason = "지금은 고를 수 없음"; return false; }
+            // 조건이 맞지 않아 보이지 않는 선택지(예: 감옥이 없는데 가두기)는 고를 수 없다.
+            if (!IsStoryChoiceShown(CurrentStoryEvent, choice)) { reason = "지금은 고를 수 없음"; return false; }
+            switch (choice)
+            {
+                case RunStoryChoice.Feed:
+                    if (MostHurtMinion() < 0) reason = "다친 부하가 없음";
+                    break;
+                case RunStoryChoice.Imprison:
+                    if (Carryover.Prisoners >= PrisonCapacityNow) reason = "감옥이 가득 참";
+                    break;
+                case RunStoryChoice.StealMemory:
+                    if (!HasRelicToGain) reason = "얻을 유물이 없음";
+                    break;
+                case RunStoryChoice.SmithUpgrade:
+                    if (Carryover.Gold < StorySmithPrice) reason = $"금화 {StorySmithPrice} 필요";
+                    break;
+                case RunStoryChoice.SmithRepair:
+                    if (Carryover.HeartHealth <= StorySmithHeartCost) reason = "심장 체력이 모자람";
+                    else if (DamagedRoomCount == 0) reason = "고칠 방이 없음";
+                    break;
+            }
+            return reason == null;
+        }
+
+        /// <summary>부하 하나를 골라야 하는 선택지인가(대장장이의 부하 강화).</summary>
+        internal static bool StoryNeedsMinion(RunStoryChoice choice) => choice == RunStoryChoice.SmithUpgrade;
+
+        /// <summary>사건 전투를 여는 선택지인가(막고 챙기기). 결과는 <see cref="ResolveDefense"/>가 정한다.</summary>
+        internal static bool StoryStartsBattle(RunStoryChoice choice) => choice == RunStoryChoice.Defend;
+
+        /// <summary>선택지를 고른다. 전투 선택지는 칸을 끝내지 않고 전투 표시만 남긴다. target은 부하 번호(필요할 때).</summary>
+        internal bool TakeStory(RunStoryChoice choice, int target = -1)
+        {
+            if (Route.Current != RunDemoRoute.Node.StoryEvent || Route.CurrentResult != RunDemoRoute.Result.Pending) return false;
+            if (!CanTakeStory(choice, out _)) return false;
+            switch (choice)
+            {
+                case RunStoryChoice.Ransom:
+                    Carryover.Gold += StoryRansomGold;
+                    break;
+                case RunStoryChoice.Feed:
+                    int hurt = MostHurtMinion();
+                    Carryover.MinionHealth[hurt] = Minion(hurt).MaxHealth;
+                    break;
+                case RunStoryChoice.Imprison:
+                    // 이름 없는 포로는 우리 안에 도적 그림으로 앉는다.
+                    Carryover.Prisoners++;
+                    break;
+                case RunStoryChoice.StealMemory:
+                    GainRelic(DrawMissingRelic(37));
+                    break;
+                case RunStoryChoice.Dig:
+                    Carryover.Gold += StoryDigGold;
+                    DamageRandomRoomByHalf();
+                    break;
+                case RunStoryChoice.Defend:
+                    StoryBattleFought = true;
+                    return true;
+                case RunStoryChoice.TrapHoard:
+                case RunStoryChoice.SmithHammer:
+                    Carryover.Gold += choice == RunStoryChoice.TrapHoard ? StoryHoardGold : StoryHammerGold;
+                    break;
+                case RunStoryChoice.SmithUpgrade:
+                    if (!IsMinionAlive(target)) return false;
+                    Carryover.Gold -= StorySmithPrice;
+                    UpgradeMinion(target);
+                    break;
+                case RunStoryChoice.SmithRepair:
+                    Carryover.HeartHealth -= StorySmithHeartCost;
+                    for (int room = 0; room < Carryover.RoomBroken.Length; room++)
+                    {
+                        if (!IsRoomDamaged(room)) continue;
+                        Carryover.RoomBroken[room] = false;
+                        Carryover.RoomDurability[room] = _encounter.Settings.RoomDurability;
+                    }
+                    break;
+                case RunStoryChoice.SmithShield:
+                    UpgradeMinion(MinionAliveByName(ShieldName));
+                    break;
+            }
+            return Route.TryResolve(RunDemoRoute.Result.Completed);
+        }
+
+        private bool HasPrisonRoom => Array.Exists(_encounter.GridLayout, room => room.Kind == RunRoomKind.Prison);
+
+        // 감옥 정원: 기본 2에 감옥 레벨 하나당 +1(RunBattle.PrisonCapacity와 같은 규칙).
+        private int PrisonCapacityNow
+        {
+            get
+            {
+                int bonus = 0;
+                for (int i = 0; i < _encounter.GridLayout.Length; i++)
+                    if (_encounter.GridLayout[i].Kind == RunRoomKind.Prison) bonus = Math.Max(bonus, RoomLevel(i) - 1);
+                return RunBattleSettings.PrisonCapacity + bonus;
+            }
+        }
+
+        private bool HasTrapLevel(int level)
+        {
+            for (int i = 0; i < _encounter.GridLayout.Length; i++)
+                if (_encounter.GridLayout[i].Kind == RunRoomKind.Trap && RoomLevel(i) >= level) return true;
+            return false;
+        }
+
+        private int MinionAliveByName(string displayName)
+        {
+            for (int i = 0; i < MinionCount; i++)
+                if (IsMinionAlive(i) && Minion(i).DisplayName == displayName) return i;
+            return -1;
+        }
+
+        // 체력 비율이 가장 낮은 다친 부하. 없으면 -1.
+        private int MostHurtMinion()
+        {
+            int pick = -1;
+            float worst = 1f;
+            for (int i = 0; i < MinionCount; i++)
+            {
+                if (!IsMinionHurt(i)) continue;
+                float ratio = Carryover.MinionHealth[i] / (float)Minion(i).MaxHealth;
+                if (ratio < worst) { worst = ratio; pick = i; }
+            }
+            return pick;
+        }
+
+        // 서둘러 파내기: 고칠 수 있는 방 하나(시드로 고름)의 내구가 절반이 된다. 이미 고장 난 방은 고르지 않는다.
+        private void DamageRandomRoomByHalf()
+        {
+            var rooms = new List<int>();
+            for (int i = 0; i < Carryover.RoomBroken.Length; i++)
+                if (IsRepairableRoom(i) && !Carryover.RoomBroken[i]) rooms.Add(i);
+            if (rooms.Count == 0) return;
+            int room = rooms[(int)((uint)unchecked(Seed * 31 + Sector * 13 + 5) % (uint)rooms.Count)];
+            Carryover.RoomDurability[room] = Math.Max(1f, Carryover.RoomDurability[room] * 0.5f);
         }
 
         // ── 상인 ──
@@ -971,7 +1216,7 @@ namespace Code.Run
         {
             if (Route.CurrentResult != RunDemoRoute.Result.Pending || Offer0 >= 0 || Offer1 >= 0) return;
             if (Route.Current == RunDemoRoute.Node.Merchant) DrawRelicOffer();
-            else if (Route.Current == RunDemoRoute.Node.StoryEvent) DrawExchangeOffer();
+            else if (Route.Current == RunDemoRoute.Node.StoryEvent && CurrentStoryEvent == RunStoryEvent.Exchange) DrawExchangeOffer();
         }
 
         /// <summary>교환 대상 부하가 잃는 체력("부하 체력 → 유물").</summary>

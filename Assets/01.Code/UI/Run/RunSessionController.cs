@@ -20,7 +20,10 @@ namespace Code.UI.Run
         private RunRaidSelectView raidSelectWindow;
         [SerializeField, Tooltip("방 강화 창(RunRoomUpgradeBuilder, 2026-12-02 방 레벨). 비어 있으면 정비에 방 강화 버튼이 없다.")]
         private RunRoomUpgradeView roomUpgradeWindow;
+        [SerializeField, Tooltip("글 사건 창(RunStoryEventBuilder, 2026-12-02 글 사건 묶음). 비어 있으면 모든 글 사건이 굴 속 거래다.")]
+        private RunStoryEventView storyEventWindow;
         private RunRoomUpgradePresenter _roomUpgrade;
+        private RunStoryEventPresenter _story;
         private RunRouteMapPresenter _map;
         private RunMerchantPresenter _merchant;
         private RunRaidSelectPresenter _raidSelect;
@@ -151,6 +154,12 @@ namespace Code.UI.Run
             }
             _exchange.Finished -= HandleExchangeFinished;
             _exchange.Exchanged -= HandleExchanged;
+            if (_story != null)
+            {
+                _story.Finished -= HandleExchangeFinished;
+                _story.Changed -= HandleStoryChanged;
+                _story.BattleRequested -= HandleStoryBattle;
+            }
             _bound = false;
         }
 
@@ -187,6 +196,13 @@ namespace Code.UI.Run
             }
             _exchange.Finished += HandleExchangeFinished;
             _exchange.Exchanged += HandleExchanged;
+            if (storyEventWindow != null)
+            {
+                _story ??= new RunStoryEventPresenter(storyEventWindow);
+                _story.Finished += HandleExchangeFinished;
+                _story.Changed += HandleStoryChanged;
+                _story.BattleRequested += HandleStoryBattle;
+            }
             _bound = true;
         }
 
@@ -339,7 +355,8 @@ namespace Code.UI.Run
         public void OpenNextEncounter()
         {
             if (PopupController.IsOpen || (routeMap != null && routeMap.IsOpen) || (_merchant != null && _merchant.IsOpen)
-                || (_raidSelect != null && _raidSelect.IsOpen) || (_roomUpgrade != null && _roomUpgrade.IsOpen)) return;
+                || (_raidSelect != null && _raidSelect.IsOpen) || (_roomUpgrade != null && _roomUpgrade.IsOpen)
+                || (_story != null && _story.IsOpen)) return;
             // 튜토리얼에는 지도·정산이 없다. 결과 띠의 버튼은 튜토리얼 결과를 다시 연다.
             if (_tutorial != null)
             {
@@ -381,7 +398,7 @@ namespace Code.UI.Run
                 else ShowDemoBranch();
                 return;
             }
-            if (!_upkeepDone && !IsSectorStartPending && !RunDemoRoute.IsVisitNode(route.Current))
+            if (!_upkeepDone && !IsSectorStartPending && (!RunDemoRoute.IsVisitNode(route.Current) || _demo.StoryBattleFought))
             {
                 ShowUpkeep();
                 return;
@@ -446,10 +463,11 @@ namespace Code.UI.Run
 
         private void ShowDemoBranch()
         {
-            // 글 사건은 약초꾼 대신 교환 "굴 속 거래"다(2026-11-11 사용자 결정).
+            // 글 사건은 네 사건 중 하나다(2026-12-02 사용자 결정 "사건 묶음에서 하나"). 굴 속 거래는 예전 팝업 그대로 쓴다.
             if (_demo.Route.Current == RunDemoRoute.Node.StoryEvent)
             {
-                _exchange.Show(_demo, Deployment.Encounter);
+                if (_story != null && _demo.CurrentStoryEvent != RunStoryEvent.Exchange) _story.Show(_demo, Deployment.Encounter);
+                else _exchange.Show(_demo, Deployment.Encounter);
                 return;
             }
             if (_demo.Route.Current == RunDemoRoute.Node.Rest)
@@ -783,12 +801,25 @@ namespace Code.UI.Run
 
         // 습격 칸(2026-12-02 사용자 결정 "수배도 칸 바꾸기"): 도적전 파티 한 무리를 그 갈래의 수배 단계로 막는다.
         // 판 번호는 갈래 자리(첫 갈래 1, 원정 뒤 갈래 2)로 둬 마력 용량·넘침 계산을 그 자리의 방어와 맞춘다.
+        // 사건 전투(무너진 벽 너머 · 막고 챙기기)도 습격과 같은 한 무리다(2026-12-02 사용자 결정 "습격과 같은 한 무리").
         private void PrepareAmbush()
         {
             _raid = null;
             bool second = _demo.Route.IsSecondBranch;
             _flow.PrepareDemoDefense(second ? 2 : 1, _demo.AmbushSettings(second), _demo.AmbushParty(second), _demo.Carryover, _demo.Roster);
             ShowPreparation(Deployment.Encounter);
+        }
+
+        private void HandleStoryChanged()
+        {
+            _demo.Carryover.ApplyTo(Battle);
+            SaveCheckpoint();
+        }
+
+        private void HandleStoryBattle()
+        {
+            _log?.Event("사건 전투", PlayState());
+            PrepareAmbush();
         }
 
         private void BeginRaidSelection()
@@ -1278,6 +1309,7 @@ namespace Code.UI.Run
             string heading = _tutorial != null
                 ? $"튜토리얼 · 도적 {RunTutorialProgress.ThiefCount}명 · 금화 {Battle.VaultGold}"
                 : _demo.Route.Current == RunDemoRoute.Node.Ambush ? $"습격 · 심장 {Battle.HeartHealth} · 금화 {Battle.VaultGold}"
+                : _demo.Route.Current == RunDemoRoute.Node.StoryEvent ? $"사건 전투 · 심장 {Battle.HeartHealth} · 금화 {Battle.VaultGold}"
                 : $"침입 {EncounterNumber}/{RunBattleFlow.EncounterLimit} · 심장 {Battle.HeartHealth} · 금화 {Battle.VaultGold}";
             preparation.SetSummary($"마력 {Deployment.Capacity - Deployment.ManaInUse} 남음",
                 $"{heading}\n{detail}", _memory.HasPrevious);
@@ -1533,6 +1565,7 @@ namespace Code.UI.Run
             RunDemoRoute route = _demo.Route;
             if (_raidSelect != null && _raidSelect.IsOpen) return "원정 파견";
             if (_roomUpgrade != null && _roomUpgrade.IsOpen) return "방 강화";
+            if (_story != null && _story.IsOpen) return "사건";
             if (_raid != null) return IsResult ? "원정 결과" : "원정";
             if (_demo.IsRunFinished && IsResult) return "정산";
             if (IsPreparing) return route.Current switch
@@ -1540,6 +1573,7 @@ namespace Code.UI.Run
                 RunDemoRoute.Node.ThiefDefense => "준비 · 도적 침입",
                 RunDemoRoute.Node.SapperDefense => "준비 · 공병 침입",
                 RunDemoRoute.Node.Ambush => "준비 · 습격",
+                RunDemoRoute.Node.StoryEvent => "준비 · 사건 전투",
                 _ => "준비 · 정예 침입",
             };
             if (!IsResult) return route.Current switch
@@ -1547,6 +1581,7 @@ namespace Code.UI.Run
                 RunDemoRoute.Node.ThiefDefense => "전투 · 도적 침입",
                 RunDemoRoute.Node.SapperDefense => "전투 · 공병 침입",
                 RunDemoRoute.Node.Ambush => "전투 · 습격",
+                RunDemoRoute.Node.StoryEvent => "전투 · 사건 전투",
                 _ => "전투 · 정예 침입",
             };
             if (routeMap != null && routeMap.IsOpen) return "지도";

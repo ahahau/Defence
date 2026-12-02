@@ -233,6 +233,14 @@ namespace Code.UI.Run
                     if (_demo.Carryover != null) _text.Append(" · 지금 금화 ").Append(_demo.Carryover.Gold);
                     break;
                 case RunDemoRoute.Node.StoryEvent:
+                    // 글 사건 묶음(2026-12-02): 이 갈래에 나올 사건을 미리 보인다.
+                    RunStoryEvent story = _demo.StoryEventFor(IsSecond(_selected));
+                    if (story != RunStoryEvent.Exchange)
+                    {
+                        _text.Append(RunStoryEventPresenter.Title(story)).Append(" · ").Append(RunStoryEventPresenter.Summary(story));
+                        if (story == RunStoryEvent.Collapse) _text.Append("\n막기를 고르면 한 무리와 싸웁니다. 지면 런이 끝납니다.");
+                        break;
+                    }
                     _text.Append("굴 속 거래 · 대가를 내고 강화나 유물을 얻습니다.");
                     break;
                 case RunDemoRoute.Node.Ambush:
