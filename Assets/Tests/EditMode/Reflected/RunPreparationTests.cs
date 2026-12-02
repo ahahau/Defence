@@ -24,6 +24,8 @@ namespace Defence.EditMode.Tests
             Assert.That(route.TryEnter(RunDemoRoute.Node.Merchant), Is.True);
             Assert.That(DemoInvoke(campaign, "ResolveBranch", 1), Is.True);
             Assert.That(DemoInvoke(campaign, "ResolveBranch", 1), Is.False);
+            // 상인은 한 항목씩 사고, 떠나기(-1)를 골라야 칸이 끝난다(2026-11-10 사용자 승인).
+            Assert.That(DemoInvoke(campaign, "ResolveBranch", -1), Is.True);
             RunBattleSettings second = (RunBattleSettings)DemoInvoke(campaign, "DefenseSettings", 2);
             Assert.That(second.StartingManaCapacity, Is.EqualTo(3));
             Assert.That(route.TryEnter(RunDemoRoute.Node.SapperDefense), Is.True);
@@ -94,7 +96,8 @@ namespace Defence.EditMode.Tests
         private static IDisposable CreateDemoCampaign()
         {
             Type type = typeof(RunDemoRoute).Assembly.GetType("Code.Run.RunDemoCampaign", true);
-            return (IDisposable)Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { Encounter }, null);
+            // 생성자: (구성, 원정 뒤 분기, 시드). 리플렉션은 선택 인자를 채우지 않으므로 기본값을 그대로 넘긴다.
+            return (IDisposable)Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { Encounter, false, 0 }, null);
         }
 
         private static object DemoInvoke(IDisposable campaign, string name, params object[] args)
@@ -149,17 +152,29 @@ namespace Defence.EditMode.Tests
             for (int i = 0; i < state.MinionCount; i++) Assert.That(state.RoomOf(i), Is.EqualTo(Encounter.Minions[i].Room));
         }
 
-        /// <summary>다섯 방 모두에 여러 부하를 함께 놓을 수 있다.</summary>
+        /// <summary>다섯 방 모두 방 정원(<see cref="RunDeployment.RoomLimit"/>)까지 부하를 함께 놓고, 정원이 차면 거절하고 원래 자리를 지킨다.</summary>
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]
         [TestCase(4)]
-        public void Deployment_AllRoomsAllowStacking(int room)
+        public void Deployment_AllRoomsStackUpToRoomLimit(int room)
         {
             RunDeployment state = new(Encounter);
-            for (int i = 0; i < state.MinionCount; i++) Assert.That(state.Place(i, room), Is.True);
-            for (int i = 0; i < state.MinionCount; i++) Assert.That(state.RoomOf(i), Is.EqualTo(room));
+            int limit = state.RoomLimit;
+            Assert.That(limit, Is.GreaterThan(1).And.LessThan(state.MinionCount), "시연 구성은 방마다 여럿, 그러나 전원보다 적게 둔다");
+            for (int i = 0; i < state.MinionCount; i++)
+            {
+                int before = state.RoomOf(i);
+                int others = 0;
+                for (int j = 0; j < state.MinionCount; j++) if (j != i && state.RoomOf(j) == room) others++;
+                bool placed = state.Place(i, room);
+                Assert.That(placed, Is.EqualTo(others < limit));
+                Assert.That(state.RoomOf(i), Is.EqualTo(placed ? room : before));
+            }
+            int count = 0;
+            for (int i = 0; i < state.MinionCount; i++) if (state.RoomOf(i) == room) count++;
+            Assert.That(count, Is.EqualTo(limit));
         }
 
         /// <summary>방 밖이나 없는 부하를 놓는 입력은 기존 배치를 망가뜨리지 않는다.</summary>
@@ -178,15 +193,16 @@ namespace Defence.EditMode.Tests
         [Test]
         public void Deployment_ManaHonorsLimitsAndCanBeTransferred()
         {
+            // 지금 1층: 0 북 함정 방(칸 2)·1 가운데 문 제어실(1)·2 서 치유 샘(1)·3 동 금고(0)·4 남 심장(0), 용량 3.
             RunDeployment state = new(Encounter);
-            Assert.That(state.SetMana(1, 3), Is.False);
+            Assert.That(state.SetMana(0, 3), Is.False);
             Assert.That(state.SetMana(3, 1), Is.False);
-            Assert.That(state.SetMana(1, -1), Is.False);
-            Assert.That(state.SetMana(1, 2), Is.True);
+            Assert.That(state.SetMana(0, -1), Is.False);
+            Assert.That(state.SetMana(0, 2), Is.True);
             Assert.That(state.SetMana(2, 1), Is.True);
-            Assert.That(state.SetMana(0, 1), Is.False);
+            Assert.That(state.SetMana(1, 1), Is.False);
             Assert.That(state.SetMana(2, 0), Is.True);
-            Assert.That(state.SetMana(0, 1), Is.True);
+            Assert.That(state.SetMana(1, 1), Is.True);
             Assert.That(state.ManaInUse, Is.EqualTo(3));
         }
 
@@ -207,14 +223,18 @@ namespace Defence.EditMode.Tests
         {
             RunBattleFlow flow = new(Encounter, new RunDeploymentMemory());
             int original = Encounter.Minions[0].Room;
-            flow.Deployment.Place(0, 4);
-            flow.Deployment.SetMana(1, 2);
-            flow.Deployment.SetMana(0, 1);
+            Assert.That(flow.Deployment.Place(0, 4), Is.True);
+            // 준비는 기본 마력을 켜 둔 채 시작할 수 있으므로(2026-11-25 "기본 마력 켜 두기") 샘을 먼저 비워 용량을 확보한다.
+            Assert.That(flow.Deployment.SetMana(2, 0), Is.True);
+            Assert.That(flow.Deployment.SetMana(0, 2), Is.True);
+            Assert.That(flow.Deployment.SetMana(1, 1), Is.True);
             Assert.That(flow.StartBattle(), Is.True);
             Assert.That(flow.StartBattle(), Is.False);
             Assert.That(flow.Battle.Combatants[0].HomeRoom, Is.EqualTo(4));
-            Assert.That(flow.Battle.Rooms[1].Mana, Is.EqualTo(2));
-            Assert.That(flow.Battle.IsDoorLocked(0), Is.True);
+            Assert.That(flow.Battle.Rooms[0].Mana, Is.EqualTo(2));
+            // 켜진 가운데 문 제어실은 남 심장으로 가는 문을 잠그고, 북 함정 방 쪽 문은 두지 않는다.
+            Assert.That(flow.Battle.IsDoorLocked(LinkIndex(flow.Battle, 1, 4)), Is.True);
+            Assert.That(flow.Battle.IsDoorLocked(LinkIndex(flow.Battle, 0, 1)), Is.False);
             Assert.That(Encounter.Minions[0].Room, Is.EqualTo(original));
             flow.Advance(0.1f);
             Assert.That(flow.Battle.Elapsed, Is.GreaterThan(0f));
@@ -300,7 +320,7 @@ namespace Defence.EditMode.Tests
         {
             RunBattle battle = Encounter.CreateBattle();
             RunCrisisMonitor monitor = new(battle);
-            RunCombatant thief = battle.Combatants[6];
+            RunCombatant thief = battle.Combatants[IndexOf(battle, "RunIntruder_Thief")];
             Set(thief, "HasEntered", true);
             Set(thief, "Position", battle.CenterOf(3));
             Set(thief, "Activity", RunActionKind.Steal);
@@ -334,18 +354,23 @@ namespace Defence.EditMode.Tests
             Assert.That(Count(monitor, RunCrisisKind.LowHealth), Is.EqualTo(1));
         }
 
-        /// <summary>심장을 치고 즉시 퇴장한 프레임도 심장 진입 알림을 놓치지 않는다.</summary>
+        /// <summary>
+        /// 심장에 닿은 적은 머물며 계속 친다. 심장 진입은 들어온 순간 한 번만 알리고, 머무는 동안 다시 알리지 않는다.
+        /// (예전에는 치고 바로 나가는 프레임을 놓치지 않는지 봤다. 자동 멈춤은 2026-11-12에 없앴다.)
+        /// </summary>
         [Test]
-        public void Notice_HeartEntryIncludesImmediateExit()
+        public void Notice_HeartEntryAnnouncedOnceWhileIntruderStays()
         {
             RunBattle battle = Encounter.CreateBattle();
             RunCrisisMonitor monitor = new(battle);
-            RunCombatant actor = battle.Combatants[4];
-            Set(actor, "Position", battle.CenterOf(4));
-            Set(actor, "HasLeft", true);
+            RunCombatant actor = battle.Combatants[IndexOf(battle, "RunIntruder_Sword")];
+            Set(actor, "HasEntered", true);
+            Set(actor, "Position", battle.CenterOf(battle.HeartRoom));
             monitor.Scan();
             Assert.That(Count(monitor, RunCrisisKind.HeartEntered), Is.EqualTo(1));
-            Assert.That(monitor.Events[0].Pauses, Is.False);
+            Assert.That(monitor.Events[0].Room, Is.EqualTo(battle.HeartRoom));
+            monitor.Scan();
+            Assert.That(Count(monitor, RunCrisisKind.HeartEntered), Is.Zero);
         }
 
         /// <summary>같은 순간 생긴 위기를 누락하지 않고 함께 전달한다.</summary>
@@ -356,8 +381,9 @@ namespace Defence.EditMode.Tests
             RunCrisisMonitor monitor = new(battle);
             Set(battle.Rooms[0], "IsBroken", true);
             Set(battle.Rooms[1], "IsBroken", true);
-            Set(battle.Combatants[6], "HasEntered", true);
-            Set(battle.Combatants[6], "Activity", RunActionKind.Steal);
+            RunCombatant thief = battle.Combatants[IndexOf(battle, "RunIntruder_Thief")];
+            Set(thief, "HasEntered", true);
+            Set(thief, "Activity", RunActionKind.Steal);
             monitor.Scan();
             Assert.That(monitor.Events.Count, Is.EqualTo(3));
             foreach (RunCrisis item in monitor.Events) Assert.That(item.Pauses, Is.True);
@@ -380,7 +406,7 @@ namespace Defence.EditMode.Tests
         {
             RunBattle battle = Encounter.CreateBattle();
             RunCrisisMonitor monitor = new(battle);
-            foreach (int id in new[] { 7, 8 })
+            foreach (int id in new[] { IndexOf(battle, "RunIntruder_Archer"), IndexOf(battle, "RunIntruder_ApprenticeMage") })
             {
                 RunCombatant caster = battle.Combatants[id];
                 Set(caster, "HasEntered", true);
@@ -392,17 +418,19 @@ namespace Defence.EditMode.Tests
         }
 
         /// <summary>목록의 위험 표시는 방·일자 경로·고정 대상의 차이를 지켜야 한다.</summary>
-        [TestCase(4, true, false)]
-        [TestCase(5, false, false)]
-        [TestCase(7, true, true)]
-        [TestCase(8, true, true)]
-        public void Crisis_DangerMatchesTelegraphScope(int casterId, bool second, bool behind)
+        [TestCase("RunIntruder_Sword", true, false)]
+        [TestCase("RunIntruder_Archer", false, false)]
+        [TestCase("RunIntruder_Sapper", true, true)]
+        [TestCase("RunIntruder_ApprenticeMage", true, true)]
+        public void Crisis_DangerMatchesTelegraphScope(string casterName, bool second, bool behind)
         {
             RunBattle battle = Encounter.CreateBattle();
             RunCrisisMonitor monitor = new(battle);
+            int casterId = IndexOf(battle, casterName);
             RunCombatant caster = battle.Combatants[casterId];
             Set(caster, "HasEntered", true);
-            Set(caster, "Position", RunPosition.InRoom(1, 1f));
+            // 폭약은 방 가운데에서만 놓는다(2026-11-09 사용자 결정). 나머지는 방 서쪽에서 동쪽을 본다.
+            Set(caster, "Position", casterName == "RunIntruder_Sapper" ? battle.CenterOf(1) : RunPosition.InRoom(1, 1f));
             Set(battle.Combatants[0], "Position", RunPosition.InRoom(1, 1.5f));
             Set(battle.Combatants[1], "Position", RunPosition.InRoom(1, 2f));
             Set(battle.Combatants[2], "Position", battle.CenterOf(0));
@@ -413,6 +441,23 @@ namespace Defence.EditMode.Tests
             Assert.That(monitor.IsEndangered(battle.Combatants[1], crisis), Is.EqualTo(second));
             Assert.That(monitor.IsEndangered(battle.Combatants[2], crisis), Is.False);
             Assert.That(monitor.IsEndangered(battle.Combatants[3], crisis), Is.EqualTo(behind));
+        }
+
+        /// <summary>파티 순서는 구성에서 바뀔 수 있으므로 데이터 이름으로 인물을 찾는다.</summary>
+        private static int IndexOf(RunBattle battle, string name)
+        {
+            for (int i = 0; i < battle.Combatants.Count; i++)
+                if (battle.Combatants[i].Definition.name == name) return i;
+            Assert.Fail($"{name} 이(가) 구성에 없습니다.");
+            return -1;
+        }
+
+        private static int LinkIndex(RunBattle battle, int a, int b)
+        {
+            foreach (RunLink link in battle.Links)
+                if ((link.From == a && link.To == b) || (link.From == b && link.To == a)) return link.Index;
+            Assert.Fail($"방 {a}와 {b} 사이 연결이 없습니다.");
+            return -1;
         }
 
         private static int Count(RunCrisisMonitor monitor, RunCrisisKind kind)

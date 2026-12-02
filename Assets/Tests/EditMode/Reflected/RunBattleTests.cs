@@ -101,20 +101,29 @@ namespace Defence.EditMode.Tests
 
         // ── 방 시스템 ──
 
-        /// <summary>함정 방은 적이 방 안에 있을 때 터지고, 4초 쉰 뒤 다시 터진다.</summary>
+        /// <summary>
+        /// 함정은 저절로 터지지 않는다. 전력이 있는 동안 4초 충전한 뒤 수동으로 방 안 적 전원에게 발동하고,
+        /// 발동하면 다시 4초 충전한다(CLAUDE.md 전투, 2026-11-12 수동 함정).
+        /// </summary>
         [Test]
-        public void Trap_FiresWithIntruderInsideThenWaitsCooldown()
+        public void Trap_FiresManuallyAfterChargeThenRecharges()
         {
             RunBattle battle = NewBattle();
             battle.SetMana(TrapRoom, 2);
-            battle.AddCombatant(Minion(attack: 0), TrapRoom);
             RunCombatant intruder = battle.AddCombatant(Intruder(health: 50, attack: 0), TrapRoom);
+            Set(intruder.Definition, "MoveSpeed", 0f);
 
-            battle.Tick(Step);
+            Assert.That(battle.CanActivateTrap(TrapRoom), Is.False, "전투 시작 때는 충전 중");
+            battle.Tick(3.9f);
+            Assert.That(intruder.Health, Is.EqualTo(50), "자동으로 터지지 않는다");
+            Assert.That(battle.CanActivateTrap(TrapRoom), Is.False);
+            battle.Tick(0.2f);
+            Assert.That(battle.TryActivateTrap(TrapRoom), Is.True);
             Assert.That(intruder.Health, Is.EqualTo(46), "마력 2 × 2 피해");
             battle.Tick(3.9f);
-            Assert.That(intruder.Health, Is.EqualTo(46), "쿨 4초 동안은 쉰다");
+            Assert.That(battle.TryActivateTrap(TrapRoom), Is.False, "다시 4초 충전");
             battle.Tick(0.2f);
+            Assert.That(battle.TryActivateTrap(TrapRoom), Is.True);
             Assert.That(intruder.Health, Is.EqualTo(42));
         }
 
@@ -127,7 +136,7 @@ namespace Defence.EditMode.Tests
             battle.AddCombatant(Minion(attack: 0, favored: RunRoomKind.Trap), TrapRoom);
             RunCombatant intruder = battle.AddCombatant(Intruder(health: 50, attack: 0), TrapRoom);
 
-            battle.Tick(Step);
+            FireChargedTrap(battle, TrapRoom);
 
             Assert.That(intruder.Health, Is.EqualTo(44));
         }
@@ -219,15 +228,16 @@ namespace Defence.EditMode.Tests
         [Test]
         public void Door_MinionsPassLockedDoor()
         {
-            RunBattle battle = NewBattle();
+            RunBattle battle = DemoFloorBattle();
             KeepBattleGoing(battle);
-            battle.SetMana(DoorControl, 1);
-            RunCombatant minion = battle.AddCombatant(Minion(), DoorControl);
-            battle.OrderMove(minion, TrapRoom);
+            battle.SetMana(FloorCenter, 1);
+            Assert.That(battle.IsDoorLocked(LinkBetween(battle, FloorCenter, Spring)), Is.True);
+            RunCombatant minion = battle.AddCombatant(Minion(), FloorCenter);
+            battle.OrderMove(minion, Spring);
 
             battle.Tick(6f);
 
-            Assert.That(minion.HomeRoom, Is.EqualTo(TrapRoom));
+            Assert.That(minion.HomeRoom, Is.EqualTo(Spring));
             Assert.That(minion.HasMoveOrder, Is.False);
         }
 
@@ -427,9 +437,9 @@ namespace Defence.EditMode.Tests
             Assert.That(battle.ManaCapacity, Is.EqualTo(4));
         }
 
-        /// <summary>심장에 닿은 적은 자기 공격력만큼 한 번 치고 퇴장한다.</summary>
+        /// <summary>심장에 닿은 적은 떠나지 않고 머물며 공격 간격마다 자기 공격력만큼 친다(CLAUDE.md 전투).</summary>
         [Test]
-        public void Heart_HitOnceThenLeave()
+        public void Heart_StaysAndStrikesEveryAttackInterval()
         {
             RunBattle battle = NewBattle();
             RunCombatant intruder = battle.AddCombatant(Intruder(attack: 4), Heart);
@@ -437,8 +447,14 @@ namespace Defence.EditMode.Tests
             battle.Tick(Step);
 
             Assert.That(battle.HeartHealth, Is.EqualTo(26));
-            Assert.That(intruder.HasLeft, Is.True);
-            Assert.That(battle.Outcome, Is.EqualTo(RunBattleOutcome.Victory));
+            Assert.That(intruder.HasLeft, Is.False);
+            Assert.That(intruder.Activity, Is.EqualTo(RunActionKind.HitHeart));
+            Assert.That(battle.Outcome, Is.EqualTo(RunBattleOutcome.Ongoing));
+
+            battle.Tick(battle.AttackInterval(intruder));
+
+            Assert.That(battle.HeartHealth, Is.EqualTo(22));
+            Assert.That(intruder.HasLeft, Is.False);
         }
 
         /// <summary>심장 방에 부하가 있으면 먼저 싸운다.</summary>
@@ -544,15 +560,15 @@ namespace Defence.EditMode.Tests
             Assert.That(start.Axis, Is.EqualTo(RunAxis.Vertical));
         }
 
-        /// <summary>문 제어실 자체가 목표일 때 긴 우회로보다 문을 부수는 비용이 작으면 문을 친다.</summary>
+        /// <summary>지금 1층처럼 문 제어실에서 심장으로 가는 문 말고 길이 없으면, 방 두 칸 벌점을 안고 문을 부순다.</summary>
         [Test]
-        public void Routing_LockedDoorBreaksWhenDetourExceedsTwoRooms()
+        public void Routing_LockedDoorBreaksWhenNoDetour()
         {
-            RunBattle battle = NewBattle();
-            battle.SetMana(DoorControl, 1);
-            RunCombatant intruder = battle.AddCombatant(Intruder(attack: 5, speed: 6), North);
-            int door = LinkBetween(battle, North, TrapRoom);
-            Assert.That(battle.RouteCost(intruder.Position, TrapRoom), Is.EqualTo(12f));
+            RunBattle battle = DemoFloorBattle();
+            battle.SetMana(FloorCenter, 1);
+            RunCombatant intruder = battle.AddCombatant(Intruder(attack: 5, speed: 6), FloorCenter);
+            int door = LinkBetween(battle, FloorCenter, Heart);
+            Assert.That(battle.RouteCost(intruder.Position, Heart), Is.EqualTo(12f), "거리 6 + 잠긴 문 벌점 6");
             battle.Tick(3f);
             Assert.That(intruder.Activity, Is.EqualTo(RunActionKind.AttackDoor));
             battle.Tick(1.2f);
@@ -641,7 +657,7 @@ namespace Defence.EditMode.Tests
             RunBattle battle = new(new RunBattleSettings(), layout);
             battle.SetMana(TrapRoom, 2);
             RunCombatant target = battle.AddCombatant(Intruder(health: 50, attack: 0), TrapRoom, body);
-            battle.Tick(Step);
+            FireChargedTrap(battle, TrapRoom);
             Assert.That(target.Health, Is.EqualTo(50 - damage));
         }
 
@@ -813,20 +829,26 @@ namespace Defence.EditMode.Tests
             Assert.That(encounter, Is.Not.Null);
             Assert.That(encounter.GridLayout.Length, Is.EqualTo(5));
             RunBattle battle = encounter.CreateBattle();
-            Assert.That(battle.Rooms[Heart].Kind, Is.EqualTo(RunRoomKind.Heart));
+            // 지금 1층: 북 함정 방·가운데 문 제어실·서 치유 샘·동 금고·남 심장, 입구는 북 방 위 굴(2026-11-09 북 함정 방으로 바꿈).
+            const int trap = 0, center = 1, spring = 2, vault = 3, heart = 4;
+            Assert.That(battle.Rooms[trap].Kind, Is.EqualTo(RunRoomKind.Trap));
+            Assert.That(battle.Rooms[center].Kind, Is.EqualTo(RunRoomKind.DoorControl));
+            Assert.That(battle.Rooms[spring].Kind, Is.EqualTo(RunRoomKind.HealingSpring));
+            Assert.That(battle.Rooms[vault].Kind, Is.EqualTo(RunRoomKind.Vault));
+            Assert.That(battle.Rooms[heart].Kind, Is.EqualTo(RunRoomKind.Heart));
+            Assert.That(battle.EntryRoom, Is.EqualTo(trap));
             Assert.That(battle.FloorCount, Is.EqualTo(1));
             Assert.That(battle.ManaCapacity, Is.EqualTo(3));
-            Assert.That(battle.Rooms[TrapRoom].MaxMana, Is.EqualTo(2));
-            Assert.That(battle.Rooms[Spring].MaxMana, Is.EqualTo(1));
-            Assert.That(battle.Rooms[DoorControl].MaxMana, Is.EqualTo(1));
-            Assert.That(battle.Rooms[TrapRoom].TrapAffinity, Is.EqualTo(RunAffinity.Physical));
+            Assert.That(battle.Rooms[trap].MaxMana, Is.EqualTo(2));
+            Assert.That(battle.Rooms[spring].MaxMana, Is.EqualTo(1));
+            Assert.That(battle.Rooms[center].MaxMana, Is.EqualTo(1));
+            Assert.That(battle.Rooms[trap].TrapAffinity, Is.EqualTo(RunAffinity.Physical));
             Assert.That(battle.Combatants.Count, Is.EqualTo(9));
             foreach (RunCombatant combatant in battle.Combatants)
             {
                 if (combatant.Side == RunSide.Minion)
                 {
-                    int expectedRoom = combatant.Definition.name == "RunMinion_OrcShaman" ? DoorControl
-                        : combatant.Definition.name == "RunMinion_SkeletonShield" ? Vault : TrapRoom;
+                    int expectedRoom = combatant.Definition.name is "RunMinion_OrcShaman" or "RunMinion_SkeletonShield" ? trap : center;
                     Assert.That(combatant.HomeRoom, Is.EqualTo(expectedRoom));
                     RunAffinity expected = combatant.Definition.name == "RunMinion_OrcShaman" ? RunAffinity.Curse
                         : combatant.Definition.name == "RunMinion_SkeletonSniper" ? RunAffinity.Magic : RunAffinity.Physical;
@@ -840,11 +862,12 @@ namespace Defence.EditMode.Tests
                     Assert.That(combatant.Affinity, Is.EqualTo(expected));
                 }
             }
-            int door = LinkBetween(battle, North, TrapRoom);
-            battle.SetMana(DoorControl, 1);
+            // 문 제어실은 심장·치유 샘·금고로 가는 문을 잠그고 함정 방 쪽 문은 두지 않는다(2026-11-10·11 사용자 결정).
+            int open = LinkBetween(battle, trap, center);
+            battle.SetMana(center, 1);
             for (int i = 0; i < battle.Doors.Count; i++)
             {
-                Assert.That(battle.IsDoorLocked(i), Is.EqualTo(i == door));
+                Assert.That(battle.IsDoorLocked(i), Is.EqualTo(i != open));
             }
         }
 
@@ -1004,7 +1027,7 @@ namespace Defence.EditMode.Tests
             battle.TryBeginTelegraph(caster, caster.Telegraph.Effect);
             battle.SetMana(TrapRoom, 1);
 
-            battle.Tick(Step);
+            FireChargedTrap(battle, TrapRoom);
 
             Assert.That(caster.Health, Is.EqualTo(48));
             Assert.That(caster.Telegraph.EndReason, Is.EqualTo(RunTelegraphEndReason.Damage));
@@ -1013,28 +1036,30 @@ namespace Defence.EditMode.Tests
 
         /// <summary>화염구는 처음 잡은 경로의 문을 잠그면 우회로가 있어도 즉시 취소돼야 한다.</summary>
         [Test]
-        public void Fireball_LockingCapturedNorthCorridorCancelsImmediately()
+        public void Fireball_LockingCapturedCorridorCancelsImmediately()
         {
-            CheckCapturedDoor(NewBattle());
-            // 시연 십자는 우회로가 없지만, 경로 고정이라는 기존 검증 의도도 유지한다.
-            RunBattle alternate = AlternatePowerBattle();
+            // 지금 1층: 가운데 문 제어실에서 남 심장으로 가는 복도.
+            CheckCapturedDoor(DemoFloorBattle(), FloorCenter, Heart);
+            // 시연 1층은 우회로가 없지만, 경로 고정이라는 기존 검증 의도도 유지한다.
+            RunBattle alternate = LockedDetourBattle();
             Assert.That(LinkBetween(alternate, 0, 3), Is.GreaterThanOrEqualTo(0));
             Assert.That(LinkBetween(alternate, 3, 4), Is.GreaterThanOrEqualTo(0));
             Assert.That(LinkBetween(alternate, 4, 1), Is.GreaterThanOrEqualTo(0));
-            CheckCapturedDoor(alternate);
+            CheckCapturedDoor(alternate, 0, 1);
         }
 
-        private void CheckCapturedDoor(RunBattle battle)
+        private void CheckCapturedDoor(RunBattle battle, int control, int targetRoom)
         {
-            RunCombatant caster = AddTelegrapher(battle, RunTelegraphKind.Fireball, room: North);
-            Set(caster, "Position", RunPosition.OnLink(LinkBetween(battle, North, TrapRoom), 1f));
-            RunCombatant target = AddStationaryMinion(battle, TrapRoom);
-            RunAxis axis = battle.Links[LinkBetween(battle, North, TrapRoom)].Axis;
-            Set(target, "Position", RunPosition.InRoom(TrapRoom, axis, 0f));
+            int link = LinkBetween(battle, control, targetRoom);
+            RunCombatant caster = AddTelegrapher(battle, RunTelegraphKind.Fireball, room: control);
+            Set(caster, "Position", RunPosition.OnLink(link, 1f));
+            RunCombatant target = AddStationaryMinion(battle, targetRoom);
+            RunAxis axis = battle.Links[link].Axis;
+            Set(target, "Position", RunPosition.InRoom(targetRoom, axis, 0f));
             Assert.That(battle.TryBeginTelegraph(caster, caster.Telegraph.Effect), Is.True);
             int captured = caster.Telegraph.PathCount;
             Assert.That(captured, Is.GreaterThan(0));
-            battle.SetMana(DoorControl, 1);
+            battle.SetMana(control, 1);
             Assert.That(caster.Telegraph.EndReason, Is.EqualTo(RunTelegraphEndReason.LockedDoor));
             Assert.That(battle.Telegraphs, Is.Empty);
             Assert.That(caster.Telegraph.PathCount, Is.EqualTo(captured));
@@ -1104,7 +1129,8 @@ namespace Defence.EditMode.Tests
             RunCombatant caster = AddTelegrapher(battle, RunTelegraphKind.Charge);
             RunCombatant target = AddStationaryMinion(battle, TrapRoom);
             Set(target, "Position", battle.CenterOf(TrapRoom));
-            Set(caster, "Position", RunPosition.InRoom(TrapRoom, 2f));
+            // 같은 방 안의 대상에게는 방 끝까지만 달리므로(2026-11-10 사용자 결정), 동쪽 복도에서 가운데 방의 부하를 노린다.
+            Set(caster, "Position", RunPosition.OnLink(LinkBetween(battle, TrapRoom, Vault), 1f));
             RunCombatant far = AddStationaryMinion(battle, Spring);
             RunCombatant outside = AddStationaryMinion(battle, Heart);
             RunCombatant behind = AddStationaryMinion(battle, Vault);
@@ -1134,7 +1160,7 @@ namespace Defence.EditMode.Tests
         {
             RunBattle battle = new(new RunBattleSettings(), new RunRoomLayout[]
             {
-                new(RunRoomKind.DoorControl, 0, 0), new(RunRoomKind.Trap, 0, 1), new(RunRoomKind.Heart, 0, 2),
+                new(RunRoomKind.DoorControl, 0, 0), new(RunRoomKind.Vault, 0, 1), new(RunRoomKind.Heart, 0, 2),
             });
             RunCombatant caster = AddTelegrapher(battle, RunTelegraphKind.Charge, room: 0);
             Set(caster, "Position", RunPosition.InRoom(0, 3f));
@@ -1406,7 +1432,9 @@ namespace Defence.EditMode.Tests
             Set(target, "Position", battle.CenterOf(Heart));
             battle.Tick(1.05f);
             Assert.That(target.Health, Is.EqualTo(50));
-            Assert.That(caster.Position.Room, Is.EqualTo(Spring));
+            // 같은 방 안의 대상에게는 그 방 끝까지만 달린다(2026-11-10 사용자 결정).
+            Assert.That(caster.Position.Room, Is.EqualTo(TrapRoom));
+            Assert.That(caster.Position.Offset, Is.Zero.Within(0.001f));
         }
 
         /// <summary>조준 대상이 먼저 쓰러져도 다른 부하로 자동 조준을 바꿔 피해를 주지 않아야 한다.</summary>
@@ -1470,10 +1498,10 @@ namespace Defence.EditMode.Tests
             }
             RunEncounterSO encounter = UnityEditor.AssetDatabase.LoadAssetAtPath<RunEncounterSO>(root + "RunEncounter_Stage1.asset");
             Assert.That(encounter.Party, Has.Length.EqualTo(5));
-            Assert.That(encounter.Party[4].Combatant.name, Is.EqualTo("RunIntruder_ApprenticeMage"));
-            Assert.That(encounter.Party[4].OverrideAffinity, Is.True);
-            Assert.That(encounter.Party[4].Affinity, Is.EqualTo(RunAffinity.Magic));
-            Assert.That(encounter.Party[4].Combatant.Affinity, Is.EqualTo(RunAffinity.Magic));
+            Assert.That(encounter.Party[3].Combatant.name, Is.EqualTo("RunIntruder_ApprenticeMage"));
+            Assert.That(encounter.Party[3].OverrideAffinity, Is.True);
+            Assert.That(encounter.Party[3].Affinity, Is.EqualTo(RunAffinity.Magic));
+            Assert.That(encounter.Party[3].Combatant.Affinity, Is.EqualTo(RunAffinity.Magic));
             RunCombatantSO sniper = UnityEditor.AssetDatabase.LoadAssetAtPath<RunCombatantSO>(root + "Combatants/RunMinion_SkeletonSniper.asset");
             Assert.That(sniper.Skill.TurnEffects[0], Is.TypeOf<RunDamageSkillEffectSO>());
         }
@@ -1574,7 +1602,10 @@ namespace Defence.EditMode.Tests
         {
             RunBattle battle = NewBattle();
             RunCombatant caster = AddTelegrapher(battle, RunTelegraphKind.Charge);
-            Set(caster, "Position", RunPosition.InRoom(TrapRoom, RunAxis.Vertical, south ? 1f : 2f));
+            // 같은 방 안의 대상에게는 방 끝까지만 달리므로(2026-11-10 사용자 결정), 복도에서 가운데 방의 부하를 노린다.
+            Set(caster, "Position", south
+                ? RunPosition.OnLink(LinkBetween(battle, North, TrapRoom), 2f)
+                : RunPosition.OnLink(LinkBetween(battle, TrapRoom, Heart), 1f));
             RunCombatant near = AddStationaryMinion(battle, TrapRoom);
             RunCombatant far = AddStationaryMinion(battle, south ? Heart : North);
             RunCombatant behind = AddStationaryMinion(battle, south ? North : Heart);
@@ -1589,20 +1620,20 @@ namespace Defence.EditMode.Tests
             Assert.That(caster.Position.Axis, Is.EqualTo(RunAxis.Vertical));
         }
 
-        /// <summary>북 복도의 문은 세로 돌진도 문 앞에서 멈춘다.</summary>
+        /// <summary>세로 복도의 잠긴 문도 돌진을 문 앞에서 멈춘다.</summary>
         [Test]
-        public void Charge_NorthDoorStopsVerticalLine()
+        public void Charge_LockedDoorStopsVerticalLine()
         {
-            RunBattle battle = NewBattle();
-            RunCombatant caster = AddTelegrapher(battle, RunTelegraphKind.Charge, North);
-            Set(caster, "Position", RunPosition.InRoom(North, RunAxis.Vertical, 3f));
-            RunCombatant target = AddStationaryMinion(battle, TrapRoom);
-            Set(target, "Position", RunPosition.InRoom(TrapRoom, RunAxis.Vertical, 0f));
+            RunBattle battle = VerticalDoorBattle();
+            RunCombatant caster = AddTelegrapher(battle, RunTelegraphKind.Charge, 0);
+            Set(caster, "Position", RunPosition.InRoom(0, RunAxis.Vertical, 3f));
+            RunCombatant target = AddStationaryMinion(battle, 1);
+            Set(target, "Position", RunPosition.InRoom(1, RunAxis.Vertical, 0f));
             Set(battle.Settings, "RangedRange", 5f);
             Assert.That(battle.TryBeginTelegraph(caster, caster.Telegraph.Effect), Is.True);
-            battle.SetMana(North, 1);
+            battle.SetMana(0, 1);
             battle.Tick(1.05f);
-            Assert.That(caster.Position.Link, Is.EqualTo(LinkBetween(battle, North, TrapRoom)));
+            Assert.That(caster.Position.Link, Is.EqualTo(LinkBetween(battle, 0, 1)));
             Assert.That(caster.Position.Offset, Is.EqualTo(1.3f).Within(0.001f));
             Assert.That(target.Health, Is.EqualTo(50));
         }
@@ -1614,18 +1645,18 @@ namespace Defence.EditMode.Tests
         [Test]
         public void Charge_DoorLockedAtWarningStartStillStopsAfterUnlock()
         {
-            RunBattle battle = NewBattle();
-            RunCombatant caster = AddTelegrapher(battle, RunTelegraphKind.Charge, North);
-            Set(caster, "Position", RunPosition.InRoom(North, RunAxis.Vertical, 3f));
-            RunCombatant target = AddStationaryMinion(battle, TrapRoom);
-            Set(target, "Position", RunPosition.InRoom(TrapRoom, RunAxis.Vertical, 0f));
+            RunBattle battle = VerticalDoorBattle();
+            RunCombatant caster = AddTelegrapher(battle, RunTelegraphKind.Charge, 0);
+            Set(caster, "Position", RunPosition.InRoom(0, RunAxis.Vertical, 3f));
+            RunCombatant target = AddStationaryMinion(battle, 1);
+            Set(target, "Position", RunPosition.InRoom(1, RunAxis.Vertical, 0f));
             Set(battle.Settings, "RangedRange", 5f);
-            battle.SetMana(North, 1);
-            int link = LinkBetween(battle, North, TrapRoom);
+            battle.SetMana(0, 1);
+            int link = LinkBetween(battle, 0, 1);
             Assert.That(battle.IsDoorLocked(link), Is.True);
             Assert.That(battle.TryBeginTelegraph(caster, caster.Telegraph.Effect), Is.True);
 
-            battle.SetMana(North, 0);
+            battle.SetMana(0, 0);
             Assert.That(battle.IsDoorLocked(link), Is.False);
             battle.Tick(1.05f);
 
@@ -1680,18 +1711,41 @@ namespace Defence.EditMode.Tests
             new(RunRoomKind.HealingSpring, 0, 2), new(RunRoomKind.Heart, 1, 2),
         });
 
+        // 문 제어실은 심장·치유 샘·금고로 가는 복도의 문만 잠근다(2026-11-10·11 사용자 결정). 함정 방 쪽 문은 잠그지 않는다.
         private static RunBattle DoorOnlyBattle() => new(new RunBattleSettings(), new RunRoomLayout[]
         {
-            new(RunRoomKind.DoorControl, 0, 0), new(RunRoomKind.Trap, 1, 0),
-            new(RunRoomKind.Vault, 1, 1), new(RunRoomKind.Heart, 1, 2),
+            new(RunRoomKind.DoorControl, 0, 0), new(RunRoomKind.Vault, 1, 0),
+            new(RunRoomKind.Trap, 1, 1), new(RunRoomKind.Heart, 1, 2),
         });
 
         private static RunBattle RoutingBattle() => new(new RunBattleSettings(), new RunRoomLayout[]
         {
-            new(RunRoomKind.DoorControl, 0, 0), new(RunRoomKind.Trap, 0, 1),
-            new(RunRoomKind.DoorControl, 0, 2), new(RunRoomKind.Trap, 0, 3),
-            new(RunRoomKind.Vault, 1, 0), new(RunRoomKind.Vault, 1, 1),
-            new(RunRoomKind.Vault, 1, 2), new(RunRoomKind.Heart, 1, 3),
+            new(RunRoomKind.DoorControl, 0, 0), new(RunRoomKind.Vault, 0, 1),
+            new(RunRoomKind.DoorControl, 0, 2), new(RunRoomKind.Vault, 0, 3),
+            new(RunRoomKind.Trap, 1, 0), new(RunRoomKind.Trap, 1, 1),
+            new(RunRoomKind.Trap, 1, 2), new(RunRoomKind.Heart, 1, 3),
+        });
+
+        /// <summary>지금 1층(북 함정 방·가운데 문 제어실·서 샘·동 금고·남 심장). 가운데에서 서·동·남으로 가는 문이 잠긴다.</summary>
+        private static RunBattle DemoFloorBattle() => new(new RunBattleSettings(), new RunRoomLayout[]
+        {
+            new(RunRoomKind.Trap, 0, 1), new(RunRoomKind.DoorControl, 1, 1), new(RunRoomKind.HealingSpring, 1, 0),
+            new(RunRoomKind.Vault, 1, 2), new(RunRoomKind.Heart, 2, 1),
+        });
+
+        private const int FloorCenter = 1;
+
+        /// <summary>북쪽 문 제어실(0)과 그 아래 금고(1) 사이 세로 복도의 문이 잠기는 한 줄 배치.</summary>
+        private static RunBattle VerticalDoorBattle() => new(new RunBattleSettings(), new RunRoomLayout[]
+        {
+            new(RunRoomKind.DoorControl, 0, 0), new(RunRoomKind.Vault, 1, 0), new(RunRoomKind.Heart, 2, 0),
+        });
+
+        /// <summary>문 제어실(0)과 금고(1) 사이 잠기는 복도 말고도 함정 방 둘(3·4)을 도는 우회로가 있는 배치.</summary>
+        private static RunBattle LockedDetourBattle() => new(new RunBattleSettings(), new RunRoomLayout[]
+        {
+            new(RunRoomKind.DoorControl, 0, 0), new(RunRoomKind.Vault, 0, 1), new(RunRoomKind.HealingSpring, 0, 2),
+            new(RunRoomKind.Trap, 1, 0), new(RunRoomKind.Trap, 1, 1), new(RunRoomKind.Heart, 1, 2),
         });
 
         private static RunBattle AlternatePowerBattle() => new(new RunBattleSettings(), new RunRoomLayout[]
@@ -1754,6 +1808,13 @@ namespace Defence.EditMode.Tests
             T created = ScriptableObject.CreateInstance<T>();
             _created.Add(created);
             return created;
+        }
+
+        /// <summary>충전을 끝낸 것으로 두고 함정을 수동 발동한다. 함정은 저절로 터지지 않는다.</summary>
+        private static void FireChargedTrap(RunBattle battle, int room)
+        {
+            Set(battle.Rooms[room], "TrapCooldown", 0f);
+            Assert.That(battle.TryActivateTrap(room), Is.True, "충전된 함정을 발동하지 못했습니다.");
         }
 
         private static void Set(object target, string property, object value)
