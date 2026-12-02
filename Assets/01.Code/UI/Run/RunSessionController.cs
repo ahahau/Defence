@@ -18,6 +18,9 @@ namespace Code.UI.Run
         private RunMerchantView merchantWindow;
         [SerializeField, Tooltip("원정 파견 판(RunRaidSelectBuilder). 비어 있으면 예전처럼 한 명씩 묻는 팝업을 쓴다.")]
         private RunRaidSelectView raidSelectWindow;
+        [SerializeField, Tooltip("방 강화 창(RunRoomUpgradeBuilder, 2026-12-02 방 레벨). 비어 있으면 정비에 방 강화 버튼이 없다.")]
+        private RunRoomUpgradeView roomUpgradeWindow;
+        private RunRoomUpgradePresenter _roomUpgrade;
         private RunRouteMapPresenter _map;
         private RunMerchantPresenter _merchant;
         private RunRaidSelectPresenter _raidSelect;
@@ -135,6 +138,11 @@ namespace Code.UI.Run
                 _merchant.Left -= HandleMerchantLeft;
             }
             if (_raidSelect != null) _raidSelect.Confirmed -= HandleRaidersConfirmed;
+            if (_roomUpgrade != null)
+            {
+                _roomUpgrade.Upgraded -= HandleRoomUpgraded;
+                _roomUpgrade.Closed -= ShowUpkeep;
+            }
             _exchange.Finished -= HandleExchangeFinished;
             _exchange.Exchanged -= HandleExchanged;
             _bound = false;
@@ -164,6 +172,12 @@ namespace Code.UI.Run
             {
                 _raidSelect ??= new RunRaidSelectPresenter(raidSelectWindow);
                 _raidSelect.Confirmed += HandleRaidersConfirmed;
+            }
+            if (roomUpgradeWindow != null)
+            {
+                _roomUpgrade ??= new RunRoomUpgradePresenter(roomUpgradeWindow);
+                _roomUpgrade.Upgraded += HandleRoomUpgraded;
+                _roomUpgrade.Closed += ShowUpkeep;
             }
             _exchange.Finished += HandleExchangeFinished;
             _exchange.Exchanged += HandleExchanged;
@@ -223,13 +237,23 @@ namespace Code.UI.Run
             if (_demo.EliteArcherTarget != RunDemoCampaign.NoEliteArcherTarget) _text.Append(" · 고름");
         }
 
-        private PopupButtonSpec[] WithArcherButton(PopupButtonSpec[] buttons)
+        // 정비 셋째 버튼은 방 강화다(2026-12-02 사용자 결정 "궁수 목표 자리에"). 궁수 목표는 지도의 정예 칸에서 고른다.
+        private PopupButtonSpec[] WithRoomUpgradeButton(PopupButtonSpec[] buttons)
         {
-            if (!_demo.CanChooseEliteArcherTarget) return buttons;
+            if (_roomUpgrade == null) return buttons;
             var all = new PopupButtonSpec[buttons.Length + 1];
             Array.Copy(buttons, all, buttons.Length);
-            all[buttons.Length] = new PopupButtonSpec("궁수 목표", PopupButtonStyle.Secondary, () => ShowEliteArcherChoice(ShowUpkeep));
+            all[buttons.Length] = new PopupButtonSpec("방 강화", PopupButtonStyle.Secondary, () => _roomUpgrade.Show(_demo, Deployment.Encounter));
             return all;
+        }
+
+        private void HandleRoomUpgraded()
+        {
+            _log?.Event("방 강화", PlayState());
+            // 끝난 전투가 뒤 화면을 그리므로 레벨(이름판 숫자)·금화를 바로 보인다. 원정 화면에는 금화만 맞춘다(BuyUpkeep과 같음).
+            if (_raid == null) _demo.Carryover.ApplyTo(Battle);
+            else _raid.SetInitialResources(_raid.HeartHealth, _demo.Carryover.Gold);
+            SaveCheckpoint();
         }
 
         // 본문 폭에서 낱말 중간에 줄이 바뀌어(2026-11-30 화면 확인) 문장마다 줄을 나눈다.
@@ -309,7 +333,7 @@ namespace Code.UI.Run
         public void OpenNextEncounter()
         {
             if (PopupController.IsOpen || (routeMap != null && routeMap.IsOpen) || (_merchant != null && _merchant.IsOpen)
-                || (_raidSelect != null && _raidSelect.IsOpen)) return;
+                || (_raidSelect != null && _raidSelect.IsOpen) || (_roomUpgrade != null && _roomUpgrade.IsOpen)) return;
             // 튜토리얼에는 지도·정산이 없다. 결과 띠의 버튼은 튜토리얼 결과를 다시 연다.
             if (_tutorial != null)
             {
@@ -551,7 +575,7 @@ namespace Code.UI.Run
             AppendEliteArcherLine();
             // 정비 창은 수리·치료만 한다(2026-11-11 사용자 결정). 상인 안내 줄과 머리 글은 뺐다(2026-11-12 사용자 목업 승인).
             bool anyTarget = UpkeepTargetCount() > 0;
-            PopupController.Show(PopupRequest.Choice("던전 정비", _text.ToString(), WithArcherButton(
+            PopupController.Show(PopupRequest.Choice("던전 정비", _text.ToString(), WithRoomUpgradeButton(
                     new[]
                     {
                         new PopupButtonSpec("지도로", PopupButtonStyle.Secondary, LeaveUpkeep),
@@ -1483,6 +1507,7 @@ namespace Code.UI.Run
         {
             RunDemoRoute route = _demo.Route;
             if (_raidSelect != null && _raidSelect.IsOpen) return "원정 파견";
+            if (_roomUpgrade != null && _roomUpgrade.IsOpen) return "방 강화";
             if (_raid != null) return IsResult ? "원정 결과" : "원정";
             if (_demo.IsRunFinished && IsResult) return "정산";
             if (IsPreparing) return route.Current switch

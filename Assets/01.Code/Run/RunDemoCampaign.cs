@@ -741,6 +741,45 @@ namespace Code.Run
             return Route.TryResolve(RunDemoRoute.Result.Completed);
         }
 
+        // ── 방 레벨(2026-12-02 사용자 결정: 정비에서 올림, 최대 3, 1→2 금화 40 · 2→3 금화 60) ──
+
+        internal const int UpgradePriceToLevel2 = 40;
+        internal const int UpgradePriceToLevel3 = 60;
+
+        /// <summary>올릴 수 있는 방인가: 내구가 있는 방(함정·샘·문·방벽·감옥). 금고·심장·입구·계단방은 아니다.</summary>
+        internal bool IsUpgradableRoom(int room) => IsRepairableRoom(room);
+
+        internal int RoomLevel(int room)
+        {
+            int[] levels = Carryover?.RoomLevels;
+            return levels != null && room >= 0 && room < levels.Length ? Math.Max(1, levels[room]) : 1;
+        }
+
+        /// <summary>다음 레벨 값. 최대 레벨이면 0.</summary>
+        internal int UpgradePriceOf(int room) => RoomLevel(room) switch
+        {
+            1 => UpgradePriceToLevel2,
+            2 => UpgradePriceToLevel3,
+            _ => 0,
+        };
+
+        internal bool TryUpgradeRoom(int room)
+        {
+            if (Carryover == null || !IsUpgradableRoom(room) || RoomLevel(room) >= RunRoom.MaxLevel) return false;
+            int price = UpgradePriceOf(room);
+            if (Carryover.Gold < price) return false;
+            // 예전 저장은 레벨 칸이 없어 방 수만큼 1레벨로 만든다.
+            if (Carryover.RoomLevels == null || Carryover.RoomLevels.Length != Carryover.RoomDurability.Length)
+            {
+                int[] levels = new int[Carryover.RoomDurability.Length];
+                for (int i = 0; i < levels.Length; i++) levels[i] = RoomLevel(i);
+                Carryover.RoomLevels = levels;
+            }
+            Carryover.RoomLevels[room] = RoomLevel(room) + 1;
+            Carryover.Gold -= price;
+            return true;
+        }
+
         /// <summary>휴식으로 체력이 차는 부하 수(살아 있고 다친 부하).</summary>
         internal int HurtMinionCount
         {

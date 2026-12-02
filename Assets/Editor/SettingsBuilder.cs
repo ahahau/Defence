@@ -71,6 +71,7 @@ public static class SettingsBuilder
             settings,
             Object.FindAnyObjectByType<Code.UI.Run.RunMerchantView>(FindObjectsInactive.Include),
             Object.FindAnyObjectByType<Code.UI.Run.RunRaidSelectView>(FindObjectsInactive.Include),
+            Object.FindAnyObjectByType<Code.UI.Run.RunRoomUpgradeView>(FindObjectsInactive.Include),
             Object.FindAnyObjectByType<Code.UI.Run.RunRouteMapView>(FindObjectsInactive.Include),
         });
     }

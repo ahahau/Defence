@@ -18,8 +18,13 @@ namespace Code.Run
         // 잡힌 적의 표시 이름(우리 안 그림용). 예전 저장은 비어 있고, 빈 자리는 기본 그림으로 그린다.
         public string[] PrisonerNames;
 
+        // 방 레벨(2026-12-02 사용자 결정, 정비에서 금화로 올림). 예전 저장은 비어 있어 모두 1레벨로 읽힌다.
+        public int[] RoomLevels;
+
         internal RunBattleCarryover(RunBattle battle)
         {
+            RoomLevels = new int[battle.Rooms.Count];
+            for (int i = 0; i < RoomLevels.Length; i++) RoomLevels[i] = battle.Rooms[i].Level;
             HeartHealth = battle.HeartHealth;
             Gold = battle.VaultGold;
             Prisoners = battle.Prisoners;
@@ -49,19 +54,24 @@ namespace Code.Run
         {
             float[] durability = new float[to.Length];
             bool[] broken = new bool[to.Length];
+            int[] levels = new int[to.Length];
             for (int i = 0; i < to.Length; i++)
             {
                 bool same = i < from.Length && i < RoomDurability.Length && from[i].Kind == to[i].Kind;
                 durability[i] = same ? RoomDurability[i] : fullDurability;
                 broken[i] = same && RoomBroken[i];
+                // 같은 자리의 같은 종류 방은 레벨도 이어진다. 새 방은 1레벨이다.
+                levels[i] = same && RoomLevels != null && i < RoomLevels.Length ? Math.Max(1, RoomLevels[i]) : 1;
             }
             RoomDurability = durability;
             RoomBroken = broken;
+            RoomLevels = levels;
         }
 
         internal void ApplyTo(RunBattle battle)
         {
             battle.SetInitialResources(HeartHealth, Gold);
+            battle.SetRoomLevels(RoomLevels);
             battle.SetInitialPrisoners(Prisoners, PrisonerNames);
             foreach (RunCombatant actor in battle.Combatants)
                 if (actor.Side == RunSide.Minion) actor.SetInitialHealth(MinionHealth[actor.Id]);

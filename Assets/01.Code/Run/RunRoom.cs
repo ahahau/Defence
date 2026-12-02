@@ -46,6 +46,18 @@ namespace Code.Run
         public int Mana { get; private set; }
         public int MaxMana { get; }
 
+        // ── 방 레벨(2026-12-02 사용자 결정: 정비에서 금화로 올림, 최대 3) ──
+
+        public const int MaxLevel = 3;
+
+        /// <summary>방 레벨(1~3). 내구가 있는 방만 올린다. 레벨 하나당 효과는 방 종류마다 하나다(<see cref="RunBattle"/>).</summary>
+        public int Level { get; private set; } = 1;
+
+        /// <summary>1레벨보다 높은 만큼(효과 계산용).</summary>
+        public int LevelBonus => Level - 1;
+
+        internal void SetLevel(int level) => Level = System.Math.Clamp(level, 1, MaxLevel);
+
         /// <summary>마력을 넣어야 작동하는 방인가. 굴 감옥처럼 마력 칸이 없는 시설 방은 "꺼짐"으로 보지 않는다(2026-12-02).</summary>
         public bool UsesMana => MaxMana > 0;
 

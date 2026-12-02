@@ -342,7 +342,7 @@ namespace Code.UI.Run
             if (room.Kind == RunRoomKind.Prison && _prisonRoom < 0)
             {
                 _prisonRoom = index;
-                for (int i = 0; i < data.PrisonerCells.Length && i < RunBattleSettings.PrisonCapacity; i++)
+                for (int i = 0; i < data.PrisonerCells.Length && i < RunBattleSettings.MaxPrisonCapacity; i++)
                 {
                     SpriteRenderer prisoner = Place("Prisoner", null, index, data.PrisonerCells[i], PrisonerOrder, root);
                     prisoner.color = data.PrisonerTint;

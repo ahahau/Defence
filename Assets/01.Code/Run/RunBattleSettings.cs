@@ -65,6 +65,9 @@ namespace Code.Run
 
         /// <summary>굴 감옥에 가둘 수 있는 포로 수(2026-12-02 사용자 결정 "2명"). 구역 안 방어 전체에 걸친 수다.</summary>
         public const int PrisonCapacity = 2;
+
+        /// <summary>감옥 정원 최대(기본 2 + 감옥 레벨 3의 +2). 전투별 정원은 <see cref="RunBattle.PrisonCapacity"/>다.</summary>
+        public const int MaxPrisonCapacity = PrisonCapacity + RunRoom.MaxLevel - 1;
         [field: SerializeField, Min(1), Tooltip("함정이 다 찬 뒤 충전 시간마다 한 단계씩 더 쌓인다(최대 이 값). 발동하면 단계만큼 피해가 커진다.")]
         public int TrapMaxStages { get; private set; } = 3;
         [field: SerializeField, Min(0)] public int SpringHealPerSecond { get; private set; } = 1;

@@ -17,7 +17,14 @@ namespace Code.Run
         public RunPosition Position { get; }
 
         public int Durability { get; private set; }
-        public int MaxDurability { get; }
+        public int MaxDurability { get; private set; }
+
+        /// <summary>문 제어실 레벨로 최대 내구를 바꾸고 가득 채운다(전투 시작 전에만 부른다, 2026-12-02 방 레벨).</summary>
+        internal void SetMaxDurability(int durability)
+        {
+            MaxDurability = System.Math.Max(1, durability);
+            Durability = MaxDurability;
+        }
 
         /// <summary>이 문을 잠그는 문 제어실 방 번호. 없으면 -1.</summary>
         public int ControllerRoom { get; }

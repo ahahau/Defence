@@ -97,7 +97,8 @@ public static class RunFloorArtBuilder
             // 굴 감옥 우리: 기둥·가로대 울타리(2026-12-02 사용자 결정 "울타리 그림 쓰기"). 포로는 그 뒤(순서 -6)에 앉는다.
             new(RunRoomKind.Prison, Cell(sheet, 12, 16, 3, 4), new Vector2(1.5f, 1f)),
         };
-        Vectors(so, "PrisonerCells", new Vector2(2.5f, 4.2f), new Vector2(3.5f, 4.2f));
+        // 앞줄 둘 + 뒷줄 둘(감옥 레벨로 정원 4까지, 2026-12-02 방 레벨).
+        Vectors(so, "PrisonerCells", new Vector2(2.5f, 4.2f), new Vector2(3.5f, 4.2f), new Vector2(2.1f, 3.4f), new Vector2(3.1f, 3.4f));
         Prop(so, "PrisonerTint").colorValue = new Color(0.6f, 0.6f, 0.65f, 1f);
         Prop(so, "PrisonerScale").floatValue = 0.9f;
         SerializedProperty decorList = Prop(so, "Decor");

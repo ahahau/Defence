@@ -950,6 +950,28 @@ namespace Code.Run
             hud.ShowInfo(!session.IsPreparing && (_selected != null || _infoRoom >= 0) ? _infoTitle : null, _infoBody, health, skill, anchor);
         }
 
+        // 방 이름판 제목: 2레벨 이상이면 이름 뒤에 금빛 레벨 숫자(2026-12-02 사용자 목업 "가"). 방·레벨이 바뀔 때만 글을 만든다.
+        private string[] _plateTitle;
+        private int[] _plateTitleKey;
+
+        private string PlateTitle(int index)
+        {
+            if (_plateTitle == null || _plateTitle.Length != _battle.Rooms.Count)
+            {
+                _plateTitle = new string[_battle.Rooms.Count];
+                _plateTitleKey = new int[_battle.Rooms.Count];
+            }
+            int level = _battle.IsRaid ? 1 : _battle.Rooms[index].Level;
+            int key = (_battle.IsRaid ? 1000 : 0) + (int)_battle.Rooms[index].Kind * 10 + level;
+            if (_plateTitle[index] == null || _plateTitleKey[index] != key)
+            {
+                string name = session.RoomName(index);
+                _plateTitle[index] = level > 1 ? $"{name} {HudPalette.Paint(level.ToString(), HudPalette.Accent)}" : name;
+                _plateTitleKey[index] = key;
+            }
+            return _plateTitle[index];
+        }
+
         /// <summary>글이 많이 드는 표시(방 이름판·부하 목록·정보 창 글·설명 카드)는 0.2초마다 다시 쓴다.</summary>
         private void RefreshSlow()
         {
@@ -964,7 +986,7 @@ namespace Code.Run
                 // 방벽의 찬 칸. 준비 중에 넣은 칸은 전투를 시작할 때 가득 차므로 마력 칸 수로 보인다.
                 int charged = room.Kind != RunRoomKind.MagicBarrier || _battle.IsRaid ? -1
                     : session.IsPreparing ? room.Mana : room.BarrierCharges;
-                roomPanels[i].Show(session.RoomName(i), status, color, fill, showBar, room.Mana, room.MaxMana, charged);
+                roomPanels[i].Show(PlateTitle(i), status, color, fill, showBar, room.Mana, room.MaxMana, charged);
             }
 
             _visibleMinions.Clear();
@@ -1281,20 +1303,22 @@ namespace Code.Run
 
         // ── 굴 감옥 이름판(2026-12-02 사용자 결정 "가"): "포로 n/2", 가득이면 노란 "포로 가득" ──
         // 목업의 "포로 2/2 · 가득"은 이름판 글 칸(75px)보다 길어(96px) 잘려서 줄였다.
-        private string[] _prisonText;
+        // 정원은 감옥 레벨로 2~4다(2026-12-02 방 레벨). 글은 [정원][포로 수]로 한 번만 만든다.
+        private string[][] _prisonText;
         private const string CaptureText = "포획";
 
         private (string, Color) PrisonStatus()
         {
-            int capacity = RunBattleSettings.PrisonCapacity;
-            if (_prisonText == null)
+            int capacity = _battle.PrisonCapacity;
+            _prisonText ??= new string[RunBattleSettings.MaxPrisonCapacity + 1][];
+            if (_prisonText[capacity] == null)
             {
-                _prisonText = new string[capacity + 1];
-                for (int n = 0; n < capacity; n++) _prisonText[n] = $"포로 {n}/{capacity}";
-                _prisonText[capacity] = "포로 가득";
+                _prisonText[capacity] = new string[capacity + 1];
+                for (int n = 0; n < capacity; n++) _prisonText[capacity][n] = $"포로 {n}/{capacity}";
+                _prisonText[capacity][capacity] = "포로 가득";
             }
             int prisoners = Mathf.Clamp(_battle.Prisoners, 0, capacity);
-            return (_prisonText[prisoners], prisoners >= capacity ? HudPalette.Warn : HudPalette.TextMuted);
+            return (_prisonText[capacity][prisoners], prisoners >= capacity ? HudPalette.Warn : HudPalette.TextMuted);
         }
 
         // 우리 안 포로 그림(2026-12-02 사용자 결정 "잡힌 적 그대로"): 이번 전투 인물 → 구역 자산의 침입자 순으로 이름을 찾는다.
@@ -1336,7 +1360,7 @@ namespace Code.Run
                 for (int k = 0; k < _barrierKey.Length; k++) _barrierKey[k] = -1;
             }
             int charges = session.IsPreparing ? room.Mana : room.BarrierCharges;
-            int seconds = charges >= room.Mana ? 0 : Mathf.CeilToInt(_battle.Settings.BarrierRechargeSeconds - room.BarrierProgress);
+            int seconds = charges >= room.Mana ? 0 : Mathf.CeilToInt(_battle.BarrierRechargeSeconds(room) - room.BarrierProgress);
             int key = charges * 1000 + seconds;
             if (_barrierKey[i] != key)
             {

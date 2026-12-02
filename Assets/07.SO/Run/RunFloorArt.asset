@@ -516,6 +516,8 @@ MonoBehaviour:
   <PrisonerCells>k__BackingField:
   - {x: 2.5, y: 4.2}
   - {x: 3.5, y: 4.2}
+  - {x: 2.1, y: 3.4}
+  - {x: 3.1, y: 3.4}
   <PrisonerTint>k__BackingField: {r: 0.6, g: 0.6, b: 0.65, a: 1}
   <PrisonerScale>k__BackingField: 0.9
   <DoorClosed>k__BackingField:

@@ -154,9 +154,20 @@ namespace Code.Run
 
         public IReadOnlyList<string> PrisonerNames => _prisonerNames;
 
+        /// <summary>감옥 정원: 기본 2에 감옥 레벨 하나당 +1(2026-12-02 방 레벨). 감옥이 여럿이면 가장 높은 레벨을 쓴다.</summary>
+        public int PrisonCapacity
+        {
+            get
+            {
+                int bonus = 0;
+                foreach (RunRoom room in _rooms) if (room.Kind == RunRoomKind.Prison) bonus = Math.Max(bonus, room.LevelBonus);
+                return RunBattleSettings.PrisonCapacity + bonus;
+            }
+        }
+
         internal void SetInitialPrisoners(int prisoners, string[] names = null)
         {
-            Prisoners = Math.Clamp(prisoners, 0, RunBattleSettings.PrisonCapacity);
+            Prisoners = Math.Clamp(prisoners, 0, RunBattleSettings.MaxPrisonCapacity);
             _prisonerNames.Clear();
             if (names == null) return;
             for (int i = 0; i < names.Length && _prisonerNames.Count < Prisoners; i++) _prisonerNames.Add(names[i]);
@@ -167,7 +178,7 @@ namespace Code.Run
         {
             int room = RoomOf(target);
             if (room < 0 || _rooms[room].Kind != RunRoomKind.Prison || _rooms[room].IsBroken) return false;
-            if (target.Definition.IsDemoElite || Prisoners >= RunBattleSettings.PrisonCapacity) return false;
+            if (target.Definition.IsDemoElite || Prisoners >= PrisonCapacity) return false;
             // 이름 없는 예전 포로 자리를 건너뛰고 지금 포로 순서에 맞춘다.
             while (_prisonerNames.Count < Prisoners) _prisonerNames.Add(string.Empty);
             Prisoners++;
@@ -175,6 +186,30 @@ namespace Code.Run
             target.Capture();
             return true;
         }
+
+        // ── 방 레벨(2026-12-02 사용자 결정 "방 종류마다 하나씩") ──
+        // 함정 피해 +2 · 샘 회복 +1 · 문 내구 +50% · 방벽 재충전 -1초 · 감옥 정원 +1(레벨 하나당).
+        internal const int TrapDamagePerLevel = 2;
+        internal const int SpringHealPerLevel = 1;
+        internal const float DoorDurabilityPerLevel = 0.5f;
+        internal const float BarrierRechargePerLevel = 1f;
+
+        /// <summary>방 레벨을 넣는다(전투 시작 전, 이월 적용 때). 문 제어실 레벨에 맞춰 그 방이 잠그는 문의 내구를 다시 채운다.</summary>
+        internal void SetRoomLevels(int[] levels)
+        {
+            for (int i = 0; i < _rooms.Count; i++) _rooms[i].SetLevel(levels != null && i < levels.Length ? levels[i] : 1);
+            foreach (RunDoor door in _doors)
+            {
+                if (door.ControllerRoom < 0) continue;
+                int bonus = _rooms[door.ControllerRoom].LevelBonus;
+                door.SetMaxDurability((int)Math.Ceiling(Settings.DoorDurability * (1f + DoorDurabilityPerLevel * bonus)));
+            }
+        }
+
+        /// <summary>방벽 한 칸이 다시 차는 초. 방벽 레벨 하나당 1초 줄고, 1초 아래로는 내려가지 않는다.</summary>
+        public float BarrierRechargeSeconds(RunRoom room) =>
+            Math.Max(1f, Settings.BarrierRechargeSeconds - BarrierRechargePerLevel * room.LevelBonus);
+
         public int ManaCapacity { get; private set; }
 
         /// <summary>전투가 시작된 뒤 흐른 초.</summary>
@@ -455,7 +490,7 @@ namespace Code.Run
         {
             RunRoom room = _rooms[roomIndex];
             if (room.Kind != RunRoomKind.Trap || !IsPowered(roomIndex)) return 0;
-            return Boost(room, Settings.TrapDamagePerMana * room.Mana + Settings.TrapDamageBonus) * TrapStage(roomIndex);
+            return Boost(room, Settings.TrapDamagePerMana * room.Mana + Settings.TrapDamageBonus + TrapDamagePerLevel * room.LevelBonus) * TrapStage(roomIndex);
         }
 
         /// <summary>
@@ -598,7 +633,7 @@ namespace Code.Run
                         UpdateDoorRelock(room, dt);
                         break;
                     case RunRoomKind.MagicBarrier:
-                        room.TickBarrier(dt, IsPowered(room.Index), Settings.BarrierRechargeSeconds);
+                        room.TickBarrier(dt, IsPowered(room.Index), BarrierRechargeSeconds(room));
                         break;
                 }
             }
@@ -810,7 +845,8 @@ namespace Code.Run
         /// <summary>샘이 1초마다 주는 회복. 담당 규칙이 꺼져 있으면 예전처럼 맞는 부하만 1.5배다.</summary>
         public int SpringHeal(RunRoom room)
         {
-            int baseHeal = Settings.SpringHealPerSecond * room.Mana;
+            // 샘 레벨 하나당 +1(마력이 들어 있을 때만, 2026-12-02 방 레벨).
+            int baseHeal = Settings.SpringHealPerSecond * room.Mana + (room.Mana > 0 ? SpringHealPerLevel * room.LevelBonus : 0);
             if (!Settings.RoomStaffing) return Boost(room, baseHeal);
             return StaffingOf(room.Index) switch
             {
