@@ -16,9 +16,7 @@
 | `Assets/01.Code/UI/Run/RunSessionController.cs` · `Advance`의 `if (trapControl != null && _queuedTrap == _trapRoom) trapControl.ResolveReservation(activated);`와 `Render(..., _queuedTrap >= 0 && _queuedTrap == _trapRoom)` | 다른 층 함정의 예약 결과를 지금 패널에 쓰지 않음 | 예약 취소 이유 표시(`ResolveReservation`)와 두 인자 `Render` | 2026-12-01 "함정 패널 구현" |
 | `Assets/01.Code/Run/RunBattleDirector.cs` · `TryBlastStatus`, `PredictBlasts`, `ReachFromHeart`, `PlateStatus`의 첫 폭파 줄 | 폭파 예고 중 이름판 "폭파 · 16→8", "폭파 · 고장", "폭파 · 전력 끊김". 앞선 `HasNeighborBlastRisk`("폭파 · 시설 피해")를 대신한다 | `RunTelegraphSkillEffectSO.NeighborSystemDamage`, `RunTelegraphRules`의 이웃 시설 피해, `RunEffect_PowderBlast.asset` 값 | 2026-11-26 "폭파 피해 구분" |
 
-| `Assets/00.Scenes/DungeonRun.unity` · RunHud의 `Ledger` 폭 460, `Goal` x 490, `FloorTabs` x 1014 | 층 탭이 멈춤 버튼에 가리지 않게 위 막대를 왼쪽으로 당김. `RunTopBarLayoutBuilder.Apply()`(커밋함)로 다시 만들 수 있다 | 씬의 다른 미커밋 변경(약 3700줄) | 2026-12-01 "장부·목표 막대를 왼쪽으로" |
-| `Assets/00.Scenes/DungeonRun.unity` · RunHud의 `RoomPanel_8`·`RoomPanel_9`와 `RunBattleDirector.roomPanels` 10칸 | 방이 10개인 2구역에서 2층 금고·심장 이름판이 없던 것을 채움. `RunRoomPanelBuilder.Apply()`(커밋 대상)로 다시 만들 수 있다 | 씬의 다른 미커밋 변경 | 2026-12-01 "이름판 늘리기" |
-| `Assets/00.Scenes/DungeonRun.unity` · `RunRoomUpgrade` 프리팹 인스턴스, `RunSessionController.roomUpgradeWindow`, ESC 라우터 `windows`에 방 강화 창 | 정비의 "방 강화" 버튼이 여는 창. `RunRoomUpgradeBuilder.BuildAll()`(커밋함)로 다시 놓을 수 있다. 비어 있으면 정비에 방 강화 버튼이 없다 | 씬의 다른 미커밋 변경 | 2026-12-02 "방 레벨" |
+씬(`DungeonRun.unity`)의 위 막대 배치·이름판 10칸·방 강화 창 배선은 2026-12-02 사용자 결정 "씬 전체 커밋"으로 다른 작업의 씬 변경과 함께 커밋해 이 목록에서 뺐다.
 
 ## 문서
 
