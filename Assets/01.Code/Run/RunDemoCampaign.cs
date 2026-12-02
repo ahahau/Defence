@@ -327,7 +327,8 @@ namespace Code.Run
             _ => new[] { _sword.WithCombatant(_elite).WithHeartInfiltration(UseHeartInfiltration && Sector == 1),_archer.WithCombatant(ArcherFor(3)), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
         }, WantedStageFor(number));
 
-        // ── 수배도(2026-12-02 사용자 결정: 칸마다 +1, 3점마다 한 단계, 단계마다 침입자 체력 +10%·처치 금화 +1) ──
+        // ── 수배도(2026-12-02 사용자 결정: 칸마다 +1, 3점마다 한 단계, 단계마다 침입자 체력 +3%·처치 금화 +1) ──
+        // 체력은 처음 +10%였다가 같은 날 "넷 다 + 수배 +3%"로 낮췄다(WantedHealthBonusPerStage).
         // 저장하지 않고 구역과 지도 위치로 센다: 한 구역 6칸(도적 0·갈래 1·공병 2·원정 3·갈래 4·정예 5), 2구역은 6부터.
         // 칸이 침입 칸으로 바뀌는 효과는 미정이라 넣지 않았다.
 
@@ -434,7 +435,7 @@ namespace Code.Run
             return party;
         }
 
-        // 어려움(+10%)과 수배 단계(단계마다 +10%)를 더한 체력 사본을 돌려준다. 에셋은 바꾸지 않고, 사본은 조합마다 한 번만 만든다.
+        // 어려움(+10%)과 수배 단계(단계마다 +3%)를 더한 체력 사본을 돌려준다. 에셋은 바꾸지 않고, 사본은 조합마다 한 번만 만든다.
         // 원정 진지 적은 수배 단계 없이(0) 부른다.
         private RunCombatantSO Tough(RunCombatantSO combatant, int wantedStage = 0)
         {
