@@ -163,7 +163,13 @@ namespace Code.Run
             MoveTarget = -1;
             if (IsSlippingBack) HasSlippedPast = false;
             IsSlippingBack = false;
+            IsEvading = false;
         }
+
+        /// <summary>지금 이동 명령이 예고를 피하는 길인가. 이 길에서는 적을 지나친다. 도착하면 끝난다.</summary>
+        public bool IsEvading { get; private set; }
+
+        internal void SetEvading(bool evading) => IsEvading = evading;
 
         internal void MarkSlippedPast() => HasSlippedPast = true;
 

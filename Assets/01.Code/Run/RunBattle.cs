@@ -367,9 +367,28 @@ namespace Code.Run
             if (minion.IsRetreating) minion.EndRetreat(false);
             // 체력이 낮아도 플레이어 명령이 우선한다. 기준 이상으로 회복할 때까지 자동으로 물러나지 않는다(2026-11-10 사용자 결정).
             if (minion.Health < minion.MaxHealth * Settings.RetreatHealthRatio) minion.SetRetreatSuppressed(true);
+            // 예고 범위에서 빠지는 이동은 길의 적을 지나친다(2026-12-02 사용자 결정 "적 지나치기").
+            minion.SetEvading(IsInTelegraphDanger(minion));
             minion.SetMoveTarget(roomIndex);
             minion.BeginSlipBack();
             return true;
+        }
+
+        /// <summary>폭파·화염구 예고의 목표 방에 있거나, 정조준 사격·돌진 예고의 목표인 부하인가.</summary>
+        public bool IsInTelegraphDanger(RunCombatant minion)
+        {
+            int room = RoomOf(minion);
+            IReadOnlyList<RunTelegraph> warnings = _telegraphRules.Active;
+            for (int i = 0; i < warnings.Count; i++)
+            {
+                RunTelegraph warning = warnings[i];
+                if (warning.Kind is RunTelegraphKind.PowderBlast or RunTelegraphKind.Fireball)
+                {
+                    if (room >= 0 && room == warning.TargetRoom) return true;
+                }
+                else if (warning.Target == minion) return true;
+            }
+            return false;
         }
 
         /// <summary>
@@ -914,7 +933,7 @@ namespace Code.Run
                 RunCombatant blocker = OpponentOnRoute(minion, destination);
                 if (caster != null && blocker != null) minion.MarkSlippedPast();
                 // 시전자에게 가는 길과, 지나친 뒤 새 명령으로 돌아오는 길에서는 적을 지나친다(2026-11-09 사용자 결정).
-                bool slip = caster != null || minion.IsSlippingBack;
+                bool slip = caster != null || minion.IsSlippingBack || minion.IsEvading;
                 if (!slip && blocker != null)
                 {
                     Fight(minion, blocker);
