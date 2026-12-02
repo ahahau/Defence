@@ -224,6 +224,12 @@ namespace Code.Run
         // 세 침입 모두 세 무리다(2026-11-18 사용자 결정 "3/3/3 + 0.75배"). 런 길이를 늘리려고 도적·정예도 셋으로 맞췄다.
         internal static int DefenseWaves(int number) => 3;
 
+        // 2구역 도적·공병전은 두 무리다(2026-12-02 사용자 결정 "넷 다 + 수배 +3%", 두 구역 시뮬레이션 보통 0 → 45승). 정예전은 세 무리 그대로.
+        internal const int LaterSectorEarlyWaves = 2;
+
+        /// <summary>지금 구역의 침입 한 판 무리 수.</summary>
+        internal int DefenseWavesFor(int number) => Sector >= 2 && number < 3 ? LaterSectorEarlyWaves : DefenseWaves(number);
+
         internal bool Has(RunDemoRelic relic) => (Relics & relic) != 0;
 
         // ── 정산 강화 포인트: 진행·성과 가안(2026-11-24 사용자 결정 "성과 가안으로", 지급량은 기획 가안 값) ──
@@ -275,7 +281,7 @@ namespace Code.Run
 
         // 방에 넣을 칸보다 큰 용량은 함정 충전 빠르게로 바뀐다(2026-11-23 사용자 결정 "D 적용").
         // 원정 승리 +1과 상인 용량이 4칸(함정 2·샘 1·문 1)을 두고 겹쳐, 어려움 48판에서 정예전 용량이 43판 넘쳤다.
-        internal RunBattleSettings DefenseSettings(int number) => DefenseSettingsFor(number, DefenseWaves(number), WantedStageFor(number));
+        internal RunBattleSettings DefenseSettings(int number) => DefenseSettingsFor(number, DefenseWavesFor(number), WantedStageFor(number));
 
         private RunBattleSettings DefenseSettingsFor(int number, int waves, int wantedStage) => _encounter.Settings.ForDemo(
                 Math.Min(DefenseCapacity(number), ManaSlots),
@@ -317,7 +323,8 @@ namespace Code.Run
         {
             1 => new[] { _sword, _archer.WithCombatant(ArcherFor(1)), _thief },
             2 => new[] { _sword, _sapper, _mage, _archer.WithCombatant(ArcherFor(2)) },
-            _ => new[] { _sword.WithCombatant(_elite).WithHeartInfiltration(UseHeartInfiltration), _archer.WithCombatant(ArcherFor(3)), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
+            // 정예 방패병의 심장 침투는 1구역에만 건다(2026-12-02 사용자 결정 "넷 다 + 수배 +3%": 2구역 심장은 2층이라 막을 수 없었다).
+            _ => new[] { _sword.WithCombatant(_elite).WithHeartInfiltration(UseHeartInfiltration && Sector == 1),_archer.WithCombatant(ArcherFor(3)), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
         }, WantedStageFor(number));
 
         // ── 수배도(2026-12-02 사용자 결정: 칸마다 +1, 3점마다 한 단계, 단계마다 침입자 체력 +10%·처치 금화 +1) ──
@@ -325,7 +332,8 @@ namespace Code.Run
         // 칸이 침입 칸으로 바뀌는 효과는 미정이라 넣지 않았다.
 
         internal const int WantedPerStage = 3;
-        internal const float WantedHealthBonusPerStage = 0.1f;
+        // 단계당 +10%에서 +3%로 낮췄다(2026-12-02 사용자 결정 "넷 다 + 수배 +3%").
+        internal const float WantedHealthBonusPerStage = 0.03f;
         internal const int WantedKillGoldPerStage = 1;
         private const int WantedNodesPerSector = 6;
 

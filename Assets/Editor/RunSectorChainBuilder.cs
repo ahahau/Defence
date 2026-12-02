@@ -95,6 +95,30 @@ public static class RunSectorChainBuilder
         return result.Length > 0 ? result : "no second-floor trap or vault";
     }
 
+    /// <summary>
+    /// 2구역 2층 서쪽 마법 방벽을 치유 샘으로 되돌린다(2026-12-02 사용자 결정 "넷 다 + 수배 +3%": 샘이 없어 2구역이 두 구역 시뮬레이션에서 0승).
+    /// Unity CLI: <c>RunSectorChainBuilder.RestoreSecondFloorSpring()</c>.
+    /// </summary>
+    public static string RestoreSecondFloorSpring()
+    {
+        RunEncounterSO second = AssetDatabase.LoadAssetAtPath<RunEncounterSO>(SecondPath);
+        if (second == null) return "encounter asset missing";
+        SerializedObject serialized = new(second);
+        SerializedProperty layout = serialized.FindProperty("<GridLayout>k__BackingField");
+        for (int i = 0; i < layout.arraySize; i++)
+        {
+            SerializedProperty room = layout.GetArrayElementAtIndex(i);
+            SerializedProperty kind = room.FindPropertyRelative("<Kind>k__BackingField");
+            if (room.FindPropertyRelative("<Floor>k__BackingField").intValue != 1 || kind.intValue != (int)RunRoomKind.MagicBarrier) continue;
+            kind.intValue = (int)RunRoomKind.HealingSpring;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(second);
+            AssetDatabase.SaveAssets();
+            return $"room {i} -> HealingSpring";
+        }
+        return "no second-floor barrier";
+    }
+
     private static void Link(RunEncounterSO encounter, RunEncounterSO next)
     {
         SerializedObject serialized = new(encounter);

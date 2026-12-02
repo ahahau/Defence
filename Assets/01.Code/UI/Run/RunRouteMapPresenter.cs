@@ -290,7 +290,7 @@ namespace Code.UI.Run
                 if (party[i].Combatant.Goal == RunGoal.Room)
                     _text.Append('(').Append(RunBattleText.RoomName(party[i].Combatant.GoalRoomKind)).Append(')');
             }
-            int waves = RunDemoCampaign.DefenseWaves(number);
+            int waves = _demo.DefenseWavesFor(number);
             if (waves > 1) _text.Append(" · ").Append(waves).Append("무리");
             // 수배 단계 강화는 설명칸 줄 수(3줄)를 지키려고 오는 적 줄 끝에 붙인다(2026-12-02 사용자 결정 "지도 자원 줄에 글").
             int stage = _demo.WantedStageFor(number);
