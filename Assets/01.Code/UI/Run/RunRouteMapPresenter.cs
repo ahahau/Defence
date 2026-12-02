@@ -1,5 +1,6 @@
 using System.Text;
 using Code.Run;
+using UnityEngine;
 
 namespace Code.UI.Run
 {
@@ -246,6 +247,11 @@ namespace Code.UI.Run
             }
             int waves = RunDemoCampaign.DefenseWaves(number);
             if (waves > 1) _text.Append(" · ").Append(waves).Append("무리");
+            // 수배 단계 강화는 설명칸 줄 수(3줄)를 지키려고 오는 적 줄 끝에 붙인다(2026-12-02 사용자 결정 "지도 자원 줄에 글").
+            int stage = _demo.WantedStageFor(number);
+            if (stage > 0)
+                _text.Append(" · 수배 체력 +").Append(Mathf.RoundToInt(stage * RunDemoCampaign.WantedHealthBonusPerStage * 100f))
+                    .Append("%·금화 +").Append(stage * RunDemoCampaign.WantedKillGoldPerStage);
             return _text;
         }
 
@@ -259,6 +265,7 @@ namespace Code.UI.Run
                 if (state.MinionHealth[i] > 0) alive++;
             _text.Clear().Append(RunSessionController.DifficultyName(_demo.Difficulty)).Append(" · 심장 ").Append(state.HeartHealth).Append('/').Append(_encounter.Settings.HeartHealth)
                 .Append(" · 금화 ").Append(state.Gold).Append(" · 부하 ").Append(alive).Append('/').Append(state.MinionHealth.Length)
+                .Append(" · 수배 ").Append(_demo.Wanted).Append(" (").Append(_demo.WantedStage).Append("단계)")
                 .Append(" · 유물 ");
             int start = _text.Length;
             foreach (RunDemoRelic relic in RunDemoCampaign.AllRelics)

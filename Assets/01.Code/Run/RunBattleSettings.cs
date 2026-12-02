@@ -125,6 +125,13 @@ namespace Code.Run
             return copy;
         }
 
+        /// <summary>수배도 처치 보상(2026-12-02 사용자 결정 "단계마다 처치 금화 +1")을 <see cref="ForDemo"/> 사본에 더한다.</summary>
+        internal RunBattleSettings WithKillGoldBonus(int gold)
+        {
+            if (gold > 0) GoldPerKill += gold;
+            return this;
+        }
+
         /// <summary>영구 강화 시작 금화를 <see cref="ForDemo"/> 사본의 첫 금고에 더한다. 이어지는 전투는 이월 금화를 쓴다.</summary>
         internal RunBattleSettings WithStartingGoldBonus(int gold)
         {

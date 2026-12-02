@@ -280,6 +280,7 @@ namespace Code.Run
                 TrapBonus + (Has(RunDemoRelic.ManaCrystal) ? ManaCrystalTrapBonus : 0),
                 number != 3, DefenseWaves(number), WaveGapSeconds)
             .WithStartingGoldBonus(number == 1 && Sector == 1 ? MetaStartGold : 0)
+            .WithKillGoldBonus(WantedStageFor(number) * WantedKillGoldPerStage)
             .WithTrapCooldownAtLeast(Difficulty == RunDemoDifficulty.Hard ? HardTrapCooldownSeconds : null)
             .WithDemoRelics(Has(RunDemoRelic.QuickTrap) || ManaOverflows(number) ? QuickTrapCooldownSeconds : null)
             .WithDemoUpgrades(Has(RunDemoRelic.WideSnare), Has(RunDemoRelic.DutyRoster));
@@ -315,7 +316,32 @@ namespace Code.Run
             1 => new[] { _sword, _archer.WithCombatant(ArcherFor(1)), _thief },
             2 => new[] { _sword, _sapper, _mage, _archer.WithCombatant(ArcherFor(2)) },
             _ => new[] { _sword.WithCombatant(_elite).WithHeartInfiltration(UseHeartInfiltration), _archer.WithCombatant(ArcherFor(3)), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
-        });
+        }, WantedStageFor(number));
+
+        // ── 수배도(2026-12-02 사용자 결정: 칸마다 +1, 3점마다 한 단계, 단계마다 침입자 체력 +10%·처치 금화 +1) ──
+        // 저장하지 않고 구역과 지도 위치로 센다: 한 구역 6칸(도적 0·갈래 1·공병 2·원정 3·갈래 4·정예 5), 2구역은 6부터.
+        // 칸이 침입 칸으로 바뀌는 효과는 미정이라 넣지 않았다.
+
+        internal const int WantedPerStage = 3;
+        internal const float WantedHealthBonusPerStage = 0.1f;
+        internal const int WantedKillGoldPerStage = 1;
+        private const int WantedNodesPerSector = 6;
+
+        /// <summary>지금 칸까지 쌓인 수배도.</summary>
+        internal int Wanted => (Sector - 1) * WantedNodesPerSector + Route.Current switch
+        {
+            RunDemoRoute.Node.ThiefDefense => 0,
+            RunDemoRoute.Node.SapperDefense => 2,
+            RunDemoRoute.Node.OutpostRaid => 3,
+            RunDemoRoute.Node.EliteDefense => 5,
+            _ => Route.IsSecondBranch ? 4 : 1,
+        };
+
+        internal int WantedStage => Wanted / WantedPerStage;
+
+        /// <summary>침입 방어 한 판(1 도적·2 공병·3 정예)이 열릴 때의 수배 단계.</summary>
+        internal int WantedStageFor(int number) =>
+            ((Sector - 1) * WantedNodesPerSector + (number switch { 1 => 0, 2 => 2, _ => 5 })) / WantedPerStage;
 
         // ── 난이도(2026-11-23 사용자 결정 "B안 팝업") ──
 
@@ -350,22 +376,27 @@ namespace Code.Run
             return Math.Max(1, Minion(index).MaxHealth - Carryover.MinionHealth[index]);
         }
 
-        private readonly Dictionary<RunCombatantSO, RunCombatantSO> _toughVariants = new();
+        private readonly Dictionary<(RunCombatantSO, int), RunCombatantSO> _toughVariants = new();
 
-        private RunIntruderEntry[] Toughen(RunIntruderEntry[] party)
+        private RunIntruderEntry[] Toughen(RunIntruderEntry[] party, int wantedStage)
         {
-            for (int i = 0; i < party.Length; i++) party[i] = party[i].WithCombatant(Tough(party[i].Combatant));
+            for (int i = 0; i < party.Length; i++) party[i] = party[i].WithCombatant(Tough(party[i].Combatant, wantedStage));
             return party;
         }
 
-        // 어려움이면 같은 적의 체력 +10% 사본을 돌려준다. 에셋은 바꾸지 않고, 사본은 한 번만 만든다.
-        private RunCombatantSO Tough(RunCombatantSO combatant)
+        // 어려움(+10%)과 수배 단계(단계마다 +10%)를 더한 체력 사본을 돌려준다. 에셋은 바꾸지 않고, 사본은 조합마다 한 번만 만든다.
+        // 원정 진지 적은 수배 단계 없이(0) 부른다.
+        private RunCombatantSO Tough(RunCombatantSO combatant, int wantedStage = 0)
         {
-            if (Difficulty != RunDemoDifficulty.Hard || combatant == null) return combatant;
-            if (!_toughVariants.TryGetValue(combatant, out RunCombatantSO variant))
+            if (combatant == null) return combatant;
+            int stage = Math.Max(0, wantedStage);
+            bool hard = Difficulty == RunDemoDifficulty.Hard;
+            if (!hard && stage == 0) return combatant;
+            if (!_toughVariants.TryGetValue((combatant, stage), out RunCombatantSO variant))
             {
-                variant = combatant.CreateDemoVariant(combatant.DisplayName, healthBonus: HardHealthBonus);
-                _toughVariants[combatant] = variant;
+                float bonus = (hard ? HardHealthBonus : 0f) + stage * WantedHealthBonusPerStage;
+                variant = combatant.CreateDemoVariant(combatant.DisplayName, healthBonus: bonus);
+                _toughVariants[(combatant, stage)] = variant;
             }
             return variant;
         }
