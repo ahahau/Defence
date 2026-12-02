@@ -41,6 +41,8 @@ namespace Code.Run
         private readonly RunCombatantSO _eliteSapper;
         private readonly RunCombatantSO _archerDoor;
         private readonly RunCombatantSO _archerTrap;
+        // 샘이 없는 구역(2구역)에서 샘 궁수 대신 굴 감옥을 노리는 궁수(2026-12-02 사용자 결정 "굴 감옥").
+        private readonly RunCombatantSO _archerPrison;
         private readonly RunCombatantSO _commander;
         private readonly RunCombatantSO _raidArcher;
         // 강화한 부하의 실행 중 사본. 런이 끝날 때 지운다.
@@ -66,6 +68,8 @@ namespace Code.Run
             _archerDoor.SetDemoGoalRoom(RunRoomKind.DoorControl);
             _archerTrap = _archer.Combatant.CreateDemoVariant(_archer.Combatant.DisplayName, healthBonus: 0f);
             _archerTrap.SetDemoGoalRoom(RunRoomKind.Trap);
+            _archerPrison = _archer.Combatant.CreateDemoVariant(_archer.Combatant.DisplayName, healthBonus: 0f);
+            _archerPrison.SetDemoGoalRoom(RunRoomKind.Prison);
             _commander = _sword.Combatant.CreateDemoVariant("진지 대장");
             // 대장 한 명만 잡으면 피해 없이 끝나던 원정을 다친 부하를 데려갈지 고민하게 만든다(2026-11-10 사용자 결정).
             _commander.ScaleDemoHealth(1.5f);
@@ -392,11 +396,19 @@ namespace Code.Run
             int target = number == 3 && EliteArcherTarget is 0 or 1 ? EliteArcherTarget : ArcherOrders[ArcherOrder][Math.Clamp(number, 1, 3) - 1];
             return target switch
             {
-                0 => _archer.Combatant,
+                0 => SpringArcherSwapsToPrison ? _archerPrison : _archer.Combatant,
                 1 => _archerDoor,
                 _ => _archerTrap,
             };
         }
+
+        /// <summary>
+        /// 지금 구역에 치유 샘이 없고 굴 감옥이 있으면 샘 궁수(목표 0번) 대신 감옥 궁수를 쓴다(2026-12-02 사용자 결정 "굴 감옥").
+        /// 정예 궁수 목표 선택의 첫째 칸도 이때 "감옥"이다. 저장 값(0)은 그대로다.
+        /// </summary>
+        internal bool SpringArcherSwapsToPrison =>
+            !Array.Exists(_encounter.GridLayout, room => room.Kind == RunRoomKind.HealingSpring)
+            && Array.Exists(_encounter.GridLayout, room => room.Kind == RunRoomKind.Prison);
 
         internal const int NoEliteArcherTarget = -1;
 
@@ -915,6 +927,7 @@ namespace Code.Run
             Destroy(_eliteSapper);
             Destroy(_archerDoor);
             Destroy(_archerTrap);
+            Destroy(_archerPrison);
             Destroy(_commander);
             Destroy(_raidArcher);
         }

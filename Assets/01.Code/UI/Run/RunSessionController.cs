@@ -195,18 +195,21 @@ namespace Code.UI.Run
         // after가 있으면 고른 뒤나 닫은 뒤 그 창으로 돌아간다(원정 뒤 정비, 2026-11-30 사용자 결정 "B: button in upkeep").
         private void ShowEliteArcherChoice(Action after = null)
         {
+            // 샘이 없는 2구역에서는 첫째 칸이 굴 감옥이다(2026-12-02 사용자 결정 "굴 감옥"). 저장 값은 그대로 0이다.
+            bool prison = _demo.SpringArcherSwapsToPrison;
+            string first = prison ? "감옥" : "샘";
             void Choose(int target)
             {
                 if (!_demo.ChooseEliteArcherTarget(target)) return;
-                _log?.Event("정예 궁수 목표", target == 0 ? "샘" : "문 제어실", 0f);
+                _log?.Event("정예 궁수 목표", target == 0 ? first : "문 제어실", 0f);
                 SaveCheckpoint();
                 if (after != null) after();
                 else _map.Redraw();
             }
-            PopupController.Show(PopupRequest.Choice("정예 궁수가 노릴 방", EliteArcherChoiceMessage,
+            PopupController.Show(PopupRequest.Choice("정예 궁수가 노릴 방", prison ? EliteArcherPrisonChoiceMessage : EliteArcherChoiceMessage,
                 new[]
                 {
-                    new PopupButtonSpec("샘", PopupButtonStyle.Secondary, () => Choose(0)),
+                    new PopupButtonSpec(first, PopupButtonStyle.Secondary, () => Choose(0)),
                     new PopupButtonSpec("문 제어실", PopupButtonStyle.Secondary, () => Choose(1)),
                 }, after ?? (() => { })));
         }
@@ -231,6 +234,7 @@ namespace Code.UI.Run
 
         // 본문 폭에서 낱말 중간에 줄이 바뀌어(2026-11-30 화면 확인) 문장마다 줄을 나눈다.
         private const string EliteArcherChoiceMessage = "정예전 궁수가 먼저 노릴 방을 정합니다.\n안 고르면 지도에 보인 방 그대로입니다.\n샘 · 샘·금고 나눠 지킴 / 문 제어실 · 가운데 검사 위험";
+        private const string EliteArcherPrisonChoiceMessage = "정예전 궁수가 먼저 노릴 방을 정합니다.\n안 고르면 지도에 보인 방 그대로입니다.\n감옥 · 감옥 고장 나면 포획 멈춤 / 문 제어실 · 가운데 검사 위험";
 
         /// <summary>타이틀의 [튜토리얼]이 씬을 열 때 부른다. <see cref="Prepare"/> 전에 불려야 한다.</summary>
         internal void RequestTutorial() => _tutorialRequested = true;
