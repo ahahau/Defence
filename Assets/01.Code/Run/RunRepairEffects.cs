@@ -20,8 +20,8 @@ namespace Code.Run
             for (int i = 0; i < broken.Length; i++)
             {
                 if (i == room || before[i] || !after[i] || broken[i]) continue;
-                RunRoomKind kind = battle.Rooms[i].Kind;
-                if (kind is RunRoomKind.Trap or RunRoomKind.HealingSpring or RunRoomKind.DoorControl) result.Add(i);
+                // 마력을 넣는 방만 센다(함정·샘·문·방벽). 마력 칸이 없는 굴 감옥은 끊겨도 작동한다(2026-12-02).
+                if (battle.Rooms[i].UsesMana) result.Add(i);
             }
         }
 

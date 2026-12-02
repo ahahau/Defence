@@ -493,7 +493,7 @@ namespace Code.Run
         {
             for (int room = 0; room < Carryover.RoomBroken.Length; room++)
             {
-                if (!IsSystemRoom(room)) continue;
+                if (!IsRepairableRoom(room)) continue;
                 Carryover.RoomBroken[room] = false;
                 Carryover.RoomDurability[room] = _encounter.Settings.RoomDurability;
             }
@@ -645,10 +645,10 @@ namespace Code.Run
 
         // ── 던전 정비(전투·원정 사이) ──
 
-        /// <summary>고칠 수 있는 방인가: 시스템 방(함정·치유 샘·문 제어실)이 고장 났거나 내구가 깎였다.</summary>
+        /// <summary>고칠 수 있는 방인가: 내구가 있는 방(함정·치유 샘·문 제어실·마법 방벽·굴 감옥)이 고장 났거나 내구가 깎였다.</summary>
         internal bool IsRoomDamaged(int room)
         {
-            if (Carryover == null || !IsSystemRoom(room)) return false;
+            if (Carryover == null || !IsRepairableRoom(room)) return false;
             return Carryover.RoomBroken[room] || Carryover.RoomDurability[room] < _encounter.Settings.RoomDurability;
         }
 
@@ -989,6 +989,14 @@ namespace Code.Run
         {
             if (Carryover == null || room < 0 || room >= Carryover.RoomBroken.Length) return false;
             return _encounter.GridLayout[room].Kind is RunRoomKind.Trap or RunRoomKind.HealingSpring or RunRoomKind.DoorControl;
+        }
+
+        // 고칠 수 있는 방: 내구가 있는 모든 방(함정·샘·문·방벽·감옥). 정비 수리·수리 망치·휴식 칸 수리가 같은 기준을 쓴다(2026-12-02 사용자 "정비 빈틈 고치기").
+        // 글 사건의 방 내구 거래는 지금처럼 IsSystemRoom(함정·샘·문)만 고른다.
+        private bool IsRepairableRoom(int room)
+        {
+            if (Carryover == null || room < 0 || room >= Carryover.RoomBroken.Length || room >= _encounter.GridLayout.Length) return false;
+            return RunRoom.HasSystemFor(_encounter.GridLayout[room].Kind);
         }
 
         private bool IsSpringRoom(int room) =>
