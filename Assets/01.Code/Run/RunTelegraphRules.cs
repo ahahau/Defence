@@ -128,12 +128,13 @@ namespace Code.Run
             }
         }
 
-        internal void OnDamage(RunCombatant target, int actualDamage)
+        /// <param name="interrupts">false면 피해만 주고 예고를 끊지 않는다. 시전자가 쓰러지면 그래도 끝낸다.</param>
+        internal void OnDamage(RunCombatant target, int actualDamage, bool interrupts = true)
         {
             RunTelegraph warning = target.Telegraph;
             if (warning == null || !warning.IsActive) return;
             if (!target.IsOnField) Finish(warning, RunTelegraphEndReason.CasterLeft);
-            else if (actualDamage > 0 && (warning.Kind is RunTelegraphKind.PowderBlast or RunTelegraphKind.Fireball))
+            else if (interrupts && actualDamage > 0 && (warning.Kind is RunTelegraphKind.PowderBlast or RunTelegraphKind.Fireball))
                 Finish(warning, RunTelegraphEndReason.Damage);
         }
 

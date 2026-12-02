@@ -576,7 +576,8 @@ namespace Code.Run
 
         /// <summary>침입자 처치 시 금화를 더하고 훔친 금화를 되찾는다. 전투 중 마력 용량은 유지한다.</summary>
         /// <param name="attack">공격 번호(<see cref="NextAttack"/>). 범위 기술은 대상마다 같은 번호를 넘긴다. 없으면 이 피격이 한 건이다.</param>
-        public void DealDamage(RunCombatant source, RunCombatant target, int amount, RunAffinity? affinity = null, int attack = -1)
+        /// <param name="interruptsTelegraph">false면 폭파·화염구 예고를 끊지 않는다. 다 차지 않은 함정이 쓴다.</param>
+        public void DealDamage(RunCombatant source, RunCombatant target, int amount, RunAffinity? affinity = null, int attack = -1, bool interruptsTelegraph = true)
         {
             if (target == null || !target.IsActive) return;
             if (source != null)
@@ -591,7 +592,7 @@ namespace Code.Run
                 target.NoteBarrierBlock();
             }
             int actualDamage = target.TakeDamage(amount);
-            _telegraphRules.OnDamage(target, actualDamage);
+            _telegraphRules.OnDamage(target, actualDamage, interruptsTelegraph);
             if (!IsRaid && target.IsDown && target.Side == RunSide.Intruder)
             {
                 int dropped = target.DropGold();
@@ -814,6 +815,8 @@ namespace Code.Run
 
             // Boost도 같은 임시 목록을 쓰므로 침입자 목록보다 먼저 계산한다.
             int damage = TrapDamage(roomIndex);
+            // 3단계까지 채워 쏜 함정만 폭파·화염구 예고를 끊는다(2026-12-02 사용자 결정 "3단계만 끊음").
+            bool interrupts = TrapStage(roomIndex) >= Settings.TrapMaxStages;
 
             _scratch.Clear();
             foreach (RunCombatant actor in _combatants)
@@ -821,7 +824,7 @@ namespace Code.Run
                     _scratch.Add(actor);
 
             foreach (RunCombatant intruder in _scratch)
-                DealDamage(null, intruder, RunAffinityRules.Damage(damage, room.TrapAffinity, intruder.Affinity));
+                DealDamage(null, intruder, RunAffinityRules.Damage(damage, room.TrapAffinity, intruder.Affinity), interruptsTelegraph: interrupts);
             room.SetTrapCooldown(Settings.TrapCooldownSeconds);
             room.SetTrapStored(0f);
             TrapActivations++;

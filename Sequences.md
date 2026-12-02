@@ -1,5 +1,11 @@
 # Sequences
 
+- 2026-12-02 · 사용자 "계획대로 진행" → [1구역 한 판 깊게](Docs/Design/DungeonFtlSectorOneDepthDesign.md)의 1·2번을 넣었다.
+  - 예고 피해를 두 배로 했다: `RunEffect_PowderBlast` 16, `RunEffect_ArcherAimedShot` 14, `RunEffect_Fireball` 12, `RunEffect_Charge` 10. 경고 시간과 폭파의 방 피해는 그대로다.
+  - 함정은 3단계까지 채워 쐈을 때만 폭파·화염구 예고를 끊는다. `RunBattle.TryActivateTrap`이 `DealDamage(..., interruptsTelegraph)`로 넘기고, `RunTelegraphRules.OnDamage`는 끊지 않는 피해여도 시전자가 쓰러지면 예고를 끝낸다. 부하 공격은 그대로 끊는다.
+  - 1구역 시뮬레이션은 48판씩이고 예고를 피하지 않는 정책이다. 보통 40승(정예 8패), 어려움 8승이다. 예고 피해만 옛 값으로 되돌린 판은 48·47승으로 바꾸기 전과 같아서, 하락은 피해 두 배에서 온다. 두 방 동시 위협은 공병전 전투당 1~6초, 정예전 6~9초다.
+  - 빌드 오류 0. 테스트는 돌리지 않았다(2026-11-09 지시). 맞지 않게 된 테스트: `RunBattleTests.Encounter_StoresApprovedTelegraphsAndMagePartyWithoutReplacingMinionSkill`(예고 피해 {8,6,5,7} 확인), `RunBattleTests.Trap_InterruptsBombAndFireballWarning`(1단계 함정으로 끊음).
+
 - 2026-12-02 · 사용자 "1·2·3 함께" → [1구역 한 판 깊게](Docs/Design/DungeonFtlSectorOneDepthDesign.md) 기획을 썼다(코드·데이터는 아직 그대로).
   - 정한 것: 예고 피해 두 배(폭파 16·사격 14·화염구 12·돌진 10, 경고 시간 그대로), 함정은 3단계로 쐈을 때만 폭파·화염구 예고를 끊음, 공병전·정예전 두 번째 무리에 두 방 동시 위협.
   - 미정: 폭파의 방 피해·옆 방 피해(8)도 두 배로 할지, 함정 버튼의 "끊을 수 있음" 표시, 두 번째 무리의 입장 순서·간격, 목표 승률, 시뮬레이션 정책에 예고 피하기를 넣을지.

@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.Run.RunTelegraphSkillEffectSO
   <Kind>k__BackingField: 3
   <WarningSeconds>k__BackingField: 4
-  <Damage>k__BackingField: 7
+  <Damage>k__BackingField: 14
   <SystemDamage>k__BackingField: 0
