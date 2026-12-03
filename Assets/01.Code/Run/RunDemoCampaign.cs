@@ -322,10 +322,17 @@ namespace Code.Run
         internal RunIntruderEntry[] DefenseParty(int number) => Toughen(number switch
         {
             1 => new[] { _sword, _archer.WithCombatant(ArcherFor(1)), _thief },
-            2 => new[] { _sword, _sapper, _mage, _archer.WithCombatant(ArcherFor(2)) },
+            // 1구역 두 번째 무리는 궁수가 치유 샘에, 정예전은 도적이 금고에 굴을 파고 나타난다(2026-12-03 사용자 결정 "굴 파기", 두 방 동시 위협).
+            2 => new[] { _sword, _sapper, _mage, SecondWaveInfiltration(_archer.WithCombatant(ArcherFor(2)), RunRoomKind.HealingSpring) },
             // 정예 방패병의 심장 침투는 1구역에만 건다(2026-12-02 사용자 결정 "넷 다 + 수배 +3%": 2구역 심장은 2층이라 막을 수 없었다).
-            _ => new[] { _sword.WithCombatant(_elite).WithHeartInfiltration(UseHeartInfiltration && Sector == 1),_archer.WithCombatant(ArcherFor(3)), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, _thief },
+            _ => new[] { _sword.WithCombatant(_elite).WithHeartInfiltration(UseHeartInfiltration && Sector == 1),_archer.WithCombatant(ArcherFor(3)), UseEliteSapper ? _sapper.WithCombatant(_eliteSapper) : _sapper, SecondWaveInfiltration(_thief, RunRoomKind.Vault) },
         }, WantedStageFor(number));
+
+        private RunIntruderEntry SecondWaveInfiltration(RunIntruderEntry entry, RunRoomKind roomKind) =>
+            UseSecondWaveInfiltration && Sector == 1 ? entry.WithInfiltration(2, roomKind) : entry;
+
+        /// <summary>1구역 공병전·정예전 두 번째 무리의 굴 파기를 쓴다. 시뮬레이션 비교용으로 끌 수 있다.</summary>
+        internal bool UseSecondWaveInfiltration { get; set; } = true;
 
         // ── 수배도(2026-12-02 사용자 결정: 칸마다 +1, 3점마다 한 단계, 단계마다 침입자 체력 +3%·처치 금화 +1) ──
         // 체력은 처음 +10%였다가 같은 날 "넷 다 + 수배 +3%"로 낮췄다(WantedHealthBonusPerStage).

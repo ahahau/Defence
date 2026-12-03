@@ -69,11 +69,21 @@ namespace Code.Run
                     // 정예전 마지막 무리의 정예는 굴을 파고 심장 방에 나타난다. 입구 줄의 차례(입장 시각)는 그대로 쓴다.
                     if (intruder.InfiltratesHeartOnLastWave && wave == waves - 1)
                         battle.AddInfiltrator(intruder.Combatant, battle.HeartRoom, affinity);
+                    // 두 번째 무리의 한 명은 옆 방에 굴을 파고 나타난다(2026-12-03 사용자 결정 "굴 파기"). 그 방이 없으면 입구로 온다.
+                    else if (intruder.InfiltrationWave == wave + 1 && FirstRoomOfKind(battle, intruder.InfiltrationRoomKind) is int room and >= 0)
+                        battle.AddInfiltrator(intruder.Combatant, room, affinity);
                     else
                         battle.AddIntruderAtEntrance(intruder.Combatant, affinity);
                 }
             }
             return battle;
+        }
+
+        private static int FirstRoomOfKind(RunBattle battle, RunRoomKind kind)
+        {
+            for (int i = 0; i < battle.Rooms.Count; i++)
+                if (battle.Rooms[i].Kind == kind) return i;
+            return -1;
         }
     }
 }
