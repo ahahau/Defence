@@ -1,5 +1,7 @@
 # Sequences
 
+- 2026-12-03 · 사용자 "목표 승률 정하기" → 1구역 48판(예고를 피하지 않는 기본 정책) 기준으로 보통 40승 안팎(지금 40, 유지)과 어려움 15승 안팎(지금 8)을 목표로 정했다. [1구역 한 판 깊게](Docs/Design/DungeonFtlSectorOneDepthDesign.md) 미정 목록에 적었다.
+
 - 2026-12-03 · 사용자 "계획대로 구현" → 1구역 두 번째 무리 굴 파기를 넣었다.
   - 공병전 궁수는 서 치유 샘에, 정예전 도적은 동 금고에 나타난다.
   - 코드: `RunIntruderEntry.WithInfiltration`·`RunEncounterSO.CreateBattle`(그 방이 없으면 입구로)·`RunDemoCampaign.DefenseParty`(1구역만, `UseSecondWaveInfiltration`). 빌드 오류 0, 테스트는 돌리지 않았다.
