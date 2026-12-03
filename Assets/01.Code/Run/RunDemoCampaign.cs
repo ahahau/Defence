@@ -418,7 +418,8 @@ namespace Code.Run
         // 기울지만, 어려움에서는 상인 쪽이 나아도 된다고 사용자가 정했다. 빠른 태엽·넘친 마력의 3.5초가 이 값보다 우선한다.
         // 5 → 5.5초(2026-11-29 사용자 결정 "Charge 5.5s"). 함정을 기다렸다 쏘는 정책에서 5초는 48판 모두 이겨,
         // 11-26의 "빠듯하게 이김"에 가장 가까운 46승으로 맞췄다. 체력을 더 올리면 함정 처치 문턱 때문에 31승 이하로 꺾인다.
-        internal const float HardTrapCooldownSeconds = 5.5f;
+        // 5.5 → 5초(2026-12-03 사용자 결정 "5초로 바꾸기"). 예고 피해 두 배·굴 파기 뒤 1구역 48판 8승을 목표 15승 안팎(14승)으로 맞췄다.
+        internal const float HardTrapCooldownSeconds = 5f;
 
         internal void ChooseDifficulty(RunDemoDifficulty difficulty)
         {
