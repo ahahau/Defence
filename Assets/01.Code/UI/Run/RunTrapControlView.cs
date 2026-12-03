@@ -91,7 +91,8 @@ namespace Code.UI.Run
             if (shown != _shownDamage)
             {
                 _shownDamage = shown;
-                if (stage >= _battle.Settings.TrapMaxStages) damage.SetText("피해 {0} · {1}단계(최대)", (float)value, (float)stage);
+                // 예고는 마지막 단계에서만 끊긴다(2026-12-01). 예고가 없을 때도 늘 적어 규칙을 미리 알린다(2026-12-03 사용자 결정).
+                if (stage >= _battle.Settings.TrapMaxStages) damage.SetText("피해 {0} · {1}단계 · 예고 끊음", (float)value, (float)stage);
                 else damage.SetText("피해 {0} · {1}단계", (float)value, (float)stage);
             }
             float duration = _battle.Settings.TrapCooldownSeconds;
