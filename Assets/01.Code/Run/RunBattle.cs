@@ -1219,6 +1219,8 @@ namespace Code.Run
                         if (!other.IsOnField || other.Side == actor.Side || !OffsetOnSegment(start, other.Position, out float otherOffset)) continue;
                         if (CanPassEngagedDefender(actor, other)) continue;
                         float gap = (otherOffset - start.Offset) * direction;
+                        // 이번 걸음 끝(꺾는 지점) 너머의 상대는 길 위가 아니다. 세면 싸우지도 걷지도 못하고 멈춘다(2026-12-02).
+                        if (gap > Math.Abs(end.Offset - start.Offset) + Epsilon) continue;
                         if (gap > Epsilon) amount = Math.Min(amount, Math.Max(0f, gap - RangeOf(actor)));
                     }
                 }
