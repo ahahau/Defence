@@ -3,12 +3,13 @@ using System.Collections.Generic;
 namespace Code.Habitat
 {
     /// <summary>
-    /// 새 판 안내 카드 9단계(2026-12-09 사용자 "본판 안 단계 카드" · "새 게임마다" · 9단계 안 그대로).
+    /// 새 판 안내 카드 10단계(2026-12-09 사용자 "본판 안 단계 카드" · "새 게임마다" · 9단계 안 그대로,
+    /// 10단계 손님 부르기는 같은 날 사용자 "마지막에 10단계 추가").
     /// 단계마다 넘어가는 조건이 있고, 이미 된 단계는 바로 넘긴다. 진행은 판 상태에 남아 이어 하면 그 단계부터 보인다.
     /// </summary>
     public static class HabitatTutorialRules
     {
-        public const int StepCount = 9;
+        public const int StepCount = 10;
 
         public static bool IsVisible(HabitatWorldState state) => !state.TutorialClosed && state.TutorialStep < StepCount;
 
@@ -49,6 +50,7 @@ namespace Code.Habitat
                 case 8:
                     for (int i = 0; i < workers.Count; i++) if (workers[i].Evolved) return true;
                     return false;
+                case 9: return state.CallLevel > 0;
                 default: return true;
             }
         }
