@@ -15,6 +15,7 @@ MonoBehaviour:
   <Settings>k__BackingField:
     <FirstGuestSeconds>k__BackingField: 5
     <GuestIntervalSeconds>k__BackingField: 20
+    <GuestRatePerGrade>k__BackingField: 0.1
     <BaseGuestCap>k__BackingField: 3
     <GuestCapPerGrade>k__BackingField: 0.9
     <UsesPerGuest>k__BackingField: 4

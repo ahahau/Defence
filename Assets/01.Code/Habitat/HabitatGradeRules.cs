@@ -27,6 +27,10 @@ namespace Code.Habitat
         public static int GuestCap(HabitatSettings settings, int grade) =>
             settings.BaseGuestCap + (int)Math.Round((decimal)settings.GuestCapPerGrade * grade, MidpointRounding.AwayFromZero);
 
+        /// <summary>빈자리가 있을 때 다음 손님까지 초. 등급이 오를수록 짧아진다(2026-12-09 사용자 "등급마다 더 자주 오게").</summary>
+        public static float GuestInterval(HabitatSettings settings, int grade) =>
+            settings.GuestIntervalSeconds / (1f + settings.GuestRatePerGrade * grade);
+
         /// <summary>옛 이름표를 낮은 등급에 붙인다(K10).</summary>
         public static string Label(int grade)
         {

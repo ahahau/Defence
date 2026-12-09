@@ -17,6 +17,9 @@ namespace Code.Habitat
         [field: SerializeField, Tooltip("빈자리가 있을 때 다음 손님까지 초(P1, 2026-12-09 30초에서 20초로).")]
         public float GuestIntervalSeconds { get; private set; } = 20f;
 
+        [field: SerializeField, Tooltip("등급마다 손님이 오는 빠르기가 이만큼 늘어난다. 간격 = 위 값 ÷ (1 + 이 값 × 등급)(2026-12-09 사용자: 등급마다 더 자주 오게). 0이면 등급과 상관없다. 0.1(등급 5 = 13.3초, 10 = 10초).")]
+        public float GuestRatePerGrade { get; private set; } = 0.1f;
+
         [field: SerializeField, Tooltip("등급 0의 동시 손님 상한(K10).")]
         public int BaseGuestCap { get; private set; } = 3;
 
