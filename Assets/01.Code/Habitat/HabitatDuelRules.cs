@@ -10,9 +10,16 @@ namespace Code.Habitat
     /// </summary>
     public static class HabitatDuelRules
     {
-        /// <summary>힘 = 기본(10) + 3 × 등급(K8-7 · P4).</summary>
-        public static int GuestStrength(HabitatSettings settings, int grade) =>
-            Math.Min(settings.FightBaseStrength + settings.FightStrengthPerGrade * grade, settings.FightStrengthCap);
+        /// <summary>
+        /// 힘 = 기본(10) + 초반 등급까지 초반 값 × 등급 + 그 뒤 3 × 등급, 상한 64(K8-7 · P4 · F2).
+        /// 초반 늦추기는 2026-12-09 사용자 "초반 모험가 힘 늦추기".
+        /// </summary>
+        public static int GuestStrength(HabitatSettings settings, int grade)
+        {
+            int early = Math.Min(grade, Math.Max(0, settings.FightEarlyGrades));
+            int strength = settings.FightBaseStrength + settings.FightEarlyStrengthPerGrade * early + settings.FightStrengthPerGrade * (grade - early);
+            return Math.Min(strength, settings.FightStrengthCap);
+        }
 
         /// <summary>체력 = 힘 × 2(K8-7).</summary>
         public static int GuestMaxHealth(HabitatSettings settings, int strength) => strength * settings.FightHealthPerStrength;
