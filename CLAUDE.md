@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 2D 던전 방어 로그라이트 Unity 게임(졸업작품, 개발 중).
 Unity 6000.6.3f1 · URP 2D · New Input System · Unity Behavior · Feel · DOTween
 
-**2026-12-08 최신 기획 방향:** 모험가의 채굴·채집·탐험과 마력 성장, 타일에 설치하는 광맥·식물, 개별 행동 순서로 자동 진행하는 파티 전투로 전환을 기획한다. [채굴·채집 던전 기획](Docs/Design/DungeonHabitatDesign.md)의 확정·제안·미정을 구분해서 읽는다. 현재는 문서 작업만 하며 아래 FTL 구현을 새 방향으로 바꾸지 않았다. 기존 심장 방어·전력 배분·폭약 대피를 새 요구사항으로 자동 계승하지 않는다. **기준 기획은 `Docs/Design/DungeonHabitatCasualDesign.md`(케주얼 · 구경하는 경영 · 방치형, 우선)와 `Docs/Design/DungeonHabitatDesign.md`(2장 확정 표 · 38장 남은 판정)다. 둘이 어긋나면 케주얼 전환 문서가 우선이다(2026-12-08 사용자).** `DungeonFtlDesign.md`와 FTL 문서는 지금 FTL 시연 빌드의 기록·참조로 남긴다.
+**2026-12-08 최신 기획 방향:** 모험가의 채굴·채집·탐험과 마력 성장, 타일에 설치하는 광맥·식물, 개별 행동 순서로 자동 진행하는 파티 전투로 전환을 기획한다. [채굴·채집 던전 기획](Docs/Design/DungeonHabitatDesign.md)의 확정·제안·미정을 구분해서 읽는다. 현재는 문서 작업만 하며 아래 FTL 구현을 새 방향으로 바꾸지 않았다. 기존 심장 방어·전력 배분·폭약 대피를 새 요구사항으로 자동 계승하지 않는다. **기준 기획은 `Docs/Design/DungeonHabitatCasualDesign.md`(케주얼 · 켜 두고 구경하는 경영, 우선)와 `Docs/Design/DungeonHabitatDesign.md`(2장 확정 표 · 38장 남은 판정)다. 둘이 어긋나면 케주얼 전환 문서가 우선이다(2026-12-08 사용자).** `DungeonFtlDesign.md`와 FTL 문서는 지금 FTL 시연 빌드의 기록·참조로 남긴다.
 
 **2026-11-05 기획 전환:** 타워 디펜스에 가까운 함정 본편을 **던전 FTL** 방식으로 바꾼다. 기준 문서는 `Docs/Design/DungeonFtlDesign.md` 하나다. 이전 기획 문서는 모두 지웠다. 새 방식은 1구역 시연 런까지 구현했고(2026-11-06), 타이틀의 새 게임·이어하기는 Start(타이틀) → DungeonRun(시연 런)으로 갔다. **2026-12-09부터 Habitat(채집 던전) 씬이 빌드에 있으면 새 게임·이어하기는 Habitat으로 가고 튜토리얼 버튼은 잠긴다(`TitleMenuActions`, 저장 `defence-habitat-v1.json`·`HabitatSave`).** 함정 본편(TrapCampaign)은 빌드에 남아 있지만 `DungeonRun`이 빌드 설정에 있으면 타이틀에서 가지 않는다(`TitleMenuActions`).
 
