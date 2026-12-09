@@ -1,0 +1,76 @@
+using System.Collections.Generic;
+using Code.Habitat;
+using TMPro;
+using UnityEngine;
+
+namespace Code.UI.Habitat
+{
+    /// <summary>
+    /// 위 막대 아래 가운데에 몇 초 떴다 사라지는 한 줄 알림: 등급 오름 · 일꾼 진화(2026-12-09 사용자 "조용하게").
+    /// 한꺼번에 둘이 오면 차례로 보인다.
+    /// </summary>
+    public sealed class HabitatNoticeView : MonoBehaviour
+    {
+        private const int MaxQueued = 4;
+
+        [SerializeField] private HabitatPlayController controller;
+        [SerializeField] private CanvasGroup group;
+        [SerializeField] private TMP_Text text;
+        [SerializeField] private float showSeconds = 3f;
+        [SerializeField] private float fadeSeconds = 0.5f;
+
+        private readonly Queue<string> _queue = new Queue<string>(MaxQueued);
+        private int _seenVersion = -1;
+        private int _knownGrade = -1;
+        private float _left;
+
+        private void Start()
+        {
+            group.alpha = 0f;
+        }
+
+        private void Update()
+        {
+            HabitatWorld world = controller.World;
+            CollectNotices(world);
+
+            if (_left <= 0f && _queue.Count > 0)
+            {
+                text.SetText(_queue.Dequeue());
+                _left = showSeconds;
+            }
+
+            if (_left <= 0f) return;
+
+            _left -= Time.unscaledDeltaTime;
+            group.alpha = _left <= 0f ? 0f : Mathf.Clamp01(_left / fadeSeconds);
+        }
+
+        private void CollectNotices(HabitatWorld world)
+        {
+            // 처음 본 등급은 알리지 않는다(이어하기로 들어온 판).
+            int grade = world.Grade;
+            if (_knownGrade < 0) _knownGrade = grade;
+            if (grade > _knownGrade)
+            {
+                _knownGrade = grade;
+                Enqueue($"등급 {grade} · {HabitatGradeRules.Label(grade)} · 손님 최대 {world.GuestCap}명");
+            }
+
+            if (world.EventsVersion == _seenVersion) return;
+
+            _seenVersion = world.EventsVersion;
+            IReadOnlyList<HabitatEvent> events = world.Events;
+            for (int i = 0; i < events.Count; i++)
+            {
+                if (events[i].Kind == HabitatEventKind.Evolved) Enqueue($"일꾼 {events[i].Value} 진화 · 힘이 크게 오릅니다");
+            }
+        }
+
+        private void Enqueue(string notice)
+        {
+            if (_queue.Count >= MaxQueued) _queue.Dequeue();
+            _queue.Enqueue(notice);
+        }
+    }
+}

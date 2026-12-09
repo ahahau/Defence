@@ -13,6 +13,7 @@ namespace Code.Habitat
         private const float MaxStepSeconds = 0.1f;
 
         private readonly int[] _parents;
+        private readonly List<HabitatEvent> _events = new List<HabitatEvent>();
 
         public HabitatWorld(HabitatSettings settings, HabitatMap map, HabitatWorldState state)
         {
@@ -28,6 +29,12 @@ namespace Code.Habitat
 
         public int Grade => HabitatGradeRules.GradeFromPoints(Settings, State.GradePoints);
         public int GuestCap => HabitatGradeRules.GuestCap(Settings, Grade);
+
+        /// <summary>마지막 <see cref="Tick"/> 동안 일어난 일. 다음 Tick이 비운다.</summary>
+        public IReadOnlyList<HabitatEvent> Events => _events;
+
+        /// <summary>Tick마다 1 오른다. 화면은 이 값이 바뀌었을 때만 <see cref="Events"/>를 읽는다(멈춘 동안 같은 일을 두 번 보이지 않게).</summary>
+        public int EventsVersion { get; private set; }
 
         /// <summary>새 판 상태. 마력 0 · 일꾼 0, 미리 놓인 시설은 쓴 마력 0이다(7-1 · K6).</summary>
         public static HabitatWorldState CreateNewState(HabitatSettings settings, IReadOnlyList<HabitatFacilityPlacement> presets, int seed)
@@ -102,6 +109,8 @@ namespace Code.Habitat
         /// <summary>게임 시간을 dt(배속을 곱한 초)만큼 진행한다.</summary>
         public void Tick(float deltaSeconds)
         {
+            _events.Clear();
+            EventsVersion++;
             float remaining = deltaSeconds;
             while (remaining > 0f)
             {
@@ -309,6 +318,7 @@ namespace Code.Habitat
 
             // 만족하면 점수를 받고 자리를 비운 채 근처에서 더 머문다(K7-1 · K10 · P12).
             State.GradePoints += Settings.SatisfiedPoints;
+            _events.Add(new HabitatEvent(HabitatEventKind.Satisfied, facility.Cell, Settings.SatisfiedPoints));
             guest.Phase = HabitatGuestPhase.Staying;
             guest.StayRemaining = Settings.SatisfiedStaySeconds;
         }
@@ -504,8 +514,9 @@ namespace Code.Habitat
             guest.LastDuelWorkersWon = workersWin;
             if (workersWin)
             {
-                RewardWorkers(facility.Id);
+                RewardWorkers(facility);
                 State.GradePoints += Settings.DuelWinPoints;
+                _events.Add(new HabitatEvent(HabitatEventKind.DuelWon, facility.Cell, Settings.DuelWinPoints));
                 guest.LeaveAfterDuel = true;
             }
             else
@@ -515,6 +526,7 @@ namespace Code.Habitat
                 if (guest.Health < 0) guest.Health = 0;
                 guest.LeaveAfterDuel = guest.Health <= HabitatDuelRules.LeaveHealth(Settings, guest.MaxHealth);
                 if (weakest != null && weakest.RestRemaining < Settings.LoseRestSeconds) weakest.RestRemaining = Settings.LoseRestSeconds;
+                _events.Add(new HabitatEvent(HabitatEventKind.DuelLost, facility.Cell, 0));
             }
 
             guest.Phase = HabitatGuestPhase.Dueling;
@@ -522,16 +534,19 @@ namespace Code.Habitat
         }
 
         // 싸운(쉬지 않던) 일꾼 모두 경험치와 1승(K9-3, 1승은 P16 2026-12-09 사용자 "싸운 일꾼 모두"). 레벨 5의 경험치는 버리고 승리는 계속 센다(E8).
-        private void RewardWorkers(int facilityId)
+        private void RewardWorkers(HabitatFacility facility)
         {
             List<HabitatWorker> workers = State.Workers;
             for (int i = 0; i < workers.Count; i++)
             {
                 HabitatWorker worker = workers[i];
-                if (worker.FacilityId != facilityId || !HabitatWorkerRules.IsWorking(worker)) continue;
+                if (worker.FacilityId != facility.Id || !HabitatWorkerRules.IsWorking(worker)) continue;
                 AddExperience(worker);
                 worker.Wins++;
-                if (!worker.Evolved && worker.Wins >= Settings.EvolveWins) worker.Evolved = true;
+                if (worker.Evolved || worker.Wins < Settings.EvolveWins) continue;
+
+                worker.Evolved = true;
+                _events.Add(new HabitatEvent(HabitatEventKind.Evolved, facility.Cell, worker.Number));
             }
         }
 

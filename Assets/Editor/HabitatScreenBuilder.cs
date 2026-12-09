@@ -73,6 +73,7 @@ public static class HabitatScreenBuilder
         BuildHireWindow(rootObject, root);
         BuildWorkerWindow(rootObject, root);
         BuildTutorialCard(rootObject, root);
+        BuildNotice(rootObject, root);
         HabitatSettingsPanelView settingsPanel = BuildSettingsPanel(rootObject, root);
 
         UiEscapeRouter router = rootObject.AddComponent<UiEscapeRouter>();
@@ -302,6 +303,22 @@ public static class HabitatScreenBuilder
         UiKit.Image(line, null, HudPalette.BorderQuiet, false);
     }
 
+    // 위 막대 아래 가운데 한 줄 알림(등급 오름 · 진화). 클릭을 막지 않는다.
+    private static void BuildNotice(GameObject rootObject, RectTransform root)
+    {
+        RectTransform card = UiKit.Place(UiKit.Rect("Notice", root), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -BarHeight - 12f), new Vector2(560f, 44f));
+        UiKit.Panel(card, HudPalette.Surface, HudPalette.BorderAccent, false);
+        CanvasGroup group = card.gameObject.AddComponent<CanvasGroup>();
+        group.blocksRaycasts = false;
+        group.interactable = false;
+        TextMeshProUGUI text = UiKit.Text("Text", card, "등급 1 · 손님 최대 4명", 18f, HudPalette.Accent, TextAlignmentOptions.Center, true, true);
+        UiKit.Fill(text.rectTransform);
+
+        HabitatNoticeView view = rootObject.AddComponent<HabitatNoticeView>();
+        UiKit.Wire(view, "group", group);
+        UiKit.Wire(view, "text", text);
+    }
+
     // 왼쪽 아래 안내 카드. 가운데 도구줄(900) 왼쪽 끝보다 안쪽에 두고, 높이는 설명 세 줄 기준으로 고정한다.
     private static void BuildTutorialCard(GameObject rootObject, RectTransform root)
     {
@@ -374,6 +391,8 @@ public static class HabitatScreenBuilder
         HabitatFieldView fieldView = field.AddComponent<HabitatFieldView>();
         UiKit.Wire(fieldView, "controller", controller);
         UiKit.Wire(fieldView, "spriteMaterial", AssetDatabase.LoadAssetAtPath<Material>(UnlitMaterialPath));
+        HabitatFieldPopupView popupView = field.AddComponent<HabitatFieldPopupView>();
+        UiKit.Wire(popupView, "controller", controller);
 
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
         GameObject screen = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
@@ -385,6 +404,7 @@ public static class HabitatScreenBuilder
         UiKit.Wire(screen.GetComponent<HabitatHireView>(), "controller", controller);
         UiKit.Wire(screen.GetComponent<HabitatWorkerListView>(), "controller", controller);
         UiKit.Wire(screen.GetComponent<HabitatTutorialView>(), "controller", controller);
+        UiKit.Wire(screen.GetComponent<HabitatNoticeView>(), "controller", controller);
 
         if (!EditorSceneManager.SaveScene(scene, ScenePath))
             throw new InvalidOperationException($"{ScenePath} 저장 실패");

@@ -1,0 +1,134 @@
+using System.Collections.Generic;
+using Code.Habitat;
+using TMPro;
+using UnityEngine;
+
+namespace Code.UI.Habitat
+{
+    /// <summary>
+    /// 시설 위로 떠올랐다 사라지는 작은 글자(만족 점수 · 대결 결과). 2026-12-09 사용자 "조용하게":
+    /// 흔들기 · 소리 없이 글자만 천천히 오르고 흐려진다. 글자는 미리 만든 묶음을 돌려 쓴다.
+    /// </summary>
+    public sealed class HabitatFieldPopupView : MonoBehaviour
+    {
+        private const int PoolSize = 16;
+        private const int SortingOrder = 30;
+
+        [SerializeField] private HabitatPlayController controller;
+        [SerializeField, Tooltip("비우면 TMP 기본 글꼴.")] private TMP_FontAsset font;
+        [SerializeField] private float fontSize = 3f;
+        [SerializeField] private float lifeSeconds = 1.4f;
+        [SerializeField] private float riseDistance = 1.1f;
+        [SerializeField, Tooltip("시설 가운데에서 위로 띄우는 거리.")] private float startHeight = 1.3f;
+
+        private readonly List<Popup> _pool = new List<Popup>(PoolSize);
+        private int _seenVersion = -1;
+        private int _next;
+
+        private void Start()
+        {
+            for (int i = 0; i < PoolSize; i++) _pool.Add(CreatePopup(i));
+        }
+
+        private void LateUpdate()
+        {
+            if (_pool.Count == 0) return;
+
+            HabitatWorld world = controller.World;
+            if (world.EventsVersion != _seenVersion)
+            {
+                _seenVersion = world.EventsVersion;
+                IReadOnlyList<HabitatEvent> events = world.Events;
+                for (int i = 0; i < events.Count; i++) Show(events[i]);
+            }
+
+            float dt = Time.unscaledDeltaTime;
+            for (int i = 0; i < _pool.Count; i++) _pool[i].Advance(dt, lifeSeconds, riseDistance);
+        }
+
+        private void Show(HabitatEvent e)
+        {
+            Popup popup = _pool[_next];
+            _next = (_next + 1) % _pool.Count;
+            Vector3 origin = HabitatFieldMath.FacilityCenter(e.FacilityCell) + new Vector3(0f, startHeight, 0f);
+            switch (e.Kind)
+            {
+                case HabitatEventKind.Satisfied:
+                    popup.Text.SetText("+{0}점", e.Value);
+                    popup.Start(origin, HudPalette.Grade);
+                    break;
+                case HabitatEventKind.DuelWon:
+                    popup.Text.SetText("승리 +{0}점", e.Value);
+                    popup.Start(origin, HudPalette.Gain);
+                    break;
+                case HabitatEventKind.DuelLost:
+                    popup.Text.SetText("패배 · 일꾼 휴식");
+                    popup.Start(origin, HudPalette.Loss);
+                    break;
+                case HabitatEventKind.Evolved:
+                    popup.Text.SetText("일꾼 {0} 진화", e.Value);
+                    // 같은 대결의 승리 글자와 겹치지 않게 한 줄 위에서 시작한다.
+                    popup.Start(origin + new Vector3(0f, 0.7f, 0f), HudPalette.Accent);
+                    break;
+            }
+        }
+
+        private Popup CreatePopup(int index)
+        {
+            GameObject go = new GameObject($"Popup_{index}");
+            go.transform.SetParent(transform, false);
+            TextMeshPro text = go.AddComponent<TextMeshPro>();
+            if (font != null) text.font = font;
+            text.fontSize = fontSize;
+            text.fontStyle = FontStyles.Bold;
+            text.alignment = TextAlignmentOptions.Center;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.rectTransform.sizeDelta = new Vector2(6f, 1.5f);
+            text.sortingOrder = SortingOrder;
+            text.outlineWidth = 0.2f;
+            text.outlineColor = HudPalette.Deep;
+            go.SetActive(false);
+            return new Popup(text);
+        }
+
+        private sealed class Popup
+        {
+            private Vector3 _origin;
+            private Color _color;
+            private float _age;
+
+            public Popup(TextMeshPro text) => Text = text;
+
+            public TextMeshPro Text { get; }
+
+            public void Start(Vector3 origin, Color color)
+            {
+                _origin = origin;
+                _color = color;
+                _age = 0f;
+                Text.transform.localPosition = origin;
+                Text.color = color;
+                Text.gameObject.SetActive(true);
+            }
+
+            public void Advance(float dt, float life, float rise)
+            {
+                if (!Text.gameObject.activeSelf) return;
+
+                _age += dt;
+                if (_age >= life)
+                {
+                    Text.gameObject.SetActive(false);
+                    return;
+                }
+
+                float t = _age / life;
+                // 빨리 올라 천천히 멈추고, 뒤쪽 절반에서 흐려진다.
+                Text.transform.localPosition = _origin + new Vector3(0f, rise * (1f - (1f - t) * (1f - t)), 0f);
+                Color color = _color;
+                color.a = t < 0.5f ? 1f : 1f - (t - 0.5f) * 2f;
+                Text.color = color;
+            }
+        }
+    }
+}

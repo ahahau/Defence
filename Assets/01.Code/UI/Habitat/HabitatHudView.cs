@@ -18,12 +18,16 @@ namespace Code.UI.Habitat
         [SerializeField] private UiFrameButton[] speedButtons;
         [SerializeField] private UiFrameButton settingsButton;
 
+        private const float PunchSeconds = 0.25f;
+        private const float PunchScale = 0.15f;
+
         private int _shownMana = int.MinValue;
         private int _shownGrade = int.MinValue;
         private int _shownNext = int.MinValue;
         private int _shownGuests = int.MinValue;
         private int _shownCap = int.MinValue;
         private int _shownSpeed = int.MinValue;
+        private float _punchLeft;
 
         private void OnEnable()
         {
@@ -48,6 +52,7 @@ namespace Code.UI.Habitat
 
         private void Update()
         {
+            UpdatePunch();
             HabitatWorld world = controller.World;
             HabitatWorldState state = world.State;
 
@@ -68,6 +73,8 @@ namespace Code.UI.Habitat
 
             if (next != _shownNext)
             {
+                // 점수를 얻으면(남은 점수가 줄면) 글자를 살짝 튀긴다(2026-12-09 사용자 "조용하게").
+                if (_shownNext != int.MinValue && next < _shownNext) _punchLeft = PunchSeconds;
                 _shownNext = next;
                 gradeNext.SetText("다음 등급까지 {0}점", next);
             }
@@ -86,6 +93,15 @@ namespace Code.UI.Habitat
 
             _shownSpeed = speed;
             for (int i = 0; i < speedButtons.Length; i++) speedButtons[i].SetSelected(i + 1 == speed);
+        }
+
+        private void UpdatePunch()
+        {
+            if (_punchLeft <= 0f) return;
+
+            _punchLeft -= Time.unscaledDeltaTime;
+            float t = _punchLeft <= 0f ? 0f : Mathf.Sin(_punchLeft / PunchSeconds * Mathf.PI);
+            gradeNext.rectTransform.localScale = Vector3.one * (1f + PunchScale * t);
         }
     }
 }
