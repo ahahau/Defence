@@ -497,6 +497,7 @@ namespace Code.Habitat
             }
 
             guest.FoughtFacilityIds.Add(facility.Id);
+            State.DuelsFought++;
             guest.LastDuelPower = power;
             double coin = HabitatRandom.Value(State.Seed, HabitatRandomStream.DuelCoin, guest.Id, facility.Id);
             bool workersWin = HabitatDuelRules.WorkersWin(power, guest.Strength, coin);

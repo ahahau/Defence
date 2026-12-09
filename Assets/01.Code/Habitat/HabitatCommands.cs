@@ -28,6 +28,7 @@ namespace Code.Habitat
                 Spent = settings.FacilityCost
             };
             state.Facilities.Add(facility);
+            state.FacilitiesPlaced++;
             world.RefreshGuestRoutes(facility.Id);
             return HabitatCommandResult.Ok;
         }

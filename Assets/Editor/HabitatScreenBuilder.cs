@@ -72,6 +72,7 @@ public static class HabitatScreenBuilder
         BuildFacilityPanel(rootObject, root);
         BuildHireWindow(rootObject, root);
         BuildWorkerWindow(rootObject, root);
+        BuildTutorialCard(rootObject, root);
         HabitatSettingsPanelView settingsPanel = BuildSettingsPanel(rootObject, root);
 
         UiEscapeRouter router = rootObject.AddComponent<UiEscapeRouter>();
@@ -301,6 +302,24 @@ public static class HabitatScreenBuilder
         UiKit.Image(line, null, HudPalette.BorderQuiet, false);
     }
 
+    // 왼쪽 아래 안내 카드. 가운데 도구줄(900) 왼쪽 끝보다 안쪽에 두고, 높이는 설명 세 줄 기준으로 고정한다.
+    private static void BuildTutorialCard(GameObject rootObject, RectTransform root)
+    {
+        const float width = 420f;
+        RectTransform card = UiKit.Place(UiKit.Rect("TutorialCard", root), Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(16f, 16f), new Vector2(width, 150f));
+        UiKit.Panel(card, HudPalette.Surface, HudPalette.Border, true);
+        TextMeshProUGUI title = Label(card, "Title", "안내 1/9 · 시설 놓기", 17f, HudPalette.Text, 18f, 14f, width - 120f, 28f, true);
+        TextMeshProUGUI body = UiKit.Text("Body", card, "아래 놓기 버튼으로 광맥이나 식물을 놓으세요.", 15f, HudPalette.TextBody, TextAlignmentOptions.TopLeft);
+        UiKit.TopLeft(body.rectTransform, 18f, 50f, width - 36f, 88f);
+        UiFrameButton close = UiKit.Button(UiKit.TopRight(UiKit.Rect("CloseButton", card), 12f, 12f, 88f, 32f), "닫기", UiKit.ButtonKind.Secondary, 14f);
+
+        HabitatTutorialView view = rootObject.AddComponent<HabitatTutorialView>();
+        UiKit.Wire(view, "root", card.gameObject);
+        UiKit.Wire(view, "title", title);
+        UiKit.Wire(view, "body", body);
+        UiKit.Wire(view, "closeButton", close);
+    }
+
     private static HabitatSettingsPanelView BuildSettingsPanel(GameObject rootObject, RectTransform root)
     {
         RectTransform scrim = UiKit.Fill(UiKit.Rect("SettingsPanel", root));
@@ -365,6 +384,7 @@ public static class HabitatScreenBuilder
         UiKit.Wire(screen.GetComponent<HabitatZoomView>(), "cameraController", cameraController);
         UiKit.Wire(screen.GetComponent<HabitatHireView>(), "controller", controller);
         UiKit.Wire(screen.GetComponent<HabitatWorkerListView>(), "controller", controller);
+        UiKit.Wire(screen.GetComponent<HabitatTutorialView>(), "controller", controller);
 
         if (!EditorSceneManager.SaveScene(scene, ScenePath))
             throw new InvalidOperationException($"{ScenePath} 저장 실패");

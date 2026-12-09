@@ -41,5 +41,17 @@ namespace Code.Habitat
 
         /// <summary>후보 묶음 번호. 들이거나 다시 뽑으면 오른다. 후보는 시드와 이 번호로 뽑아 다시 불러도 같다(T4).</summary>
         [field: SerializeField] public int CandidateRound { get; set; }
+
+        /// <summary>플레이어가 놓은 시설 수(미리 놓인 시설은 세지 않음). 안내 1단계가 본다.</summary>
+        [field: SerializeField] public int FacilitiesPlaced { get; set; }
+
+        /// <summary>치른 대결 수. 안내 6단계가 본다.</summary>
+        [field: SerializeField] public int DuelsFought { get; set; }
+
+        /// <summary>안내 카드 단계(0부터). 단계 수와 같으면 끝났다.</summary>
+        [field: SerializeField] public int TutorialStep { get; set; }
+
+        /// <summary>안내 카드를 닫았는가. 닫으면 그 판에서는 다시 보이지 않는다.</summary>
+        [field: SerializeField] public bool TutorialClosed { get; set; }
     }
 }

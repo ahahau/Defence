@@ -144,6 +144,9 @@ namespace Code.UI.Habitat
             UnityEngine.SceneManagement.SceneManager.LoadScene(TitleMenuActions.TitleSceneName);
         }
 
+        /// <summary>안내 카드를 닫는다. 그 판에서는 다시 보이지 않는다.</summary>
+        public void CloseTutorial() => HabitatTutorialRules.Close(World.State);
+
         public void CloseSettings()
         {
             _settingsOpen = false;
@@ -153,6 +156,8 @@ namespace Code.UI.Habitat
 
         private void Update()
         {
+            if (HabitatTutorialRules.IsVisible(World.State)) HabitatTutorialRules.Advance(World);
+
             Mouse mouse = Mouse.current;
             if (mouse == null || fieldCamera == null || _settingsOpen)
             {
