@@ -51,6 +51,7 @@ namespace Code.UI.Habitat
         /// <summary>놓기 · 옮기기처럼 칸 판정이 필요한 모드인가.</summary>
         public bool IsPlacing => _mode == HabitatPlayMode.Place || _mode == HabitatPlayMode.Move;
         public bool HasHover => _hasHover;
+        public Vector2Int HoverCell => _hoverCell;
         public Vector2Int HoverOrigin => _hoverOrigin;
         public bool HoverValid => _hoverValid;
 

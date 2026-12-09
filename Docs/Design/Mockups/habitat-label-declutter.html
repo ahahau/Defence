@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>채집 던전 · 필드 글자 정리 목업</title>
+<style>
+  :root { --bg:#14110f; --panel:#1c1815; --gold:#b8955a; --text:#efe4cc; --dim:#9c8f78; --gain:#7fc87a; --loss:#e07a6a; --accent:#e9c48a; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Malgun Gothic",sans-serif; }
+  h1 { font-size:20px; margin:16px 24px 4px; }
+  p.lead { margin:0 24px 12px; color:var(--dim); font-size:14px; }
+  .row { display:flex; gap:16px; padding:0 24px 16px; }
+  .col { flex:1; background:var(--panel); border:1px solid var(--gold); border-radius:8px; padding:10px; }
+  .col h2 { font-size:15px; margin:0 0 6px; color:var(--accent); }
+  svg { width:100%; height:auto; display:block; background:#4c5a34; border-radius:6px; }
+  ul { margin:8px 0 0; padding-left:18px; font-size:13px; line-height:1.6; }
+  .hover { stroke:#fff; stroke-width:1.5; stroke-dasharray:3 2; fill:none; }
+</style>
+</head>
+<body>
+<h1>필드 글자 정리 · 채집 손님 글자 숨기기</h1>
+<p class="lead">같은 장면(시설 6개를 붙여 놓고 손님 9명)을 지금과 바꾼 뒤로 비교한다. 마우스를 올린 손님(점선 원)은 바꾼 뒤에도 글자가 보인다.</p>
+<div class="row">
+  <div class="col"><h2>지금</h2><svg id="before" viewBox="0 0 480 320"></svg></div>
+  <div class="col"><h2>바꾼 뒤</h2><svg id="after" viewBox="0 0 480 320"></svg></div>
+</div>
+<div class="row">
+  <div class="col">
+    <h2>바꾼 뒤 규칙</h2>
+    <ul>
+      <li>채굴 · 채집 손님: 걷기 · 채굴 중 · 채집 중 · 만족 · 귀환 글자를 숨긴다. 도구 그림(곡괭이 · 낫)과 몸 색으로만 보인다.</li>
+      <li>남기는 글자: <b>기다림 n</b>(시설이 모자란 신호), 전투 모험가 <b>힘 · 체력</b>, 대결 결과 <b>일꾼 승리 / 모험가 승리</b>.</li>
+      <li>마우스를 올린 칸에 있는 손님은 숨긴 글자도 보인다.</li>
+      <li>시설 카드 안 글자와 시설 아래 <b>일꾼 n · 힘 n</b>은 그대로다.</li>
+      <li>떠오르는 점수 글자(+1점 · 승리 +3점)와 위 알림은 그대로다.</li>
+    </ul>
+  </div>
+</div>
+<script>
+const facilities = [
+  {x:40,y:30,k:'광맥',s:'3/4',w:'힘 0'},{x:120,y:30,k:'식물',s:'4/4',w:'일꾼 1 · 힘 10'},{x:200,y:30,k:'광맥',s:'1/4',w:'힘 0'},
+  {x:40,y:110,k:'식물',s:'재생 6',w:'일꾼 2 · 힘 22'},{x:120,y:110,k:'광맥',s:'2/4',w:'힘 0'},{x:200,y:110,k:'식물',s:'4/4',w:'힘 0'}];
+const guests = [
+  {x:70,y:95,c:'#8fd18a',t:'채집 중'},{x:150,y:95,c:'#8fd18a',t:'채집 중'},{x:100,y:96,c:'#8ec5f0',t:'채굴 중'},
+  {x:230,y:96,c:'#8ec5f0',t:'기다림 7',keep:true},{x:260,y:180,c:'#8ec5f0',t:'귀환'},{x:300,y:150,c:'#8fd18a',t:'만족'},
+  {x:170,y:178,c:'#e07a6a',t:'힘 16 · 체력 32',keep:true},{x:330,y:230,c:'#8fd18a',t:'귀환',hover:true},{x:360,y:120,c:'#8ec5f0',t:''}];
+function draw(id, after){
+  const s=document.getElementById(id); let h='';
+  for(const f of facilities){
+    h+=`<rect x="${f.x}" y="${f.y}" width="64" height="58" rx="4" fill="#2a2520" stroke="#b8955a"/>`;
+    h+=`<text x="${f.x+32}" y="${f.y+26}" fill="#efe4cc" font-size="11" text-anchor="middle">${f.k}</text>`;
+    h+=`<text x="${f.x+32}" y="${f.y+42}" fill="#efe4cc" font-size="11" text-anchor="middle">${f.s}</text>`;
+    h+=`<text x="${f.x+32}" y="${f.y+72}" fill="#e9c48a" font-size="9" text-anchor="middle">${f.w}</text>`;
+  }
+  for(const g of guests){
+    h+=`<circle cx="${g.x}" cy="${g.y}" r="6" fill="${g.c}"/>`;
+    if(g.hover) h+=`<circle class="hover" cx="${g.x}" cy="${g.y}" r="11"/>`;
+    const show = !after || g.keep || g.hover;
+    if(show && g.t) h+=`<text x="${g.x}" y="${g.y-10}" fill="${g.c==='#e07a6a'?'#efe4cc':'#efe4cc'}" font-size="9" text-anchor="middle" stroke="#14110f" stroke-width="2.5" paint-order="stroke">${g.t}</text>`;
+  }
+  s.innerHTML=h;
+}
+draw('before',false); draw('after',true);
+</script>
+</body>
+</html>

@@ -202,9 +202,14 @@ namespace Code.UI.Habitat
                     : guest.Purpose == HabitatGuestPurpose.Gather ? HudPalette.Gain : HudPalette.Loss;
                 if (guest.Purpose == HabitatGuestPurpose.Fight)
                 {
+                    SetLabelShown(visual.Label, true);
                     SyncFightLabel(visual, guest);
                     continue;
                 }
+
+                // 채굴 · 채집 손님 글자는 기다림과 마우스를 올린 칸에서만 보인다(2026-12-09 사용자 "채집 손님 글자 숨기기" · 목업 "이대로 구현").
+                bool hovered = controller.HasHover && HabitatFieldMath.WorldToCell(visual.Root.transform.localPosition) == controller.HoverCell;
+                SetLabelShown(visual.Label, guest.Phase == HabitatGuestPhase.Waiting || hovered);
 
 
                 visual.Label.color = HudPalette.Text;
@@ -225,6 +230,11 @@ namespace Code.UI.Habitat
                     default: visual.Label.SetText(string.Empty); break;
                 }
             }
+        }
+
+        private static void SetLabelShown(TextMeshPro label, bool shown)
+        {
+            if (label.enabled != shown) label.enabled = shown;
         }
 
         // 전투 모험가는 힘 · 체력을 늘 보이고(K8-16), 대결 중에는 결과와 두 힘을 보인다.
