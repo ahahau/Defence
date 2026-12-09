@@ -53,5 +53,8 @@ namespace Code.Habitat
 
         /// <summary>안내 카드를 닫았는가. 닫으면 그 판에서는 다시 보이지 않는다.</summary>
         [field: SerializeField] public bool TutorialClosed { get; set; }
+
+        /// <summary>첫 성장 목표 완료를 알렸는가. 다시 알리지 않는다(F1).</summary>
+        [field: SerializeField] public bool GoalNoticed { get; set; }
     }
 }

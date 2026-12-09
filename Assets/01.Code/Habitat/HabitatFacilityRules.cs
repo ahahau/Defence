@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Code.Habitat
 {
     /// <summary>시설 회분 · 강화 · 재생 · 치우기 계산(K1-6 · K6 · T3).</summary>
@@ -22,6 +24,9 @@ namespace Code.Habitat
 
         public static double RemoveRefund(HabitatSettings settings, HabitatFacility facility) =>
             facility.Spent * (double)settings.RemoveRefundRatio;
+
+        /// <summary>광맥 · 식물을 합쳐 하나만 남은 시설은 치울 수 없다(F3, 2026-12-09 사용자 "마지막 자원 시설 1개는 치우지 못함").</summary>
+        public static bool IsLastFacility(IReadOnlyList<HabitatFacility> facilities) => facilities.Count <= 1;
 
         public static bool CanUpgrade(HabitatSettings settings, HabitatFacility facility) =>
             facility.Upgrades < settings.MaxUpgrades;

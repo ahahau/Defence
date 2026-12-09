@@ -47,6 +47,7 @@ MonoBehaviour:
     - 0.3
     <FightBaseStrength>k__BackingField: 10
     <FightStrengthPerGrade>k__BackingField: 3
+    <FightStrengthCap>k__BackingField: 64
     <FightHealthPerStrength>k__BackingField: 2
     <LeaveHealthDivisor>k__BackingField: 3
     <LoseRestSeconds>k__BackingField: 20

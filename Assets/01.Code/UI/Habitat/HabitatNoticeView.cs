@@ -33,6 +33,8 @@ namespace Code.UI.Habitat
         {
             HabitatWorld world = controller.World;
             CollectNotices(world);
+            // 첫 성장 목표를 이루면 한 번만 알린다. 알렸다는 표시는 판에 저장된다(F1).
+            if (HabitatGoalRules.TakeCompletionNotice(world)) Enqueue("첫 성장 목표 완료 · 계속 운영할 수 있습니다");
 
             if (_left <= 0f && _queue.Count > 0)
             {

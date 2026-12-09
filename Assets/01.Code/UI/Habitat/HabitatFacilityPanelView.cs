@@ -20,6 +20,7 @@ namespace Code.UI.Habitat
         [SerializeField] private UiFrameButton upgradeButton;
         [SerializeField] private UiFrameButton moveButton;
         [SerializeField] private UiFrameButton removeButton;
+        [SerializeField, Tooltip("버튼 아래 한 줄. 마지막 시설이면 치울 수 없는 이유를 보인다(F3).")] private TMP_Text note;
         [SerializeField] private UiFrameButton closeButton;
         [SerializeField] private TMP_Text workersHeader;
         [SerializeField] private TMP_Text[] workerNames;
@@ -148,13 +149,15 @@ namespace Code.UI.Habitat
             }
 
             bool affordable = controller.CanAfford(settings.UpgradeCost);
-            int buttons = (inUse ? 1 : 0) | (canUpgrade ? 2 : 0) | (affordable ? 4 : 0);
+            bool last = HabitatFacilityRules.IsLastFacility(world.State.Facilities);
+            int buttons = (inUse ? 1 : 0) | (canUpgrade ? 2 : 0) | (affordable ? 4 : 0) | (last ? 8 : 0);
             if (buttons == _shownButtons) return;
 
             _shownButtons = buttons;
             upgradeButton.SetInteractable(!inUse && canUpgrade && affordable);
             moveButton.SetInteractable(!inUse);
-            removeButton.SetInteractable(!inUse);
+            removeButton.SetInteractable(!inUse && !last);
+            if (note != null) note.SetText(last ? "마지막 시설은 치울 수 없습니다" : "손님이 쓰는 동안은 바꿀 수 없습니다");
         }
 
         // 붙은 일꾼을 들인 순서로 세 칸에 둔다. 칸마다 이름 · 레벨 · 쉼이 바뀔 때만 다시 쓴다.

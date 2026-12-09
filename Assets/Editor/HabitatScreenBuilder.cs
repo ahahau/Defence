@@ -74,6 +74,7 @@ public static class HabitatScreenBuilder
         BuildWorkerWindow(rootObject, root);
         BuildTutorialCard(rootObject, root);
         BuildNotice(rootObject, root);
+        BuildGoal(rootObject, root);
         HabitatSettingsPanelView settingsPanel = BuildSettingsPanel(rootObject, root);
 
         UiEscapeRouter router = rootObject.AddComponent<UiEscapeRouter>();
@@ -175,7 +176,7 @@ public static class HabitatScreenBuilder
         float half = (width - 12f) / 2f;
         UiFrameButton move = UiKit.Button(UiKit.TopLeft(UiKit.Rect("MoveButton", panel), inner, 188f, half, 44f), "옮기기", UiKit.ButtonKind.Secondary, 16f);
         UiFrameButton remove = UiKit.Button(UiKit.TopLeft(UiKit.Rect("RemoveButton", panel), inner + half + 12f, 188f, half, 44f), "치우기 · +0", UiKit.ButtonKind.Danger, 16f);
-        Label(panel, "Note", "손님이 쓰는 동안은 바꿀 수 없습니다", 13f, HudPalette.TextMuted, inner, 244f, width, 24f);
+        TextMeshProUGUI note = Label(panel, "Note", "손님이 쓰는 동안은 바꿀 수 없습니다", 13f, HudPalette.TextMuted, inner, 244f, width, 24f);
 
         Divider(panel, inner, 276f, width);
         TextMeshProUGUI workersHeader = Label(panel, "WorkersHeader", "일꾼 0 / 3 · 힘 0 · 재생 +0%", 15f, HudPalette.TextDim, inner, 284f, width, 28f, true);
@@ -196,6 +197,7 @@ public static class HabitatScreenBuilder
         UiKit.Wire(view, "upgradeButton", upgrade);
         UiKit.Wire(view, "moveButton", move);
         UiKit.Wire(view, "removeButton", remove);
+        UiKit.Wire(view, "note", note);
         UiKit.Wire(view, "closeButton", close);
         UiKit.Wire(view, "workersHeader", workersHeader);
         UiKit.WireArray(view, "workerNames", workerNames);
@@ -303,6 +305,17 @@ public static class HabitatScreenBuilder
         UiKit.Image(line, null, HudPalette.BorderQuiet, false);
     }
 
+    // 위 막대 아래 왼쪽 첫 성장 목표 줄(F1). 가운데 알림(560)과 겹치지 않는 폭이고 클릭을 막지 않는다.
+    private static void BuildGoal(GameObject rootObject, RectTransform root)
+    {
+        RectTransform card = UiKit.TopLeft(UiKit.Rect("Goal", root), 16f, BarHeight + 8f, 520f, 36f);
+        UiKit.Panel(card, HudPalette.Surface, HudPalette.Border, false);
+        TextMeshProUGUI text = Label(card, "Text", "목표 · 등급 5 (0/5) · 첫 진화 아직", 15f, HudPalette.TextBody, 14f, 0f, 492f, 36f, true);
+
+        HabitatGoalView view = rootObject.AddComponent<HabitatGoalView>();
+        UiKit.Wire(view, "text", text);
+    }
+
     // 위 막대 아래 가운데 한 줄 알림(등급 오름 · 진화). 클릭을 막지 않는다.
     private static void BuildNotice(GameObject rootObject, RectTransform root)
     {
@@ -405,6 +418,7 @@ public static class HabitatScreenBuilder
         UiKit.Wire(screen.GetComponent<HabitatWorkerListView>(), "controller", controller);
         UiKit.Wire(screen.GetComponent<HabitatTutorialView>(), "controller", controller);
         UiKit.Wire(screen.GetComponent<HabitatNoticeView>(), "controller", controller);
+        UiKit.Wire(screen.GetComponent<HabitatGoalView>(), "controller", controller);
 
         if (!EditorSceneManager.SaveScene(scene, ScenePath))
             throw new InvalidOperationException($"{ScenePath} 저장 실패");

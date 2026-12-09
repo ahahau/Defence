@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Code.Habitat
@@ -10,7 +11,8 @@ namespace Code.Habitat
     public static class HabitatDuelRules
     {
         /// <summary>힘 = 기본(10) + 3 × 등급(K8-7 · P4).</summary>
-        public static int GuestStrength(HabitatSettings settings, int grade) => settings.FightBaseStrength + settings.FightStrengthPerGrade * grade;
+        public static int GuestStrength(HabitatSettings settings, int grade) =>
+            Math.Min(settings.FightBaseStrength + settings.FightStrengthPerGrade * grade, settings.FightStrengthCap);
 
         /// <summary>체력 = 힘 × 2(K8-7).</summary>
         public static int GuestMaxHealth(HabitatSettings settings, int strength) => strength * settings.FightHealthPerStrength;

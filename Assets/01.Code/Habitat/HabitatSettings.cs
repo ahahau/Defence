@@ -101,6 +101,9 @@ namespace Code.Habitat
         [field: SerializeField, Tooltip("등급마다 오르는 전투 모험가 힘(K8-7).")]
         public int FightStrengthPerGrade { get; private set; } = 3;
 
+        [field: SerializeField, Tooltip("전투 모험가 힘 상한. 등급 18부터 이 값에 머문다(F2, 2026-12-09 사용자: 등급은 계속 오르고 힘만 64 상한).")]
+        public int FightStrengthCap { get; private set; } = 64;
+
         [field: SerializeField, Tooltip("체력 = 힘 × 이 값(K8-7).")]
         public int FightHealthPerStrength { get; private set; } = 2;
 

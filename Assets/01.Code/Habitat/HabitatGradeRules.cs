@@ -22,9 +22,10 @@ namespace Code.Habitat
         /// <summary>
         /// 동시 손님 상한 3 + 0.9 × 등급. .5는 0에서 먼 쪽으로 올린다(기술 기본값 제안, 등급 5 = 8).
         /// 옛 DungeonGradeRules는 Mathf.RoundToInt라 7이었다(점검 보고 P9).
+        /// 0.9f를 double로 곱하면 4.4999999가 돼 7로 내려가므로 decimal(0.9 그대로)로 곱한다(2026-12-09 사용자 "고쳐 줘").
         /// </summary>
         public static int GuestCap(HabitatSettings settings, int grade) =>
-            settings.BaseGuestCap + (int)Math.Round(settings.GuestCapPerGrade * grade, MidpointRounding.AwayFromZero);
+            settings.BaseGuestCap + (int)Math.Round((decimal)settings.GuestCapPerGrade * grade, MidpointRounding.AwayFromZero);
 
         /// <summary>옛 이름표를 낮은 등급에 붙인다(K10).</summary>
         public static string Label(int grade)

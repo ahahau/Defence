@@ -7,13 +7,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 2D 던전 방어 로그라이트 Unity 게임(졸업작품, 개발 중).
 Unity 6000.6.3f1 · URP 2D · New Input System · Unity Behavior · Feel · DOTween
 
-**2026-12-08 최신 기획 방향:** 모험가의 채굴·채집·탐험과 마력 성장, 타일에 설치하는 광맥·식물, 개별 행동 순서로 자동 진행하는 파티 전투로 전환을 기획한다. [채굴·채집 던전 기획](Docs/Design/DungeonHabitatDesign.md)의 확정·제안·미정을 구분해서 읽는다. 현재는 문서 작업만 하며 아래 FTL 구현을 새 방향으로 바꾸지 않았다. 기존 심장 방어·전력 배분·폭약 대피를 새 요구사항으로 자동 계승하지 않는다. **기준 기획은 `Docs/Design/DungeonHabitatCasualDesign.md`(케주얼 · 켜 두고 구경하는 경영, 우선)와 `Docs/Design/DungeonHabitatDesign.md`(2장 확정 표 · 38장 남은 판정)다. 둘이 어긋나면 케주얼 전환 문서가 우선이다(2026-12-08 사용자).** `DungeonFtlDesign.md`와 FTL 문서는 지금 FTL 시연 빌드의 기록·참조로 남긴다.
+**2026-12-08 최신 기획 방향:** 모험가의 채굴·채집과 마력 성장, 타일에 설치하는 광맥·식물, 시설에 붙인 일꾼과의 자동 힘 비교 대결로 전환했다. [채굴·채집 던전 기획](Docs/Design/DungeonHabitatDesign.md)의 확정·제안·미정을 구분해서 읽는다. 2026-12-09 현재 별도 Habitat 씬에서 A ~ D · 안내 · 알림까지 구현돼 있다. 아래 FTL 규칙은 기존 구현의 기록이다. 기존 심장 방어·전력 배분·폭약 대피를 새 요구사항으로 자동 계승하지 않는다. **기준 기획은 `Docs/Design/DungeonHabitatCasualDesign.md`(케주얼 · 켜 두고 구경하는 경영, 우선)와 `Docs/Design/DungeonHabitatDesign.md`(2장 확정 표 · 38장 남은 판정)다. 둘이 어긋나면 케주얼 전환 문서가 우선이다(2026-12-08 사용자).** `DungeonFtlDesign.md`와 FTL 문서는 지금 FTL 시연 빌드의 기록·참조로 남긴다.
 
 **2026-11-05 기획 전환:** 타워 디펜스에 가까운 함정 본편을 **던전 FTL** 방식으로 바꾼다. 기준 문서는 `Docs/Design/DungeonFtlDesign.md` 하나다. 이전 기획 문서는 모두 지웠다. 새 방식은 1구역 시연 런까지 구현했고(2026-11-06), 타이틀의 새 게임·이어하기는 Start(타이틀) → DungeonRun(시연 런)으로 갔다. **2026-12-09부터 Habitat(채집 던전) 씬이 빌드에 있으면 새 게임·이어하기는 Habitat으로 가고 튜토리얼 버튼은 잠긴다(`TitleMenuActions`, 저장 `defence-habitat-v1.json`·`HabitatSave`).** 함정 본편(TrapCampaign)은 빌드에 남아 있지만 `DungeonRun`이 빌드 설정에 있으면 타이틀에서 가지 않는다(`TitleMenuActions`).
 
 ## 작업 규칙
 
-새 채집 던전 작업은 `Docs/Design/DungeonHabitatDesign.md` 2장·38장과 `Docs/Design/DungeonHabitatImplementationDesign.md`도 먼저 읽는다. 주요 방향은 합의했지만 세부 게임 판정 일부는 미정이며 현재는 문서 설계만 작성했다.
+새 채집 던전 작업은 `Docs/Design/DungeonHabitatCasualRules.md`와 `Docs/Design/DungeonHabitatCasualDesign.md`, `Docs/Design/DungeonHabitatImplementationDesign.md` 10-1을 먼저 읽는다. 케주얼 A ~ D · 안내 · 알림 · 단일 영입 · F1/F2/F3(성장 목표 줄 · 힘 64 상한 · 마지막 시설 보호)는 구현됐다. 남은 것은 정리본 10장과 F1/F2/F3 플레이 확인이다. 앞 파티 기획 `DungeonHabitatDesign.md` 2장·38장은 기록·참조이며 케주얼 규칙과 충돌하면 계승하지 않는다.
 
 1. **모든 변경사항은 `Sequences.md`에 기록한다.** 작업마다 날짜별로, 새 항목을 맨 위에 쌓는다. git 활동(커밋·푸시)은 적지 않는다.
 2. **코드를 고치기 전에 사용자 승인을 받는다.** 무엇을 어떻게 고칠지 먼저 설명한다.
@@ -27,7 +27,7 @@ Unity 6000.6.3f1 · URP 2D · New Input System · Unity Behavior · Feel · DOTw
 7. **플레이와 기존 테스트는 사용자가 요청할 때만 실행한다.** 예외: 던전 FTL의 새 규칙 클래스용으로 새로 쓴 EditMode 테스트는 실행해도 된다(2026-11-05 사용자 허락). 플레이 전에는 사용자 저장(`AppData/LocalLow/DefaultCompany/DungeonKeeper`)을 백업하고, 끝나면 해시로 대조해 되돌린다. 사용자가 그 사이 직접 플레이해 저장이 바뀌었을 수 있으니, 지우기 전에 항상 백업과 대조한다. 검증용 프로젝트 복제 방식은 쓰지 않는다.
    * **2026-11-09 사용자 지시:** 던전 FTL 전체 루프가 끝나기 전까지 테스트는 실행하지도 새로 쓰지도 않는다. 기존 `RunBattleTests`·`RunPreparationTests`에는 지금 규칙과 맞지 않는 실패가 남아 있다(수동 함정, 처치 마력 삭제, 입장 순서, 심장 도달, 1층 자리 변경). 루프가 끝나면 함께 정리한다.
    * 밸런스 확인은 Unity 에디터 시뮬레이션(`unity cmd eval_file`로 `RunBattle`을 직접 돌림, 플레이 모드 없음)으로 해 왔다. 수치는 메모리에서만 바꾸고 되돌린다.
-8. 새 작업의 기획서는 `Docs/Design/DungeonHabitatDesign.md`, 구현 설계는 `Docs/Design/DungeonHabitatImplementationDesign.md`를 먼저 읽는다. 지금 FTL 시연 코드를 고칠 때만 `Docs/Design/DungeonFtlDesign.md`·`DungeonFtlImplementationDesign.md`를 본다. 새 기능 문서는 `Docs/Design/`에 둔다.
+8. 새 작업의 기획서는 `Docs/Design/DungeonHabitatCasualRules.md`·`Docs/Design/DungeonHabitatCasualDesign.md`, 구현 설계는 `Docs/Design/DungeonHabitatImplementationDesign.md`를 먼저 읽는다. 지금 FTL 시연 코드를 고칠 때만 `Docs/Design/DungeonFtlDesign.md`·`DungeonFtlImplementationDesign.md`를 본다. 새 기능 문서는 `Docs/Design/`에 둔다.
 
 | 작업 | 먼저 읽을 규칙 |
 |---|---|

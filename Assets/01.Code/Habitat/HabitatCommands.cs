@@ -53,6 +53,8 @@ namespace Code.Habitat
         {
             HabitatFacility facility = world.FindFacility(facilityId);
             if (facility == null) return HabitatCommandResult.NotFound;
+            // 환급 · 일꾼 해제 · 쉼보다 먼저 본다(F3).
+            if (HabitatFacilityRules.IsLastFacility(world.State.Facilities)) return HabitatCommandResult.LastFacility;
             if (world.IsInUse(facility)) return HabitatCommandResult.InUse;
 
             world.State.Mana += HabitatFacilityRules.RemoveRefund(world.Settings, facility);
