@@ -63,5 +63,6 @@ MonoBehaviour:
     <DuelWinPoints>k__BackingField: 3
     <GradeStepPoints>k__BackingField: 10
     <CallBaseCost>k__BackingField: 300
+    <CallCostStep>k__BackingField: 300
     <CallSpeedPerLevel>k__BackingField: 0.1
     <CallCapPerLevel>k__BackingField: 1

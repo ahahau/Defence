@@ -82,7 +82,7 @@ namespace Code.Habitat
             return HabitatCommandResult.Ok;
         }
 
-        /// <summary>손님 부르기를 한 단계 올린다. 값은 단계마다 두 배, 끝이 없다(2026-12-09 사용자).</summary>
+        /// <summary>손님 부르기를 한 단계 올린다. 값은 단계마다 300씩 오르고, 끝이 없다(2026-12-09 사용자, 두 배에서 "300씩 더하기"로).</summary>
         public static HabitatCommandResult CallGuests(HabitatWorld world)
         {
             int cost = HabitatGradeRules.CallCost(world.Settings, world.State.CallLevel);

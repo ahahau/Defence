@@ -13,7 +13,7 @@ Unity 6000.6.3f1 · URP 2D · New Input System · Unity Behavior · Feel · DOTw
 
 ## 작업 규칙
 
-새 채집 던전 작업은 `Docs/Design/DungeonHabitatCasualRules.md`와 `Docs/Design/DungeonHabitatCasualDesign.md`, `Docs/Design/DungeonHabitatImplementationDesign.md` 10-1을 먼저 읽는다. 케주얼 A ~ D · 안내 · 알림 · 단일 영입 · F1/F2/F3(성장 목표 줄 · 힘 64 상한 · 마지막 시설 보호)는 구현됐다. F1/F2/F3 플레이 확인과 손님 간격 등급당 +10%까지 끝났고, 첫 버전 기획에서 정했는데 구현 안 된 항목은 없다(2026-12-09). 남는 마력은 손님 부르기(끝없는 단계, 300부터 두 배)에 쓴다(구현 · 플레이 확인). 일꾼 종류 · 그림은 미정이다. 앞 파티 기획 `DungeonHabitatDesign.md` 2장·38장은 기록·참조이며 케주얼 규칙과 충돌하면 계승하지 않는다.
+새 채집 던전 작업은 `Docs/Design/DungeonHabitatCasualRules.md`와 `Docs/Design/DungeonHabitatCasualDesign.md`, `Docs/Design/DungeonHabitatImplementationDesign.md` 10-1을 먼저 읽는다. 케주얼 A ~ D · 안내 · 알림 · 단일 영입 · F1/F2/F3(성장 목표 줄 · 힘 64 상한 · 마지막 시설 보호)는 구현됐다. F1/F2/F3 플레이 확인과 손님 간격 등급당 +10%까지 끝났고, 첫 버전 기획에서 정했는데 구현 안 된 항목은 없다(2026-12-09). 남는 마력은 손님 부르기(끝없는 단계, 300부터 300씩 오름)에 쓴다(구현 · 플레이 확인). 일꾼 종류 · 그림은 미정이다. 앞 파티 기획 `DungeonHabitatDesign.md` 2장·38장은 기록·참조이며 케주얼 규칙과 충돌하면 계승하지 않는다.
 
 1. **모든 변경사항은 `Sequences.md`에 기록한다.** 작업마다 날짜별로, 새 항목을 맨 위에 쌓는다. git 활동(커밋·푸시)은 적지 않는다.
 2. **코드를 고치기 전에 사용자 승인을 받는다.** 무엇을 어떻게 고칠지 먼저 설명한다.

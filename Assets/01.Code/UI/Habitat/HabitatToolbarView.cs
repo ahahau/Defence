@@ -119,7 +119,7 @@ namespace Code.UI.Habitat
             callButton.SetInteractable(affordable == 1);
         }
 
-        // 값이 두 배씩 커져 칸을 넘지 않게 만 · 억 단위로 줄인다. 가장 큰 값(int 최대)도 "21.5억"이다.
+        // 값이 단계마다 커져 칸을 넘지 않게 만 · 억 단위로 줄인다. 가장 큰 값(int 최대)도 "21.5억"이다.
         private static string FormatCost(int cost)
         {
             if (cost >= 100000000) return $"{cost / 100000000f:0.#}억";

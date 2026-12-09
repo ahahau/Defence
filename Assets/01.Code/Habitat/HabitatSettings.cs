@@ -148,8 +148,11 @@ namespace Code.Habitat
         public int GradeStepPoints { get; private set; } = 10;
 
         // 손님 부르기(2026-12-09 사용자: 남는 마력 쓸 곳 "손님 부르기 강화" · "끝없는 단계 + 상한도 올림" · 첫 값 "300")
-        [field: SerializeField, Tooltip("손님 부르기 첫 단계 값. 단계마다 두 배(300 · 600 · 1200 …).")]
+        [field: SerializeField, Tooltip("손님 부르기 첫 단계 값(300 · 600 · 900 …).")]
         public int CallBaseCost { get; private set; } = 300;
+
+        [field: SerializeField, Tooltip("손님 부르기 값이 단계마다 오르는 양. 처음엔 두 배씩이었으나 후반 마력이 남아 300씩 더하기로 바꿈(2026-12-09 사용자 \"300씩 더하기\").")]
+        public int CallCostStep { get; private set; } = 300;
 
         [field: SerializeField, Tooltip("손님 부르기 한 단계마다 손님이 오는 빠르기가 이만큼 늘어난다. 간격을 (1 + 이 값 × 단계)로 한 번 더 나눈다.")]
         public float CallSpeedPerLevel { get; private set; } = 0.1f;

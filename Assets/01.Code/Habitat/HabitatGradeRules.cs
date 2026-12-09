@@ -35,11 +35,10 @@ namespace Code.Habitat
         public static float GuestInterval(HabitatSettings settings, int grade, int callLevel = 0) =>
             settings.GuestIntervalSeconds / (1f + settings.GuestRatePerGrade * grade) / (1f + settings.CallSpeedPerLevel * callLevel);
 
-        /// <summary>손님 부르기 다음 단계 값: 첫 값 × 2^단계. 정수를 넘으면 int 최대값으로 묶는다.</summary>
+        /// <summary>손님 부르기 다음 단계 값: 첫 값 + 오름 × 단계(300 · 600 · 900 …). 정수를 넘으면 int 최대값으로 묶는다.</summary>
         public static int CallCost(HabitatSettings settings, int callLevel)
         {
-            long cost = settings.CallBaseCost;
-            for (int i = 0; i < callLevel && cost < int.MaxValue; i++) cost *= 2;
+            long cost = settings.CallBaseCost + (long)settings.CallCostStep * Math.Max(0, callLevel);
             return cost >= int.MaxValue ? int.MaxValue : (int)cost;
         }
 
