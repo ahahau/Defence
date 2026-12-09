@@ -353,7 +353,7 @@ public static class HabitatScreenBuilder
     {
         RectTransform scrim = UiKit.Fill(UiKit.Rect("SettingsPanel", root));
         UiKit.Image(scrim, null, HudPalette.Scrim, true);
-        RectTransform card = UiKit.Place(UiKit.Rect("Card", scrim), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(440f, 300f));
+        RectTransform card = UiKit.Place(UiKit.Rect("Card", scrim), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(440f, 440f));
         UiKit.Panel(card, HudPalette.Surface, HudPalette.Border, true);
         Label(card, "Title", "설정", 26f, HudPalette.Text, 28f, 22f, 380f, 38f, true);
         Label(card, "Paused", "설정 창이 열린 동안 시간이 멈춥니다", 16f, HudPalette.TextDim, 28f, 72f, 384f, 26f);
@@ -361,12 +361,19 @@ public static class HabitatScreenBuilder
             "계속하기", UiKit.ButtonKind.Primary, 18f);
         UiFrameButton toTitle = UiKit.Button(UiKit.Place(UiKit.Rect("TitleButton", card), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 88f), new Vector2(200f, 44f)),
             "타이틀로", UiKit.ButtonKind.Secondary, 17f);
-        Label(card, "SaveNote", "저장한 뒤 타이틀로 갑니다", 14f, HudPalette.TextMuted, 28f, 102f, 384f, 22f);
+        Label(card, "SaveNote", "저장한 뒤 타이틀로 갑니다", 14f, HudPalette.TextMuted, 28f, 282f, 384f, 22f);
+        // 안내 다시 보기 · 전체 화면(2026-12-09 사용자, 목업 habitat-settings-window "이대로 구현").
+        UiFrameButton tutorial = UiKit.Button(UiKit.Place(UiKit.Rect("TutorialButton", card), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -124f), new Vector2(260f, 44f)),
+            "안내 다시 보기", UiKit.ButtonKind.Secondary, 17f);
+        UiFrameButton fullscreen = UiKit.Button(UiKit.Place(UiKit.Rect("FullscreenButton", card), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -184f), new Vector2(260f, 44f)),
+            "전체 화면: 켬", UiKit.ButtonKind.Secondary, 17f);
 
         HabitatSettingsPanelView view = rootObject.AddComponent<HabitatSettingsPanelView>();
         UiKit.Wire(view, "root", scrim.gameObject);
         UiKit.Wire(view, "continueButton", resume);
         UiKit.Wire(view, "titleButton", toTitle);
+        UiKit.Wire(view, "tutorialButton", tutorial);
+        UiKit.Wire(view, "fullscreenButton", fullscreen);
         scrim.gameObject.SetActive(false);
         return view;
     }

@@ -170,6 +170,14 @@ namespace Code.UI.Habitat
         /// <summary>안내 카드를 닫는다. 그 판에서는 다시 보이지 않는다.</summary>
         public void CloseTutorial() => HabitatTutorialRules.Close(World.State);
 
+        /// <summary>설정 창에서 닫아 둔 안내를 다시 켜고 설정 창을 닫는다.</summary>
+        public void ReopenTutorial()
+        {
+            if (!HabitatTutorialRules.CanReopen(World.State)) return;
+            HabitatTutorialRules.Reopen(World.State);
+            CloseSettings();
+        }
+
         public void CloseSettings()
         {
             _settingsOpen = false;

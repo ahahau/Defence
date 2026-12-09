@@ -24,6 +24,12 @@ namespace Code.Habitat
 
         public static void Close(HabitatWorldState state) => state.TutorialClosed = true;
 
+        /// <summary>닫아 둔 안내를 지금 단계부터 다시 보인다(2026-12-09 사용자 설정 창 "안내 다시 보기").</summary>
+        public static void Reopen(HabitatWorldState state) => state.TutorialClosed = false;
+
+        /// <summary>다시 볼 수 있는 안내인가. 이미 보이거나 10단계를 다 마쳤으면 false.</summary>
+        public static bool CanReopen(HabitatWorldState state) => state.TutorialClosed && state.TutorialStep < StepCount;
+
         // 매 프레임 불리므로 람다 없이 목록을 직접 훑는다.
         private static bool IsDone(HabitatWorldState state, int step)
         {
