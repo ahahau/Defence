@@ -10,7 +10,7 @@ namespace Code.UI.Habitat
     /// </summary>
     public sealed class HabitatTutorialView : MonoBehaviour
     {
-        // 2026-12-09 사용자 승인 문구(9단계 안).
+        // 2026-12-09 사용자 승인 문구(9단계 안 + 10단계 손님 부르기).
         private static readonly string[] Titles =
         {
             "시설 놓기", "손님 만족", "시설 강화", "일꾼 들이기", "일꾼 붙이기", "전투 모험가", "모아 붙이기", "레벨 올리기", "진화", "손님 부르기"
