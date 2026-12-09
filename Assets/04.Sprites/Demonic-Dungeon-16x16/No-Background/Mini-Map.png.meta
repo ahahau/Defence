@@ -1,0 +1,2498 @@
+fileFormatVersion: 2
+guid: 3286e98ba4e1e3342a603247d8234893
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1465906067934214424
+    second: Mini-Map_0
+  - first:
+      213: 6800617880964596994
+    second: Mini-Map_1
+  - first:
+      213: 5810155202101353474
+    second: Mini-Map_2
+  - first:
+      213: 7371494706797960374
+    second: Mini-Map_3
+  - first:
+      213: -4412644897934675102
+    second: Mini-Map_4
+  - first:
+      213: 4579126969316387581
+    second: Mini-Map_5
+  - first:
+      213: 8699865878140689417
+    second: Mini-Map_6
+  - first:
+      213: -7164926125589582779
+    second: Mini-Map_7
+  - first:
+      213: 5783158504368832100
+    second: Mini-Map_8
+  - first:
+      213: 2415014358039000896
+    second: Mini-Map_9
+  - first:
+      213: -2729415345937032632
+    second: Mini-Map_10
+  - first:
+      213: 5694385506124402829
+    second: Mini-Map_11
+  - first:
+      213: 7387324355904488259
+    second: Mini-Map_12
+  - first:
+      213: -5228820500750285267
+    second: Mini-Map_13
+  - first:
+      213: -2763311174704379109
+    second: Mini-Map_14
+  - first:
+      213: -3374914602976516921
+    second: Mini-Map_15
+  - first:
+      213: 8421849309037650960
+    second: Mini-Map_16
+  - first:
+      213: -2333075504963293064
+    second: Mini-Map_17
+  - first:
+      213: 8831841408911279865
+    second: Mini-Map_18
+  - first:
+      213: -610418101387955161
+    second: Mini-Map_19
+  - first:
+      213: -6472396877794422950
+    second: Mini-Map_20
+  - first:
+      213: 2550817004369126266
+    second: Mini-Map_21
+  - first:
+      213: -8620529277792538744
+    second: Mini-Map_22
+  - first:
+      213: -5768176428056823960
+    second: Mini-Map_23
+  - first:
+      213: 517691389545246049
+    second: Mini-Map_24
+  - first:
+      213: -3908420858778981959
+    second: Mini-Map_25
+  - first:
+      213: -7870639366060982643
+    second: Mini-Map_26
+  - first:
+      213: 5637648976979049389
+    second: Mini-Map_27
+  - first:
+      213: -5606825148421881712
+    second: Mini-Map_28
+  - first:
+      213: 7976358707765955572
+    second: Mini-Map_29
+  - first:
+      213: -7731513587187217235
+    second: Mini-Map_30
+  - first:
+      213: -1222470211700829728
+    second: Mini-Map_31
+  - first:
+      213: -5577399882216141462
+    second: Mini-Map_32
+  - first:
+      213: 7688195642519249420
+    second: Mini-Map_33
+  - first:
+      213: -6912821591568494077
+    second: Mini-Map_34
+  - first:
+      213: 7212988995090076763
+    second: Mini-Map_35
+  - first:
+      213: -8803987675317105890
+    second: Mini-Map_36
+  - first:
+      213: -6887145562647373916
+    second: Mini-Map_37
+  - first:
+      213: -3967561430763007786
+    second: Mini-Map_38
+  - first:
+      213: -8505909254388812200
+    second: Mini-Map_39
+  - first:
+      213: 8405845483244163407
+    second: Mini-Map_40
+  - first:
+      213: -6463089268630937913
+    second: Mini-Map_41
+  - first:
+      213: 4839350008215270894
+    second: Mini-Map_42
+  - first:
+      213: 4653889080702777298
+    second: Mini-Map_43
+  - first:
+      213: 1647221649508102381
+    second: Mini-Map_44
+  - first:
+      213: -3727917048301678428
+    second: Mini-Map_45
+  - first:
+      213: 8853694722321506353
+    second: Mini-Map_46
+  - first:
+      213: 3409747595617356647
+    second: Mini-Map_47
+  - first:
+      213: -890963141723746415
+    second: Mini-Map_48
+  - first:
+      213: -1419694418504177742
+    second: Mini-Map_49
+  - first:
+      213: 5379428229147680155
+    second: Mini-Map_50
+  - first:
+      213: -5274031382431979871
+    second: Mini-Map_51
+  - first:
+      213: -1185614922220636254
+    second: Mini-Map_52
+  - first:
+      213: 4894118928676757804
+    second: Mini-Map_53
+  - first:
+      213: 7571050398656944932
+    second: Mini-Map_54
+  - first:
+      213: 612774117503811957
+    second: Mini-Map_55
+  - first:
+      213: 531207878598174758
+    second: Mini-Map_56
+  - first:
+      213: 8227237387681474617
+    second: Mini-Map_57
+  - first:
+      213: -4588670411620697131
+    second: Mini-Map_58
+  - first:
+      213: 1983844773137780445
+    second: Mini-Map_59
+  - first:
+      213: 1197262989844688162
+    second: Mini-Map_60
+  - first:
+      213: 6651384072890792827
+    second: Mini-Map_61
+  - first:
+      213: 5172920473439221934
+    second: Mini-Map_62
+  - first:
+      213: -4921005614884597401
+    second: Mini-Map_63
+  - first:
+      213: -8556396362211800917
+    second: Mini-Map_64
+  - first:
+      213: -493861562850262991
+    second: Mini-Map_65
+  - first:
+      213: 6086194613493628499
+    second: Mini-Map_66
+  - first:
+      213: -7155086033217905822
+    second: Mini-Map_67
+  - first:
+      213: 3739972031563604782
+    second: Mini-Map_68
+  - first:
+      213: -5455195239329306132
+    second: Mini-Map_69
+  - first:
+      213: 424880258121620610
+    second: Mini-Map_70
+  - first:
+      213: 9094463485959473559
+    second: Mini-Map_71
+  - first:
+      213: -8774292664693673944
+    second: Mini-Map_72
+  - first:
+      213: -346507327190788910
+    second: Mini-Map_73
+  - first:
+      213: -7214528410451207649
+    second: Mini-Map_74
+  - first:
+      213: 1647159068572088156
+    second: Mini-Map_75
+  - first:
+      213: -930706662428228537
+    second: Mini-Map_76
+  - first:
+      213: -1163893066078740919
+    second: Mini-Map_77
+  - first:
+      213: -4305399063511197791
+    second: Mini-Map_78
+  - first:
+      213: -7717410768544993506
+    second: Mini-Map_79
+  - first:
+      213: -2636124117616683940
+    second: Mini-Map_80
+  - first:
+      213: -2871999775112836331
+    second: Mini-Map_81
+  - first:
+      213: -446147957318790099
+    second: Mini-Map_82
+  - first:
+      213: -8904589610890242701
+    second: Mini-Map_83
+  - first:
+      213: 4408096929469616672
+    second: Mini-Map_84
+  - first:
+      213: 6496951983161975619
+    second: Mini-Map_85
+  - first:
+      213: -3988652872718561488
+    second: Mini-Map_86
+  - first:
+      213: 585902918082947913
+    second: Mini-Map_87
+  - first:
+      213: -1606692229767759773
+    second: Mini-Map_88
+  - first:
+      213: 8798367717908617163
+    second: Mini-Map_89
+  - first:
+      213: 5678621857258916712
+    second: Mini-Map_90
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Mini-Map_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 48
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e601baa23e08abe0800000000000000
+      internalID: -1465906067934214424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_1
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 47
+        width: 34
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20580187ee5a06e50800000000000000
+      internalID: 6800617880964596994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_2
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 56
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20c932f6f51d1a050800000000000000
+      internalID: 5810155202101353474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_3
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 56
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bc5d56416fcc4660800000000000000
+      internalID: 7371494706797960374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_4
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 56
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 263f9a238d223c2c0800000000000000
+      internalID: -4412644897934675102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_5
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 58
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfaa383a7b35c8f30800000000000000
+      internalID: 4579126969316387581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_6
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 24
+        width: 33
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90c1e1c1ce12cb870800000000000000
+      internalID: 8699865878140689417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_7
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 39
+        width: 33
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54c215276a1119c90800000000000000
+      internalID: -7164926125589582779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_8
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 8
+        width: 48
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46efeace408e14050800000000000000
+      internalID: 5783158504368832100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_9
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 54
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 047f16a63cad38120800000000000000
+      internalID: 2415014358039000896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_10
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 50
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84a5ce4343b2f1ad0800000000000000
+      internalID: -2729415345937032632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_11
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 55
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d809daa9275860f40800000000000000
+      internalID: 5694385506124402829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_12
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 46
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 343474aac5c058660800000000000000
+      internalID: 7387324355904488259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_13
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 55
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d26cf72457f7f67b0800000000000000
+      internalID: -5228820500750285267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_14
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 48
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1bc0e3902fb6a9d0800000000000000
+      internalID: -2763311174704379109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_15
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 51
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c46e46bc05e921d0800000000000000
+      internalID: -3374914602976516921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_16
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 55
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 014ee01635b60e470800000000000000
+      internalID: 8421849309037650960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_17
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 55
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8707f7c70304f9fd0800000000000000
+      internalID: -2333075504963293064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_18
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 47
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f60eb2e7f0019a70800000000000000
+      internalID: 8831841408911279865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_19
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 48
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7247d4e88fb5787f0800000000000000
+      internalID: -610418101387955161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_20
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 48
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5f47b5f45d6d26a0800000000000000
+      internalID: -6472396877794422950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_21
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 46
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a73a278fc82566320800000000000000
+      internalID: 2550817004369126266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_22
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 39
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88f225d9b4abd5880800000000000000
+      internalID: -8620529277792538744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_23
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 39
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86734eb891253ffa0800000000000000
+      internalID: -5768176428056823960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_24
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 39
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16d6f1173953f2700800000000000000
+      internalID: 517691389545246049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_25
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 40
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b960c7cfef72c9c0800000000000000
+      internalID: -3908420858778981959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_26
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 50
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8ebabe623fd5c290800000000000000
+      internalID: -7870639366060982643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_27
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 48
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dab3e2100e3fc3e40800000000000000
+      internalID: 5637648976979049389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 32
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0904696db3e8032b0800000000000000
+      internalID: -5606825148421881712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_29
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 31
+        width: 34
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fbcb71fbf7b1be60800000000000000
+      internalID: 7976358707765955572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_30
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 40
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dac89931b5524b490800000000000000
+      internalID: -7731513587187217235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_31
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 40
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e15313c1d9e80fe0800000000000000
+      internalID: -1222470211700829728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_32
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 40
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6d83328b581992b0800000000000000
+      internalID: -5577399882216141462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_33
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 42
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c02e01cf335f1ba60800000000000000
+      internalID: 7688195642519249420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_34
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 40
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 302d8ee5369b010a0800000000000000
+      internalID: -6912821591568494077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_35
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 39
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b545525664fa91460800000000000000
+      internalID: 7212988995090076763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_36
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 40
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1b8ec5dad3f1d580800000000000000
+      internalID: -8803987675317105890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_37
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 24
+        width: 10
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a7def5b991fb60a0800000000000000
+      internalID: -6887145562647373916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_38
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 35
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d094d656e360f8c0800000000000000
+      internalID: -3967561430763007786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_39
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 39
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85672707990f4f980800000000000000
+      internalID: -8505909254388812200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_40
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 39
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4117915eef87a470800000000000000
+      internalID: 8405845483244163407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_41
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 40
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ce1d979d8e7e46a0800000000000000
+      internalID: -6463089268630937913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_42
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 15
+        width: 34
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee574774133d82340800000000000000
+      internalID: 4839350008215270894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_43
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 31
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d7bb57267fe59040800000000000000
+      internalID: 4653889080702777298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_44
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 32
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de07345ec5b1cd610800000000000000
+      internalID: 1647221649508102381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_45
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 24
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a01bd72237c34cc0800000000000000
+      internalID: -3727917048301678428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_46
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 32
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13069b9e074aeda70800000000000000
+      internalID: 8853694722321506353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_47
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 26
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76bc3826f5bd15f20800000000000000
+      internalID: 3409747595617356647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_48
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 0
+        width: 25
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19f079d3eb9a2a3f0800000000000000
+      internalID: -890963141723746415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_49
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 23
+        width: 21
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b7247fb27b3c4ce0800000000000000
+      internalID: -1419694418504177742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_50
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 7
+        width: 10
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9d5e05197197aa40800000000000000
+      internalID: 5379428229147680155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_51
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 27
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a621e39660eec6b0800000000000000
+      internalID: -5274031382431979871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_52
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 27
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a7f2a88289db8fe0800000000000000
+      internalID: -1185614922220636254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_53
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 7
+        width: 32
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c212b484c376be340800000000000000
+      internalID: 4894118928676757804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_54
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 31
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42bd6847936c11960800000000000000
+      internalID: 7571050398656944932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_55
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 33
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5714e5130d2018800800000000000000
+      internalID: 612774117503811957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_56
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 31
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 628abb940ca3f5700800000000000000
+      internalID: 531207878598174758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_57
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 24
+        width: 8
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 938219770d40d2270800000000000000
+      internalID: 8227237387681474617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_58
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 24
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dbb00c8294c150c0800000000000000
+      internalID: -4588670411620697131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_59
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 24
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dde84607f48088b10800000000000000
+      internalID: 1983844773137780445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_60
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 31
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22d2a6c88588d9010800000000000000
+      internalID: 1197262989844688162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_61
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 23
+        width: 23
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7bb851e2967e4c50800000000000000
+      internalID: 6651384072890792827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_62
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 16
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea8b0b663c7e9c740800000000000000
+      internalID: 5172920473439221934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_63
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 761d913477315bbb0800000000000000
+      internalID: -4921005614884597401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_64
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 0
+        width: 34
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba8cbe0a7d2914980800000000000000
+      internalID: -8556396362211800917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_65
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 24
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 130471276837529f0800000000000000
+      internalID: -493861562850262991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_66
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 8
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35efe2341c1867450800000000000000
+      internalID: 6086194613493628499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_67
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 15
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26b10bc792704bc90800000000000000
+      internalID: -7155086033217905822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_68
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e23ae3b5fbc07e330800000000000000
+      internalID: 3739972031563604782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_69
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 16
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce9ef5b25d04b44b0800000000000000
+      internalID: -5455195239329306132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_70
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 0
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28c5a69f75a75e500800000000000000
+      internalID: 424880258121620610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_71
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 8
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 799006f1b56063e70800000000000000
+      internalID: 9094463485959473559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_72
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 24
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8203e954f437b3680800000000000000
+      internalID: -8774292664693673944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_73
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 8
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d419bafb65f03bf0800000000000000
+      internalID: -346507327190788910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_74
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 10
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1a971982a8d0eb90800000000000000
+      internalID: -7214528410451207649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_75
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 24
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c577dc22272ebd610800000000000000
+      internalID: 1647159068572088156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_76
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 8
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74440ebb8377513f0800000000000000
+      internalID: -930706662428228537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_77
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 24
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94e16d74c6509dfe0800000000000000
+      internalID: -1163893066078740919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_78
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 8
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a79d1bdc562044c0800000000000000
+      internalID: -4305399063511197791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_79
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 7
+        width: 21
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1fe91b6bcf36e490800000000000000
+      internalID: -7717410768544993506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_80
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c541e91f41b9a6bd0800000000000000
+      internalID: -2636124117616683940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_81
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51bc569cb6b9428d0800000000000000
+      internalID: -2871999775112836331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_82
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 23
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d245fbeebc6fec9f0800000000000000
+      internalID: -446147957318790099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_83
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 375d04c6dea8c6480800000000000000
+      internalID: -8904589610890242701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_84
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 7
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 022d6806dc4bc2d30800000000000000
+      internalID: 4408096929469616672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_85
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 19
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 343a327086fc92a50800000000000000
+      internalID: 6496951983161975619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_86
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 11
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03fc445585575a8c0800000000000000
+      internalID: -3988652872718561488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_87
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 8
+        width: 36
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94be239899b812800800000000000000
+      internalID: 585902918082947913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_88
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 0
+        width: 22
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 368ff4dfde1e3b9e0800000000000000
+      internalID: -1606692229767759773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_89
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 23
+        width: 16
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc7153dd2d41a1a70800000000000000
+      internalID: 8798367717908617163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mini-Map_90
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 8
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86bcfa71e748ece40800000000000000
+      internalID: 5678621857258916712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Mini-Map_0: -1465906067934214424
+      Mini-Map_1: 6800617880964596994
+      Mini-Map_10: -2729415345937032632
+      Mini-Map_11: 5694385506124402829
+      Mini-Map_12: 7387324355904488259
+      Mini-Map_13: -5228820500750285267
+      Mini-Map_14: -2763311174704379109
+      Mini-Map_15: -3374914602976516921
+      Mini-Map_16: 8421849309037650960
+      Mini-Map_17: -2333075504963293064
+      Mini-Map_18: 8831841408911279865
+      Mini-Map_19: -610418101387955161
+      Mini-Map_2: 5810155202101353474
+      Mini-Map_20: -6472396877794422950
+      Mini-Map_21: 2550817004369126266
+      Mini-Map_22: -8620529277792538744
+      Mini-Map_23: -5768176428056823960
+      Mini-Map_24: 517691389545246049
+      Mini-Map_25: -3908420858778981959
+      Mini-Map_26: -7870639366060982643
+      Mini-Map_27: 5637648976979049389
+      Mini-Map_28: -5606825148421881712
+      Mini-Map_29: 7976358707765955572
+      Mini-Map_3: 7371494706797960374
+      Mini-Map_30: -7731513587187217235
+      Mini-Map_31: -1222470211700829728
+      Mini-Map_32: -5577399882216141462
+      Mini-Map_33: 7688195642519249420
+      Mini-Map_34: -6912821591568494077
+      Mini-Map_35: 7212988995090076763
+      Mini-Map_36: -8803987675317105890
+      Mini-Map_37: -6887145562647373916
+      Mini-Map_38: -3967561430763007786
+      Mini-Map_39: -8505909254388812200
+      Mini-Map_4: -4412644897934675102
+      Mini-Map_40: 8405845483244163407
+      Mini-Map_41: -6463089268630937913
+      Mini-Map_42: 4839350008215270894
+      Mini-Map_43: 4653889080702777298
+      Mini-Map_44: 1647221649508102381
+      Mini-Map_45: -3727917048301678428
+      Mini-Map_46: 8853694722321506353
+      Mini-Map_47: 3409747595617356647
+      Mini-Map_48: -890963141723746415
+      Mini-Map_49: -1419694418504177742
+      Mini-Map_5: 4579126969316387581
+      Mini-Map_50: 5379428229147680155
+      Mini-Map_51: -5274031382431979871
+      Mini-Map_52: -1185614922220636254
+      Mini-Map_53: 4894118928676757804
+      Mini-Map_54: 7571050398656944932
+      Mini-Map_55: 612774117503811957
+      Mini-Map_56: 531207878598174758
+      Mini-Map_57: 8227237387681474617
+      Mini-Map_58: -4588670411620697131
+      Mini-Map_59: 1983844773137780445
+      Mini-Map_6: 8699865878140689417
+      Mini-Map_60: 1197262989844688162
+      Mini-Map_61: 6651384072890792827
+      Mini-Map_62: 5172920473439221934
+      Mini-Map_63: -4921005614884597401
+      Mini-Map_64: -8556396362211800917
+      Mini-Map_65: -493861562850262991
+      Mini-Map_66: 6086194613493628499
+      Mini-Map_67: -7155086033217905822
+      Mini-Map_68: 3739972031563604782
+      Mini-Map_69: -5455195239329306132
+      Mini-Map_7: -7164926125589582779
+      Mini-Map_70: 424880258121620610
+      Mini-Map_71: 9094463485959473559
+      Mini-Map_72: -8774292664693673944
+      Mini-Map_73: -346507327190788910
+      Mini-Map_74: -7214528410451207649
+      Mini-Map_75: 1647159068572088156
+      Mini-Map_76: -930706662428228537
+      Mini-Map_77: -1163893066078740919
+      Mini-Map_78: -4305399063511197791
+      Mini-Map_79: -7717410768544993506
+      Mini-Map_8: 5783158504368832100
+      Mini-Map_80: -2636124117616683940
+      Mini-Map_81: -2871999775112836331
+      Mini-Map_82: -446147957318790099
+      Mini-Map_83: -8904589610890242701
+      Mini-Map_84: 4408096929469616672
+      Mini-Map_85: 6496951983161975619
+      Mini-Map_86: -3988652872718561488
+      Mini-Map_87: 585902918082947913
+      Mini-Map_88: -1606692229767759773
+      Mini-Map_89: 8798367717908617163
+      Mini-Map_9: 2415014358039000896
+      Mini-Map_90: 5678621857258916712
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -24,6 +24,8 @@ public static class HabitatScreenBuilder
     public const string ScenePath = "Assets/00.Scenes/Habitat.unity";
     public const string PrefabPath = "Assets/03.Prefabs/UI/Habitat/HabitatScreen.prefab";
     public const string SettingsPath = "Assets/07.SO/Habitat/HabitatSettings.asset";
+    public const string ArtPath = "Assets/07.SO/Habitat/HabitatArt.asset";
+    private const string ArtSheets = "Assets/04.Sprites/Demonic-Dungeon-16x16/";
     private const string UnlitMaterialPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
     private const int SortingOrder = 10;
     private const float BarHeight = 64f;
@@ -43,8 +45,9 @@ public static class HabitatScreenBuilder
             throw new InvalidOperationException("컴파일 완료 후 편집 모드에서 실행하세요");
 
         HabitatSettingsSO settings = EnsureSettings();
+        HabitatArtSO art = EnsureArt();
         BuildPrefab();
-        BuildScene(settings);
+        BuildScene(settings, art);
         return $"{ScenePath} · {PrefabPath} · {SettingsPath} 생성";
     }
 
@@ -60,6 +63,50 @@ public static class HabitatScreenBuilder
         AssetDatabase.SaveAssets();
         return settings;
     }
+
+    // 그림 칸은 기획 DungeonHabitatDemonicDungeonArt(2026-12-09 사용자 "구현해 줘")의 목업 habitat-demonic-dungeon-field와 같다. 매번 다시 채운다.
+    private static HabitatArtSO EnsureArt()
+    {
+        HabitatArtSO art = AssetDatabase.LoadAssetAtPath<HabitatArtSO>(ArtPath);
+        if (art == null)
+        {
+            UiKit.EnsureFolder("Assets/07.SO/Habitat");
+            art = ScriptableObject.CreateInstance<HabitatArtSO>();
+            AssetDatabase.CreateAsset(art, ArtPath);
+        }
+
+        Texture2D floor = Sheet("Background.png");
+        Texture2D water = Sheet("Water.png");
+        Texture2D cave = Sheet("No-Background/Cave.png");
+        Texture2D monsters = Sheet("No-Background/Monsters.png");
+        Texture2D heroes = Sheet("No-Background/Heroes.png");
+        art.Fill(
+            new[] { Piece(floor, 32, 304) },
+            new[] { Piece(floor, 16, 80) },
+            new[] { Piece(floor, 0, 144) },
+            new[] { Piece(water, 8, 8) },
+            Piece(water, 200, 100),
+            new[] { Piece(cave, 0, 224), Piece(cave, 16, 224), Piece(cave, 32, 224), Piece(cave, 80, 66, 32, 14), Piece(cave, 80, 20, 32, 14) },
+            new[] { Piece(cave, 16, 176), Piece(cave, 0, 176), Piece(cave, 32, 176) },
+            new[] { Piece(cave, 0, 192), Piece(cave, 16, 192), Piece(cave, 32, 192) },
+            new[] { Piece(monsters, 64, 48), Piece(monsters, 80, 48), Piece(monsters, 96, 48) },
+            new[] { Piece(monsters, 0, 48), Piece(monsters, 16, 48), Piece(monsters, 32, 48) },
+            new[] { Piece(heroes, 0, 480), Piece(heroes, 16, 480), Piece(heroes, 32, 480) },
+            new[] { Piece(heroes, 0, 0), Piece(heroes, 16, 0), Piece(heroes, 32, 0) },
+            new[] { Piece(heroes, 0, 720), Piece(heroes, 16, 720), Piece(heroes, 32, 720) });
+        EditorUtility.SetDirty(art);
+        AssetDatabase.SaveAssetIfDirty(art);
+        return art;
+    }
+
+    private static Texture2D Sheet(string name)
+    {
+        Texture2D sheet = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtSheets + name);
+        if (sheet == null) throw new InvalidOperationException("그림 시트가 없습니다: " + ArtSheets + name);
+        return sheet;
+    }
+
+    private static HabitatArtPiece Piece(Texture2D sheet, int x, int y, int width = 16, int height = 16) => new HabitatArtPiece(sheet, new RectInt(x, y, width, height));
 
     public static void BuildPrefab()
     {
@@ -128,8 +175,8 @@ public static class HabitatScreenBuilder
         UiKit.Panel(bar, HudPalette.Surface, HudPalette.Border, true);
 
         // 너비 1024: 왼쪽 아래 안내 카드(16 + 420)와 겹치지 않는 최대 폭이다. 부르기 칸은 가장 긴 문구("부르기 12단계 · 122.9만") 기준.
-        UiFrameButton ore = UiKit.Button(UiKit.TopLeft(UiKit.Rect("OreButton", bar), 16f, 14f, 170f, 44f), "광맥 놓기 · 35", UiKit.ButtonKind.Secondary, 17f);
-        UiFrameButton plant = UiKit.Button(UiKit.TopLeft(UiKit.Rect("PlantButton", bar), 198f, 14f, 170f, 44f), "식물 놓기 · 35", UiKit.ButtonKind.Secondary, 17f);
+        UiFrameButton ore = UiKit.Button(UiKit.TopLeft(UiKit.Rect("OreButton", bar), 16f, 14f, 170f, 44f), "수정 놓기 · 35", UiKit.ButtonKind.Secondary, 17f);
+        UiFrameButton plant = UiKit.Button(UiKit.TopLeft(UiKit.Rect("PlantButton", bar), 198f, 14f, 170f, 44f), "버섯 놓기 · 35", UiKit.ButtonKind.Secondary, 17f);
         UiFrameButton hire = UiKit.Button(UiKit.TopLeft(UiKit.Rect("HireButton", bar), 388f, 14f, 120f, 44f), "영입", UiKit.ButtonKind.Secondary, 17f);
         UiFrameButton workers = UiKit.Button(UiKit.TopLeft(UiKit.Rect("WorkersButton", bar), 520f, 14f, 120f, 44f), "일꾼", UiKit.ButtonKind.Secondary, 17f);
         UiFrameButton call = UiKit.Button(UiKit.TopLeft(UiKit.Rect("CallButton", bar), 652f, 14f, 236f, 44f), "부르기 0단계 · 300", UiKit.ButtonKind.Secondary, 16f);
@@ -170,7 +217,7 @@ public static class HabitatScreenBuilder
         float inner = 20f;
         float width = PanelWidth - inner * 2f;
 
-        TextMeshProUGUI title = Label(panel, "Title", "광맥", 22f, HudPalette.Text, inner, 14f, width - 60f, 32f, true);
+        TextMeshProUGUI title = Label(panel, "Title", "수정 광맥", 22f, HudPalette.Text, inner, 14f, width - 60f, 32f, true);
         UiFrameButton close = UiKit.Button(UiKit.TopRight(UiKit.Rect("CloseButton", panel), 14f, 14f, 40f, 32f), "X", UiKit.ButtonKind.Quiet, 16f);
         TextMeshProUGUI stock = Label(panel, "Stock", "남은 회분 4 / 4", 18f, HudPalette.TextBody, inner, 56f, width, 28f);
         TextMeshProUGUI status = Label(panel, "Status", "비어 있음", 16f, HudPalette.TextDim, inner, 88f, width, 26f);
@@ -338,7 +385,7 @@ public static class HabitatScreenBuilder
         RectTransform card = UiKit.Place(UiKit.Rect("TutorialCard", root), Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(16f, 16f), new Vector2(width, 150f));
         UiKit.Panel(card, HudPalette.Surface, HudPalette.Border, true);
         TextMeshProUGUI title = Label(card, "Title", "안내 1/9 · 시설 놓기", 17f, HudPalette.Text, 18f, 14f, width - 120f, 28f, true);
-        TextMeshProUGUI body = UiKit.Text("Body", card, "아래 놓기 버튼으로 광맥이나 식물을 놓으세요.", 15f, HudPalette.TextBody, TextAlignmentOptions.TopLeft);
+        TextMeshProUGUI body = UiKit.Text("Body", card, "아래 놓기 버튼으로 수정 광맥이나 버섯밭을 놓으세요.", 15f, HudPalette.TextBody, TextAlignmentOptions.TopLeft);
         UiKit.TopLeft(body.rectTransform, 18f, 50f, width - 36f, 88f);
         UiFrameButton close = UiKit.Button(UiKit.TopRight(UiKit.Rect("CloseButton", card), 12f, 12f, 88f, 32f), "닫기", UiKit.ButtonKind.Secondary, 14f);
 
@@ -378,9 +425,12 @@ public static class HabitatScreenBuilder
         return view;
     }
 
-    private static void BuildScene(HabitatSettingsSO settings)
+    private static void BuildScene(HabitatSettingsSO settings, HabitatArtSO art)
     {
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        // 새 씬을 열면 안 쓰는 에셋이 내려가 앞에서 불러 둔 SO 참조가 끊긴다. 경로로 다시 불러 배선한다.
+        settings = AssetDatabase.LoadAssetAtPath<HabitatSettingsSO>(SettingsPath);
+        art = AssetDatabase.LoadAssetAtPath<HabitatArtSO>(ArtPath);
 
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
@@ -410,6 +460,7 @@ public static class HabitatScreenBuilder
         HabitatFieldView fieldView = field.AddComponent<HabitatFieldView>();
         UiKit.Wire(fieldView, "controller", controller);
         UiKit.Wire(fieldView, "spriteMaterial", AssetDatabase.LoadAssetAtPath<Material>(UnlitMaterialPath));
+        UiKit.Wire(fieldView, "art", art);
         HabitatFieldPopupView popupView = field.AddComponent<HabitatFieldPopupView>();
         UiKit.Wire(popupView, "controller", controller);
 

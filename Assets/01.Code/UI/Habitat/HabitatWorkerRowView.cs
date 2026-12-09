@@ -65,7 +65,7 @@ namespace Code.UI.Habitat
             {
                 _shownStatusKey = statusKey;
                 // 쉬는 동안은 붙어 있어도 일하지 않는다(K1-4).
-                string kind = place == 1 ? "광맥" : "식물";
+                string kind = place == 1 ? "수정 광맥" : "버섯밭";
                 if (place == 0) status.SetText(rest > 0 ? "시설 없음 · 쉼 {0}초" : "시설 없음 · 일하지 않음", rest);
                 else if (rest > 0) status.SetText(kind + "에 붙음 · 쉼 {0}초", rest);
                 else status.SetText(kind + "에서 일함");

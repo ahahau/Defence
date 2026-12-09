@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Code.UI.Habitat
 {
     /// <summary>
-    /// 아래 막대: 광맥 · 식물 놓기(35), 영입 · 일꾼 창 열기, 손님 부르기(단계 · 다음 값), 놓기 · 옮기기 · 붙이기 중 안내 · 취소. 마력이 모자라면 놓기 버튼을 끈다.
+    /// 아래 막대: 수정 · 버섯 놓기(35), 영입 · 일꾼 창 열기, 손님 부르기(단계 · 다음 값), 놓기 · 옮기기 · 붙이기 중 안내 · 취소. 마력이 모자라면 놓기 버튼을 끈다.
     /// </summary>
     public sealed class HabitatToolbarView : MonoBehaviour
     {

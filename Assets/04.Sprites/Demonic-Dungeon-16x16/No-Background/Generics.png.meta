@@ -1,0 +1,4344 @@
+fileFormatVersion: 2
+guid: 0bee9e23add19b74eb8712ccc27ae6a9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6205568585685498146
+    second: Generics_0
+  - first:
+      213: 4222448315868429070
+    second: Generics_1
+  - first:
+      213: 5410307679454046162
+    second: Generics_2
+  - first:
+      213: -2773497305492340081
+    second: Generics_3
+  - first:
+      213: -6428681727749729148
+    second: Generics_4
+  - first:
+      213: -3451003366020899617
+    second: Generics_5
+  - first:
+      213: -4792845720103809520
+    second: Generics_6
+  - first:
+      213: 4238058467872971684
+    second: Generics_7
+  - first:
+      213: 3154696102408816774
+    second: Generics_8
+  - first:
+      213: -248196752719746107
+    second: Generics_9
+  - first:
+      213: 2370925309342270590
+    second: Generics_10
+  - first:
+      213: -1964110451468163528
+    second: Generics_11
+  - first:
+      213: -85406838252917407
+    second: Generics_12
+  - first:
+      213: -5396885520428235907
+    second: Generics_13
+  - first:
+      213: -8524121459305313536
+    second: Generics_14
+  - first:
+      213: -4215508890820733959
+    second: Generics_15
+  - first:
+      213: 1682545932655814137
+    second: Generics_16
+  - first:
+      213: 8339689336205169282
+    second: Generics_17
+  - first:
+      213: -2416092159885164249
+    second: Generics_18
+  - first:
+      213: -8632614014501359570
+    second: Generics_19
+  - first:
+      213: -1922145750814267897
+    second: Generics_20
+  - first:
+      213: 2373523103220973834
+    second: Generics_21
+  - first:
+      213: 4269898163007970453
+    second: Generics_22
+  - first:
+      213: -852786697852556804
+    second: Generics_23
+  - first:
+      213: 1561873350121529572
+    second: Generics_24
+  - first:
+      213: 5581258812494967181
+    second: Generics_25
+  - first:
+      213: -7343156313157261286
+    second: Generics_26
+  - first:
+      213: 1383973312219367079
+    second: Generics_27
+  - first:
+      213: -7109883086110662395
+    second: Generics_28
+  - first:
+      213: 4465886994109252096
+    second: Generics_29
+  - first:
+      213: 2327840216452297886
+    second: Generics_30
+  - first:
+      213: 4126904620534671946
+    second: Generics_31
+  - first:
+      213: -2941568954596284816
+    second: Generics_32
+  - first:
+      213: 8327282322267093821
+    second: Generics_33
+  - first:
+      213: 5536442190363552021
+    second: Generics_34
+  - first:
+      213: -2100482490395608611
+    second: Generics_35
+  - first:
+      213: 4061447098585460709
+    second: Generics_36
+  - first:
+      213: -5875502769358031433
+    second: Generics_37
+  - first:
+      213: -5135051694953188542
+    second: Generics_38
+  - first:
+      213: -1677594982134144847
+    second: Generics_39
+  - first:
+      213: 2079421424340496703
+    second: Generics_40
+  - first:
+      213: 3917457162105900688
+    second: Generics_41
+  - first:
+      213: -6191391489410380363
+    second: Generics_42
+  - first:
+      213: 1265810290500394613
+    second: Generics_43
+  - first:
+      213: -7170690159684936364
+    second: Generics_44
+  - first:
+      213: 8023650077506907447
+    second: Generics_45
+  - first:
+      213: -3238735925304342929
+    second: Generics_46
+  - first:
+      213: 967150590793412155
+    second: Generics_47
+  - first:
+      213: -6887474489998027858
+    second: Generics_48
+  - first:
+      213: 4562722657156928756
+    second: Generics_49
+  - first:
+      213: -2446332090696162786
+    second: Generics_50
+  - first:
+      213: -3650942308836821945
+    second: Generics_51
+  - first:
+      213: 3859773741546005127
+    second: Generics_52
+  - first:
+      213: 3031295609335557119
+    second: Generics_53
+  - first:
+      213: -1668464401462883179
+    second: Generics_54
+  - first:
+      213: -6107811288450642308
+    second: Generics_55
+  - first:
+      213: -2054631412812845394
+    second: Generics_56
+  - first:
+      213: 3251817241035055310
+    second: Generics_57
+  - first:
+      213: 5084803718716799616
+    second: Generics_58
+  - first:
+      213: -3151688054160400649
+    second: Generics_59
+  - first:
+      213: -3327918110299323431
+    second: Generics_60
+  - first:
+      213: 7294683898894916734
+    second: Generics_61
+  - first:
+      213: 3257782912046537212
+    second: Generics_62
+  - first:
+      213: -9099805067578168608
+    second: Generics_63
+  - first:
+      213: 6486560334297354083
+    second: Generics_64
+  - first:
+      213: 5794684718659649015
+    second: Generics_65
+  - first:
+      213: -6428451080784040754
+    second: Generics_66
+  - first:
+      213: -8409466739763055480
+    second: Generics_67
+  - first:
+      213: -2891621119698708201
+    second: Generics_68
+  - first:
+      213: -7141132562177703632
+    second: Generics_69
+  - first:
+      213: 1446597550378773455
+    second: Generics_70
+  - first:
+      213: 5665507234776424151
+    second: Generics_71
+  - first:
+      213: 5382835910229389638
+    second: Generics_72
+  - first:
+      213: -8536291925633109873
+    second: Generics_73
+  - first:
+      213: 3155134570044832403
+    second: Generics_74
+  - first:
+      213: 5950948556722909374
+    second: Generics_75
+  - first:
+      213: -8321161478240444905
+    second: Generics_76
+  - first:
+      213: -4925944424651564332
+    second: Generics_77
+  - first:
+      213: 3134124843309555064
+    second: Generics_78
+  - first:
+      213: 6723796434781206629
+    second: Generics_79
+  - first:
+      213: 691077111117172601
+    second: Generics_80
+  - first:
+      213: -6993227930009267201
+    second: Generics_81
+  - first:
+      213: 8255892436404238554
+    second: Generics_82
+  - first:
+      213: -7810755591265702176
+    second: Generics_83
+  - first:
+      213: 1730231558483814447
+    second: Generics_84
+  - first:
+      213: 8945066957840914934
+    second: Generics_85
+  - first:
+      213: 1154677646173362066
+    second: Generics_86
+  - first:
+      213: -2848243047436015777
+    second: Generics_87
+  - first:
+      213: -235323454561037124
+    second: Generics_88
+  - first:
+      213: -2782220297724168168
+    second: Generics_89
+  - first:
+      213: 4260039270478366097
+    second: Generics_90
+  - first:
+      213: 8252169251860533875
+    second: Generics_91
+  - first:
+      213: 153603718759981464
+    second: Generics_92
+  - first:
+      213: 7080878390503033413
+    second: Generics_93
+  - first:
+      213: 1422212984882041264
+    second: Generics_94
+  - first:
+      213: -8256883876555009512
+    second: Generics_95
+  - first:
+      213: -399331677041283557
+    second: Generics_96
+  - first:
+      213: 7628236376056232074
+    second: Generics_97
+  - first:
+      213: -6365849107773426152
+    second: Generics_98
+  - first:
+      213: -3523071010427109508
+    second: Generics_99
+  - first:
+      213: -4511489678059861812
+    second: Generics_100
+  - first:
+      213: 1132419809976904787
+    second: Generics_101
+  - first:
+      213: 3443608356668351197
+    second: Generics_102
+  - first:
+      213: -5439267768205810076
+    second: Generics_103
+  - first:
+      213: -4334439802510855958
+    second: Generics_104
+  - first:
+      213: -4541241496949141233
+    second: Generics_105
+  - first:
+      213: 7549867450476522012
+    second: Generics_106
+  - first:
+      213: -7235748670060004246
+    second: Generics_107
+  - first:
+      213: -7344482316980795914
+    second: Generics_108
+  - first:
+      213: 7948748468593113521
+    second: Generics_109
+  - first:
+      213: -2468399772435113581
+    second: Generics_110
+  - first:
+      213: 8287662943519873362
+    second: Generics_111
+  - first:
+      213: 3901345224077480430
+    second: Generics_112
+  - first:
+      213: 3637338411068970028
+    second: Generics_113
+  - first:
+      213: -7116557224579573882
+    second: Generics_114
+  - first:
+      213: -5505172826773600992
+    second: Generics_115
+  - first:
+      213: -7071279517425376032
+    second: Generics_116
+  - first:
+      213: -4895272680156184099
+    second: Generics_117
+  - first:
+      213: -2319195269771216057
+    second: Generics_118
+  - first:
+      213: 6875685033878659429
+    second: Generics_119
+  - first:
+      213: -2599486505026588562
+    second: Generics_120
+  - first:
+      213: 3021804761492175625
+    second: Generics_121
+  - first:
+      213: -7504884737456963297
+    second: Generics_122
+  - first:
+      213: -5532452241068005356
+    second: Generics_123
+  - first:
+      213: -4059855286835082881
+    second: Generics_124
+  - first:
+      213: 520776029582862976
+    second: Generics_125
+  - first:
+      213: 6033018127513762432
+    second: Generics_126
+  - first:
+      213: 8277161997501413866
+    second: Generics_127
+  - first:
+      213: 3187398243143337467
+    second: Generics_128
+  - first:
+      213: 4532603256040434457
+    second: Generics_129
+  - first:
+      213: -6293825261709321504
+    second: Generics_130
+  - first:
+      213: 6732719627441609992
+    second: Generics_131
+  - first:
+      213: -8272176652499169292
+    second: Generics_132
+  - first:
+      213: 4046568096267601790
+    second: Generics_133
+  - first:
+      213: 6911845821154984386
+    second: Generics_134
+  - first:
+      213: -5902479807835367566
+    second: Generics_135
+  - first:
+      213: 6893057702601515705
+    second: Generics_136
+  - first:
+      213: -6396562008843081893
+    second: Generics_137
+  - first:
+      213: -1601256867568279015
+    second: Generics_138
+  - first:
+      213: -7031183436835764899
+    second: Generics_139
+  - first:
+      213: 1428302848211762880
+    second: Generics_140
+  - first:
+      213: -2913732904517661144
+    second: Generics_141
+  - first:
+      213: 63308701043157781
+    second: Generics_142
+  - first:
+      213: -3913767173316825029
+    second: Generics_143
+  - first:
+      213: -7258622095434639282
+    second: Generics_144
+  - first:
+      213: -5892361120847675082
+    second: Generics_145
+  - first:
+      213: -1409005222241159984
+    second: Generics_146
+  - first:
+      213: 5470901343330820772
+    second: Generics_147
+  - first:
+      213: 1090611371388496710
+    second: Generics_148
+  - first:
+      213: 135154174997552583
+    second: Generics_149
+  - first:
+      213: -6553622268416119850
+    second: Generics_150
+  - first:
+      213: 1996879130689376809
+    second: Generics_151
+  - first:
+      213: -7770601082375043070
+    second: Generics_152
+  - first:
+      213: -6775815247627980027
+    second: Generics_153
+  - first:
+      213: -2812609560803060442
+    second: Generics_154
+  - first:
+      213: 4035964630899572703
+    second: Generics_155
+  - first:
+      213: -1566050016721855658
+    second: Generics_156
+  - first:
+      213: 4601736658860988949
+    second: Generics_157
+  - first:
+      213: 5086796852065079541
+    second: Generics_158
+  - first:
+      213: -4832308650766691572
+    second: Generics_159
+  - first:
+      213: 6480926577011298288
+    second: Generics_160
+  - first:
+      213: -1718849446862408274
+    second: Generics_161
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Generics_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 168
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2297b1b00cb9e1650800000000000000
+      internalID: 6205568585685498146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_1
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 163
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0bb8cd2f56299a30800000000000000
+      internalID: 4222448315868429070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_2
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 168
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d72d6f5b26451b40800000000000000
+      internalID: 5410307679454046162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_3
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 168
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8240a035ee8289d0800000000000000
+      internalID: -2773497305492340081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_4
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 163
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 484de6b770cb8c6a0800000000000000
+      internalID: -6428681727749729148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_5
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 168
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdc95a909b29b10d0800000000000000
+      internalID: -3451003366020899617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_6
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 168
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01e06fd06346c7db0800000000000000
+      internalID: -4792845720103809520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_7
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 163
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ab97eae8bb90da30800000000000000
+      internalID: 4238058467872971684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_8
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 168
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 688036e046bb7cb20800000000000000
+      internalID: 3154696102408816774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_9
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 168
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cbebbf4e5a3e8cf0800000000000000
+      internalID: -248196752719746107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_10
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 168
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e744454d10837e020800000000000000
+      internalID: 2370925309342270590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_11
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 168
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 836ab9063f31eb4e0800000000000000
+      internalID: -1964110451468163528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_12
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 168
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16dab80eee290def0800000000000000
+      internalID: -85406838252917407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_13
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 168
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d730d6d86396a15b0800000000000000
+      internalID: -5396885520428235907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_14
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 168
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00b82db02bc34b980800000000000000
+      internalID: -8524121459305313536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_15
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 144
+        width: 39
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f3112f9ff08f75c0800000000000000
+      internalID: -4215508890820733959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_16
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 164
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f56a3a7c9a995710800000000000000
+      internalID: 1682545932655814137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_17
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 169
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2825f9504478cb370800000000000000
+      internalID: 8339689336205169282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 159
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72140794bf0587ed0800000000000000
+      internalID: -2416092159885164249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_19
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 159
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2076969a4bc23880800000000000000
+      internalID: -8632614014501359570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_20
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 159
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7066034af9a2355e0800000000000000
+      internalID: -1922145750814267897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_21
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 159
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a014ba9dfa270f020800000000000000
+      internalID: 2373523103220973834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_22
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 152
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59cde21a1c9b14b30800000000000000
+      internalID: 4269898163007970453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_23
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 152
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf9e15d340b4a24f0800000000000000
+      internalID: -852786697852556804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_24
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 159
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e0a42a6983eca510800000000000000
+      internalID: 1561873350121529572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_25
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 159
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d81f746b15d947d40800000000000000
+      internalID: 5581258812494967181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_26
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 159
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1828182d3ed71a90800000000000000
+      internalID: -7343156313157261286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_27
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 159
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a6c475156cd43310800000000000000
+      internalID: 1383973312219367079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_28
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 152
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 501e0d1c00f945d90800000000000000
+      internalID: -7109883086110662395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_29
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 152
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0024be25f840afd30800000000000000
+      internalID: 4465886994109252096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_30
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 128
+        width: 39
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e94f18be7562e4020800000000000000
+      internalID: 2327840216452297886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_31
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 160
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4a23e813e5b54930800000000000000
+      internalID: 4126904620534671946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_32
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 160
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 076a8f2fe927d27d0800000000000000
+      internalID: -2941568954596284816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_33
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 153
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3bbe1bf623709370800000000000000
+      internalID: 8327282322267093821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_34
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 152
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 519ea1cb6d465dc40800000000000000
+      internalID: 5536442190363552021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_35
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 147
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd9ba07cd4699d2e0800000000000000
+      internalID: -2100482490395608611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_36
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 152
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ef2a312e982d5830800000000000000
+      internalID: 4061447098585460709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_37
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 152
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b5379b6c55067ea0800000000000000
+      internalID: -5875502769358031433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_38
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 147
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2433c0ba0b1acb8b0800000000000000
+      internalID: -5135051694953188542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_39
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 152
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b0aae4804cf7b8e0800000000000000
+      internalID: -1677594982134144847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_40
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 136
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f31f628a4c69bdc10800000000000000
+      internalID: 2079421424340496703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_41
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 147
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09ec12a888a9d5630800000000000000
+      internalID: 3917457162105900688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_42
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 136
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bd41586e32c31aa0800000000000000
+      internalID: -6191391489410380363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_43
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 152
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57e5f4ea0cf019110800000000000000
+      internalID: 1265810290500394613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_44
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 152
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45d179daa479c7c90800000000000000
+      internalID: -7170690159684936364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_45
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 152
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73da5dffb3bb95f60800000000000000
+      internalID: 8023650077506907447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_46
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 152
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6640f2e5d2bd03d0800000000000000
+      internalID: -3238735925304342929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_47
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 136
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3eec8096520c6d00800000000000000
+      internalID: 967150590793412155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_48
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 136
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea35a185176ca60a0800000000000000
+      internalID: -6887474489998027858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_49
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 144
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f41774151c025f30800000000000000
+      internalID: 4562722657156928756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_50
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 148
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e12aa6bbce1ec0ed0800000000000000
+      internalID: -2446332090696162786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_51
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 144
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 744365a405f355dc0800000000000000
+      internalID: -3650942308836821945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_52
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 143
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 782ea3a94cba09530800000000000000
+      internalID: 3859773741546005127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_53
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 143
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffba5a3db43511a20800000000000000
+      internalID: 3031295609335557119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_54
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 143
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59c8b6e777c68d8e0800000000000000
+      internalID: -1668464401462883179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_55
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 136
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7e47c46ef1bc3ba0800000000000000
+      internalID: -6107811288450642308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_56
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 143
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eae6eeead9b7c73e0800000000000000
+      internalID: -2054631412812845394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_57
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 136
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec0a2664d86c02d20800000000000000
+      internalID: 3251817241035055310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_58
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 143
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08a33beaa0ad09640800000000000000
+      internalID: 5084803718716799616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_59
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 143
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fe5de0c964f244d0800000000000000
+      internalID: -3151688054160400649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_60
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 143
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d3050a5c1cd0d1d0800000000000000
+      internalID: -3327918110299323431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_61
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 136
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7c946e6b5ceb3560800000000000000
+      internalID: 7294683898894916734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_62
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 143
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf91fdb4c48f53d20800000000000000
+      internalID: 3257782912046537212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_63
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 136
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ea24bdf08ff6b180800000000000000
+      internalID: -9099805067578168608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_64
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 112
+        width: 39
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36fceebb144e40a50800000000000000
+      internalID: 6486560334297354083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_65
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 137
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fdb711dc0bda6050800000000000000
+      internalID: 5794684718659649015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_66
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 136
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecc24e92dcd89c6a0800000000000000
+      internalID: -6428451080784040754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_67
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 131
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 884f5f13e829b4b80800000000000000
+      internalID: -8409466739763055480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_68
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 136
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 719575f79e5eed7d0800000000000000
+      internalID: -2891621119698708201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_69
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 131
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0314c6125c995ec90800000000000000
+      internalID: -7141132562177703632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_70
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 120
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcbe643cec8531410800000000000000
+      internalID: 1446597550378773455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_71
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 131
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7de114910dcef9e40800000000000000
+      internalID: 5665507234776424151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_72
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 120
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6417079adbca3ba40800000000000000
+      internalID: 5382835910229389638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_73
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 136
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f807a9988bff88980800000000000000
+      internalID: -8536291925633109873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_74
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 136
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39ab312cc2a49cb20800000000000000
+      internalID: 3155134570044832403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_75
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 120
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb0b710de24069250800000000000000
+      internalID: 5950948556722909374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_76
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 120
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71e50d219bb458c80800000000000000
+      internalID: -8321161478240444905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_77
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 128
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dad35105a783abb0800000000000000
+      internalID: -4925944424651564332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_78
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 132
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87d513f80f5ae7b20800000000000000
+      internalID: 3134124843309555064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_79
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 128
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 568fb25bb39bf4d50800000000000000
+      internalID: 6723796434781206629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_80
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 127
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97fca8898f2379900800000000000000
+      internalID: 691077111117172601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_81
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 127
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff31576df3013fe90800000000000000
+      internalID: -6993227930009267201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_82
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 127
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad875b7ed62d29270800000000000000
+      internalID: 8255892436404238554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_83
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 120
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ee26334c2f9a9390800000000000000
+      internalID: -7810755591265702176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_84
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 127
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f28299e6f64030810800000000000000
+      internalID: 1730231558483814447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_85
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 120
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f911325103432c70800000000000000
+      internalID: 8945066957840914934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_86
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 127
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2975f32933d360010800000000000000
+      internalID: 1154677646173362066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_87
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 127
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f57a99bf9020978d0800000000000000
+      internalID: -2848243047436015777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_88
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 127
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb4529b9096fbbcf0800000000000000
+      internalID: -235323454561037124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_89
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 120
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 818f44b41619369d0800000000000000
+      internalID: -2782220297724168168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_90
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 127
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 195c3165523be1b30800000000000000
+      internalID: 4260039270478366097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_91
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 120
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3725c837638958270800000000000000
+      internalID: 8252169251860533875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_92
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 96
+        width: 39
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8912ed4b4c5b12200800000000000000
+      internalID: 153603718759981464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_93
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 121
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54a4cab4165544260800000000000000
+      internalID: 7080878390503033413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_94
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 120
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b197deac27bcb310800000000000000
+      internalID: 1422212984882041264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_95
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 115
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 812d9427cd7a96d80800000000000000
+      internalID: -8256883876555009512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_96
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 120
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1ea46a94f9457af0800000000000000
+      internalID: -399331677041283557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_97
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 115
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a887b816190fcd960800000000000000
+      internalID: 7628236376056232074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_98
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 104
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8167d65d6f5f7a7a0800000000000000
+      internalID: -6365849107773426152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_99
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 115
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7ff30105998b1fc0800000000000000
+      internalID: -3523071010427109508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_100
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 104
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc8866b6a08f361c0800000000000000
+      internalID: -4511489678059861812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_101
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 120
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35ce94e31d927bf00800000000000000
+      internalID: 1132419809976904787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_102
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 120
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd2a8cc2e872acf20800000000000000
+      internalID: 3443608356668351197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_103
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 104
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4666cd588c6d384b0800000000000000
+      internalID: -5439267768205810076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_104
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 104
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae0b607e6f9f8d3c0800000000000000
+      internalID: -4334439802510855958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_105
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 112
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0155174be44af0c0800000000000000
+      internalID: -4541241496949141233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_106
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 116
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1aefeef17486c860800000000000000
+      internalID: 7549867450476522012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_107
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 112
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6c7115dbe4759b90800000000000000
+      internalID: -7235748670060004246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_108
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 111
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f5c835de38231a90800000000000000
+      internalID: -7344482316980795914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_109
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 111
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b93c6f2e90af4e60800000000000000
+      internalID: 7948748468593113521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_110
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 111
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39999503c7b7ebdd0800000000000000
+      internalID: -2468399772435113581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_111
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 104
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2599ba68981b30370800000000000000
+      internalID: 8287662943519873362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_112
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 111
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee11e43afcc542630800000000000000
+      internalID: 3901345224077480430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_113
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 104
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2456af630c6a7230800000000000000
+      internalID: 3637338411068970028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_114
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 111
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 687d13dc8e8ec3d90800000000000000
+      internalID: -7116557224579573882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_115
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 111
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 025c6015b72b993b0800000000000000
+      internalID: -5505172826773600992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_116
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 111
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e46d508eb4cddd90800000000000000
+      internalID: -7071279517425376032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_117
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 104
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd1cd940f6f701cb0800000000000000
+      internalID: -4895272680156184099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_118
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 111
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74b3584903090dfd0800000000000000
+      internalID: -2319195269771216057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_119
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 104
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 561aecffb175b6f50800000000000000
+      internalID: 6875685033878659429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_120
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 96
+        width: 29
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e60f77ddbc4ccebd0800000000000000
+      internalID: -2599486505026588562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_121
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 105
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90b335d9b6b9fe920800000000000000
+      internalID: 3021804761492175625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_122
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 104
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1180a7081b49d790800000000000000
+      internalID: -7504884737456963297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_123
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 99
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 418e35abff7c833b0800000000000000
+      internalID: -5532452241068005356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_124
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 104
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7904bc602f78a7c0800000000000000
+      internalID: -4059855286835082881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_125
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 99
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08a23da2a0b2a3700800000000000000
+      internalID: 520776029582862976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_126
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 95
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08a33fdc50699b350800000000000000
+      internalID: 6033018127513762432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_127
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 99
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae93f618bf26ed270800000000000000
+      internalID: 8277161997501413866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_128
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 95
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf5434880d9eb3c20800000000000000
+      internalID: 3187398243143337467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_129
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 104
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91ba11885aa07ee30800000000000000
+      internalID: 4532603256040434457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_130
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 104
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ea9f654547d7a8a0800000000000000
+      internalID: -6293825261709321504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_131
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 95
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80d15f564dc6f6d50800000000000000
+      internalID: 6732719627441609992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_132
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 95
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ffc1849923533d80800000000000000
+      internalID: -8272176652499169292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_133
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 96
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7785717e3c482830800000000000000
+      internalID: 4046568096267601790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_134
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 100
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c10630672fcbef50800000000000000
+      internalID: 6911845821154984386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_135
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 96
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2779e0033ed261ea0800000000000000
+      internalID: -5902479807835367566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_136
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 95
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b265d3a57f09af50800000000000000
+      internalID: 6893057702601515705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_137
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 81
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b57262f4eb8da37a0800000000000000
+      internalID: -6396562008843081893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_138
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 95
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 912207edc5137c9e0800000000000000
+      internalID: -1601256867568279015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_139
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 95
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d554bc0cae73c6e90800000000000000
+      internalID: -7031183436835764899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_140
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 81
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ce375b7fd952d310800000000000000
+      internalID: 1428302848211762880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_141
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 95
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82e8bd76c575097d0800000000000000
+      internalID: -2913732904517661144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_142
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 81
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51b6edc9deae0e000800000000000000
+      internalID: 63308701043157781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_143
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 95
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b30bddced718fa9c0800000000000000
+      internalID: -3913767173316825029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_144
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 95
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4811da79a1344b90800000000000000
+      internalID: -7258622095434639282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_145
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 95
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6314d8797c02a3ea0800000000000000
+      internalID: -5892361120847675082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_146
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 95
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d435a13735327ce0800000000000000
+      internalID: -1409005222241159984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_147
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 65
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a2e07229cb8ceb40800000000000000
+      internalID: 5470901343330820772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_148
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 49
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64bec939341a22f00800000000000000
+      internalID: 1090611371388496710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_149
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 65
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cdd3ae810a20e100800000000000000
+      internalID: 135154174997552583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_150
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 65
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dba7faf44bdc05a0800000000000000
+      internalID: -6553622268416119850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_151
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 33
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 922912c4df656bb10800000000000000
+      internalID: 1996879130689376809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_152
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 49
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20805c96c77492490800000000000000
+      internalID: -7770601082375043070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_153
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 49
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 503757d9ee777f1a0800000000000000
+      internalID: -6775815247627980027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_154
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 33
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 625577c918a97f8d0800000000000000
+      internalID: -2812609560803060442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_155
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 33
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdf3fc6c270a20830800000000000000
+      internalID: 4035964630899572703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_156
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 16
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65b9ccc9ec5444ae0800000000000000
+      internalID: -1566050016721855658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_157
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 16
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51a5d453c17acdf30800000000000000
+      internalID: 4601736658860988949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_158
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 16
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f01ae339cee79640800000000000000
+      internalID: 5086796852065079541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_159
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 0
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c03110282e030fcb0800000000000000
+      internalID: -4832308650766691572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_160
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 0
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ff85266260e0f950800000000000000
+      internalID: 6480926577011298288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Generics_161
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 0
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea5b361f88b6528e0800000000000000
+      internalID: -1718849446862408274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Generics_0: 6205568585685498146
+      Generics_1: 4222448315868429070
+      Generics_10: 2370925309342270590
+      Generics_100: -4511489678059861812
+      Generics_101: 1132419809976904787
+      Generics_102: 3443608356668351197
+      Generics_103: -5439267768205810076
+      Generics_104: -4334439802510855958
+      Generics_105: -4541241496949141233
+      Generics_106: 7549867450476522012
+      Generics_107: -7235748670060004246
+      Generics_108: -7344482316980795914
+      Generics_109: 7948748468593113521
+      Generics_11: -1964110451468163528
+      Generics_110: -2468399772435113581
+      Generics_111: 8287662943519873362
+      Generics_112: 3901345224077480430
+      Generics_113: 3637338411068970028
+      Generics_114: -7116557224579573882
+      Generics_115: -5505172826773600992
+      Generics_116: -7071279517425376032
+      Generics_117: -4895272680156184099
+      Generics_118: -2319195269771216057
+      Generics_119: 6875685033878659429
+      Generics_12: -85406838252917407
+      Generics_120: -2599486505026588562
+      Generics_121: 3021804761492175625
+      Generics_122: -7504884737456963297
+      Generics_123: -5532452241068005356
+      Generics_124: -4059855286835082881
+      Generics_125: 520776029582862976
+      Generics_126: 6033018127513762432
+      Generics_127: 8277161997501413866
+      Generics_128: 3187398243143337467
+      Generics_129: 4532603256040434457
+      Generics_13: -5396885520428235907
+      Generics_130: -6293825261709321504
+      Generics_131: 6732719627441609992
+      Generics_132: -8272176652499169292
+      Generics_133: 4046568096267601790
+      Generics_134: 6911845821154984386
+      Generics_135: -5902479807835367566
+      Generics_136: 6893057702601515705
+      Generics_137: -6396562008843081893
+      Generics_138: -1601256867568279015
+      Generics_139: -7031183436835764899
+      Generics_14: -8524121459305313536
+      Generics_140: 1428302848211762880
+      Generics_141: -2913732904517661144
+      Generics_142: 63308701043157781
+      Generics_143: -3913767173316825029
+      Generics_144: -7258622095434639282
+      Generics_145: -5892361120847675082
+      Generics_146: -1409005222241159984
+      Generics_147: 5470901343330820772
+      Generics_148: 1090611371388496710
+      Generics_149: 135154174997552583
+      Generics_15: -4215508890820733959
+      Generics_150: -6553622268416119850
+      Generics_151: 1996879130689376809
+      Generics_152: -7770601082375043070
+      Generics_153: -6775815247627980027
+      Generics_154: -2812609560803060442
+      Generics_155: 4035964630899572703
+      Generics_156: -1566050016721855658
+      Generics_157: 4601736658860988949
+      Generics_158: 5086796852065079541
+      Generics_159: -4832308650766691572
+      Generics_16: 1682545932655814137
+      Generics_160: 6480926577011298288
+      Generics_161: -1718849446862408274
+      Generics_17: 8339689336205169282
+      Generics_18: -2416092159885164249
+      Generics_19: -8632614014501359570
+      Generics_2: 5410307679454046162
+      Generics_20: -1922145750814267897
+      Generics_21: 2373523103220973834
+      Generics_22: 4269898163007970453
+      Generics_23: -852786697852556804
+      Generics_24: 1561873350121529572
+      Generics_25: 5581258812494967181
+      Generics_26: -7343156313157261286
+      Generics_27: 1383973312219367079
+      Generics_28: -7109883086110662395
+      Generics_29: 4465886994109252096
+      Generics_3: -2773497305492340081
+      Generics_30: 2327840216452297886
+      Generics_31: 4126904620534671946
+      Generics_32: -2941568954596284816
+      Generics_33: 8327282322267093821
+      Generics_34: 5536442190363552021
+      Generics_35: -2100482490395608611
+      Generics_36: 4061447098585460709
+      Generics_37: -5875502769358031433
+      Generics_38: -5135051694953188542
+      Generics_39: -1677594982134144847
+      Generics_4: -6428681727749729148
+      Generics_40: 2079421424340496703
+      Generics_41: 3917457162105900688
+      Generics_42: -6191391489410380363
+      Generics_43: 1265810290500394613
+      Generics_44: -7170690159684936364
+      Generics_45: 8023650077506907447
+      Generics_46: -3238735925304342929
+      Generics_47: 967150590793412155
+      Generics_48: -6887474489998027858
+      Generics_49: 4562722657156928756
+      Generics_5: -3451003366020899617
+      Generics_50: -2446332090696162786
+      Generics_51: -3650942308836821945
+      Generics_52: 3859773741546005127
+      Generics_53: 3031295609335557119
+      Generics_54: -1668464401462883179
+      Generics_55: -6107811288450642308
+      Generics_56: -2054631412812845394
+      Generics_57: 3251817241035055310
+      Generics_58: 5084803718716799616
+      Generics_59: -3151688054160400649
+      Generics_6: -4792845720103809520
+      Generics_60: -3327918110299323431
+      Generics_61: 7294683898894916734
+      Generics_62: 3257782912046537212
+      Generics_63: -9099805067578168608
+      Generics_64: 6486560334297354083
+      Generics_65: 5794684718659649015
+      Generics_66: -6428451080784040754
+      Generics_67: -8409466739763055480
+      Generics_68: -2891621119698708201
+      Generics_69: -7141132562177703632
+      Generics_7: 4238058467872971684
+      Generics_70: 1446597550378773455
+      Generics_71: 5665507234776424151
+      Generics_72: 5382835910229389638
+      Generics_73: -8536291925633109873
+      Generics_74: 3155134570044832403
+      Generics_75: 5950948556722909374
+      Generics_76: -8321161478240444905
+      Generics_77: -4925944424651564332
+      Generics_78: 3134124843309555064
+      Generics_79: 6723796434781206629
+      Generics_8: 3154696102408816774
+      Generics_80: 691077111117172601
+      Generics_81: -6993227930009267201
+      Generics_82: 8255892436404238554
+      Generics_83: -7810755591265702176
+      Generics_84: 1730231558483814447
+      Generics_85: 8945066957840914934
+      Generics_86: 1154677646173362066
+      Generics_87: -2848243047436015777
+      Generics_88: -235323454561037124
+      Generics_89: -2782220297724168168
+      Generics_9: -248196752719746107
+      Generics_90: 4260039270478366097
+      Generics_91: 8252169251860533875
+      Generics_92: 153603718759981464
+      Generics_93: 7080878390503033413
+      Generics_94: 1422212984882041264
+      Generics_95: -8256883876555009512
+      Generics_96: -399331677041283557
+      Generics_97: 7628236376056232074
+      Generics_98: -6365849107773426152
+      Generics_99: -3523071010427109508
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

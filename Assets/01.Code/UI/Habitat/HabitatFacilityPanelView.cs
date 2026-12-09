@@ -97,7 +97,7 @@ namespace Code.UI.Habitat
                 _shownId = facility.Id;
                 _shownStock = _shownMax = _shownStatus = _shownUpgrades = _shownRefundTenths = _shownButtons = _shownWorkersKey = int.MinValue;
                 for (int i = 0; i < _shownSlotKeys.Length; i++) _shownSlotKeys[i] = int.MinValue;
-                title.SetText(facility.Kind == HabitatFacilityKind.Ore ? "광맥" : "식물");
+                title.SetText(facility.Kind == HabitatFacilityKind.Ore ? "수정 광맥" : "버섯밭");
             }
 
             int max = HabitatFacilityRules.MaxStock(settings, facility);

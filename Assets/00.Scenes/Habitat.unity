@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &631092513
+--- !u!1 &27318884
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,93 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 631092517}
-  - component: {fileID: 631092516}
-  - component: {fileID: 631092515}
-  - component: {fileID: 631092514}
-  m_Layer: 0
-  m_Name: Habitat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &631092514
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 631092513}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa7a1c46ff3deff40a6458dd61219350, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.UI.Habitat.HabitatPlayController
-  director: {fileID: 631092516}
-  fieldCamera: {fileID: 1138525035}
-  cameraController: {fileID: 631092515}
---- !u!114 &631092515
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 631092513}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ae0cbaf3f5f69349bc2281806744ae8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.UI.Habitat.HabitatCameraController
-  fieldCamera: {fileID: 1138525035}
-  director: {fileID: 631092516}
-  minSize: 3
-  maxSize: 14
-  zoomStep: 1.2
-  dragThresholdPixels: 6
-  fitMargin: 1.5
---- !u!114 &631092516
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 631092513}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f453a63e6098e2242ac197a038637713, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.Habitat.HabitatDirector
-  settings: {fileID: 0}
-  fixedSeed: 0
-  maxFrameSeconds: 0.25
-  saveIntervalSeconds: 30
---- !u!4 &631092517
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 631092513}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &916506142
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 916506145}
-  - component: {fileID: 916506144}
-  - component: {fileID: 916506143}
+  - component: {fileID: 27318887}
+  - component: {fileID: 27318886}
+  - component: {fileID: 27318885}
   m_Layer: 0
   m_Name: Field
   m_TagString: Untagged
@@ -221,48 +137,49 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &916506143
+--- !u!114 &27318885
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 916506142}
+  m_GameObject: {fileID: 27318884}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7fbb2d19aa5013345ab3709c2cd71bf6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.UI.Habitat.HabitatFieldPopupView
-  controller: {fileID: 631092514}
+  controller: {fileID: 104672678}
   font: {fileID: 0}
   fontSize: 3
   lifeSeconds: 1.4
   riseDistance: 1.1
   startHeight: 1.3
---- !u!114 &916506144
+--- !u!114 &27318886
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 916506142}
+  m_GameObject: {fileID: 27318884}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7c9ca2147def57849823aa18d334c305, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.UI.Habitat.HabitatFieldView
-  controller: {fileID: 631092514}
+  controller: {fileID: 104672678}
   spriteMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   font: {fileID: 0}
   facilityLabelSize: 3
   guestLabelSize: 2.4
---- !u!4 &916506145
+  art: {fileID: 11400000, guid: 4ee2d032fd6cecd46853ea2fcfdab9cb, type: 2}
+--- !u!4 &27318887
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 916506142}
+  m_GameObject: {fileID: 27318884}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -271,7 +188,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1138525034
+--- !u!1 &104672677
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -279,8 +196,92 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1138525036}
-  - component: {fileID: 1138525035}
+  - component: {fileID: 104672681}
+  - component: {fileID: 104672680}
+  - component: {fileID: 104672679}
+  - component: {fileID: 104672678}
+  m_Layer: 0
+  m_Name: Habitat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &104672678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104672677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa7a1c46ff3deff40a6458dd61219350, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.UI.Habitat.HabitatPlayController
+  director: {fileID: 104672680}
+  fieldCamera: {fileID: 994220325}
+  cameraController: {fileID: 104672679}
+--- !u!114 &104672679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104672677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ae0cbaf3f5f69349bc2281806744ae8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.UI.Habitat.HabitatCameraController
+  fieldCamera: {fileID: 994220325}
+  director: {fileID: 104672680}
+  minSize: 3
+  maxSize: 14
+  zoomStep: 1.2
+  dragThresholdPixels: 6
+  fitMargin: 1.5
+--- !u!114 &104672680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104672677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f453a63e6098e2242ac197a038637713, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.Habitat.HabitatDirector
+  settings: {fileID: 11400000, guid: 4dd606c831a3c544089c724b1abf59dc, type: 2}
+  fixedSeed: 0
+  maxFrameSeconds: 0.25
+  saveIntervalSeconds: 30
+--- !u!4 &104672681
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104672677}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &994220324
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 994220326}
+  - component: {fileID: 994220325}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -288,13 +289,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &1138525035
+--- !u!20 &994220325
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1138525034}
+  m_GameObject: {fileID: 994220324}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -339,13 +340,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &1138525036
+--- !u!4 &994220326
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1138525034}
+  m_GameObject: {fileID: 994220324}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 28, y: -17, z: -10}
@@ -354,7 +355,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1352503479
+--- !u!1 &1144749535
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -362,9 +363,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1352503482}
-  - component: {fileID: 1352503481}
-  - component: {fileID: 1352503480}
+  - component: {fileID: 1144749538}
+  - component: {fileID: 1144749537}
+  - component: {fileID: 1144749536}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -372,13 +373,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1352503480
+--- !u!114 &1144749536
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1352503479}
+  m_GameObject: {fileID: 1144749535}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
@@ -403,13 +404,13 @@ MonoBehaviour:
   m_PointerBehavior: 0
   m_CursorLockBehavior: 0
   m_ScrollDeltaPerTick: 6
---- !u!114 &1352503481
+--- !u!114 &1144749537
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1352503479}
+  m_GameObject: {fileID: 1144749535}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
@@ -418,13 +419,13 @@ MonoBehaviour:
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 1
   m_DragThreshold: 10
---- !u!4 &1352503482
+--- !u!4 &1144749538
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1352503479}
+  m_GameObject: {fileID: 1144749535}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -433,7 +434,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1615750021
+--- !u!1001 &1305889286
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -448,39 +449,39 @@ PrefabInstance:
     - target: {fileID: 52726874153235163, guid: bbc9c747d456ffa42b89c9cd9d410750, type: 3}
       propertyPath: controller
       value: 
-      objectReference: {fileID: 631092514}
+      objectReference: {fileID: 104672678}
     - target: {fileID: 114019072181481739, guid: bbc9c747d456ffa42b89c9cd9d410750, type: 3}
       propertyPath: cameraController
       value: 
-      objectReference: {fileID: 631092515}
+      objectReference: {fileID: 104672679}
     - target: {fileID: 444242831844450192, guid: bbc9c747d456ffa42b89c9cd9d410750, type: 3}
       propertyPath: controller
       value: 
-      objectReference: {fileID: 631092514}
+      objectReference: {fileID: 104672678}
     - target: {fileID: 778401604663067823, guid: bbc9c747d456ffa42b89c9cd9d410750, type: 3}
       propertyPath: controller
       value: 
-      objectReference: {fileID: 631092514}
+      objectReference: {fileID: 104672678}
     - target: {fileID: 1101447021647183792, guid: bbc9c747d456ffa42b89c9cd9d410750, type: 3}
       propertyPath: controller
       value: 
-      objectReference: {fileID: 631092514}
+      objectReference: {fileID: 104672678}
     - target: {fileID: 4680774433029576153, guid: bbc9c747d456ffa42b89c9cd9d410750, type: 3}
       propertyPath: controller
       value: 
-      objectReference: {fileID: 631092514}
+      objectReference: {fileID: 104672678}
     - target: {fileID: 5607850616075351979, guid: bbc9c747d456ffa42b89c9cd9d410750, type: 3}
       propertyPath: controller
       value: 
-      objectReference: {fileID: 631092514}
+      objectReference: {fileID: 104672678}
     - target: {fileID: 6893734130704457523, guid: bbc9c747d456ffa42b89c9cd9d410750, type: 3}
       propertyPath: controller
       value: 
-      objectReference: {fileID: 631092514}
+      objectReference: {fileID: 104672678}
     - target: {fileID: 7131493189771331757, guid: bbc9c747d456ffa42b89c9cd9d410750, type: 3}
       propertyPath: controller
       value: 
-      objectReference: {fileID: 631092514}
+      objectReference: {fileID: 104672678}
     - target: {fileID: 8215251542406305756, guid: bbc9c747d456ffa42b89c9cd9d410750, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -564,7 +565,7 @@ PrefabInstance:
     - target: {fileID: 8279049157359490992, guid: bbc9c747d456ffa42b89c9cd9d410750, type: 3}
       propertyPath: controller
       value: 
-      objectReference: {fileID: 631092514}
+      objectReference: {fileID: 104672678}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -574,8 +575,8 @@ PrefabInstance:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1138525036}
-  - {fileID: 1352503482}
-  - {fileID: 631092517}
-  - {fileID: 916506145}
-  - {fileID: 1615750021}
+  - {fileID: 994220326}
+  - {fileID: 1144749538}
+  - {fileID: 104672681}
+  - {fileID: 27318887}
+  - {fileID: 1305889286}
