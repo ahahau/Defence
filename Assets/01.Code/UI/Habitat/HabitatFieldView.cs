@@ -20,6 +20,10 @@ namespace Code.UI.Habitat
         private const float FacilityFrameSize = 1.95f;
         private const float GuestWidth = 0.45f;
         private const float GuestHeight = 0.6f;
+        private const float ArtLift = 0.12f;
+        private const float FacilityLabelY = -0.1f;
+        private const float StockBarY = -0.5f;
+        private const float WorkerLineY = -0.71f;
 
         [SerializeField] private HabitatPlayController controller;
         [SerializeField, Tooltip("2D 조명 없이 색 그대로 그리는 재질(Sprite-Unlit-Default).")] private Material spriteMaterial;
@@ -157,16 +161,16 @@ namespace Code.UI.Habitat
                 int assigned = HabitatWorkerRules.CountAssigned(world.State.Workers, facility.Id);
                 int working = CountWorking(world, facility.Id);
                 int power = HabitatDuelRules.FacilityPower(world.Settings, world.State.Workers, facility.Id);
-                if (!visual.Workers.activeSelf) visual.Workers.SetActive(true);
+                // 일꾼 줄은 카드 안 맨 아래 한 줄이고, 일꾼이 없으면 숨긴다(2026-12-09 사용자 · 목업 habitat-facility-label "이대로 구현").
+                if (visual.Workers.activeSelf != assigned > 0) visual.Workers.SetActive(assigned > 0);
                 if (assigned != visual.ShownAssigned || working != visual.ShownWorking || power != visual.ShownPower)
                 {
                     visual.ShownAssigned = assigned;
                     visual.ShownWorking = working;
                     visual.ShownPower = power;
                     // 일꾼 그림은 새 에셋 뒤라 글자 표식으로 둔다. 쉬는 일꾼 수는 따로 적는다.
-                    if (assigned == 0) visual.WorkerLabel.SetText("힘 0");
-                    else if (assigned == working) visual.WorkerLabel.SetText("일꾼 {0} · 힘 {1}", (float)assigned, (float)power);
-                    else visual.WorkerLabel.SetText("일꾼 {0} · 힘 {1}\n쉼 {2}", (float)assigned, (float)power, (float)(assigned - working));
+                    if (assigned == working) visual.WorkerLabel.SetText("일꾼 {0} · 힘 {1}", (float)assigned, (float)power);
+                    else visual.WorkerLabel.SetText("일꾼 {0} · 힘 {1} · 쉼 {2}", (float)assigned, (float)power, (float)(assigned - working));
                 }
 
                 if (visual.ShownStock == facility.Stock && visual.ShownMax == max && visual.ShownRegen == regen && visual.ShownKind == facility.Kind) continue;
@@ -323,11 +327,18 @@ namespace Code.UI.Habitat
             SpriteRenderer body = NewSquare("Body", root.transform, Vector3.zero, new Vector2(FacilityBodySize, FacilityBodySize), HudPalette.HabitatOre, FacilityOrder + 1);
             GameObject ore = CreateFacilityArt(root.transform, true);
             GameObject plant = CreateFacilityArt(root.transform, false);
-            NewSquare("StockTrack", root.transform, new Vector3(0f, -0.73f, 0f), new Vector2(1.45f, 0.13f), HudPalette.Deep, FacilityOrder + 3);
-            SpriteRenderer fill = NewSquare("StockFill", root.transform, new Vector3(0f, -0.73f, 0f), new Vector2(1.4f, 0.08f), HudPalette.Gain, FacilityOrder + 4);
-            TextMeshPro label = NewLabel("Label", root.transform, new Vector3(0f, -0.35f, 0f), facilityLabelSize, HudPalette.Text);
-            SpriteRenderer workers = NewSquare("Workers", root.transform, new Vector3(0f, -1.25f, 0f), new Vector2(1.9f, 0.5f), HudPalette.Deep, FacilityOrder + 2);
-            TextMeshPro workerLabel = NewLabel("WorkerLabel", workers.transform.parent, new Vector3(0f, -1.25f, 0f), guestLabelSize, HudPalette.AccentSoft);
+            ore.transform.localPosition = new Vector3(0f, ArtLift, 0f);
+            plant.transform.localPosition = new Vector3(0f, ArtLift, 0f);
+            NewSquare("StockTrack", root.transform, new Vector3(0f, StockBarY, 0f), new Vector2(1.45f, 0.13f), HudPalette.Deep, FacilityOrder + 3);
+            SpriteRenderer fill = NewSquare("StockFill", root.transform, new Vector3(0f, StockBarY, 0f), new Vector2(1.4f, 0.08f), HudPalette.Gain, FacilityOrder + 4);
+            TextMeshPro label = NewLabel("Label", root.transform, new Vector3(0f, FacilityLabelY, 0f), facilityLabelSize, HudPalette.Text);
+            // 일꾼 줄은 카드(몸통 1.7) 안 맨 아래에 두어, 시설을 붙여 놓아도 아래 시설을 덮지 않는다.
+            SpriteRenderer workers = NewSquare("Workers", root.transform, new Vector3(0f, WorkerLineY, 0f), new Vector2(FacilityBodySize, 0.26f), HudPalette.Deep, FacilityOrder + 2);
+            TextMeshPro workerLabel = NewLabel("WorkerLabel", workers.transform.parent, new Vector3(0f, WorkerLineY, 0f), guestLabelSize, HudPalette.AccentSoft);
+            workerLabel.rectTransform.sizeDelta = new Vector2(FacilityBodySize - 0.1f, 0.26f);
+            workerLabel.enableAutoSizing = true;
+            workerLabel.fontSizeMin = 1f;
+            workerLabel.fontSizeMax = guestLabelSize;
             workerLabel.transform.SetParent(workers.transform, true);
             workers.gameObject.SetActive(false);
             return new FacilityVisual(root, frame, body, label, workers.gameObject, workerLabel, ore, plant, fill);
@@ -384,7 +395,7 @@ namespace Code.UI.Habitat
         {
             float ratio = Mathf.Clamp01(amount);
             fill.transform.localScale = new Vector3(1.4f * ratio, 0.08f, 1f);
-            fill.transform.localPosition = new Vector3(-0.7f + 0.7f * ratio, -0.73f, 0f);
+            fill.transform.localPosition = new Vector3(-0.7f + 0.7f * ratio, StockBarY, 0f);
             fill.enabled = ratio > 0f;
             fill.color = color;
         }

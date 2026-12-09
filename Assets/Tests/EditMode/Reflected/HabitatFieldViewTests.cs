@@ -161,10 +161,10 @@ public sealed class HabitatFieldViewTests
     }
 
     [Test]
-    public void Facility_PowerStaysVisibleAndTracksLevelAndRest()
+    public void Facility_WorkerLineHidesWithoutWorkersAndTracksLevelAndRest()
     {
         Invoke("LateUpdate");
-        Assert.That(FacilityWorkerText(), Does.Contain("힘 0"));
+        Assert.That(FacilityWorkerLabel().gameObject.activeInHierarchy, Is.False);
         _world.State.Mana = 1000;
         Assert.That(HabitatCommands.HireWorker(_world), Is.EqualTo(HabitatCommandResult.Ok));
         HabitatWorker worker = _world.State.Workers[0];
@@ -235,12 +235,18 @@ public sealed class HabitatFieldViewTests
 
     private string FacilityWorkerText()
     {
+        Component label = FacilityWorkerLabel();
+        Assert.That(label.gameObject.activeInHierarchy, Is.True);
+        return (string)label.GetType().GetProperty("text").GetValue(label);
+    }
+
+    private Component FacilityWorkerLabel()
+    {
         foreach (Component label in _host.GetComponentsInChildren<Component>(true))
         {
             if (label == null || label.GetType().FullName != "TMPro.TextMeshPro" || label.name != "WorkerLabel") continue;
             if (label.transform.parent.parent.name != "Facility_0") continue;
-            Assert.That(label.gameObject.activeInHierarchy, Is.True);
-            return (string)label.GetType().GetProperty("text").GetValue(label);
+            return label;
         }
         Assert.Fail("Facility_0.WorkerLabel을 찾지 못했습니다.");
         return null;
