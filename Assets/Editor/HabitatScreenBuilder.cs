@@ -30,7 +30,7 @@ public static class HabitatScreenBuilder
     private const float Pad = 20f;
     private const float PanelWidth = 360f;
     private const float PanelHeight = 452f;
-    private const float ToolbarWidth = 900f;
+    private const float ToolbarWidth = 1024f;
     private const float SideWidth = 420f;
     private const float SideHeight = 640f;
     private const float WorkerRowHeight = 118f;
@@ -127,11 +127,13 @@ public static class HabitatScreenBuilder
         RectTransform bar = UiKit.Place(UiKit.Rect("Toolbar", root), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, Pad), new Vector2(ToolbarWidth, ToolbarHeight));
         UiKit.Panel(bar, HudPalette.Surface, HudPalette.Border, true);
 
-        UiFrameButton ore = UiKit.Button(UiKit.TopLeft(UiKit.Rect("OreButton", bar), 16f, 14f, 200f, 44f), "광맥 놓기 · 35", UiKit.ButtonKind.Secondary, 17f);
-        UiFrameButton plant = UiKit.Button(UiKit.TopLeft(UiKit.Rect("PlantButton", bar), 228f, 14f, 200f, 44f), "식물 놓기 · 35", UiKit.ButtonKind.Secondary, 17f);
-        UiFrameButton hire = UiKit.Button(UiKit.TopLeft(UiKit.Rect("HireButton", bar), 452f, 14f, 140f, 44f), "영입", UiKit.ButtonKind.Secondary, 17f);
-        UiFrameButton workers = UiKit.Button(UiKit.TopLeft(UiKit.Rect("WorkersButton", bar), 604f, 14f, 140f, 44f), "일꾼", UiKit.ButtonKind.Secondary, 17f);
-        UiFrameButton cancel = UiKit.Button(UiKit.TopLeft(UiKit.Rect("CancelButton", bar), 768f, 14f, 116f, 44f), "취소", UiKit.ButtonKind.Quiet, 16f);
+        // 너비 1024: 왼쪽 아래 안내 카드(16 + 420)와 겹치지 않는 최대 폭이다. 부르기 칸은 가장 긴 문구("부르기 12단계 · 122.9만") 기준.
+        UiFrameButton ore = UiKit.Button(UiKit.TopLeft(UiKit.Rect("OreButton", bar), 16f, 14f, 170f, 44f), "광맥 놓기 · 35", UiKit.ButtonKind.Secondary, 17f);
+        UiFrameButton plant = UiKit.Button(UiKit.TopLeft(UiKit.Rect("PlantButton", bar), 198f, 14f, 170f, 44f), "식물 놓기 · 35", UiKit.ButtonKind.Secondary, 17f);
+        UiFrameButton hire = UiKit.Button(UiKit.TopLeft(UiKit.Rect("HireButton", bar), 388f, 14f, 120f, 44f), "영입", UiKit.ButtonKind.Secondary, 17f);
+        UiFrameButton workers = UiKit.Button(UiKit.TopLeft(UiKit.Rect("WorkersButton", bar), 520f, 14f, 120f, 44f), "일꾼", UiKit.ButtonKind.Secondary, 17f);
+        UiFrameButton call = UiKit.Button(UiKit.TopLeft(UiKit.Rect("CallButton", bar), 652f, 14f, 236f, 44f), "부르기 0단계 · 300", UiKit.ButtonKind.Secondary, 16f);
+        UiFrameButton cancel = UiKit.Button(UiKit.TopLeft(UiKit.Rect("CancelButton", bar), 908f, 14f, 100f, 44f), "취소", UiKit.ButtonKind.Quiet, 16f);
 
         // 안내 줄은 막대 위에 따로 둔다. 문구가 바뀌어도 막대 크기는 그대로다.
         TextMeshProUGUI hint = UiKit.Text("Hint", root, string.Empty, 16f, HudPalette.AccentSoft, TextAlignmentOptions.Center, false, true);
@@ -142,6 +144,7 @@ public static class HabitatScreenBuilder
         UiKit.Wire(view, "plantButton", plant);
         UiKit.Wire(view, "hireButton", hire);
         UiKit.Wire(view, "workersButton", workers);
+        UiKit.Wire(view, "callButton", call);
         UiKit.Wire(view, "cancelButton", cancel);
         UiKit.Wire(view, "hint", hint);
     }

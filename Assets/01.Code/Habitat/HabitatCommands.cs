@@ -82,6 +82,17 @@ namespace Code.Habitat
             return HabitatCommandResult.Ok;
         }
 
+        /// <summary>손님 부르기를 한 단계 올린다. 값은 단계마다 두 배, 끝이 없다(2026-12-09 사용자).</summary>
+        public static HabitatCommandResult CallGuests(HabitatWorld world)
+        {
+            int cost = HabitatGradeRules.CallCost(world.Settings, world.State.CallLevel);
+            if (!CanAfford(world, cost)) return HabitatCommandResult.NotEnoughMana;
+
+            world.State.Mana -= cost;
+            world.State.CallLevel++;
+            return HabitatCommandResult.Ok;
+        }
+
         /// <summary>레벨 1 일꾼을 단일 영입한다. 붙지 않은 채로 둔다(E7, 2026-12-09 단일 영입).</summary>
         public static HabitatCommandResult HireWorker(HabitatWorld world)
         {

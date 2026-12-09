@@ -24,12 +24,24 @@ namespace Code.Habitat
         /// 옛 DungeonGradeRules는 Mathf.RoundToInt라 7이었다(점검 보고 P9).
         /// 0.9f를 double로 곱하면 4.4999999가 돼 7로 내려가므로 decimal(0.9 그대로)로 곱한다(2026-12-09 사용자 "고쳐 줘").
         /// </summary>
-        public static int GuestCap(HabitatSettings settings, int grade) =>
-            settings.BaseGuestCap + (int)Math.Round((decimal)settings.GuestCapPerGrade * grade, MidpointRounding.AwayFromZero);
+        public static int GuestCap(HabitatSettings settings, int grade, int callLevel = 0) =>
+            settings.BaseGuestCap + (int)Math.Round((decimal)settings.GuestCapPerGrade * grade, MidpointRounding.AwayFromZero)
+            + settings.CallCapPerLevel * callLevel;
 
-        /// <summary>빈자리가 있을 때 다음 손님까지 초. 등급이 오를수록 짧아진다(2026-12-09 사용자 "등급마다 더 자주 오게").</summary>
-        public static float GuestInterval(HabitatSettings settings, int grade) =>
-            settings.GuestIntervalSeconds / (1f + settings.GuestRatePerGrade * grade);
+        /// <summary>
+        /// 빈자리가 있을 때 다음 손님까지 초. 등급이 오를수록 짧아진다(2026-12-09 사용자 "등급마다 더 자주 오게").
+        /// 손님 부르기 단계로 한 번 더 나눈다(등급 몫과 곱해진다).
+        /// </summary>
+        public static float GuestInterval(HabitatSettings settings, int grade, int callLevel = 0) =>
+            settings.GuestIntervalSeconds / (1f + settings.GuestRatePerGrade * grade) / (1f + settings.CallSpeedPerLevel * callLevel);
+
+        /// <summary>손님 부르기 다음 단계 값: 첫 값 × 2^단계. 정수를 넘으면 int 최대값으로 묶는다.</summary>
+        public static int CallCost(HabitatSettings settings, int callLevel)
+        {
+            long cost = settings.CallBaseCost;
+            for (int i = 0; i < callLevel && cost < int.MaxValue; i++) cost *= 2;
+            return cost >= int.MaxValue ? int.MaxValue : (int)cost;
+        }
 
         /// <summary>옛 이름표를 낮은 등급에 붙인다(K10).</summary>
         public static string Label(int grade)

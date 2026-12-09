@@ -100,7 +100,7 @@ namespace Code.Habitat
         private static bool IsValid(HabitatWorldState state)
         {
             if (state == null || state.Facilities == null || state.Guests == null || state.Workers == null) return false;
-            if (!IsFinite(state.Time) || state.Time < 0 || !IsFinite(state.Mana) || state.Mana < 0 || !IsFinite(state.NextGuestAt)) return false;
+            if (!IsFinite(state.Time) || state.Time < 0 || !IsFinite(state.Mana) || state.Mana < 0 || state.CallLevel < 0 || !IsFinite(state.NextGuestAt)) return false;
             if (state.GradePoints < 0 || state.NextId < 1 || state.HiredCount < 0 || state.RerollsSinceHire < 0 || state.CandidateRound < 0) return false;
 
             HabitatMap map = HabitatDefaultMap.Create();

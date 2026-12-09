@@ -56,5 +56,8 @@ namespace Code.Habitat
 
         /// <summary>첫 성장 목표 완료를 알렸는가. 다시 알리지 않는다(F1).</summary>
         [field: SerializeField] public bool GoalNoticed { get; set; }
+
+        /// <summary>손님 부르기 단계. 끝이 없고 줄지 않는다(2026-12-09 사용자).</summary>
+        [field: SerializeField] public int CallLevel { get; set; }
     }
 }

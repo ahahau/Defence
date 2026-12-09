@@ -22,6 +22,7 @@ namespace Code.UI.Habitat
         private readonly Queue<string> _queue = new Queue<string>(MaxQueued);
         private int _seenVersion = -1;
         private int _knownGrade = -1;
+        private int _knownCallLevel = -1;
         private float _left;
         private int _seenSaveFailure;
         private bool _shownLoadFailure;
@@ -69,6 +70,14 @@ namespace Code.UI.Habitat
             {
                 _knownGrade = grade;
                 Enqueue($"등급 {grade} · {HabitatGradeRules.Label(grade)} · 손님 최대 {world.GuestCap}명");
+            }
+
+            int callLevel = world.State.CallLevel;
+            if (_knownCallLevel < 0) _knownCallLevel = callLevel;
+            if (callLevel > _knownCallLevel)
+            {
+                _knownCallLevel = callLevel;
+                Enqueue($"손님 부르기 {callLevel}단계 · 손님 최대 {world.GuestCap}명 · 빠르기 +{Mathf.RoundToInt(world.Settings.CallSpeedPerLevel * callLevel * 100f)}%");
             }
 
             if (world.EventsVersion == _seenVersion) return;

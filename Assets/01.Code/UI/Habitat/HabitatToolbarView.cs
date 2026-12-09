@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Code.UI.Habitat
 {
     /// <summary>
-    /// 아래 막대: 광맥 · 식물 놓기(35), 영입 · 일꾼 창 열기, 놓기 · 옮기기 · 붙이기 중 안내 · 취소. 마력이 모자라면 놓기 버튼을 끈다.
+    /// 아래 막대: 광맥 · 식물 놓기(35), 영입 · 일꾼 창 열기, 손님 부르기(단계 · 다음 값), 놓기 · 옮기기 · 붙이기 중 안내 · 취소. 마력이 모자라면 놓기 버튼을 끈다.
     /// </summary>
     public sealed class HabitatToolbarView : MonoBehaviour
     {
@@ -14,6 +14,7 @@ namespace Code.UI.Habitat
         [SerializeField] private UiFrameButton plantButton;
         [SerializeField] private UiFrameButton hireButton;
         [SerializeField] private UiFrameButton workersButton;
+        [SerializeField] private UiFrameButton callButton;
         [SerializeField] private UiFrameButton cancelButton;
         [SerializeField] private TMP_Text hint;
 
@@ -22,6 +23,8 @@ namespace Code.UI.Habitat
         private int _shownAffordable = -1;
         private int _shownAssigning = -1;
         private HabitatSideWindow _shownWindow = (HabitatSideWindow)(-1);
+        private int _shownCallLevel = -1;
+        private int _shownCallAffordable = -1;
 
         private void OnEnable()
         {
@@ -30,6 +33,7 @@ namespace Code.UI.Habitat
             cancelButton.Button.onClick.AddListener(controller.CancelMode);
             hireButton.Button.onClick.AddListener(ToggleHire);
             workersButton.Button.onClick.AddListener(ToggleWorkers);
+            callButton.Button.onClick.AddListener(CallGuests);
         }
 
         private void OnDisable()
@@ -38,6 +42,7 @@ namespace Code.UI.Habitat
             if (plantButton != null) plantButton.Button.onClick.RemoveListener(BeginPlant);
             if (hireButton != null) hireButton.Button.onClick.RemoveListener(ToggleHire);
             if (workersButton != null) workersButton.Button.onClick.RemoveListener(ToggleWorkers);
+            if (callButton != null) callButton.Button.onClick.RemoveListener(CallGuests);
             if (cancelButton != null && controller != null) cancelButton.Button.onClick.RemoveListener(controller.CancelMode);
         }
 
@@ -50,6 +55,8 @@ namespace Code.UI.Habitat
                 oreButton.SetInteractable(affordable == 1);
                 plantButton.SetInteractable(affordable == 1);
             }
+
+            RefreshCall();
 
             HabitatSideWindow window = controller.Window;
             if (window != _shownWindow)
@@ -95,5 +102,25 @@ namespace Code.UI.Habitat
         private void ToggleHire() => controller.ToggleWindow(HabitatSideWindow.Hire);
 
         private void ToggleWorkers() => controller.ToggleWindow(HabitatSideWindow.Workers);
+
+        private void CallGuests() => controller.CallGuests();
+
+        private void RefreshCall()
+        {
+            HabitatWorld world = controller.World;
+            int level = world.State.CallLevel;
+            int cost = HabitatGradeRules.CallCost(world.Settings, level);
+            int affordable = controller.CanAfford(cost) ? 1 : 0;
+            if (level == _shownCallLevel && affordable == _shownCallAffordable) return;
+
+            if (level != _shownCallLevel) callButton.SetLabel($"부르기 {level}단계 · {FormatCost(cost)}");
+            _shownCallLevel = level;
+            _shownCallAffordable = affordable;
+            callButton.SetInteractable(affordable == 1);
+        }
+
+        // 값이 두 배씩 커져 칸을 넘지 않게 만 단위로 줄인다.
+        private static string FormatCost(int cost) =>
+            cost >= 10000 ? $"{cost / 10000f:0.#}만" : cost.ToString("N0");
     }
 }

@@ -28,7 +28,7 @@ namespace Code.Habitat
         public HabitatWorldState State { get; }
 
         public int Grade => HabitatGradeRules.GradeFromPoints(Settings, State.GradePoints);
-        public int GuestCap => HabitatGradeRules.GuestCap(Settings, Grade);
+        public int GuestCap => HabitatGradeRules.GuestCap(Settings, Grade, State.CallLevel);
 
         /// <summary>마지막 <see cref="Tick"/> 동안 일어난 일. 다음 Tick이 비운다.</summary>
         public IReadOnlyList<HabitatEvent> Events => _events;
@@ -631,7 +631,7 @@ namespace Code.Habitat
 
             if (State.NextGuestAt < 0d)
             {
-                State.NextGuestAt = State.Time + HabitatGradeRules.GuestInterval(Settings, Grade);
+                State.NextGuestAt = State.Time + HabitatGradeRules.GuestInterval(Settings, Grade, State.CallLevel);
                 return;
             }
 
@@ -655,7 +655,7 @@ namespace Code.Habitat
             State.Guests.Add(guest);
             ChooseTarget(guest);
 
-            State.NextGuestAt = State.Guests.Count < cap ? State.Time + HabitatGradeRules.GuestInterval(Settings, Grade) : -1d;
+            State.NextGuestAt = State.Guests.Count < cap ? State.Time + HabitatGradeRules.GuestInterval(Settings, Grade, State.CallLevel) : -1d;
         }
 
         /// <summary>

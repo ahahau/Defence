@@ -100,6 +100,8 @@ namespace Code.UI.Habitat
 
         public HabitatCommandResult Hire() => HabitatCommands.HireWorker(World);
 
+        public HabitatCommandResult CallGuests() => HabitatCommands.CallGuests(World);
+
         public HabitatCommandResult LevelUp(int workerId) => HabitatCommands.LevelUpWorker(World, workerId);
 
         /// <summary>시설에서 뗀다. 무료이고 10초 쉰다(K1-4).</summary>
