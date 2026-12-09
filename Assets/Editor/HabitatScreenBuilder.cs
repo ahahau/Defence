@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 /// <summary>
 /// 채집 던전 A 단계 씬(<c>Habitat</c>)과 화면 프리팹을 만든다. 씬은 통째로 새로 만들어 저장한다(생성물이라 손으로 고치지 않는다).
 /// 위 막대: 마력 · 등급 이름표 · 다음 등급까지 · 손님 수 / 상한 · 배속 1 · 2 · 3배 · 설정.
-/// 아래 막대: 광맥 · 식물 놓기(35) · 영입 · 일꾼 · 취소와 안내 한 줄. 오른쪽: 고른 시설 창(붙은 일꾼 셋). 왼쪽: 영입 창(후보 셋) · 일꾼 창(목록).
+/// 아래 막대: 광맥 · 식물 놓기(35) · 영입 · 일꾼 · 취소와 안내 한 줄. 오른쪽: 고른 시설 창(붙은 일꾼 셋). 왼쪽: 영입 창(단일 영입) · 일꾼 창(목록).
 /// 가운데: 설정 창(열린 동안만 시간이 멈춤).
 /// 필드 오른쪽 아래: 확대 −/맞춤/+. 타이틀 연결과 빌드 설정 등록은 D 단계에서 한다.
 /// Unity CLI: <c>HabitatScreenBuilder.BuildAll()</c>.
@@ -205,10 +205,10 @@ public static class HabitatScreenBuilder
         panel.gameObject.SetActive(false);
     }
 
-    /// <summary>왼쪽 영입 창: 후보 셋(이름 · 수치 · 들이기)과 다시 뽑기.</summary>
+    /// <summary>왼쪽 영입 창: 첫 버전 레벨 1 일꾼 단일 영입.</summary>
     private static void BuildHireWindow(GameObject rootObject, RectTransform root)
     {
-        RectTransform panel = UiKit.TopLeft(UiKit.Rect("HireWindow", root), Pad, BarHeight + Pad, SideWidth, 520f);
+        RectTransform panel = UiKit.TopLeft(UiKit.Rect("HireWindow", root), Pad, BarHeight + Pad, SideWidth, 230f);
         UiKit.Panel(panel, HudPalette.Surface, HudPalette.Border, true);
         float inner = 20f;
         float width = SideWidth - inner * 2f;
@@ -216,27 +216,23 @@ public static class HabitatScreenBuilder
         UiFrameButton close = UiKit.Button(UiKit.TopRight(UiKit.Rect("CloseButton", panel), 14f, 14f, 40f, 32f), "X", UiKit.ButtonKind.Quiet, 16f);
         Label(panel, "Note", "들인 일꾼은 일꾼 창에서 시설에 붙입니다", 13f, HudPalette.TextMuted, inner, 50f, width, 22f);
 
-        TextMeshProUGUI[] names = new TextMeshProUGUI[3];
-        TextMeshProUGUI[] stats = new TextMeshProUGUI[3];
-        UiFrameButton[] hires = new UiFrameButton[3];
+        TextMeshProUGUI[] names = new TextMeshProUGUI[1];
+        TextMeshProUGUI[] stats = new TextMeshProUGUI[1];
+        UiFrameButton[] hires = new UiFrameButton[1];
         for (int i = 0; i < names.Length; i++)
         {
             RectTransform card = UiKit.TopLeft(UiKit.Rect($"Candidate{i}", panel), inner, 84f + i * 118f, width, 106f);
             UiKit.Panel(card, HudPalette.SurfaceRaised, HudPalette.BorderQuiet);
-            names[i] = Label(card, "Name", "일꾼 후보", 17f, HudPalette.Text, 16f, 10f, width - 32f, 26f, true);
+            names[i] = Label(card, "Name", "일꾼", 17f, HudPalette.Text, 16f, 10f, width - 32f, 26f, true);
             stats[i] = Label(card, "Stats", "레벨 1 · 힘 10 · 재생 +10%", 14f, HudPalette.TextDim, 16f, 38f, width - 32f, 22f);
-            hires[i] = UiKit.Button(UiKit.TopRight(UiKit.Rect("HireButton", card), 14f, 62f, 150f, 34f), "들이기 · 50", UiKit.ButtonKind.Primary, 15f);
+            hires[i] = UiKit.Button(UiKit.TopRight(UiKit.Rect("HireButton", card), 14f, 62f, 150f, 34f), "영입 · 50", UiKit.ButtonKind.Primary, 15f);
         }
-
-        UiFrameButton reroll = UiKit.Button(UiKit.Place(UiKit.Rect("RerollButton", panel), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(220f, 44f)),
-            "다시 뽑기 · 10", UiKit.ButtonKind.Secondary, 16f);
 
         HabitatHireView view = rootObject.AddComponent<HabitatHireView>();
         UiKit.Wire(view, "root", panel.gameObject);
         UiKit.WireArray(view, "candidateNames", names);
         UiKit.WireArray(view, "candidateStats", stats);
         UiKit.WireArray(view, "hireButtons", hires);
-        UiKit.Wire(view, "rerollButton", reroll);
         UiKit.Wire(view, "closeButton", close);
         panel.gameObject.SetActive(false);
     }

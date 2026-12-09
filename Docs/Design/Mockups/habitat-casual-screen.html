@@ -4,12 +4,12 @@
 <title>채집 던전 케주얼 · 첫 화면 목업</title>
 <style>
 :root{--deep:#16131b;--raised:#241e2a;--edge:#8a6f3e;--gold:#f2c25a;--text:#fff3d6;--dim:#c9b78f;--magic:#7fa6ff;--gain:#9be6a0;--danger:#ff9f8a;--fight:#e0705a}
-*{box-sizing:border-box}body{margin:0;background:#100f14;color:var(--text);font:15px/1.5 'Malgun Gothic',sans-serif}
+*{box-sizing:border-box}html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;margin:0;background:#100f14;color:var(--text);font:15px/1.5 'Malgun Gothic',sans-serif}
 button,select{font:inherit;color:inherit;background:var(--raised);border:1px solid var(--edge);border-radius:3px;padding:9px 13px;cursor:pointer}
 button:hover:not(:disabled),button.active{border-color:var(--gold);background:#3b3026}button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,select:focus-visible{outline:3px solid var(--magic);outline-offset:2px}.primary{background:#5a3f16;border-color:var(--gold)}
-.review{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid #40354a;background:#17141e}.review strong{color:var(--gold)}.review small{color:var(--dim);margin-left:auto}
-.game{height:calc(100vh - 72px);min-height:660px;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#29292b,#202022)}
+.review{flex-shrink:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid #40354a;background:#17141e}.review strong{color:var(--gold)}.review small{color:var(--dim);margin-left:auto}
+.game{flex:1;min-height:0;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#29292b,#202022)}
 .hud{position:absolute;z-index:3;top:20px;left:24px;right:24px;display:flex;gap:12px;align-items:flex-start;pointer-events:none}.hud>*{pointer-events:auto}
 .plate{background:#16131bf2;border:1px solid var(--edge);box-shadow:0 3px 0 #080709,inset 0 0 0 3px #241e2a;border-radius:3px;padding:10px 16px}
 .mana{display:flex;align-items:center;gap:12px;width:150px}.mana b{font-size:27px;line-height:1.2;color:var(--magic);font-variant-numeric:tabular-nums}
@@ -39,9 +39,9 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--magic);outline
 .toast{position:absolute;z-index:10;top:110px;left:24px;max-width:370px;padding:12px 16px;border-left:3px solid var(--gold);background:#16131bf5;display:none}.toast.show{display:block}
 dialog{background:var(--deep);color:var(--text);border:1px solid var(--gold);padding:26px;width:420px}dialog::backdrop{background:#09070dcc}dialog h2{margin-top:0}
 .stopped{font-size:12px;letter-spacing:2px;color:var(--gold)}
-@media(max-width:1050px){.review small{width:100%;margin:0;font-size:11px}.hud{left:12px;right:12px;gap:7px;flex-wrap:wrap}.grade{width:230px}.drawer{right:12px;width:300px;top:150px;bottom:110px}.toolbar{left:12px;bottom:45px}.status{bottom:10px;left:12px;right:auto}.game{height:calc(100vh - 100px)}}
+@media(max-width:1050px){.review small{width:100%;margin:0;font-size:11px}.hud{left:12px;right:12px;gap:7px;flex-wrap:wrap}.grade{width:230px}.drawer{right:12px;width:300px;top:150px;bottom:110px}.toolbar{left:12px;bottom:45px}.status{bottom:10px;left:12px;right:auto}.game{min-height:0}}
 </style>
-<div class="review"><strong>채집 던전 케주얼 / 화면 목업</strong><label>확인 상태 <select id="scenario"><option value="start">처음 · 마력 부족</option><option value="hire">첫 영입 가능</option><option value="run">일꾼 운영</option><option value="fight">전투 모험가 대결</option></select></label><button id="reroll">지형 모양 다시 보기</button><small>케주얼 전환(K1 ~ K10 · T1 ~ T5) 기준 / 일꾼 그림은 새 에셋 전 임시 표식 / 휠 · 끌기로 필드 확대 · 이동 / 시간은 실제로 흐르지 않음 · 실제 게임 · 저장 변경 없음</small></div>
+<div class="review"><strong>채집 던전 케주얼 / 화면 목업</strong><label>확인 상태 <select id="scenario"><option value="start">처음 · 마력 부족</option><option value="hire">첫 영입 가능</option><option value="run">일꾼 운영</option><option value="fight">전투 모험가 대결</option></select></label><button id="reroll">지형 모양 다시 보기</button><label><input id="waterDecor" type="checkbox" checked> 호수·강 장식</label><small>케주얼 전환(K1 ~ K10 · T1 ~ T5) 기준 / 일꾼 그림은 새 에셋 전 임시 표식 / 휠 · 끌기로 필드 확대 · 이동 / 시간은 실제로 흐르지 않음 · 실제 게임 · 저장 변경 없음</small></div>
 <main class="game" id="game">
  <div class="hud">
   <div class="plate mana"><svg width="25" height="34" viewBox="0 0 25 34" aria-hidden="true"><path d="M12 1 2 19 4 28 12 33 22 27 24 19Z" fill="#7fa6ff" stroke="#c8dcff" stroke-width="2"/><path d="m12 6-5 14 5-3Z" fill="#e4efff"/></svg><div><small>마력</small><br><b id="mana">0</b></div></div>
@@ -49,7 +49,7 @@ dialog{background:var(--deep);color:var(--text);border:1px solid var(--gold);pad
   <div class="plate guests"><span class="muted">손님</span> <b id="guests">0/3</b><div class="muted" id="purpose"></div></div>
   <div class="plate time" aria-label="배속"><button data-speed="1" class="active">1배</button><button data-speed="2">2배</button><button data-speed="3">3배</button></div>
  </div>
- <div class="mapwrap"><svg id="field" viewBox="0 0 1792 1088" role="img" aria-label="던전 필드"><defs><pattern id="grass" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#526c3c"/><path d="m5 22 2-4 2 4m15-13 2-4 2 4" fill="none" stroke="#77944c" stroke-width="2"/></pattern><pattern id="dirt" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#90734f"/><path d="M5 7h3m15 14h4m-15 7h2" stroke="#b18d5f" stroke-width="2"/></pattern><pattern id="stone" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#6f7178"/><path d="M0 1h64M0 32h64M1 0v32m32 0v32" stroke="#56585f" stroke-width="2"/><path d="M7 7h18m14 31h17" stroke="#86878d" stroke-width="2"/></pattern><pattern id="water" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#357d94"/><path d="M3 12h18m10 9h21M7 46h28m7 11h16" stroke="#69b8bd" stroke-width="3"/></pattern></defs><g id="terrain"></g><g id="objects"></g><g id="actors"></g><g id="overlay" pointer-events="none"></g></svg></div>
+ <div class="mapwrap"><svg id="field" viewBox="0 0 1792 1088" role="img" aria-label="던전 필드"><defs><pattern id="grass" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#526c3c"/><path d="m5 22 2-4 2 4m15-13 2-4 2 4" fill="none" stroke="#77944c" stroke-width="2"/></pattern><pattern id="dirt" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#90734f"/><path d="M5 7h3m15 14h4m-15 7h2" stroke="#b18d5f" stroke-width="2"/></pattern><pattern id="stone" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#777b7f"/><path d="M0 22 13 8 34 13 42 0M0 45 18 39 31 52 28 64M64 32 48 37 34 13M31 52 48 37 64 53" fill="none" stroke="#5e656b" stroke-width="2"/><path d="M5 22 15 13 27 16M36 53 48 42 57 47" fill="none" stroke="#969b9d" stroke-width="2"/></pattern><pattern id="water" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#357d94"/><path d="M3 12h18m10 9h21M7 46h28m7 11h16" stroke="#69b8bd" stroke-width="3"/></pattern></defs><g id="terrain"></g><g id="objects"></g><g id="actors"></g><g id="overlay" pointer-events="none"></g></svg></div>
  <div class="plate zoom" aria-label="필드 보기"><button data-zoom="-1">−</button><button data-zoom="0">맞춤</button><button data-zoom="1">+</button></div>
  <nav class="plate toolbar" aria-label="던전 운영"><button data-panel="build">시설<span>놓기 · 마력 35</span></button><button data-panel="hire">영입<span>후보 셋</span></button><button data-panel="workers">일꾼<span>붙이기 · 레벨</span></button><button id="settings">설정<span>열면 시간 멈춤</span></button></nav>
   <div id="hint" class="hint" hidden></div><aside id="drawer" class="drawer" aria-label="선택 상세"></aside><div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -65,7 +65,7 @@ const regen=w=>10+5*(w.level-1)+(w.evolved?10:0);
 const gradeOf=pts=>{let g=0;while(5*(g+1)*(g+2)<=pts)g++;return g};
 const gradeName=g=>g>=12?'전설':g>=8?'악명':g>=5?'소문난':g>=3?'알려진':g>=1?'무명':'빈 굴';
 const guestCap=g=>3+Math.round(0.9*g);
-const advPower=g=>12+3*g;
+const advPower=g=>10+3*g;
 
 const W=56,H=34;let terrainSeed=271,tiles=[],entry=[4,10],exit=[49,24];
 function hash(x,y){const n=Math.sin(x*127.1+y*311.7+terrainSeed*13.3)*43758.5453;return n-Math.floor(n)}
@@ -92,7 +92,7 @@ function reset(s){makeTerrain();
  if(s==='start'){state.mana=12;state.points=3;state.guests=[{kind:'gather',x:21,y:13,label:'채집 중'},{kind:'mine',x:33,y:15,label:'채굴 중'}];state.facilities[0].busy=true;state.facilities[1].busy=true}
  if(s==='hire'){state.mana=64;state.points=11;state.guests=[{kind:'gather',x:21,y:13,label:'채집 중 · 만족'},{kind:'mine',x:32,y:18,label:'기다림 7초'},{kind:'mine',x:13,y:16,label:'걸어오는 중'}];state.facilities[0].busy=true;state.facilities[1].used=4;state.facilities[1].regen=14}
  if(s==='run'||s==='fight'){state.mana=96;state.points=s==='fight'?33:27;state.hired=3;state.facilities.push(fac(3,'ore',27,21,{upg:1,spent:FAC+UPG}),fac(4,'plant',23,10));
-  state.workers=[worker(1,'가',2,{exp:10,wins:2,facility:2}),worker(2,'나',1,{exp:20,wins:1,facility:2}),worker(3,'다',3,{exp:0,wins:5,facility:3,rest:s==='run'?12:0}),worker(4,'라',1,{facility:null})];state.hired=4;
+  state.workers=[worker(1,'가',2,{exp:10,wins:2,facility:2}),worker(2,'나',1,{exp:20,wins:1,facility:2}),worker(3,'다',3,{exp:0,wins:5,evolved:true,facility:3,rest:s==='run'?12:0}),worker(4,'라',1,{facility:null})];state.hired=4;
   state.guests=[{kind:'gather',x:21,y:13,label:'채집 중 · 만족'},{kind:'mine',x:29,y:23,label:'채굴 중'},{kind:'gather',x:22,y:11,label:'채집 중'},{kind:'mine',x:24,y:18,label:'걸어오는 중'}];state.facilities[0].busy=true;state.facilities[2].busy=true;state.facilities[3].busy=true;
   if(s==='fight'){const g=gradeOf(state.points);state.fight={facility:2,adv:advPower(g),hp:2*advPower(g)};state.guests.push({kind:'fight',x:36,y:15,label:''})}}
  state.candidates=newCandidates();panel='';mode=null;selected=null;fit();draw();renderPanel()}
@@ -104,7 +104,67 @@ function reach(blocked){const seen=new Set(),q=[entry];if(blocked.has(entry.join
 function canPlace(x,y,kind,ex=null){const c=rectCells({x,y});if(c.some(p=>!ground(...p)))return false;if(kind==='plant'&&c.some(p=>ground(...p)==='stone'))return false;if(c.some(([a,b])=>occupied(a,b,ex)))return false;if(c.some(([a,b])=>(a===entry[0]&&b===entry[1])||(a===exit[0]&&b===exit[1])))return false;const fs=state.facilities.filter(f=>f.id!==ex).concat({x,y});const seen=reach(new Set(fs.flatMap(rectCells).map(p=>p.join(','))));if(!seen.has(exit.join(',')))return false;return fs.every(f=>rectCells(f).some(([a,b])=>[[0,-1],[-1,0],[0,1],[1,0]].some(([dx,dy])=>seen.has((a+dx)+','+(b+dy)))))}
 
 function segDist(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
-function drawTerrain(t){const river=[[15,21],[13,24],[15,27],[22,28],[30,28],[38,27],[42,24]];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=ground(x,y),px=x*32,py=y*32;if(k){node('rect',{x:px,y:py,width:32,height:32,fill:'url(#'+k+')'},t);continue}let wet=ellipse(x,y,16,20,4.5,3.3)<1;for(let i=1;i<river.length;i++)if(segDist(x,y,river[i-1],river[i])<1.25)wet=true;if(wet){node('rect',{x:px,y:py,width:32,height:32,fill:'url(#water)'},t);continue}if([[0,-1],[-1,0],[0,1],[1,0]].some(([dx,dy])=>ground(x+dx,y+dy))){node('rect',{x:px,y:py,width:32,height:32,fill:'#a9abb2',stroke:'#33303b','stroke-width':2},t);if(ground(x,y-1))node('rect',{x:px,y:py+19,width:32,height:13,fill:'#64616f'},t)}}}
+
+// 검토용 물 장식. 실제 바닥/충돌/시설 조건에는 포함하지 않는다.
+const riverSpine=[[15,21],[13,24],[15,27],[22,28],[30,28],[38,27],[42,24]];
+function waterCell(x,y){
+ if(!$('waterDecor').checked||ground(x,y)||x<0||y<0||x>=W||y>=H)return false;
+ return ellipse(x,y,16,20,4.5,3.3)<1||riverSpine.some((p,i)=>i&&segDist(x,y,riverSpine[i-1],p)<1.25);
+}
+function drawTerrain(t){
+ const directions=[[0,-1],[-1,0],[0,1],[1,0]];
+ const water=node('g',{'data-layer':'water', 'pointer-events':'none'},t);
+ // 바깥 물가를 먼저 합쳐 그려 내부 타일 사이에 흙 선이 생기지 않게 한다.
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(waterCell(x,y))node('rect',{x:x*32-2,y:y*32-2,width:36,height:36,fill:'#665d47'},water);
+ // 두께가 다른 바깥 물가 · 얕은 물 · 깊은 물로 호수와 강의 경계를 읽는다.
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(!waterCell(x,y))continue;
+  const px=x*32,py=y*32,edge=directions.some(([dx,dy])=>!waterCell(x+dx,y+dy));
+  node('rect',{x:px,y:py,width:32,height:32,fill:edge?'#397f8d':'#285d74','data-water-cell':x+','+y},water);
+  if(hash(x+5,y+3)>.48)node('path',{d:'M'+(px+5)+' '+(py+13)+'h17m-10 6h13',fill:'none',stroke:edge?'#79bcb6':'#518ea0','stroke-width':2,opacity:.7},water);
+ }
+ // 가장자리의 밝은 얕은 물은 실제 해안에만 그린다.
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(waterCell(x,y)){
+  const px=x*32,py=y*32;
+  for(const[dx,dy]of directions)if(!waterCell(x+dx,y+dy)){
+   const d=dy===-1?'M'+px+' '+(py+2)+'h32':dy===1?'M'+px+' '+(py+30)+'h32':dx===-1?'M'+(px+2)+' '+py+'v32':'M'+(px+30)+' '+py+'v32';
+   node('path',{d,fill:'none',stroke:'#9ac8b1','stroke-width':2,opacity:.7},water);
+  }
+ }
+ const land=node('g',{'data-layer':'land'},t);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const kind=ground(x,y),px=x*32,py=y*32;
+  if(kind){
+   node('rect',{x:px,y:py,width:32,height:32,fill:'url(#'+kind+')','data-floor-cell':x+','+y},land);
+   // 물에 닿는 쪽의 흙 턱만 표시하고 기존 바닥을 물로 바꾸지 않는다.
+   if(waterCell(x,y+1))node('rect',{x:px,y:py+27,width:32,height:5,fill:kind==='grass'?'#8a9b50':'#b09460'},land);
+   continue;
+  }
+  if(waterCell(x,y))continue;
+  const neighbors=directions.map(([dx,dy])=>ground(x+dx,y+dy)).filter(Boolean);
+  if(!neighbors.length)continue;
+  const kindEdge=neighbors.includes('stone')?'stone':neighbors.includes('grass')?'grass':'dirt';
+  const colors={grass:['#718551','#3c4937'],dirt:['#ad8c5c','#67503e'],stone:['#a4a7aa','#555b64']}[kindEdge];
+  node('rect',{x:px,y:py,width:32,height:32,fill:colors[0],stroke:'#28262c','stroke-width':2},land);
+  if(ground(x,y-1))node('rect',{x:px+1,y:py+18,width:30,height:13,fill:colors[1]},land);
+  if(kindEdge==='stone'&&hash(x,y)>.45)node('path',{d:'M'+(px+5)+' '+(py+12)+'l9-5 12 6',fill:'none',stroke:'#d0d1cd','stroke-width':2},land);
+ }
+ // 수풀/갈대는 바닥 밖에만 두는 그림이다. 채집 식물이나 새 건물이 아니다.
+ const decor=node('g',{'data-layer':'decoration','pointer-events':'none'},t);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  if(ground(x,y)||waterCell(x,y)||hash(x+11,y-7)<.66)continue;
+  if(!directions.some(([dx,dy])=>ground(x+dx,y+dy)==='grass'))continue;
+  const px=x*32,py=y*32;
+  if(directions.some(([dx,dy])=>waterCell(x+dx,y+dy))){
+   node('path',{d:'M'+(px+10)+' '+(py+26)+'v-20m6 20-1-24m5 24 3-18',stroke:'#b7ad69','stroke-width':3,fill:'none'},decor);
+  }else{
+   node('rect',{x:px+3,y:py+13,width:25,height:13,fill:'#344c31'},decor);
+   node('rect',{x:px+8,y:py+6,width:15,height:16,fill:'#57753c'},decor);
+   node('rect',{x:px+1,y:py+14,width:11,height:8,fill:'#4b6837'},decor);
+   node('path',{d:'M'+(px+8)+' '+(py+11)+'h10m-6 5h12',stroke:'#7d9651','stroke-width':3},decor);
+  }
+ }
+}
 // 일꾼은 새 에셋 전이라 글자 표식만 쓴다.
 function workerToken(g,x,y,w){node('circle',{cx:x,cy:y,r:11,fill:w.rest?'#4a4152':'#5a3f16',stroke:w.evolved?'#f2c25a':'#d8c49a','stroke-width':w.evolved?3:2},g);textAt(g,x,y+4,w.mark,'fieldsmall')}
 function guest(g,x,y,kind){const col=kind==='fight'?'#e0705a':kind==='mine'?'#8fb3ff':'#9be6a0';node('ellipse',{cx:x,cy:y+12,rx:10,ry:4,fill:'#0006'},g);node('rect',{x:x-7,y:y-5,width:14,height:17,fill:col,stroke:'#26212a','stroke-width':2},g);node('rect',{x:x-6,y:y-16,width:12,height:11,fill:'#e8d3ad',stroke:'#26212a','stroke-width':2},g);if(kind==='mine')node('path',{d:`M${x+7} ${y+8}l8-16m-5-1 9 4`,stroke:'#d9d9d9','stroke-width':3},g);if(kind==='gather')node('path',{d:`M${x+8} ${y+10}v-12m-4 4 4-5 4 5`,stroke:'#cbe58c','stroke-width':3,fill:'none'},g);if(kind==='fight')node('path',{d:`M${x+8} ${y+8}v-24m-4 18h8`,stroke:'#f3e6c8','stroke-width':3},g)}
@@ -133,21 +193,21 @@ function draw(){
 }
 function header(t){return `<header><h2>${t}</h2><button class="close" data-action="close">닫기</button></header>`}
 function workerCard(w,actions=true){const at=w.facility?state.facilities.find(f=>f.id===w.facility):null,where=at?(at.kind==='plant'?'식물':'광맥')+(at.upg?' +'+at.upg:''):'붙지 않음',lvCost=w.level*25;
- return `<div class="card"><div class="row"><b>일꾼 ${w.mark}${w.evolved?' · 진화':''}</b><span class="tag">레벨 ${w.level}/5</span></div><small>힘 ${power(w)} · 재생 +${regen(w)}% · ${where}${w.rest?' · 쉼 '+w.rest+'초':''}</small><div class="xp" title="경험치 ${w.exp}/30"><i style="width:${w.level>=5?100:w.exp/30*100}%"></i></div><div class="row" style="margin:2px 0"><small>진화 ${w.wins}/10승</small><div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<w.wins?'on':''}"></i>`).join('')}</div></div>${actions?`<div class="row" style="margin:4px 0 0"><button data-assign="${w.id}">${w.facility?'옮기기':'붙이기'}</button><button data-level="${w.id}" ${w.level>=5||state.mana<lvCost?'disabled':''}>${w.level>=5?'최대 레벨':'레벨 업 · 마력 '+lvCost}</button></div>`:''}</div>`}
+ return `<div class="card"><div class="row"><b>일꾼 ${w.mark}${w.evolved?' · 진화':''}</b><span class="tag">레벨 ${w.level}/5</span></div><small>힘 ${power(w)} · 재생 +${regen(w)}% · ${where}${w.rest?' · 쉼 '+w.rest+'초':''}</small><div class="xp" title="경험치 ${w.exp}/30"><i style="width:${w.level>=5?100:w.exp/30*100}%"></i></div><div class="row" style="margin:2px 0"><small>진화 ${w.wins}/5승</small><div class="pips">${Array.from({length:5},(_,i)=>`<i class="${i<w.wins?'on':''}"></i>`).join('')}</div></div>${actions?`<div class="row" style="margin:4px 0 0"><button data-assign="${w.id}">${w.facility?'옮기기':'붙이기'}</button><button data-level="${w.id}" ${w.level>=5||state.mana<lvCost?'disabled':''}>${w.level>=5?'최대 레벨':'레벨 업 · 마력 '+lvCost}</button></div>`:''}</div>`}
 function renderPanel(){const d=$('drawer');d.classList.toggle('open',!!panel);if(!panel){d.innerHTML='';return}let h='';
  if(panel==='build')h=header('시설 놓기')+['ore','plant'].map(k=>`<button class="choice" data-build="${k}" ${state.mana<FAC?'disabled':''}><b>${k==='plant'?'식물':'광맥'} <span class="tag">마력 ${FAC}</span></b><small>채집 4회분 · 고갈 후 20초 재생 · ${k==='plant'?'채집':'채굴'} 손님이 늘어남</small></button>`).join('')+(state.mana<FAC?'<div class="notice">마력이 모자랍니다. 손님이 머무는 동안 쌓입니다.</div>':'<p>고른 뒤 필드에서 초록 칸을 누릅니다. 빨간 칸에는 놓이지 않습니다.</p>');
  if(panel==='facility'){const f=state.facilities.find(f=>f.id===selected),ws=facWorkers(f),sum=activeWorkers(f).reduce((s,w)=>s+power(w),0),refund=Math.floor(f.spent/2);
   h=header((f.kind==='plant'?'식물':'광맥')+(f.upg?' +'+f.upg:''))+`<p>${f.busy?'손님이 채집 중 · 옮기기 · 강화 · 치우기 불가':f.regen?'재생 중':'비어 있음'}</p><div class="row"><span>남은 채집</span><b>${cap(f)-f.used}/${cap(f)}</b></div><div class="row"><span>재생 시간</span><b>${regenTime(f).toFixed(1)}초 <span class="muted">(기본 20 · +${regenSum(f)}%)</span></b></div><div class="row"><span>대결 힘</span><b>${sum}</b></div>`+
   `<div class="line"></div><p>일꾼 ${ws.length}/${MAXW}</p><div class="slots">${Array.from({length:MAXW},(_,i)=>{const w=ws[i];return w?`<div class="slot fill ${w.rest?'rest':''}"><b>${w.mark}</b><br>힘 ${power(w)}<br>${w.rest?'쉼 '+w.rest+'초':'+'+regen(w)+'%'}</div>`:'<div class="slot">빈 자리</div>'}).join('')}</div>`+
   `<div class="line"></div><button class="primary full" data-action="upgrade" ${f.busy||f.upg>=2||state.mana<UPG?'disabled':''}>${f.upg>=2?'강화 끝 (12회분)':'강화 '+(f.upg+1)+'/2 · 채집 +4회 · 마력 '+UPG}</button><div class="row"><button class="full" data-action="move" ${f.busy?'disabled':''}>옮기기 · 무료</button><button class="full" data-action="remove" ${f.busy?'disabled':''}>치우기 · +${refund}</button></div><p>${f.busy?'손님이 떠난 뒤에 손댈 수 있습니다.':'옮기면 붙은 일꾼이 10초 쉽니다. 치우면 쓴 마력의 절반을 돌려받고 일꾼은 빠져 10초 쉽니다.'}</p>`}
- if(panel==='hire'){const cost=50+10*state.hired,rr=10*(state.rerolls+1);h=header('일꾼 영입')+`<p>후보 셋 중 하나를 들입니다. 들이면 새 후보가 나옵니다. <span class="tag">이번 값 ${cost}</span></p>`+state.candidates.map((c,i)=>`<button class="choice" data-hire="${i}" ${state.mana<cost?'disabled':''}><b>후보 ${c.mark} <span class="tag">레벨 1 · 힘 10 · 재생 +10%</span></b><small>종류 · 모습 · 후보 사이 차이는 새 에셋 뒤</small></button>`).join('')+`<div class="line"></div><button class="full" data-action="reroll" ${state.mana<rr?'disabled':''}>후보 다시 뽑기 · 마력 ${rr}</button><p>다시 뽑을수록 10씩 오르고, 일꾼을 들이면 10으로 돌아갑니다. 일꾼 수 상한은 없고 내보낼 수 없습니다.</p>`+(state.mana<cost?'<div class="notice">마력이 모자랍니다.</div>':'')}
+ if(panel==='hire'){const cost=50+10*state.hired;h=header('일꾼 영입')+`<p>일꾼을 한 명씩 영입합니다. <span class="tag">이번 값 ${cost}</span></p><button class="choice" data-hire="0" ${state.mana<cost?'disabled':''}><b>일꾼 <span class="tag">레벨 1 · 힘 10 · 재생 +10%</span></b><small>영입 · 마력 ${cost}</small></button><p>영입한 일꾼은 일꾼 창에서 시설에 붙입니다. 다음 영입 값은 10 오릅니다.</p>`+(state.mana<cost?'<div class="notice">마력이 모자랍니다.</div>':'')}
  if(panel==='workers')h=header('일꾼')+(state.workers.length?'<p>레벨은 대결에서 이겨 얻는 경험치(10, 레벨마다 30)나 마력으로 올립니다. 진화는 10승.</p>'+state.workers.map(w=>workerCard(w)).join(''):'<p>아직 일꾼이 없습니다.</p><button class="primary full" data-panel="hire">영입 열기</button>');
  d.innerHTML=h}
 function openPanel(n){panel=panel===n?'':n;mode=null;hover=null;renderPanel();draw()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.closest('dialog'))return;
  if(b.dataset.panel){openPanel(b.dataset.panel);return}if(b.dataset.speed){state.speed=+b.dataset.speed;draw();return}
  if(b.dataset.build){mode={type:'build',kind:b.dataset.build};panel='';renderPanel();draw();return}
- if(b.dataset.hire!==undefined){const cost=50+10*state.hired;if(state.mana<cost)return;const c=state.candidates[+b.dataset.hire];state.mana-=cost;state.hired++;state.rerolls=0;state.workers.push(worker(++state.nextId,c.mark,1));state.nextMark+=3;state.candidates=newCandidates();announce('일꾼 '+c.mark+' 들임 · 마력 '+cost+' · 새 후보 셋');draw();renderPanel();return}
+ if(b.dataset.hire!==undefined){const cost=50+10*state.hired;if(state.mana<cost)return;const c=state.candidates[+b.dataset.hire];state.mana-=cost;state.hired++;state.rerolls=0;state.workers.push(worker(++state.nextId,c.mark,1));state.nextMark+=3;state.candidates=newCandidates();announce('일꾼 '+c.mark+' 들임 · 마력 '+cost+'');draw();renderPanel();return}
  if(b.dataset.assign){mode={type:'assign',worker:+b.dataset.assign};panel='';renderPanel();draw();return}
  if(b.dataset.level){const w=state.workers.find(w=>w.id===+b.dataset.level),c=w.level*25;if(w.level<5&&state.mana>=c){state.mana-=c;w.level++;announce('레벨 '+w.level+' · 모은 경험치는 그대로')}draw();renderPanel();return}
  const f=state.facilities.find(f=>f.id===selected);
@@ -160,8 +220,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 
 // 필드 보기: 땅에 맞춰 viewBox를 잡고, 휠 · 버튼으로 확대, 끌어서 이동한다.
 let view=null,fitView=null,dragFrom=null,dragged=false;
-function landBounds(){let x0=W,y0=H,x1=0,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(ground(x,y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
- // 둘레 벽 한 칸, 위 막대 · 아래 버튼 자리로 위아래 여유
+function landBounds(){let x0=W,y0=H,x1=0,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(ground(x,y)||waterCell(x,y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+ // 바깥 물 장식도 맞춤 범위에 포함하고 위 막대 · 아래 버튼 자리를 비운다
  return {x:(x0-2)*32,y:(y0-4)*32,w:(x1-x0+5)*32,h:(y1-y0+9)*32}}
 function applyView(){$('field').setAttribute('viewBox',view.x+' '+view.y+' '+view.w+' '+view.h)}
 function fit(){fitView=landBounds();view=Object.assign({},fitView);applyView()}
@@ -182,6 +242,7 @@ $('settings').addEventListener('click',()=>$('settingsDialog').showModal());$('c
 $('scenario').addEventListener('change',e=>reset(e.target.value));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settingsDialog').open){mode=null;panel='';hover=null;draw();renderPanel()}});
 $('reroll').addEventListener('click',()=>{terrainSeed+=19;reset($('scenario').value)});
+$('waterDecor').addEventListener('change',()=>draw());
 const init=new URLSearchParams(location.search).get('state')||'run';$('scenario').value=init;reset(init);
 </script>
 </html>

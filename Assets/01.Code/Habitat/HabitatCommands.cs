@@ -5,7 +5,7 @@ namespace Code.Habitat
 {
     /// <summary>
     /// 플레이어 조작(정리본 8장)을 검사하고 적용한다. 결제와 결과는 한 번에 일어나고, 검사에 실패하면 아무것도 바꾸지 않는다.
-    /// 시설 놓기 · 옮기기 · 치우기 · 강화와 일꾼 들이기 · 다시 뽑기 · 붙이기 · 레벨 올리기가 있다.
+    /// 시설 놓기 · 옮기기 · 치우기 · 강화와 일꾼 들이기 · 붙이기 · 레벨 올리기가 있다.
     /// </summary>
     public static class HabitatCommands
     {
@@ -82,12 +82,11 @@ namespace Code.Habitat
             return HabitatCommandResult.Ok;
         }
 
-        /// <summary>후보 하나를 들인다(K9-6). 붙지 않은 채로 둔다(E7). 후보는 새로 나오고 다시 뽑기 값은 첫 값으로(T4).</summary>
-        public static HabitatCommandResult HireWorker(HabitatWorld world, int candidateIndex)
+        /// <summary>레벨 1 일꾼을 단일 영입한다. 붙지 않은 채로 둔다(E7, 2026-12-09 단일 영입).</summary>
+        public static HabitatCommandResult HireWorker(HabitatWorld world)
         {
             HabitatSettings settings = world.Settings;
             HabitatWorldState state = world.State;
-            if (candidateIndex < 0 || candidateIndex >= settings.CandidateCount) return HabitatCommandResult.InvalidChoice;
 
             int cost = HabitatWorkerRules.HireCost(settings, state.HiredCount);
             if (!CanAfford(world, cost)) return HabitatCommandResult.NotEnoughMana;
@@ -95,21 +94,6 @@ namespace Code.Habitat
             state.Mana -= cost;
             state.HiredCount++;
             state.Workers.Add(new HabitatWorker { Id = state.NextId++, Number = state.HiredCount });
-            state.RerollsSinceHire = 0;
-            state.CandidateRound++;
-            return HabitatCommandResult.Ok;
-        }
-
-        /// <summary>후보를 마력으로 다시 뽑는다(T4).</summary>
-        public static HabitatCommandResult RerollCandidates(HabitatWorld world)
-        {
-            HabitatWorldState state = world.State;
-            int cost = HabitatWorkerRules.RerollCost(world.Settings, state.RerollsSinceHire);
-            if (!CanAfford(world, cost)) return HabitatCommandResult.NotEnoughMana;
-
-            state.Mana -= cost;
-            state.RerollsSinceHire++;
-            state.CandidateRound++;
             return HabitatCommandResult.Ok;
         }
 

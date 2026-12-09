@@ -20,6 +20,7 @@ namespace Code.UI.Habitat
         private HabitatPlayMode _shownMode = (HabitatPlayMode)(-1);
         private HabitatFacilityKind _shownKind;
         private int _shownAffordable = -1;
+        private int _shownAssigning = -1;
         private HabitatSideWindow _shownWindow = (HabitatSideWindow)(-1);
 
         private void OnEnable()
@@ -60,7 +61,9 @@ namespace Code.UI.Habitat
 
             HabitatPlayMode mode = controller.Mode;
             HabitatFacilityKind kind = controller.PlaceKind;
-            if (mode == _shownMode && kind == _shownKind) return;
+            int assigning = controller.AssigningWorkerId;
+            if (mode == _shownMode && kind == _shownKind && assigning == _shownAssigning) return;
+            _shownAssigning = assigning;
 
             _shownMode = mode;
             _shownKind = kind;
@@ -76,7 +79,8 @@ namespace Code.UI.Habitat
                     hint.SetText("옮길 자리를 누르세요 · 오른쪽 클릭으로 취소");
                     break;
                 case HabitatPlayMode.Assign:
-                    hint.SetText("일꾼을 붙일 시설을 누르세요 · 오른쪽 클릭으로 취소");
+                    HabitatWorker worker = controller.World.FindWorker(assigning);
+                    hint.SetText("일꾼 {0} · 붙일 시설을 누르세요 · 오른쪽 클릭 취소", worker == null ? 0 : worker.Number);
                     break;
                 default:
                     hint.SetText(string.Empty);

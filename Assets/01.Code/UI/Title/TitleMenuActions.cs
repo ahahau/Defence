@@ -49,6 +49,8 @@ namespace Code.UI
         [SerializeField, Tooltip("설정 버튼이 여는 창(장부형, SettingsBuilder가 놓고 잇는다). 비면 옛 설정 창을 연다.")]
         private SettingsScreenView settings;
 
+        private bool _backupConfirmationPending;
+
         private void Start()
         {
             // 채집 던전 튜토리얼은 아직 없다. 자리는 두고 잠근다(2026-12-09 사용자).
@@ -94,16 +96,21 @@ namespace Code.UI
         /// <summary>새 스테이지 판. 이전 준비 저장은 보관하고 영구 강화와 구 런 파일은 유지한다.</summary>
         public void StartNewRun()
         {
+            _backupConfirmationPending = false;
             int habitatScene = HabitatSceneIndex;
             if (habitatScene >= 0)
             {
-                // 새 게임 표시를 먼저 써야 넘어간다. 실패하면 기존 판 파일을 그대로 둔다.
+                // 초기 판 전체를 먼저 저장해야 넘어간다. 실패하면 타이틀과 기존 진행을 유지한다.
                 if (HabitatSave.BeginNew())
                 {
                     GameSfxPlayer.Play(GameSfxCue.UiClick);
                     SceneManager.LoadScene(habitatScene);
                 }
-                else GameSfxPlayer.Play(GameSfxCue.UiFail);
+                else
+                {
+                    GameSfxPlayer.Play(GameSfxCue.UiFail);
+                    if (continueLabel != null) continueLabel.SetText("새 게임 저장 실패");
+                }
                 return;
             }
             int demoScene = DemoSceneIndex;
@@ -141,7 +148,31 @@ namespace Code.UI
             int habitatScene = HabitatSceneIndex;
             if (habitatScene >= 0)
             {
-                if (!HabitatSave.CanContinue()) return;
+                bool loaded = HabitatSave.Load(out _, out bool blocked);
+                if (!loaded || blocked)
+                {
+                    if (!HabitatSave.HasBackup)
+                    {
+                        if (continueLabel != null) continueLabel.SetText("저장 읽기 실패");
+                        GameSfxPlayer.Play(GameSfxCue.UiFail);
+                        return;
+                    }
+                    // 첫 클릭은 복구 선택을 알리고, 표시가 바뀐 버튼을 다시 눌러야 파일을 교체한다.
+                    if (!_backupConfirmationPending)
+                    {
+                        if (continueLabel == null) return;
+                        _backupConfirmationPending = true;
+                        if (continueLabel != null) continueLabel.SetText("백업으로 이어하기");
+                        return;
+                    }
+                    if (!HabitatSave.RestoreBackup())
+                    {
+                        if (continueLabel != null) continueLabel.SetText("복구 재시도");
+                        GameSfxPlayer.Play(GameSfxCue.UiFail);
+                        return;
+                    }
+                }
+                _backupConfirmationPending = false;
                 GameSfxPlayer.Play(GameSfxCue.UiClick);
                 SceneManager.LoadScene(habitatScene);
                 return;
@@ -178,6 +209,8 @@ namespace Code.UI
 
         public void OpenSettings()
         {
+            _backupConfirmationPending = false;
+            RefreshContinue();
             GameSfxPlayer.Play(GameSfxCue.UiClick);
             // 옛 설정 창은 타이틀 씬에 크기 0으로 놓여 보이지 않았다. 새 창이 있으면 그것을 연다(2026-11-12 사용자 결정).
             if (settings != null) settings.Open();

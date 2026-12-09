@@ -8,7 +8,7 @@ namespace Code.Habitat
     [Serializable]
     public sealed class HabitatWorldState
     {
-        /// <summary>판 시드. 손님 목적 · 영입 후보 · 동률 동전을 여기서 뽑는다.</summary>
+        /// <summary>판 시드. 손님 목적 · 동률 동전을 여기서 뽑는다.</summary>
         [field: SerializeField] public int Seed { get; set; }
 
         /// <summary>게임 시간(초). 배속이 곱해진 뒤의 시간이다.</summary>
@@ -36,10 +36,10 @@ namespace Code.Habitat
         /// <summary>지금까지 들인 일꾼 수. 들이기 값이 여기서 오른다(K9-6).</summary>
         [field: SerializeField] public int HiredCount { get; set; }
 
-        /// <summary>마지막으로 들인 뒤 다시 뽑은 횟수(T4).</summary>
+        /// <summary>보류된 후보 기능의 이전 저장 호환. 현재 영입에는 사용하지 않는다.</summary>
         [field: SerializeField] public int RerollsSinceHire { get; set; }
 
-        /// <summary>후보 묶음 번호. 들이거나 다시 뽑으면 오른다. 후보는 시드와 이 번호로 뽑아 다시 불러도 같다(T4).</summary>
+        /// <summary>보류된 후보 묶음 번호의 이전 저장 호환. 현재 영입에는 사용하지 않는다.</summary>
         [field: SerializeField] public int CandidateRound { get; set; }
 
         /// <summary>플레이어가 놓은 시설 수(미리 놓인 시설은 세지 않음). 안내 1단계가 본다.</summary>

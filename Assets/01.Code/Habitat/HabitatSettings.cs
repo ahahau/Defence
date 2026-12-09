@@ -73,13 +73,13 @@ namespace Code.Habitat
         [field: SerializeField, Tooltip("한 명 들일 때마다 오르는 들이기 값(K9-6).")]
         public int HireCostStep { get; private set; } = 10;
 
-        [field: SerializeField, Tooltip("후보 다시 뽑기 첫 값(T4).")]
+        [field: SerializeField, HideInInspector, Tooltip("보류된 후보 기능의 기존 설정 호환. 현재 사용하지 않는다.")]
         public int RerollBaseCost { get; private set; } = 10;
 
-        [field: SerializeField, Tooltip("다시 뽑을 때마다 오르는 값. 일꾼을 들이면 첫 값으로 돌아간다(T4).")]
+        [field: SerializeField, HideInInspector, Tooltip("보류된 다시 뽑기 설정 호환. 현재 사용하지 않는다.")]
         public int RerollCostStep { get; private set; } = 10;
 
-        [field: SerializeField, Tooltip("한 번에 보이는 후보 수(T4).")]
+        [field: SerializeField, HideInInspector, Tooltip("보류된 후보 수 설정 호환. 현재는 단일 영입이다.")]
         public int CandidateCount { get; private set; } = 3;
 
         [field: SerializeField, Tooltip("시설 하나에 붙는 일꾼 상한(K1-6).")]

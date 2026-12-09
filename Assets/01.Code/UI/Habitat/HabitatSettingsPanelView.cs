@@ -33,6 +33,11 @@ namespace Code.UI.Habitat
         {
             bool open = controller.SettingsOpen;
             if (root.activeSelf != open) root.SetActive(open);
+            if (titleButton != null)
+            {
+                string label = controller.Director.SaveFailed ? "저장 재시도" : "타이틀로";
+                if (titleButton.Label.text != label) titleButton.Label.SetText(label);
+            }
         }
     }
 }

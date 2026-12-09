@@ -23,6 +23,8 @@ namespace Code.UI.Habitat
         private int _seenVersion = -1;
         private int _knownGrade = -1;
         private float _left;
+        private int _seenSaveFailure;
+        private bool _shownLoadFailure;
 
         private void Start()
         {
@@ -32,6 +34,16 @@ namespace Code.UI.Habitat
         private void Update()
         {
             HabitatWorld world = controller.World;
+            if (controller.Director.SaveBlocked && !_shownLoadFailure)
+            {
+                _shownLoadFailure = true;
+                Enqueue("저장을 읽지 못했습니다. 설정에서 타이틀로 돌아가 복구하세요");
+            }
+            if (controller.Director.SaveFailureVersion != _seenSaveFailure)
+            {
+                _seenSaveFailure = controller.Director.SaveFailureVersion;
+                Enqueue("저장 실패 · 플레이는 유지됩니다. 설정에서 저장 재시도");
+            }
             CollectNotices(world);
             // 첫 성장 목표를 이루면 한 번만 알린다. 알렸다는 표시는 판에 저장된다(F1).
             if (HabitatGoalRules.TakeCompletionNotice(world)) Enqueue("첫 성장 목표 완료 · 계속 운영할 수 있습니다");

@@ -4,23 +4,20 @@ using UnityEngine;
 
 namespace Code.UI.Habitat
 {
-    /// <summary>
-    /// 영입 창: 후보 셋(T4)과 들이기 값(50 · 60 · 70 …), 다시 뽑기 값(10 · 20 …). 들이면 후보가 새로 나온다.
-    /// 일꾼 종류 · 이름 · 모습은 새 에셋 뒤라 지금 후보는 모두 레벨 1 일꾼이다. 창이 열려 있어도 시간은 흐른다(K2-1).
-    /// </summary>
+    /// <summary>첫 버전 영입 창: 레벨 1 일꾼 단일 영입, 50부터 한 명마다 +10. 종류 차이는 후속 기획이다.</summary>
     public sealed class HabitatHireView : MonoBehaviour, IEscapeClosable
     {
         [SerializeField] private HabitatPlayController controller;
         [SerializeField] private GameObject root;
+        // 기존 프리팹의 직렬화 이름/참조를 유지하며 첫 칸만 사용한다.
         [SerializeField] private TMP_Text[] candidateNames;
         [SerializeField] private TMP_Text[] candidateStats;
         [SerializeField] private UiFrameButton[] hireButtons;
-        [SerializeField] private UiFrameButton rerollButton;
+        [SerializeField, HideInInspector] private UiFrameButton rerollButton;
         [SerializeField] private UiFrameButton closeButton;
 
-        private int _shownRound = int.MinValue;
+        private bool _detailsBound;
         private int _shownHireCost = int.MinValue;
-        private int _shownRerollCost = int.MinValue;
         private int _shownAffordable = int.MinValue;
 
         public bool IsOpen => controller != null && controller.Window == HabitatSideWindow.Hire;
@@ -29,27 +26,18 @@ namespace Code.UI.Habitat
 
         private void OnEnable()
         {
-            for (int i = 0; i < hireButtons.Length; i++)
-            {
-                int index = i;
-                hireButtons[i].Button.onClick.AddListener(() => controller.Hire(index));
-            }
-
-            rerollButton.Button.onClick.AddListener(Reroll);
-            closeButton.Button.onClick.AddListener(controller.CloseWindow);
+            PrepareSingleOffer();
+            _detailsBound = false;
+            _shownHireCost = _shownAffordable = int.MinValue;
+            if (hireButtons != null && hireButtons.Length > 0 && hireButtons[0] != null)
+                hireButtons[0].Button.onClick.AddListener(Hire);
+            if (closeButton != null && controller != null) closeButton.Button.onClick.AddListener(controller.CloseWindow);
         }
 
         private void OnDisable()
         {
-            if (hireButtons != null)
-            {
-                for (int i = 0; i < hireButtons.Length; i++)
-                {
-                    if (hireButtons[i] != null) hireButtons[i].Button.onClick.RemoveAllListeners();
-                }
-            }
-
-            if (rerollButton != null) rerollButton.Button.onClick.RemoveListener(Reroll);
+            if (hireButtons != null && hireButtons.Length > 0 && hireButtons[0] != null)
+                hireButtons[0].Button.onClick.RemoveListener(Hire);
             if (closeButton != null && controller != null) closeButton.Button.onClick.RemoveListener(controller.CloseWindow);
         }
 
@@ -59,50 +47,38 @@ namespace Code.UI.Habitat
             if (root.activeSelf != open) root.SetActive(open);
             if (!open) return;
 
-            HabitatWorld world = controller.World;
-            HabitatSettings settings = world.Settings;
-            HabitatWorldState state = world.State;
-            int hireCost = HabitatWorkerRules.HireCost(settings, state.HiredCount);
-            int rerollCost = HabitatWorkerRules.RerollCost(settings, state.RerollsSinceHire);
-
-            if (state.CandidateRound != _shownRound)
+            HabitatSettings settings = controller.World.Settings;
+            if (!_detailsBound)
             {
-                _shownRound = state.CandidateRound;
-                RefreshCandidates(settings);
+                _detailsBound = true;
+                candidateNames[0].SetText("일꾼");
+                candidateStats[0].SetText("레벨 1 · 힘 {0} · 재생 +{1}%", (float)settings.StrengthByLevel[0], (float)Mathf.RoundToInt(settings.RegenEffectByLevel[0] * 100f));
             }
-
-            if (hireCost != _shownHireCost)
+            int cost = HabitatWorkerRules.HireCost(settings, controller.World.State.HiredCount);
+            if (_shownHireCost != cost)
             {
-                _shownHireCost = hireCost;
-                for (int i = 0; i < hireButtons.Length; i++) hireButtons[i].Label.SetText("들이기 · {0}", hireCost);
+                _shownHireCost = cost;
+                hireButtons[0].Label.SetText("영입 · {0}", cost);
             }
-
-            if (rerollCost != _shownRerollCost)
-            {
-                _shownRerollCost = rerollCost;
-                rerollButton.Label.SetText("다시 뽑기 · {0}", rerollCost);
-            }
-
-            int affordable = (controller.CanAfford(hireCost) ? 1 : 0) | (controller.CanAfford(rerollCost) ? 2 : 0);
-            if (affordable == _shownAffordable) return;
-
+            int affordable = controller.CanAfford(cost) ? 1 : 0;
+            if (_shownAffordable == affordable) return;
             _shownAffordable = affordable;
-            for (int i = 0; i < hireButtons.Length; i++) hireButtons[i].SetInteractable((affordable & 1) != 0);
-            rerollButton.SetInteractable((affordable & 2) != 0);
+            hireButtons[0].SetInteractable(affordable == 1);
         }
 
-        // 후보 차이는 새 에셋 뒤라 지금은 모두 같은 레벨 1 일꾼이다.
-        private void RefreshCandidates(HabitatSettings settings)
+        // 이전 씬/프리팹도 잘못된 추가 선택지나 결제 버튼을 노출하지 않는다.
+        private void PrepareSingleOffer()
         {
-            int strength = settings.StrengthByLevel[0];
-            int percent = Mathf.RoundToInt(settings.RegenEffectByLevel[0] * 100f);
-            for (int i = 0; i < candidateNames.Length; i++)
+            if (root != null && root.transform is RectTransform rect)
+                rect.sizeDelta = new Vector2(rect.sizeDelta.x, 230f);
+            if (rerollButton != null) rerollButton.gameObject.SetActive(false);
+            if (candidateNames == null) return;
+            for (int i = 1; i < candidateNames.Length; i++)
             {
-                candidateNames[i].SetText("일꾼 후보 {0}", i + 1);
-                candidateStats[i].SetText("레벨 1 · 힘 {0} · 재생 +{1}%", (float)strength, (float)percent);
+                if (candidateNames[i] != null) candidateNames[i].transform.parent.gameObject.SetActive(false);
             }
         }
 
-        private void Reroll() => controller.Reroll();
+        private void Hire() => controller.Hire();
     }
 }

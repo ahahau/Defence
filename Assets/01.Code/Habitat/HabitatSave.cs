@@ -18,16 +18,31 @@ namespace Code.Habitat
         private sealed class Snapshot
         {
             public int Version;
-            // 타이틀의 새 게임이 남긴 표시. 씬이 초기 상태를 만들어 곧바로 덮어쓴다.
-            public bool Fresh;
+            // 예전 새 게임 표시의 읽기 호환. 새 저장에는 초기 판 전체를 쓴다.
+            public bool Fresh = false;
             public HabitatWorldState State;
         }
 
         /// <summary>이어 할 판이 있는가. 새 게임 표시만 있는 파일도 이어 할 수 있다(들어가면 새 판이 된다).</summary>
-        public static bool CanContinue() => Load(out _, out _);
+        public static bool CanContinue() => Read(FilePath) != null || HasBackup;
 
-        /// <summary>새 게임 표시를 쓴다. 실패하면 기존 파일과 진행을 그대로 둔다.</summary>
-        public static bool BeginNew() => Write(new Snapshot { Version = Version, Fresh = true }, true);
+        /// <summary>사용자가 선택해 복구할 수 있는 정상 백업이 있는가.</summary>
+        public static bool HasBackup => Read(FilePath + ".bak") != null;
+
+        /// <summary>초기 판 전체의 저장이 성공한 뒤에만 기존 진행을 교체한다.</summary>
+        public static bool BeginNew()
+        {
+            HabitatWorldState state = HabitatWorld.CreateNewState(new HabitatSettings(),
+                HabitatDefaultMap.CreatePresets(), Environment.TickCount);
+            return Write(new Snapshot { Version = Version, State = state }, true);
+        }
+
+        /// <summary>사용자가 고른 백업을 복구한다. 손상 원본과 정상 백업은 보존한다.</summary>
+        public static bool RestoreBackup()
+        {
+            Snapshot backup = Read(FilePath + ".bak");
+            return backup != null && Write(backup, true, true);
+        }
 
         /// <summary>지금 판을 쓴다. 원본을 읽을 수 없으면 덮지 않고 false.</summary>
         public static bool Save(HabitatWorldState state)
@@ -37,23 +52,26 @@ namespace Code.Habitat
         }
 
         /// <summary>
-        /// 파일을 읽는다. 파일이 없으면 false · blocked false. 원본을 읽을 수 없으면 blocked true이고,
-        /// 읽히는 백업이 있으면 그 상태를 돌려준다(그 판은 저장을 막는다). state가 null이고 true면 새 게임 표시다.
+        /// 원본이 없거나 읽을 수 없으면 false. 손상 원본이나 복구 가능한 백업이 있으면 blocked true이고,
+        /// 백업은 자동으로 읽지 않는다. state가 null이고 true면 예전 새 게임 표시다.
         /// </summary>
         public static bool Load(out HabitatWorldState state, out bool blocked)
         {
             string path = FilePath;
             state = null;
             blocked = false;
-            if (!File.Exists(path)) return false;
+            if (!File.Exists(path))
+            {
+                blocked = HasBackup;
+                return false;
+            }
 
             Snapshot snapshot = Read(path);
             if (snapshot == null)
             {
                 blocked = true;
                 Debug.LogWarning("채집 던전 저장을 읽을 수 없어 원본을 보존하고 이 판은 저장하지 않습니다.");
-                snapshot = Read(path + ".bak");
-                if (snapshot == null) return false;
+                return false;
             }
 
             state = snapshot.Fresh ? null : snapshot.State;
@@ -106,7 +124,7 @@ namespace Code.Habitat
 
         private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
 
-        private static bool Write(Snapshot snapshot, bool explicitNew)
+        private static bool Write(Snapshot snapshot, bool explicitNew, bool preserveBackup = false)
         {
             string path = FilePath;
             string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -115,6 +133,7 @@ namespace Code.Habitat
                 Directory.CreateDirectory(Application.persistentDataPath);
                 File.WriteAllText(temp, JsonUtility.ToJson(snapshot));
                 if (!File.Exists(path)) File.Move(temp, path);
+                else if (preserveBackup) File.Replace(temp, path, path + "." + Guid.NewGuid().ToString("N") + ".replaced");
                 else if (Read(path) != null) File.Replace(temp, path, path + ".bak");
                 // 새 게임은 읽을 수 없는 원본을 지우지 않고 따로 남긴 뒤 바꾼다.
                 else if (explicitNew) File.Replace(temp, path, path + "." + Guid.NewGuid().ToString("N") + ".invalid");

@@ -26,6 +26,8 @@ namespace Code.Habitat
         private bool _paused;
         private bool _saveBlocked;
         private float _sinceSave;
+        private bool _saveFailed;
+        private int _saveFailureVersion;
 
         public HabitatWorld World
         {
@@ -41,13 +43,18 @@ namespace Code.Habitat
 
         /// <summary>불러오기에 실패해 이 판을 저장하지 않는가(원본 보존).</summary>
         public bool SaveBlocked => _saveBlocked;
+        public bool SaveFailed => _saveFailed;
+        public int SaveFailureVersion => _saveFailureVersion;
 
         /// <summary>지금 판을 저장한다. 막힌 판이면 쓰지 않고 false.</summary>
         public bool SaveNow()
         {
             _sinceSave = 0f;
             if (_saveBlocked || _world == null) return false;
-            return HabitatSave.Save(_world.State);
+            bool success = HabitatSave.Save(_world.State);
+            if (!success && !_saveFailed) _saveFailureVersion++;
+            _saveFailed = !success;
+            return success;
         }
 
         public void SetSpeed(int speed) => _speed = Mathf.Clamp(speed, MinSpeed, MaxSpeed);
@@ -65,7 +72,7 @@ namespace Code.Habitat
             _sinceSave += Time.unscaledDeltaTime;
             if (_sinceSave >= saveIntervalSeconds) SaveNow();
 
-            if (_paused) return;
+            if (_paused || _saveBlocked) return;
 
             // 프로젝트 기본 timeScale에 기대지 않고 실제 시간으로 센다.
             float delta = Mathf.Min(Time.unscaledDeltaTime, maxFrameSeconds);

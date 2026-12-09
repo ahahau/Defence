@@ -33,6 +33,7 @@ namespace Code.UI.Habitat
         private HabitatPlayMode _validatedMode;
         private HabitatFacilityKind _validatedKind;
         private bool _validatedResult;
+        private int _validatedMovingId = -1;
 
         public HabitatDirector Director => director;
         public HabitatWorld World => director.World;
@@ -64,6 +65,8 @@ namespace Code.UI.Habitat
         public void BeginPlace(HabitatFacilityKind kind)
         {
             if (_settingsOpen) return;
+            _window = HabitatSideWindow.None;
+            _hasHover = false;
             _mode = HabitatPlayMode.Place;
             _placeKind = kind;
             _selectedFacilityId = -1;
@@ -73,23 +76,29 @@ namespace Code.UI.Habitat
         {
             HabitatFacility facility = SelectedFacility;
             if (_settingsOpen || facility == null || World.IsInUse(facility)) return;
+            _window = HabitatSideWindow.None;
+            _hasHover = false;
             _mode = HabitatPlayMode.Move;
             _placeKind = facility.Kind;
         }
 
-        public void CancelMode() => _mode = HabitatPlayMode.None;
+        public void CancelMode()
+        {
+            _mode = HabitatPlayMode.None;
+            _hasHover = false;
+        }
 
         public void ToggleWindow(HabitatSideWindow window)
         {
             if (_settingsOpen) return;
+            CancelMode();
+            ClearSelection();
             _window = _window == window ? HabitatSideWindow.None : window;
         }
 
         public void CloseWindow() => _window = HabitatSideWindow.None;
 
-        public HabitatCommandResult Hire(int candidateIndex) => HabitatCommands.HireWorker(World, candidateIndex);
-
-        public HabitatCommandResult Reroll() => HabitatCommands.RerollCandidates(World);
+        public HabitatCommandResult Hire() => HabitatCommands.HireWorker(World);
 
         public HabitatCommandResult LevelUp(int workerId) => HabitatCommands.LevelUpWorker(World, workerId);
 
@@ -100,8 +109,19 @@ namespace Code.UI.Habitat
         public void BeginAssign(int workerId)
         {
             if (_settingsOpen || World.FindWorker(workerId) == null) return;
+            _window = HabitatSideWindow.None;
+            _selectedFacilityId = -1;
+            _hasHover = false;
             _mode = HabitatPlayMode.Assign;
             _assignWorkerId = workerId;
+        }
+
+        /// <summary>지금 고른 일꾼을 붙일 수 있는 시설인가. 확정 명령의 검사는 별도로 유지한다.</summary>
+        public bool CanAssignTo(int facilityId)
+        {
+            HabitatWorker worker = World.FindWorker(AssigningWorkerId);
+            return worker != null && World.FindFacility(facilityId) != null && worker.FacilityId != facilityId
+                && HabitatWorkerRules.CountAssigned(World.State.Workers, facilityId) < World.Settings.WorkersPerFacility;
         }
 
         public void ClearSelection()
@@ -140,7 +160,7 @@ namespace Code.UI.Habitat
         /// <summary>저장한 뒤 타이틀로 간다. 저장이 막힌 판이면 쓰지 않고 간다(원본 보존).</summary>
         public void ReturnToTitle()
         {
-            director.SaveNow();
+            if (!director.SaveBlocked && !director.SaveNow()) return;
             UnityEngine.SceneManagement.SceneManager.LoadScene(TitleMenuActions.TitleSceneName);
         }
 
@@ -200,13 +220,14 @@ namespace Code.UI.Habitat
         private bool IsHoverPlaceable()
         {
             int stamp = HabitatLayoutStamp.Compute(World.State.Facilities);
-            bool same = stamp == _validatedStamp && _hoverOrigin == _validatedOrigin && _mode == _validatedMode && _placeKind == _validatedKind;
+            bool same = stamp == _validatedStamp && _hoverOrigin == _validatedOrigin && _mode == _validatedMode && _placeKind == _validatedKind && MovingFacilityId == _validatedMovingId;
             if (same) return _validatedResult;
 
             _validatedStamp = stamp;
             _validatedOrigin = _hoverOrigin;
             _validatedMode = _mode;
             _validatedKind = _placeKind;
+            _validatedMovingId = MovingFacilityId;
             _validatedResult = HabitatGridRules.CanPlace(World.Map, World.State.Facilities, _placeKind, _hoverOrigin, MovingFacilityId);
             return _validatedResult;
         }

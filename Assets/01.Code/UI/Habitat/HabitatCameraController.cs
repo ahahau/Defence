@@ -121,27 +121,8 @@ namespace Code.UI.Habitat
         {
             if (_hasLand || director == null) return;
 
-            HabitatMap map = director.World.Map;
-            int minX = map.Width;
-            int minY = map.Height;
-            int maxX = -1;
-            int maxY = -1;
-            for (int y = 0; y < map.Height; y++)
-            {
-                for (int x = 0; x < map.Width; x++)
-                {
-                    if (!map.IsGround(x, y)) continue;
-                    if (x < minX) minX = x;
-                    if (y < minY) minY = y;
-                    if (x > maxX) maxX = x;
-                    if (y > maxY) maxY = y;
-                }
-            }
-
-            if (maxX < 0) return;
-
-            // 지도 y는 아래로 늘어나므로 월드에서는 −y 쪽이 아래다.
-            _land = Rect.MinMaxRect(minX, -(maxY + 1), maxX + 1, -minY);
+            // 맞춤/끌기 경계만 넓힌다. 지도 통행과 시설 배치 경계는 그대로다.
+            _land = HabitatFieldMath.VisualBounds(director.World.Map);
             _hasLand = true;
         }
     }

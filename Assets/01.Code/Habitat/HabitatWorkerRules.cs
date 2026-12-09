@@ -40,9 +40,6 @@ namespace Code.Habitat
         /// <summary>50 · 60 · 70 …(K9-6).</summary>
         public static int HireCost(HabitatSettings settings, int hiredCount) => settings.HireBaseCost + settings.HireCostStep * hiredCount;
 
-        /// <summary>10 · 20 · 30 …, 들이면 10으로(T4).</summary>
-        public static int RerollCost(HabitatSettings settings, int rerollsSinceHire) => settings.RerollBaseCost + settings.RerollCostStep * rerollsSinceHire;
-
         /// <summary>시설에서 일하는 일꾼 재생 효과 합(K1-6). 쉬는 일꾼은 빠진다.</summary>
         public static float FacilityRegenSum(HabitatSettings settings, IReadOnlyList<HabitatWorker> workers, int facilityId)
         {

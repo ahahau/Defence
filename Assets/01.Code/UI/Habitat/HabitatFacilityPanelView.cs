@@ -81,7 +81,7 @@ namespace Code.UI.Habitat
         private void Update()
         {
             HabitatFacility facility = controller.SettingsOpen ? null : controller.SelectedFacility;
-            bool visible = facility != null;
+            bool visible = facility != null && controller.Mode == HabitatPlayMode.None;
             if (root.activeSelf != visible) root.SetActive(visible);
             if (!visible)
             {

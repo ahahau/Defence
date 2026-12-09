@@ -30,6 +30,8 @@ namespace Code.UI.Habitat
         private readonly List<FacilityVisual> _facilities = new List<FacilityVisual>();
         private readonly List<GuestVisual> _guests = new List<GuestVisual>();
         private Sprite _square;
+        private Sprite _terrainSprite;
+        private Texture2D _terrainTexture;
         private SpriteRenderer[] _tiles;
         private Color[] _tileColors;
         private SpriteRenderer _ghost;
@@ -83,6 +85,15 @@ namespace Code.UI.Habitat
                 }
             }
 
+            _terrainTexture = HabitatTerrainPainter.Create(map);
+            _terrainSprite = Sprite.Create(_terrainTexture, new Rect(0f, 0f, _terrainTexture.width, _terrainTexture.height),
+                new Vector2(0.5f, 0.5f), HabitatTerrainPainter.PixelsPerCell, 0, SpriteMeshType.FullRect);
+            _terrainSprite.name = "HabitatTerrainDecoration";
+            _terrainSprite.hideFlags = HideFlags.DontSave;
+            SpriteRenderer terrain = NewSquare("TerrainDecoration", transform,
+                new Vector3(map.Width / 2f, -map.Height / 2f, 0f), Vector2.one, HudPalette.Frame, TileOrder + 1);
+            terrain.sprite = _terrainSprite;
+
             BuildPortal("Entry", "입구", map.Entry);
             BuildPortal("Exit", "귀환", map.Exit);
             _ghost = NewSquare("PlacementGhost", transform, Vector3.zero, new Vector2(2f, 2f), HudPalette.HabitatGhostValid, OverlayOrder + 1);
@@ -96,6 +107,20 @@ namespace Code.UI.Habitat
             SpriteRenderer portal = NewSquare(name, transform, center, new Vector2(0.9f, 0.9f), HudPalette.HabitatPortal, OverlayOrder);
             TextMeshPro text = NewLabel(name + "Label", portal.transform.parent, center + new Vector3(0f, 0.75f, 0f), facilityLabelSize, HudPalette.TextDim);
             text.SetText(label);
+        }
+
+        private void OnDestroy()
+        {
+            ReleaseOwned(_terrainSprite);
+            ReleaseOwned(_terrainTexture);
+            ReleaseOwned(_square);
+        }
+
+        private static void ReleaseOwned(Object value)
+        {
+            if (value == null) return;
+            if (Application.isPlaying) Destroy(value);
+            else DestroyImmediate(value);
         }
 
         private void SyncFacilities(HabitatWorld world)
@@ -114,22 +139,34 @@ namespace Code.UI.Habitat
 
                 HabitatFacility facility = facilities[i];
                 visual.Root.transform.localPosition = HabitatFieldMath.FacilityCenter(facility.Cell);
-                visual.Body.color = facility.Kind == HabitatFacilityKind.Ore ? HudPalette.HabitatOre : HudPalette.HabitatPlant;
+                bool regenerating = HabitatFacilityRules.IsRegenerating(facility);
+                Color kindColor = facility.Kind == HabitatFacilityKind.Ore ? HudPalette.HabitatOre : HudPalette.HabitatPlant;
+                visual.Body.color = Color.Lerp(kindColor, HudPalette.HabitatPortal, regenerating ? 0.75f : 0.55f);
+                bool ore = facility.Kind == HabitatFacilityKind.Ore;
+                if (visual.Ore.activeSelf != ore) visual.Ore.SetActive(ore);
+                if (visual.Plant.activeSelf == ore) visual.Plant.SetActive(!ore);
                 bool highlighted = selected != null && selected.Id == facility.Id;
-                visual.Frame.color = facility.Id == movingId ? HudPalette.Warn : highlighted ? HudPalette.BorderAccent : HudPalette.Deep;
+                visual.Frame.color = controller.Mode == HabitatPlayMode.Assign
+                    ? controller.CanAssignTo(facility.Id) ? HudPalette.Gain : HudPalette.Loss
+                    : facility.Id == movingId ? HudPalette.Warn : highlighted ? HudPalette.BorderAccent : HudPalette.Deep;
 
                 int max = HabitatFacilityRules.MaxStock(world.Settings, facility);
+                float amount = regenerating ? 1f - facility.RegenRemaining / world.Settings.BaseRegenSeconds : (float)facility.Stock / max;
+                SetFill(visual.Fill, amount, regenerating ? HudPalette.Magic : HudPalette.Gain);
                 int regen = HabitatFacilityRules.IsRegenerating(facility) ? Mathf.CeilToInt(HabitatFacilityRules.RegenSecondsLeft(facility, world.RegenSum(facility))) : 0;
                 int assigned = HabitatWorkerRules.CountAssigned(world.State.Workers, facility.Id);
                 int working = CountWorking(world, facility.Id);
-                if (visual.Workers.activeSelf != assigned > 0) visual.Workers.SetActive(assigned > 0);
-                if (assigned != visual.ShownAssigned || working != visual.ShownWorking)
+                int power = HabitatDuelRules.FacilityPower(world.Settings, world.State.Workers, facility.Id);
+                if (!visual.Workers.activeSelf) visual.Workers.SetActive(true);
+                if (assigned != visual.ShownAssigned || working != visual.ShownWorking || power != visual.ShownPower)
                 {
                     visual.ShownAssigned = assigned;
                     visual.ShownWorking = working;
+                    visual.ShownPower = power;
                     // 일꾼 그림은 새 에셋 뒤라 글자 표식으로 둔다. 쉬는 일꾼 수는 따로 적는다.
-                    if (assigned == working) visual.WorkerLabel.SetText("일꾼 {0}", assigned);
-                    else visual.WorkerLabel.SetText("일꾼 {0} · 쉼 {1}", assigned, (float)(assigned - working));
+                    if (assigned == 0) visual.WorkerLabel.SetText("힘 0");
+                    else if (assigned == working) visual.WorkerLabel.SetText("일꾼 {0} · 힘 {1}", (float)assigned, (float)power);
+                    else visual.WorkerLabel.SetText("일꾼 {0} · 힘 {1}\n쉼 {2}", (float)assigned, (float)power, (float)(assigned - working));
                 }
 
                 if (visual.ShownStock == facility.Stock && visual.ShownMax == max && visual.ShownRegen == regen && visual.ShownKind == facility.Kind) continue;
@@ -158,6 +195,9 @@ namespace Code.UI.Habitat
 
                 HabitatGuest guest = guests[i];
                 visual.Root.transform.localPosition = GuestPosition(world.Map, guest);
+                visual.MineTool.SetActive(guest.Purpose == HabitatGuestPurpose.Mine);
+                visual.GatherTool.SetActive(guest.Purpose == HabitatGuestPurpose.Gather);
+                visual.FightTool.SetActive(guest.Purpose == HabitatGuestPurpose.Fight);
                 visual.Body.color = guest.Purpose == HabitatGuestPurpose.Mine ? HudPalette.Info
                     : guest.Purpose == HabitatGuestPurpose.Gather ? HudPalette.Gain : HudPalette.Loss;
                 if (guest.Purpose == HabitatGuestPurpose.Fight)
@@ -167,15 +207,23 @@ namespace Code.UI.Habitat
                 }
 
 
-                // 기다리는 손님은 남은 초, 만족해 머무는 손님은 "만족"만 띄운다.
-                int shown = guest.Phase == HabitatGuestPhase.Waiting ? Mathf.CeilToInt(guest.WaitRemaining)
-                    : guest.Phase == HabitatGuestPhase.Staying ? -1 : -2;
-                if (visual.ShownState == shown) continue;
+                visual.Label.color = HudPalette.Text;
+                int shown = guest.Phase == HabitatGuestPhase.Waiting ? Mathf.CeilToInt(guest.WaitRemaining) : 0;
+                if (visual.ShownState == shown && visual.ShownGuestId == guest.Id
+                    && visual.ShownPhase == guest.Phase && visual.ShownPurpose == guest.Purpose) continue;
 
                 visual.ShownState = shown;
-                if (shown >= 0) visual.Label.SetText("기다림 {0}", shown);
-                else if (shown == -1) visual.Label.SetText("만족");
-                else visual.Label.SetText(string.Empty);
+                visual.ShownGuestId = guest.Id;
+                visual.ShownPhase = guest.Phase;
+                visual.ShownPurpose = guest.Purpose;
+                switch (guest.Phase)
+                {
+                    case HabitatGuestPhase.Waiting: visual.Label.SetText("기다림 {0}", shown); break;
+                    case HabitatGuestPhase.Using: visual.Label.SetText(guest.Purpose == HabitatGuestPurpose.Mine ? "채굴 중" : "채집 중"); break;
+                    case HabitatGuestPhase.Staying: visual.Label.SetText("만족"); break;
+                    case HabitatGuestPhase.Leaving: visual.Label.SetText("귀환"); break;
+                    default: visual.Label.SetText(string.Empty); break;
+                }
             }
         }
 
@@ -183,13 +231,23 @@ namespace Code.UI.Habitat
         private static void SyncFightLabel(GuestVisual visual, HabitatGuest guest)
         {
             bool dueling = guest.Phase == HabitatGuestPhase.Dueling;
-            int shown = (guest.Id * 2 + (dueling ? 1 : 0)) * 10000 + guest.Health * 100 + (guest.LastDuelWorkersWon ? 1 : 0);
-            if (visual.ShownState == shown) return;
+            if (visual.ShownGuestId == guest.Id && visual.ShownPurpose == guest.Purpose
+                && visual.ShownPhase == guest.Phase && visual.ShownHealth == guest.Health
+                && visual.ShownStrength == guest.Strength && visual.ShownDuelPower == guest.LastDuelPower
+                && visual.ShownWon == guest.LastDuelWorkersWon) return;
 
-            visual.ShownState = shown;
-            if (!dueling) visual.Label.SetText("힘 {0} · 체력 {1}", (float)guest.Strength, (float)guest.Health);
-            else if (guest.LastDuelWorkersWon) visual.Label.SetText("일꾼 승리 {0} 대 {1}", (float)guest.LastDuelPower, (float)guest.Strength);
-            else visual.Label.SetText("모험가 승리 {0} 대 {1}", (float)guest.Strength, (float)guest.LastDuelPower);
+            visual.ShownGuestId = guest.Id;
+            visual.ShownPurpose = guest.Purpose;
+            visual.ShownPhase = guest.Phase;
+            visual.ShownHealth = guest.Health;
+            visual.ShownStrength = guest.Strength;
+            visual.ShownDuelPower = guest.LastDuelPower;
+            visual.ShownWon = guest.LastDuelWorkersWon;
+            visual.Label.color = dueling ? guest.LastDuelWorkersWon ? HudPalette.Gain : HudPalette.Loss : HudPalette.Text;
+            if (guest.Phase == HabitatGuestPhase.Leaving) visual.Label.SetText("귀환 · 힘 {0} · 체력 {1}", (float)guest.Strength, (float)guest.Health);
+            else if (!dueling) visual.Label.SetText("힘 {0} · 체력 {1}", (float)guest.Strength, (float)guest.Health);
+            else if (guest.LastDuelWorkersWon) visual.Label.SetText("일꾼 승리 {0} 대 {1}\n힘 {1} · 체력 {2}", (float)guest.LastDuelPower, (float)guest.Strength, (float)guest.Health);
+            else visual.Label.SetText("모험가 승리 {0} 대 {1}\n힘 {0} · 체력 {2}", (float)guest.Strength, (float)guest.LastDuelPower, (float)guest.Health);
         }
 
         private void SyncPlacement(HabitatWorld world)
@@ -253,20 +311,72 @@ namespace Code.UI.Habitat
             GameObject root = NewChild($"Facility_{index}", transform);
             SpriteRenderer frame = NewSquare("Frame", root.transform, Vector3.zero, new Vector2(FacilityFrameSize, FacilityFrameSize), HudPalette.Deep, FacilityOrder);
             SpriteRenderer body = NewSquare("Body", root.transform, Vector3.zero, new Vector2(FacilityBodySize, FacilityBodySize), HudPalette.HabitatOre, FacilityOrder + 1);
-            TextMeshPro label = NewLabel("Label", root.transform, Vector3.zero, facilityLabelSize, HudPalette.Deep);
+            GameObject ore = CreateFacilityArt(root.transform, true);
+            GameObject plant = CreateFacilityArt(root.transform, false);
+            NewSquare("StockTrack", root.transform, new Vector3(0f, -0.73f, 0f), new Vector2(1.45f, 0.13f), HudPalette.Deep, FacilityOrder + 3);
+            SpriteRenderer fill = NewSquare("StockFill", root.transform, new Vector3(0f, -0.73f, 0f), new Vector2(1.4f, 0.08f), HudPalette.Gain, FacilityOrder + 4);
+            TextMeshPro label = NewLabel("Label", root.transform, new Vector3(0f, -0.35f, 0f), facilityLabelSize, HudPalette.Text);
             SpriteRenderer workers = NewSquare("Workers", root.transform, new Vector3(0f, -1.25f, 0f), new Vector2(1.9f, 0.5f), HudPalette.Deep, FacilityOrder + 2);
             TextMeshPro workerLabel = NewLabel("WorkerLabel", workers.transform.parent, new Vector3(0f, -1.25f, 0f), guestLabelSize, HudPalette.AccentSoft);
             workerLabel.transform.SetParent(workers.transform, true);
             workers.gameObject.SetActive(false);
-            return new FacilityVisual(root, frame, body, label, workers.gameObject, workerLabel);
+            return new FacilityVisual(root, frame, body, label, workers.gameObject, workerLabel, ore, plant, fill);
         }
 
         private GuestVisual CreateGuestVisual(int index)
         {
             GameObject root = NewChild($"Guest_{index}", transform);
             SpriteRenderer body = NewSquare("Body", root.transform, Vector3.zero, new Vector2(GuestWidth, GuestHeight), HudPalette.Info, GuestOrder);
-            TextMeshPro label = NewLabel("Label", root.transform, new Vector3(0f, 0.6f, 0f), guestLabelSize, HudPalette.Text);
-            return new GuestVisual(root, body, label);
+            NewSquare("Head", root.transform, new Vector3(0f, 0.35f, 0f), new Vector2(0.32f, 0.27f), HudPalette.TextBody, GuestOrder + 1);
+            GameObject mine = CreateTool(root.transform, HabitatGuestPurpose.Mine);
+            GameObject gather = CreateTool(root.transform, HabitatGuestPurpose.Gather);
+            GameObject fight = CreateTool(root.transform, HabitatGuestPurpose.Fight);
+            TextMeshPro label = NewLabel("Label", root.transform, new Vector3(0f, 0.85f, 0f), guestLabelSize, HudPalette.Text);
+            return new GuestVisual(root, body, label, mine, gather, fight);
+        }
+
+        private GameObject CreateFacilityArt(Transform parent, bool ore)
+        {
+            GameObject root = NewChild(ore ? "OreShape" : "PlantShape", parent);
+            for (int i = 0; i < 3; i++)
+            {
+                float x = (i - 1) * 0.36f;
+                float y = i == 1 ? 0.39f : 0.22f;
+                if (ore)
+                {
+                    SpriteRenderer crystal = NewSquare("Crystal", root.transform, new Vector3(x, y, 0f), new Vector2(0.34f, 0.48f), HudPalette.Magic, FacilityOrder + 2);
+                    crystal.transform.localRotation = Quaternion.Euler(0f, 0f, 35f);
+                }
+                else
+                {
+                    NewSquare("Stem", root.transform, new Vector3(x, y - 0.1f, 0f), new Vector2(0.06f, 0.35f), HudPalette.HabitatGrassDetail, FacilityOrder + 2);
+                    NewSquare("Leaf", root.transform, new Vector3(x - 0.06f, y, 0f), new Vector2(0.3f, 0.2f), HudPalette.HabitatPlant, FacilityOrder + 2);
+                    NewSquare("Leaf", root.transform, new Vector3(x + 0.08f, y + 0.12f, 0f), new Vector2(0.23f, 0.18f), HudPalette.Gain, FacilityOrder + 2);
+                }
+            }
+            return root;
+        }
+
+        private GameObject CreateTool(Transform parent, HabitatGuestPurpose purpose)
+        {
+            GameObject root = NewChild(purpose + "Tool", parent);
+            NewSquare("Handle", root.transform, new Vector3(0.29f, 0.05f, 0f), new Vector2(0.05f, 0.4f), HudPalette.TextDim, GuestOrder + 1);
+            Vector2 size = purpose == HabitatGuestPurpose.Fight ? new Vector2(0.09f, 0.27f)
+                : purpose == HabitatGuestPurpose.Gather ? new Vector2(0.2f, 0.19f) : new Vector2(0.27f, 0.08f);
+            Color color = purpose == HabitatGuestPurpose.Gather ? HudPalette.HabitatPlant : HudPalette.TextBody;
+            SpriteRenderer tip = NewSquare("Tip", root.transform, new Vector3(0.29f, 0.27f, 0f), size, color, GuestOrder + 1);
+            if (purpose == HabitatGuestPurpose.Gather) tip.transform.localRotation = Quaternion.Euler(0f, 0f, 35f);
+            if (purpose == HabitatGuestPurpose.Fight) NewSquare("Guard", root.transform, new Vector3(0.29f, 0.14f, 0f), new Vector2(0.23f, 0.05f), HudPalette.TextBody, GuestOrder + 1);
+            return root;
+        }
+
+        private static void SetFill(SpriteRenderer fill, float amount, Color color)
+        {
+            float ratio = Mathf.Clamp01(amount);
+            fill.transform.localScale = new Vector3(1.4f * ratio, 0.08f, 1f);
+            fill.transform.localPosition = new Vector3(-0.7f + 0.7f * ratio, -0.73f, 0f);
+            fill.enabled = ratio > 0f;
+            fill.color = color;
         }
 
         private SpriteRenderer NewSquare(string name, Transform parent, Vector3 position, Vector2 size, Color color, int order)
@@ -331,8 +441,11 @@ namespace Code.UI.Habitat
 
         private sealed class FacilityVisual
         {
-            public FacilityVisual(GameObject root, SpriteRenderer frame, SpriteRenderer body, TextMeshPro label, GameObject workers, TextMeshPro workerLabel)
+            public FacilityVisual(GameObject root, SpriteRenderer frame, SpriteRenderer body, TextMeshPro label, GameObject workers, TextMeshPro workerLabel, GameObject ore, GameObject plant, SpriteRenderer fill)
             {
+                Ore = ore;
+                Plant = plant;
+                Fill = fill;
                 Workers = workers;
                 WorkerLabel = workerLabel;
                 Root = root;
@@ -345,10 +458,14 @@ namespace Code.UI.Habitat
             public SpriteRenderer Frame { get; }
             public SpriteRenderer Body { get; }
             public TextMeshPro Label { get; }
+            public GameObject Ore { get; }
+            public GameObject Plant { get; }
+            public SpriteRenderer Fill { get; }
             public GameObject Workers { get; }
             public TextMeshPro WorkerLabel { get; }
             public int ShownAssigned { get; set; } = -1;
             public int ShownWorking { get; set; } = -1;
+            public int ShownPower { get; set; } = -1;
             public int ShownStock { get; set; } = -1;
             public int ShownMax { get; set; } = -1;
             public int ShownRegen { get; set; } = -1;
@@ -357,16 +474,29 @@ namespace Code.UI.Habitat
 
         private sealed class GuestVisual
         {
-            public GuestVisual(GameObject root, SpriteRenderer body, TextMeshPro label)
+            public GuestVisual(GameObject root, SpriteRenderer body, TextMeshPro label, GameObject mine, GameObject gather, GameObject fight)
             {
                 Root = root;
                 Body = body;
                 Label = label;
+                MineTool = mine;
+                GatherTool = gather;
+                FightTool = fight;
             }
 
             public GameObject Root { get; }
             public SpriteRenderer Body { get; }
             public TextMeshPro Label { get; }
+            public GameObject MineTool { get; }
+            public GameObject GatherTool { get; }
+            public GameObject FightTool { get; }
+            public int ShownHealth { get; set; } = -1;
+            public int ShownStrength { get; set; } = -1;
+            public int ShownDuelPower { get; set; } = -1;
+            public bool ShownWon { get; set; }
+            public int ShownGuestId { get; set; } = -1;
+            public HabitatGuestPhase ShownPhase { get; set; }
+            public HabitatGuestPurpose ShownPurpose { get; set; }
             public int ShownState { get; set; } = int.MinValue;
         }
     }
