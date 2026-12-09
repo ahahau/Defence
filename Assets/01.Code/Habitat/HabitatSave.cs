@@ -1,0 +1,139 @@
+using System;
+using System.IO;
+using UnityEngine;
+
+namespace Code.Habitat
+{
+    /// <summary>
+    /// 채집 던전 저장(구현 설계 7장). FTL 시연 · 함정 본편 · 메타 저장과 섞지 않는 따로 된 파일이다.
+    /// 쓰기는 RunDemoSave와 같다: 임시 파일 → 원본이 없으면 옮기고, 원본이 읽힐 때만 File.Replace + .bak.
+    /// </summary>
+    public static class HabitatSave
+    {
+        public const string ScenePath = "Assets/00.Scenes/Habitat.unity";
+        private const int Version = 1;
+        private const string FileName = "defence-habitat-v1.json";
+
+        [Serializable]
+        private sealed class Snapshot
+        {
+            public int Version;
+            // 타이틀의 새 게임이 남긴 표시. 씬이 초기 상태를 만들어 곧바로 덮어쓴다.
+            public bool Fresh;
+            public HabitatWorldState State;
+        }
+
+        /// <summary>이어 할 판이 있는가. 새 게임 표시만 있는 파일도 이어 할 수 있다(들어가면 새 판이 된다).</summary>
+        public static bool CanContinue() => Load(out _, out _);
+
+        /// <summary>새 게임 표시를 쓴다. 실패하면 기존 파일과 진행을 그대로 둔다.</summary>
+        public static bool BeginNew() => Write(new Snapshot { Version = Version, Fresh = true }, true);
+
+        /// <summary>지금 판을 쓴다. 원본을 읽을 수 없으면 덮지 않고 false.</summary>
+        public static bool Save(HabitatWorldState state)
+        {
+            if (state == null) return false;
+            return Write(new Snapshot { Version = Version, State = state }, false);
+        }
+
+        /// <summary>
+        /// 파일을 읽는다. 파일이 없으면 false · blocked false. 원본을 읽을 수 없으면 blocked true이고,
+        /// 읽히는 백업이 있으면 그 상태를 돌려준다(그 판은 저장을 막는다). state가 null이고 true면 새 게임 표시다.
+        /// </summary>
+        public static bool Load(out HabitatWorldState state, out bool blocked)
+        {
+            string path = FilePath;
+            state = null;
+            blocked = false;
+            if (!File.Exists(path)) return false;
+
+            Snapshot snapshot = Read(path);
+            if (snapshot == null)
+            {
+                blocked = true;
+                Debug.LogWarning("채집 던전 저장을 읽을 수 없어 원본을 보존하고 이 판은 저장하지 않습니다.");
+                snapshot = Read(path + ".bak");
+                if (snapshot == null) return false;
+            }
+
+            state = snapshot.Fresh ? null : snapshot.State;
+            return true;
+        }
+
+        private static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
+
+        private static Snapshot Read(string path)
+        {
+            if (!File.Exists(path)) return null;
+            try
+            {
+                Snapshot value = JsonUtility.FromJson<Snapshot>(File.ReadAllText(path));
+                if (value == null || value.Version != Version) return null;
+                if (value.Fresh) return value;
+                return IsValid(value.State) ? value : null;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        // 지도를 벗어난 칸 · 음수 값 · 겹친 식별자처럼 이어 하면 규칙이 깨지는 값만 거른다.
+        private static bool IsValid(HabitatWorldState state)
+        {
+            if (state == null || state.Facilities == null || state.Guests == null || state.Workers == null) return false;
+            if (!IsFinite(state.Time) || state.Time < 0 || !IsFinite(state.Mana) || state.Mana < 0 || !IsFinite(state.NextGuestAt)) return false;
+            if (state.GradePoints < 0 || state.NextId < 1 || state.HiredCount < 0 || state.RerollsSinceHire < 0 || state.CandidateRound < 0) return false;
+
+            HabitatMap map = HabitatDefaultMap.Create();
+            foreach (HabitatFacility facility in state.Facilities)
+            {
+                if (facility == null || facility.Id < 1 || facility.Id >= state.NextId || !map.Contains(facility.Cell.x, facility.Cell.y)) return false;
+                if (facility.Stock < 0 || facility.Upgrades < 0 || facility.Spent < 0 || facility.RegenRemaining < 0) return false;
+            }
+            foreach (HabitatGuest guest in state.Guests)
+            {
+                if (guest == null || guest.Id < 1 || guest.Id >= state.NextId || guest.Path == null || guest.FoughtFacilityIds == null) return false;
+                foreach (int cell in guest.Path) if (cell < 0 || cell >= map.CellCount) return false;
+                if (guest.Health < 0 || guest.MaxHealth < 0 || guest.Strength < 0) return false;
+            }
+            foreach (HabitatWorker worker in state.Workers)
+            {
+                if (worker == null || worker.Id < 1 || worker.Id >= state.NextId || worker.Level < 1 || worker.RestRemaining < 0 || worker.Experience < 0 || worker.Wins < 0) return false;
+            }
+            return true;
+        }
+
+        private static bool IsFinite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
+
+        private static bool Write(Snapshot snapshot, bool explicitNew)
+        {
+            string path = FilePath;
+            string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                Directory.CreateDirectory(Application.persistentDataPath);
+                File.WriteAllText(temp, JsonUtility.ToJson(snapshot));
+                if (!File.Exists(path)) File.Move(temp, path);
+                else if (Read(path) != null) File.Replace(temp, path, path + ".bak");
+                // 새 게임은 읽을 수 없는 원본을 지우지 않고 따로 남긴 뒤 바꾼다.
+                else if (explicitNew) File.Replace(temp, path, path + "." + Guid.NewGuid().ToString("N") + ".invalid");
+                else return false;
+                return true;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"채집 던전 저장을 쓰지 못했습니다. {error.Message}");
+                return false;
+            }
+            finally
+            {
+                try { File.Delete(temp); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                {
+                    Debug.LogWarning($"채집 던전 임시 저장 파일을 정리하지 못했습니다. {error.Message}");
+                }
+            }
+        }
+    }
+}

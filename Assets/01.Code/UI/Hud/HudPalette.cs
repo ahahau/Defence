@@ -72,6 +72,17 @@ namespace Code.UI
         public static readonly Color TelegraphBand = new Color32(230, 71, 41, 150);
         public static readonly Color TargetLine = new Color32(230, 71, 41, 180);
 
+        // ── 채집 던전 필드(케주얼 목업 색, 새 에셋 전 임시 바닥) ──
+        public static readonly Color HabitatGrass = new Color32(78, 112, 63, 255);
+        public static readonly Color HabitatDirt = new Color32(116, 92, 66, 255);
+        public static readonly Color HabitatStone = new Color32(104, 104, 116, 255);
+        public static readonly Color HabitatOre = new Color32(150, 160, 190, 255);
+        public static readonly Color HabitatPlant = new Color32(120, 190, 110, 255);
+        public static readonly Color HabitatPortal = new Color32(39, 36, 42, 255);
+        public static readonly Color HabitatBlocked = new Color32(230, 71, 41, 110);
+        public static readonly Color HabitatGhostValid = new Color32(155, 230, 160, 150);
+        public static readonly Color HabitatGhostInvalid = new Color32(230, 71, 41, 150);
+
         // ── 버튼 테두리 상태(테두리 그림에 곱한다) ──
         public static readonly Color Frame = Color.white;
         public static readonly Color FrameHover = new Color32(255, 236, 190, 255);

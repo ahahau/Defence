@@ -1,0 +1,212 @@
+using System.Collections.Generic;
+using Code.Habitat;
+using TMPro;
+using UnityEngine;
+
+namespace Code.UI.Habitat
+{
+    /// <summary>
+    /// 고른 시설 창: 종류, 남은 회분 / 최대, 상태(재생 · 쓰는 중 · 오는 중 · 빔), 강화(35, 단계) · 옮기기 · 치우기(돌려받는 마력),
+    /// 붙은 일꾼(최대 3, 재생 효과 합, 한 명씩 빼기).
+    /// 손님이 쓰는 중이면 세 버튼을 모두 끈다(T3). 창이 열려 있어도 시간은 흐른다(K2-1).
+    /// </summary>
+    public sealed class HabitatFacilityPanelView : MonoBehaviour, IEscapeClosable
+    {
+        [SerializeField] private HabitatPlayController controller;
+        [SerializeField] private GameObject root;
+        [SerializeField] private TMP_Text title;
+        [SerializeField] private TMP_Text stock;
+        [SerializeField] private TMP_Text status;
+        [SerializeField] private UiFrameButton upgradeButton;
+        [SerializeField] private UiFrameButton moveButton;
+        [SerializeField] private UiFrameButton removeButton;
+        [SerializeField] private UiFrameButton closeButton;
+        [SerializeField] private TMP_Text workersHeader;
+        [SerializeField] private TMP_Text[] workerNames;
+        [SerializeField] private UiFrameButton[] unassignButtons;
+
+        private int[] _slotWorkerIds;
+        private int[] _shownSlotKeys;
+        private int _shownWorkersKey = int.MinValue;
+
+        private int _shownId = int.MinValue;
+        private int _shownStock = int.MinValue;
+        private int _shownMax = int.MinValue;
+        private int _shownStatus = int.MinValue;
+        private int _shownUpgrades = int.MinValue;
+        private int _shownRefundTenths = int.MinValue;
+        private int _shownButtons = int.MinValue;
+
+        /// <summary>ESC는 놓기 · 옮기기를 먼저 접고, 그다음 고른 시설을 놓는다.</summary>
+        public bool IsOpen => controller != null && (controller.Mode != HabitatPlayMode.None || controller.SelectedFacility != null);
+
+        public void Close()
+        {
+            if (controller.Mode != HabitatPlayMode.None) controller.CancelMode();
+            else controller.ClearSelection();
+        }
+
+        private void OnEnable()
+        {
+            upgradeButton.Button.onClick.AddListener(Upgrade);
+            moveButton.Button.onClick.AddListener(controller.BeginMoveSelected);
+            removeButton.Button.onClick.AddListener(Remove);
+            closeButton.Button.onClick.AddListener(controller.ClearSelection);
+            EnsureRuntimeState();
+            for (int i = 0; i < unassignButtons.Length; i++)
+            {
+                int slot = i;
+                unassignButtons[i].Button.onClick.AddListener(() => Unassign(slot));
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (unassignButtons != null)
+            {
+                for (int i = 0; i < unassignButtons.Length; i++)
+                {
+                    if (unassignButtons[i] != null) unassignButtons[i].Button.onClick.RemoveAllListeners();
+                }
+            }
+
+            if (upgradeButton != null) upgradeButton.Button.onClick.RemoveListener(Upgrade);
+            if (removeButton != null) removeButton.Button.onClick.RemoveListener(Remove);
+            if (controller == null) return;
+            if (moveButton != null) moveButton.Button.onClick.RemoveListener(controller.BeginMoveSelected);
+            if (closeButton != null) closeButton.Button.onClick.RemoveListener(controller.ClearSelection);
+        }
+
+        private void Update()
+        {
+            HabitatFacility facility = controller.SettingsOpen ? null : controller.SelectedFacility;
+            bool visible = facility != null;
+            if (root.activeSelf != visible) root.SetActive(visible);
+            if (!visible)
+            {
+                _shownId = int.MinValue;
+                return;
+            }
+
+            HabitatWorld world = controller.World;
+            HabitatSettings settings = world.Settings;
+            bool inUse = world.IsInUse(facility);
+            if (facility.Id != _shownId)
+            {
+                _shownId = facility.Id;
+                _shownStock = _shownMax = _shownStatus = _shownUpgrades = _shownRefundTenths = _shownButtons = _shownWorkersKey = int.MinValue;
+                for (int i = 0; i < _shownSlotKeys.Length; i++) _shownSlotKeys[i] = int.MinValue;
+                title.SetText(facility.Kind == HabitatFacilityKind.Ore ? "광맥" : "식물");
+            }
+
+            int max = HabitatFacilityRules.MaxStock(settings, facility);
+            if (facility.Stock != _shownStock || max != _shownMax)
+            {
+                _shownStock = facility.Stock;
+                _shownMax = max;
+                stock.SetText("남은 회분 {0} / {1}", (float)facility.Stock, (float)max);
+            }
+
+            RefreshStatus(world, facility, inUse);
+            RefreshWorkers(world, facility);
+            RefreshButtons(world, facility, inUse);
+        }
+
+        // 상태 칸: 양수는 재생 남은 초, 음수는 그 밖의 상태다.
+        private void RefreshStatus(HabitatWorld world, HabitatFacility facility, bool inUse)
+        {
+            int code;
+            if (HabitatFacilityRules.IsRegenerating(facility)) code = Mathf.CeilToInt(HabitatFacilityRules.RegenSecondsLeft(facility, world.RegenSum(facility)));
+            else if (inUse) code = -1;
+            else if (facility.HolderGuestId >= 0) code = -2;
+            else code = -3;
+            if (code == _shownStatus) return;
+
+            _shownStatus = code;
+            if (code > 0) status.SetText("다시 차는 중 · {0}초", code);
+            else if (code == -1) status.SetText("손님이 쓰는 중");
+            else if (code == -2) status.SetText("손님이 오는 중");
+            else status.SetText("비어 있음");
+        }
+
+        private void RefreshButtons(HabitatWorld world, HabitatFacility facility, bool inUse)
+        {
+            HabitatSettings settings = world.Settings;
+            bool canUpgrade = HabitatFacilityRules.CanUpgrade(settings, facility);
+            if (facility.Upgrades != _shownUpgrades)
+            {
+                _shownUpgrades = facility.Upgrades;
+                if (canUpgrade) upgradeButton.Label.SetText("강화 · {0}  ({1}/{2})", (float)settings.UpgradeCost, (float)facility.Upgrades, (float)settings.MaxUpgrades);
+                else upgradeButton.Label.SetText("강화 끝  ({0}/{1})", (float)facility.Upgrades, (float)settings.MaxUpgrades);
+            }
+
+            int refundTenths = Mathf.RoundToInt((float)HabitatFacilityRules.RemoveRefund(settings, facility) * 10f);
+            if (refundTenths != _shownRefundTenths)
+            {
+                _shownRefundTenths = refundTenths;
+                removeButton.Label.SetText("치우기 · +{0:1}", refundTenths / 10f);
+            }
+
+            bool affordable = controller.CanAfford(settings.UpgradeCost);
+            int buttons = (inUse ? 1 : 0) | (canUpgrade ? 2 : 0) | (affordable ? 4 : 0);
+            if (buttons == _shownButtons) return;
+
+            _shownButtons = buttons;
+            upgradeButton.SetInteractable(!inUse && canUpgrade && affordable);
+            moveButton.SetInteractable(!inUse);
+            removeButton.SetInteractable(!inUse);
+        }
+
+        // 붙은 일꾼을 들인 순서로 세 칸에 둔다. 칸마다 이름 · 레벨 · 쉼이 바뀔 때만 다시 쓴다.
+        private void RefreshWorkers(HabitatWorld world, HabitatFacility facility)
+        {
+            HabitatSettings settings = world.Settings;
+            List<HabitatWorker> workers = world.State.Workers;
+            int filled = 0;
+            for (int i = 0; i < workers.Count && filled < _slotWorkerIds.Length; i++)
+            {
+                if (workers[i].FacilityId == facility.Id) _slotWorkerIds[filled++] = workers[i].Id;
+            }
+
+            for (int i = filled; i < _slotWorkerIds.Length; i++) _slotWorkerIds[i] = -1;
+
+            int percent = Mathf.RoundToInt(world.RegenSum(facility) * 100f);
+            int power = HabitatDuelRules.FacilityPower(settings, workers, facility.Id);
+            int headerKey = (filled * 1000 + percent) * 1000 + power;
+            if (headerKey != _shownWorkersKey)
+            {
+                _shownWorkersKey = headerKey;
+                workersHeader.SetText("일꾼 {0} / {1} · 힘 {2} · 재생 +{3}%", filled, settings.WorkersPerFacility, power, percent);
+            }
+
+            for (int i = 0; i < _slotWorkerIds.Length; i++)
+            {
+                HabitatWorker worker = world.FindWorker(_slotWorkerIds[i]);
+                int rest = worker != null && HabitatWorkerRules.IsResting(worker) ? Mathf.CeilToInt(worker.RestRemaining) : 0;
+                int key = worker == null ? -1 : worker.Id * 10000 + worker.Level * 100 + rest;
+                if (key == _shownSlotKeys[i]) continue;
+
+                _shownSlotKeys[i] = key;
+                unassignButtons[i].SetVisible(worker != null);
+                if (worker == null) workerNames[i].SetText("빈 자리");
+                else if (rest > 0) workerNames[i].SetText("일꾼 {0} · 레벨 {1} · 쉼 {2}초", worker.Number, worker.Level, rest);
+                else workerNames[i].SetText("일꾼 {0} · 레벨 {1}", (float)worker.Number, (float)worker.Level);
+            }
+        }
+
+        private void Unassign(int slot)
+        {
+            if (_slotWorkerIds != null && _slotWorkerIds[slot] >= 0) controller.Unassign(_slotWorkerIds[slot]);
+        }
+
+        private void EnsureRuntimeState()
+        {
+            if (_slotWorkerIds == null || _slotWorkerIds.Length != workerNames.Length) _slotWorkerIds = new int[workerNames.Length];
+            if (_shownSlotKeys == null || _shownSlotKeys.Length != workerNames.Length) _shownSlotKeys = new int[workerNames.Length];
+        }
+
+        private void Upgrade() => controller.UpgradeSelected();
+
+        private void Remove() => controller.RemoveSelected();
+    }
+}

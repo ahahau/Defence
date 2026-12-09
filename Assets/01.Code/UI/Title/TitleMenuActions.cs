@@ -1,4 +1,5 @@
 using Code.Audio;
+using Code.Habitat;
 using Code.Stages;
 using Code.Run;
 using TMPro;
@@ -26,12 +27,17 @@ namespace Code.UI
 
         public static bool IsStageScene(string sceneName) => sceneName == StageSceneName;
         private static int DemoSceneIndex => SceneUtility.GetBuildIndexByScenePath(RunDemoSave.ScenePath);
+        // 채집 던전이 빌드에 있으면 새 게임 · 이어하기는 그쪽으로 간다(2026-12-09 사용자). FTL 시연 씬 · 저장은 남긴다.
+        private static int HabitatSceneIndex => SceneUtility.GetBuildIndexByScenePath(HabitatSave.ScenePath);
 
         [SerializeField, Tooltip("저장이 없으면 잠글 버튼.")]
         private Button continueButton;
 
         [SerializeField, Tooltip("잠겼을 때 흐리게 만들 글자.")]
         private TMP_Text continueLabel;
+
+        [SerializeField, Tooltip("채집 던전으로 갈 때 잠글 튜토리얼 버튼(FTL 시연 튜토리얼).")]
+        private Button tutorialButton;
 
         // 카탈로그를 직접 참조하면 타이틀이 스테이지·적·부하 데이터와 프리팹을 모두 올린다. ID 문자열만 둔다.
         [SerializeField, Tooltip("마지막 스테이지 ID. 생성기 StageDefenseBuilder.AddTitleClearRecord가 카탈로그에서 써 넣는다(스테이지 목록이 바뀌면 다시 돌린다).")]
@@ -45,6 +51,8 @@ namespace Code.UI
 
         private void Start()
         {
+            // 채집 던전 튜토리얼은 아직 없다. 자리는 두고 잠근다(2026-12-09 사용자).
+            if (tutorialButton != null && HabitatSceneIndex >= 0) tutorialButton.interactable = false;
             RefreshContinue();
             RefreshClearRecord();
         }
@@ -69,8 +77,9 @@ namespace Code.UI
         /// </summary>
         private void RefreshContinue()
         {
-            bool demo = DemoSceneIndex >= 0;
-            bool stageSave = demo ? RunDemoSave.CanContinue() : StageCheckpointStore.HasSave(Application.persistentDataPath);
+            bool demo = HabitatSceneIndex >= 0 || DemoSceneIndex >= 0;
+            bool stageSave = HabitatSceneIndex >= 0 ? HabitatSave.CanContinue()
+                : demo ? RunDemoSave.CanContinue() : StageCheckpointStore.HasSave(Application.persistentDataPath);
 
             if (continueButton != null)
                 continueButton.interactable = stageSave;
@@ -85,6 +94,18 @@ namespace Code.UI
         /// <summary>새 스테이지 판. 이전 준비 저장은 보관하고 영구 강화와 구 런 파일은 유지한다.</summary>
         public void StartNewRun()
         {
+            int habitatScene = HabitatSceneIndex;
+            if (habitatScene >= 0)
+            {
+                // 새 게임 표시를 먼저 써야 넘어간다. 실패하면 기존 판 파일을 그대로 둔다.
+                if (HabitatSave.BeginNew())
+                {
+                    GameSfxPlayer.Play(GameSfxCue.UiClick);
+                    SceneManager.LoadScene(habitatScene);
+                }
+                else GameSfxPlayer.Play(GameSfxCue.UiFail);
+                return;
+            }
             int demoScene = DemoSceneIndex;
             if (demoScene >= 0)
             {
@@ -117,6 +138,14 @@ namespace Code.UI
         /// <summary>스테이지 준비 저장을 그대로 두고 들어간다. 복원은 스테이지 씬이 맡는다.</summary>
         public void ContinueRun()
         {
+            int habitatScene = HabitatSceneIndex;
+            if (habitatScene >= 0)
+            {
+                if (!HabitatSave.CanContinue()) return;
+                GameSfxPlayer.Play(GameSfxCue.UiClick);
+                SceneManager.LoadScene(habitatScene);
+                return;
+            }
             int demoScene = DemoSceneIndex;
             if (demoScene >= 0)
             {
@@ -138,7 +167,7 @@ namespace Code.UI
         public void StartTutorial()
         {
             int demoScene = DemoSceneIndex;
-            if (demoScene < 0)
+            if (demoScene < 0 || HabitatSceneIndex >= 0)
             {
                 GameSfxPlayer.Play(GameSfxCue.UiFail);
                 return;

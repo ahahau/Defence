@@ -1,0 +1,45 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Code.Habitat
+{
+    /// <summary>채집 던전 한 판의 전체 상태. 이 객체 하나를 저장하면 그대로 이어 할 수 있게 둔다.</summary>
+    [Serializable]
+    public sealed class HabitatWorldState
+    {
+        /// <summary>판 시드. 손님 목적 · 영입 후보 · 동률 동전을 여기서 뽑는다.</summary>
+        [field: SerializeField] public int Seed { get; set; }
+
+        /// <summary>게임 시간(초). 배속이 곱해진 뒤의 시간이다.</summary>
+        [field: SerializeField] public double Time { get; set; }
+
+        /// <summary>마력. 안에서는 소수로 쌓고 화면에는 버림으로 보인다.</summary>
+        [field: SerializeField] public double Mana { get; set; }
+
+        [field: SerializeField] public int GradePoints { get; set; }
+
+        /// <summary>다음 손님이 들어올 시각. 음수면 빈자리가 날 때까지 기다린다.</summary>
+        [field: SerializeField] public double NextGuestAt { get; set; }
+
+        /// <summary>다음에 줄 식별자. 시설 · 손님이 같이 쓴다.</summary>
+        [field: SerializeField] public int NextId { get; set; } = 1;
+
+        [field: SerializeField] public List<HabitatFacility> Facilities { get; set; } = new List<HabitatFacility>();
+
+        /// <summary>들어온 순서(= 식별자 순)로 둔다.</summary>
+        [field: SerializeField] public List<HabitatGuest> Guests { get; set; } = new List<HabitatGuest>();
+
+        /// <summary>들인 순서로 둔다. 내보낼 수 없다(K9-6).</summary>
+        [field: SerializeField] public List<HabitatWorker> Workers { get; set; } = new List<HabitatWorker>();
+
+        /// <summary>지금까지 들인 일꾼 수. 들이기 값이 여기서 오른다(K9-6).</summary>
+        [field: SerializeField] public int HiredCount { get; set; }
+
+        /// <summary>마지막으로 들인 뒤 다시 뽑은 횟수(T4).</summary>
+        [field: SerializeField] public int RerollsSinceHire { get; set; }
+
+        /// <summary>후보 묶음 번호. 들이거나 다시 뽑으면 오른다. 후보는 시드와 이 번호로 뽑아 다시 불러도 같다(T4).</summary>
+        [field: SerializeField] public int CandidateRound { get; set; }
+    }
+}

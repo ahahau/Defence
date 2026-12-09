@@ -1,0 +1,671 @@
+using System.Collections.Generic;
+
+namespace Code.Habitat
+{
+    /// <summary>
+    /// 채집 던전 규칙 모델. Unity 오브젝트 없이 Tick(dt)으로 돈다(RunBattle과 같은 방식). 화면은 State를 그리기만 한다.
+    /// 한 틱 순서(구현 설계 5장): 시간 → 마력 → 재생 → 손님(식별자 순) → 떠난 손님 정리 → 새 손님.
+    /// 일꾼 쉼은 재생 앞에 줄어든다. 일꾼은 붙은 시설의 재생을 빠르게 하고, 전투 모험가와 대결한다(C 단계).
+    /// </summary>
+    public sealed class HabitatWorld
+    {
+        // 프레임이 끊겨도 한 번에 너무 멀리 가지 않게 나눠 돈다.
+        private const float MaxStepSeconds = 0.1f;
+
+        private readonly int[] _parents;
+
+        public HabitatWorld(HabitatSettings settings, HabitatMap map, HabitatWorldState state)
+        {
+            Settings = settings;
+            Map = map;
+            State = state;
+            _parents = new int[map.CellCount];
+        }
+
+        public HabitatSettings Settings { get; }
+        public HabitatMap Map { get; }
+        public HabitatWorldState State { get; }
+
+        public int Grade => HabitatGradeRules.GradeFromPoints(Settings, State.GradePoints);
+        public int GuestCap => HabitatGradeRules.GuestCap(Settings, Grade);
+
+        /// <summary>새 판 상태. 마력 0 · 일꾼 0, 미리 놓인 시설은 쓴 마력 0이다(7-1 · K6).</summary>
+        public static HabitatWorldState CreateNewState(HabitatSettings settings, IReadOnlyList<HabitatFacilityPlacement> presets, int seed)
+        {
+            HabitatWorldState state = new HabitatWorldState
+            {
+                Seed = seed,
+                NextGuestAt = settings.FirstGuestSeconds
+            };
+
+            for (int i = 0; i < presets.Count; i++)
+            {
+                state.Facilities.Add(new HabitatFacility
+                {
+                    Id = state.NextId++,
+                    Kind = presets[i].Kind,
+                    Cell = presets[i].Cell,
+                    Stock = settings.FacilityBaseStock,
+                    Spent = 0
+                });
+            }
+
+            return state;
+        }
+
+        public HabitatFacility FindFacility(int id)
+        {
+            if (id < 0) return null;
+            List<HabitatFacility> facilities = State.Facilities;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                if (facilities[i].Id == id) return facilities[i];
+            }
+
+            return null;
+        }
+
+        public HabitatWorker FindWorker(int id)
+        {
+            if (id < 0) return null;
+            List<HabitatWorker> workers = State.Workers;
+            for (int i = 0; i < workers.Count; i++)
+            {
+                if (workers[i].Id == id) return workers[i];
+            }
+
+            return null;
+        }
+
+        /// <summary>시설에서 일하는 일꾼 재생 효과 합.</summary>
+        public float RegenSum(HabitatFacility facility) => HabitatWorkerRules.FacilityRegenSum(Settings, State.Workers, facility.Id);
+
+        public HabitatGuest FindGuest(int id)
+        {
+            if (id < 0) return null;
+            List<HabitatGuest> guests = State.Guests;
+            for (int i = 0; i < guests.Count; i++)
+            {
+                if (guests[i].Id == id) return guests[i];
+            }
+
+            return null;
+        }
+
+        /// <summary>손님이 지금 쓰는 중인 시설이면 true(T3: 옮기기 · 강화 · 치우기 불가).</summary>
+        public bool IsInUse(HabitatFacility facility)
+        {
+            HabitatGuest holder = FindGuest(facility.HolderGuestId);
+            return holder != null && holder.Phase == HabitatGuestPhase.Using;
+        }
+
+        /// <summary>게임 시간을 dt(배속을 곱한 초)만큼 진행한다.</summary>
+        public void Tick(float deltaSeconds)
+        {
+            float remaining = deltaSeconds;
+            while (remaining > 0f)
+            {
+                float step = remaining > MaxStepSeconds ? MaxStepSeconds : remaining;
+                Step(step);
+                remaining -= step;
+            }
+        }
+
+        /// <summary>
+        /// 시설을 놓거나 옮기거나 치운 뒤 손님 길을 다시 잡는다. 걷는 손님은 갈 시설을 다시 고르고(E6 제안),
+        /// changedFacilityId 시설을 기다리던 손님은 다시 걸어간다(기다린 시간은 이어서 셈, E10 제안).
+        /// </summary>
+        public void RefreshGuestRoutes(int changedFacilityId)
+        {
+            List<HabitatGuest> guests = State.Guests;
+            for (int i = 0; i < guests.Count; i++)
+            {
+                HabitatGuest guest = guests[i];
+                switch (guest.Phase)
+                {
+                    case HabitatGuestPhase.Walking:
+                        ChooseTarget(guest);
+                        break;
+                    case HabitatGuestPhase.Waiting:
+                        if (guest.TargetFacilityId == changedFacilityId || FindFacility(guest.TargetFacilityId) == null) ChooseTarget(guest);
+                        break;
+                    case HabitatGuestPhase.Leaving:
+                        RouteToExit(guest);
+                        break;
+                }
+            }
+        }
+
+        private void Step(float dt)
+        {
+            State.Time += dt;
+            State.Mana += CountEarningGuests() * Settings.ManaPerGuestSecond * (double)dt;
+            UpdateRest(dt);
+            UpdateRegeneration(dt);
+
+            List<HabitatGuest> guests = State.Guests;
+            for (int i = 0; i < guests.Count; i++)
+            {
+                UpdateGuest(guests[i], dt);
+            }
+
+            RemoveGoneGuests();
+            TrySpawnGuest();
+        }
+
+        private int CountEarningGuests()
+        {
+            int count = 0;
+            List<HabitatGuest> guests = State.Guests;
+            for (int i = 0; i < guests.Count; i++)
+            {
+                HabitatGuestPhase phase = guests[i].Phase;
+                if (phase != HabitatGuestPhase.Leaving && phase != HabitatGuestPhase.Gone) count++;
+            }
+
+            return count;
+        }
+
+        private void UpdateRest(float dt)
+        {
+            List<HabitatWorker> workers = State.Workers;
+            for (int i = 0; i < workers.Count; i++)
+            {
+                HabitatWorker worker = workers[i];
+                if (worker.RestRemaining <= 0f) continue;
+                worker.RestRemaining -= dt;
+                if (worker.RestRemaining < 0f) worker.RestRemaining = 0f;
+            }
+        }
+
+        private void UpdateRegeneration(float dt)
+        {
+            List<HabitatFacility> facilities = State.Facilities;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                HabitatFacility facility = facilities[i];
+                if (!HabitatFacilityRules.IsRegenerating(facility)) continue;
+
+                // 재생 시간 = 20 ÷ (1 + 효과 합)(K1-6). 남은 기본 초를 효과만큼 빨리 줄여, 재생 도중 붙인 일꾼도 남은 시간을 줄인다.
+                facility.RegenRemaining -= dt * (1f + RegenSum(facility));
+                if (facility.RegenRemaining > 0f) continue;
+
+                // 강화한 양까지 전부 다시 찬다(7-1 · K6).
+                facility.RegenRemaining = 0f;
+                facility.Stock = HabitatFacilityRules.MaxStock(Settings, facility);
+            }
+        }
+
+        private void UpdateGuest(HabitatGuest guest, float dt)
+        {
+            switch (guest.Phase)
+            {
+                case HabitatGuestPhase.Walking:
+                    UpdateWalking(guest, dt);
+                    break;
+                case HabitatGuestPhase.Waiting:
+                    UpdateWaiting(guest, dt);
+                    break;
+                case HabitatGuestPhase.Using:
+                    UpdateUsing(guest, dt);
+                    break;
+                case HabitatGuestPhase.Staying:
+                    guest.StayRemaining -= dt;
+                    if (guest.StayRemaining <= 0f) StartLeaving(guest);
+                    break;
+                case HabitatGuestPhase.Dueling:
+                    guest.StayRemaining -= dt;
+                    if (guest.StayRemaining > 0f) break;
+                    if (guest.LeaveAfterDuel) StartLeaving(guest);
+                    else ChooseTarget(guest);
+                    break;
+                case HabitatGuestPhase.Leaving:
+                    Advance(guest, dt);
+                    if (guest.IsAtPathEnd) guest.Phase = HabitatGuestPhase.Gone;
+                    break;
+            }
+        }
+
+        private void UpdateWalking(HabitatGuest guest, float dt)
+        {
+            // 기다리다 다시 걷게 된 손님은 걷는 동안에도 기다림이 줄어든다.
+            if (guest.HasWaited)
+            {
+                guest.WaitRemaining -= dt;
+                if (guest.WaitRemaining <= 0f)
+                {
+                    StartLeaving(guest);
+                    return;
+                }
+            }
+
+            Advance(guest, dt);
+            if (!guest.IsAtPathEnd) return;
+
+            if (guest.Purpose == HabitatGuestPurpose.Fight)
+            {
+                ResolveDuel(guest);
+                return;
+            }
+
+            HabitatFacility facility = FindFacility(guest.TargetFacilityId);
+            if (facility != null && CanTakeNow(guest, facility))
+            {
+                StartUsing(guest, facility, !guest.HasWaited);
+                return;
+            }
+
+            BeginWaiting(guest);
+        }
+
+        private void UpdateWaiting(HabitatGuest guest, float dt)
+        {
+            guest.WaitRemaining -= dt;
+            HabitatFacility facility = FindFacility(guest.TargetFacilityId);
+            if (facility != null && CanTakeNow(guest, facility))
+            {
+                // 기다렸다가 쓰면 마력은 쌓이지만 만족하지 않는다(K7-1).
+                StartUsing(guest, facility, false);
+                return;
+            }
+
+            if (guest.WaitRemaining <= 0f) StartLeaving(guest);
+        }
+
+        private void UpdateUsing(HabitatGuest guest, float dt)
+        {
+            HabitatFacility facility = FindFacility(guest.TargetFacilityId);
+            if (facility == null)
+            {
+                StartLeaving(guest);
+                return;
+            }
+
+            guest.UseProgress += dt;
+            while (guest.Phase == HabitatGuestPhase.Using && guest.UseProgress >= Settings.SecondsPerUse)
+            {
+                guest.UseProgress -= Settings.SecondsPerUse;
+                facility.Stock--;
+                guest.UsesDone++;
+                if (guest.UsesDone >= Settings.UsesPerGuest || facility.Stock <= 0) FinishUsing(guest, facility);
+            }
+        }
+
+        private void FinishUsing(HabitatGuest guest, HabitatFacility facility)
+        {
+            facility.HolderGuestId = -1;
+            if (facility.Stock <= 0)
+            {
+                facility.Stock = 0;
+                facility.RegenRemaining = Settings.BaseRegenSeconds;
+            }
+
+            guest.TargetFacilityId = -1;
+            if (!guest.Satisfied)
+            {
+                StartLeaving(guest);
+                return;
+            }
+
+            // 만족하면 점수를 받고 자리를 비운 채 근처에서 더 머문다(K7-1 · K10 · P12).
+            State.GradePoints += Settings.SatisfiedPoints;
+            guest.Phase = HabitatGuestPhase.Staying;
+            guest.StayRemaining = Settings.SatisfiedStaySeconds;
+        }
+
+        private void StartUsing(HabitatGuest guest, HabitatFacility facility, bool satisfied)
+        {
+            facility.HolderGuestId = guest.Id;
+            guest.TargetFacilityId = facility.Id;
+            guest.Phase = HabitatGuestPhase.Using;
+            guest.Satisfied = satisfied;
+            guest.UsesDone = 0;
+            guest.UseProgress = 0f;
+        }
+
+        private void BeginWaiting(HabitatGuest guest)
+        {
+            HabitatFacility facility = FindFacility(guest.TargetFacilityId);
+            if (facility != null && facility.HolderGuestId == guest.Id) facility.HolderGuestId = -1;
+
+            if (!guest.HasWaited)
+            {
+                guest.HasWaited = true;
+                guest.WaitRemaining = Settings.WaitSeconds;
+                guest.WaitStartedAt = State.Time;
+            }
+
+            guest.Phase = HabitatGuestPhase.Waiting;
+        }
+
+        private void StartLeaving(HabitatGuest guest)
+        {
+            HabitatFacility facility = FindFacility(guest.TargetFacilityId);
+            if (facility != null && facility.HolderGuestId == guest.Id) facility.HolderGuestId = -1;
+
+            guest.TargetFacilityId = -1;
+            guest.Phase = HabitatGuestPhase.Leaving;
+            RouteToExit(guest);
+        }
+
+        /// <summary>남은 회분이 있고, 다른 손님이 잡지 않았고, 먼저 기다린 손님이 없으면 지금 쓸 수 있다.</summary>
+        private bool CanTakeNow(HabitatGuest guest, HabitatFacility facility)
+        {
+            if (!HabitatFacilityRules.HasStock(facility)) return false;
+            if (facility.HolderGuestId >= 0 && facility.HolderGuestId != guest.Id) return false;
+            return !HasWaiterBefore(guest, facility.Id);
+        }
+
+        private bool HasWaiterBefore(HabitatGuest guest, int facilityId)
+        {
+            bool guestWaiting = guest.Phase == HabitatGuestPhase.Waiting;
+            List<HabitatGuest> guests = State.Guests;
+            for (int i = 0; i < guests.Count; i++)
+            {
+                HabitatGuest other = guests[i];
+                if (other == guest || other.Phase != HabitatGuestPhase.Waiting || other.TargetFacilityId != facilityId) continue;
+                if (!guestWaiting) return true;
+
+                bool earlier = other.WaitStartedAt < guest.WaitStartedAt
+                    || (other.WaitStartedAt == guest.WaitStartedAt && other.Id < guest.Id);
+                if (earlier) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 원하는 종류 시설 중 바로 쓸 수 있는 가장 가까운 곳을 잡는다. 없으면 가장 가까운 같은 종류로 가서 기다린다.
+        /// 동률은 먼저 놓은 시설(기술 기본값).
+        /// </summary>
+        private void ChooseTarget(HabitatGuest guest)
+        {
+            HabitatFacility previous = FindFacility(guest.TargetFacilityId);
+            if (previous != null && previous.HolderGuestId == guest.Id) previous.HolderGuestId = -1;
+
+            int start = guest.CurrentCellIndex >= 0 ? guest.CurrentCellIndex : Map.ToIndex(Map.Entry);
+            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities);
+            int[] distances = HabitatGridRules.Distances(Map, blocked, start, _parents);
+            if (guest.Purpose == HabitatGuestPurpose.Fight)
+            {
+                ChooseDuelTarget(guest, start, distances);
+                return;
+            }
+
+            HabitatFacilityKind kind = guest.Purpose == HabitatGuestPurpose.Mine ? HabitatFacilityKind.Ore : HabitatFacilityKind.Plant;
+
+            HabitatFacility free = null;
+            int freeCell = -1;
+            int freeDistance = int.MaxValue;
+            HabitatFacility any = null;
+            int anyCell = -1;
+            int anyDistance = int.MaxValue;
+            List<HabitatFacility> facilities = State.Facilities;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                HabitatFacility facility = facilities[i];
+                if (facility.Kind != kind) continue;
+
+                int cell = HabitatGridRules.FindWorkCell(Map, distances, facility.Cell);
+                if (cell < 0) continue;
+
+                int distance = distances[cell];
+                if (distance < anyDistance)
+                {
+                    any = facility;
+                    anyCell = cell;
+                    anyDistance = distance;
+                }
+
+                bool available = HabitatFacilityRules.HasStock(facility)
+                    && (facility.HolderGuestId < 0 || facility.HolderGuestId == guest.Id)
+                    && !HasWaiterBefore(guest, facility.Id);
+                if (available && distance < freeDistance)
+                {
+                    free = facility;
+                    freeCell = cell;
+                    freeDistance = distance;
+                }
+            }
+
+            HabitatFacility target = free ?? any;
+            int targetCell = free != null ? freeCell : anyCell;
+            if (target == null)
+            {
+                // 원하는 종류 시설이 없으면 그 자리에서 기다리다 떠난다(K7-2).
+                guest.TargetFacilityId = -1;
+                SetPath(guest, new List<int> { start });
+                BeginWaiting(guest);
+                return;
+            }
+
+            if (free != null) target.HolderGuestId = guest.Id;
+            guest.TargetFacilityId = target.Id;
+            guest.Phase = HabitatGuestPhase.Walking;
+            SetPath(guest, HabitatGridRules.BuildPath(_parents, start, targetCell));
+        }
+
+        /// <summary>
+        /// 싸울 일꾼이 있는(쉬는 일꾼만 있지 않은) 가장 가까운 시설로 간다(K8-5). 이미 싸운 시설은 빼고(E11),
+        /// 갈 곳이 없으면 떠난다(K8-13). 동률은 먼저 놓은 시설.
+        /// </summary>
+        private void ChooseDuelTarget(HabitatGuest guest, int start, int[] distances)
+        {
+            HabitatFacility best = null;
+            int bestCell = -1;
+            int bestDistance = int.MaxValue;
+            List<HabitatFacility> facilities = State.Facilities;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                HabitatFacility facility = facilities[i];
+                if (guest.FoughtFacilityIds.Contains(facility.Id)) continue;
+                if (HabitatDuelRules.FacilityPower(Settings, State.Workers, facility.Id) <= 0) continue;
+
+                int cell = HabitatGridRules.FindWorkCell(Map, distances, facility.Cell);
+                if (cell < 0 || distances[cell] >= bestDistance) continue;
+
+                best = facility;
+                bestCell = cell;
+                bestDistance = distances[cell];
+            }
+
+            if (best == null)
+            {
+                StartLeaving(guest);
+                return;
+            }
+
+            guest.TargetFacilityId = best.Id;
+            guest.Phase = HabitatGuestPhase.Walking;
+            SetPath(guest, HabitatGridRules.BuildPath(_parents, start, bestCell));
+        }
+
+        /// <summary>
+        /// 도착한 틱에 대결 결과를 정한다(E2). 상대가 없어졌으면 다시 고른다(E1).
+        /// 일꾼이 이기면 싸운 일꾼 모두 경험치 10 · 1승(P16), 등급 3점, 모험가는 떠난다.
+        /// 모험가가 이기면 가장 약한 일꾼이 20초 쉬고 모험가 체력이 일꾼 힘 합만큼 깎인다. 1/3 이하면 떠나고 아니면 다음 시설로 간다.
+        /// 다 이기고 떠나도 손해는 없다(P6, 2026-12-09 사용자 "손해 없음").
+        /// </summary>
+        private void ResolveDuel(HabitatGuest guest)
+        {
+            HabitatFacility facility = FindFacility(guest.TargetFacilityId);
+            int power = facility == null ? 0 : HabitatDuelRules.FacilityPower(Settings, State.Workers, facility.Id);
+            if (power <= 0)
+            {
+                ChooseTarget(guest);
+                return;
+            }
+
+            guest.FoughtFacilityIds.Add(facility.Id);
+            guest.LastDuelPower = power;
+            double coin = HabitatRandom.Value(State.Seed, HabitatRandomStream.DuelCoin, guest.Id, facility.Id);
+            bool workersWin = HabitatDuelRules.WorkersWin(power, guest.Strength, coin);
+            guest.LastDuelWorkersWon = workersWin;
+            if (workersWin)
+            {
+                RewardWorkers(facility.Id);
+                State.GradePoints += Settings.DuelWinPoints;
+                guest.LeaveAfterDuel = true;
+            }
+            else
+            {
+                HabitatWorker weakest = HabitatDuelRules.Weakest(Settings, State.Workers, facility.Id);
+                guest.Health -= power;
+                if (guest.Health < 0) guest.Health = 0;
+                guest.LeaveAfterDuel = guest.Health <= HabitatDuelRules.LeaveHealth(Settings, guest.MaxHealth);
+                if (weakest != null && weakest.RestRemaining < Settings.LoseRestSeconds) weakest.RestRemaining = Settings.LoseRestSeconds;
+            }
+
+            guest.Phase = HabitatGuestPhase.Dueling;
+            guest.StayRemaining = Settings.DuelShowSeconds;
+        }
+
+        // 싸운(쉬지 않던) 일꾼 모두 경험치와 1승(K9-3, 1승은 P16 2026-12-09 사용자 "싸운 일꾼 모두"). 레벨 5의 경험치는 버리고 승리는 계속 센다(E8).
+        private void RewardWorkers(int facilityId)
+        {
+            List<HabitatWorker> workers = State.Workers;
+            for (int i = 0; i < workers.Count; i++)
+            {
+                HabitatWorker worker = workers[i];
+                if (worker.FacilityId != facilityId || !HabitatWorkerRules.IsWorking(worker)) continue;
+                AddExperience(worker);
+                worker.Wins++;
+                if (!worker.Evolved && worker.Wins >= Settings.EvolveWins) worker.Evolved = true;
+            }
+        }
+
+        private void AddExperience(HabitatWorker worker)
+        {
+            int maxLevel = HabitatWorkerRules.MaxLevel(Settings);
+            if (worker.Level >= maxLevel)
+            {
+                worker.Experience = 0;
+                return;
+            }
+
+            worker.Experience += Settings.ExperiencePerWin;
+            while (worker.Experience >= Settings.ExperiencePerLevel && worker.Level < maxLevel)
+            {
+                worker.Experience -= Settings.ExperiencePerLevel;
+                worker.Level++;
+            }
+
+            if (worker.Level >= maxLevel) worker.Experience = 0;
+        }
+
+        private void RouteToExit(HabitatGuest guest)
+        {
+            int start = guest.CurrentCellIndex >= 0 ? guest.CurrentCellIndex : Map.ToIndex(Map.Entry);
+            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities);
+            HabitatGridRules.Distances(Map, blocked, start, _parents);
+            List<int> path = HabitatGridRules.BuildPath(_parents, start, Map.ToIndex(Map.Exit));
+
+            // 시설에 막혀 귀환 칸으로 갈 길이 없으면 그 자리에서 떠난다(기술 기본값).
+            if (path.Count == 0)
+            {
+                guest.Phase = HabitatGuestPhase.Gone;
+                return;
+            }
+
+            SetPath(guest, path);
+        }
+
+        private static void SetPath(HabitatGuest guest, List<int> path)
+        {
+            guest.Path = path;
+            guest.PathStep = 0;
+            guest.StepProgress = 0f;
+        }
+
+        private void Advance(HabitatGuest guest, float dt)
+        {
+            if (guest.IsAtPathEnd)
+            {
+                guest.StepProgress = 0f;
+                return;
+            }
+
+            guest.StepProgress += Settings.WalkTilesPerSecond * dt;
+            while (guest.StepProgress >= 1f && guest.PathStep < guest.Path.Count - 1)
+            {
+                guest.StepProgress -= 1f;
+                guest.PathStep++;
+            }
+
+            if (guest.IsAtPathEnd) guest.StepProgress = 0f;
+        }
+
+        private void RemoveGoneGuests()
+        {
+            List<HabitatGuest> guests = State.Guests;
+            for (int i = guests.Count - 1; i >= 0; i--)
+            {
+                if (guests[i].Phase == HabitatGuestPhase.Gone) guests.RemoveAt(i);
+            }
+        }
+
+        /// <summary>
+        /// 빈자리가 있으면 30초마다 한 명(P1). 꽉 차 있으면 기다렸다가 빈자리가 난 때부터 다시 센다.
+        /// 등급이 올라 상한이 늘어도 같은 규칙을 따른다(E9 제안).
+        /// </summary>
+        private void TrySpawnGuest()
+        {
+            int cap = GuestCap;
+            if (State.Guests.Count >= cap) return;
+
+            if (State.NextGuestAt < 0d)
+            {
+                State.NextGuestAt = State.Time + Settings.GuestIntervalSeconds;
+                return;
+            }
+
+            if (State.Time < State.NextGuestAt) return;
+            if (!TryPickPurpose(State.NextId, out HabitatGuestPurpose purpose)) return;
+
+            HabitatGuest guest = new HabitatGuest
+            {
+                Id = State.NextId++,
+                Purpose = purpose,
+                Phase = HabitatGuestPhase.Walking
+            };
+            if (purpose == HabitatGuestPurpose.Fight)
+            {
+                // 세기는 들어올 때 등급으로 정하고 바꾸지 않는다(K8-7).
+                guest.Strength = HabitatDuelRules.GuestStrength(Settings, Grade);
+                guest.MaxHealth = HabitatDuelRules.GuestMaxHealth(Settings, guest.Strength);
+                guest.Health = guest.MaxHealth;
+            }
+            SetPath(guest, new List<int> { Map.ToIndex(Map.Entry) });
+            State.Guests.Add(guest);
+            ChooseTarget(guest);
+
+            State.NextGuestAt = State.Guests.Count < cap ? State.Time + Settings.GuestIntervalSeconds : -1d;
+        }
+
+        /// <summary>
+        /// 목적 표: 광맥 하나 = 채굴 1표, 식물 하나 = 채집 1표, 일꾼이 붙은 시설 하나 = 전투 1표(K7-3).
+        /// 쉬는 일꾼만 붙은 시설도 표를 낸다(붙어 있으면 센다, 기술 기본값). 시설이 없으면 손님이 오지 않는다.
+        /// </summary>
+        private bool TryPickPurpose(int guestId, out HabitatGuestPurpose purpose)
+        {
+            int ore = 0;
+            int plant = 0;
+            int fight = 0;
+            List<HabitatFacility> facilities = State.Facilities;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                if (facilities[i].Kind == HabitatFacilityKind.Ore) ore++;
+                else plant++;
+                if (HabitatWorkerRules.CountAssigned(State.Workers, facilities[i].Id) > 0) fight++;
+            }
+
+            purpose = HabitatGuestPurpose.Mine;
+            int total = ore + plant + fight;
+            if (total == 0) return false;
+
+            double roll = HabitatRandom.Value(State.Seed, HabitatRandomStream.GuestPurpose, guestId) * total;
+            purpose = roll < ore ? HabitatGuestPurpose.Mine : roll < ore + plant ? HabitatGuestPurpose.Gather : HabitatGuestPurpose.Fight;
+            return true;
+        }
+    }
+}

@@ -1,0 +1,138 @@
+using System;
+using UnityEngine;
+
+namespace Code.Habitat
+{
+    /// <summary>
+    /// 채집 던전 수치. 값은 Docs/Design/DungeonHabitatCasualRules.md의 결정이고, 괄호의 번호는 케주얼 전환 문서의 결정 번호다.
+    /// 실행 중에는 바꾸지 않는다.
+    /// </summary>
+    [Serializable]
+    public sealed class HabitatSettings
+    {
+        [field: Header("손님")]
+        [field: SerializeField, Tooltip("새 게임 뒤 첫 손님까지 초(앞 기획 첫 방문 5초, 기술 기본값).")]
+        public float FirstGuestSeconds { get; private set; } = 5f;
+
+        [field: SerializeField, Tooltip("빈자리가 있을 때 다음 손님까지 초(P1, 2026-12-09 30초에서 20초로).")]
+        public float GuestIntervalSeconds { get; private set; } = 20f;
+
+        [field: SerializeField, Tooltip("등급 0의 동시 손님 상한(K10).")]
+        public int BaseGuestCap { get; private set; } = 3;
+
+        [field: SerializeField, Tooltip("등급마다 늘어나는 동시 손님 상한, 반올림(K10).")]
+        public float GuestCapPerGrade { get; private set; } = 0.9f;
+
+        [field: SerializeField, Tooltip("손님 한 명이 쓰는 횟수(7-1).")]
+        public int UsesPerGuest { get; private set; } = 4;
+
+        [field: SerializeField, Tooltip("한 번 쓰는 데 걸리는 초(7-1).")]
+        public float SecondsPerUse { get; private set; } = 5f;
+
+        [field: SerializeField, Tooltip("원하는 시설을 못 쓸 때 기다리는 초(K7-2).")]
+        public float WaitSeconds { get; private set; } = 10f;
+
+        [field: SerializeField, Tooltip("만족한 손님이 더 머무는 초(K7-1).")]
+        public float SatisfiedStaySeconds { get; private set; } = 10f;
+
+        [field: SerializeField, Tooltip("걷는 빠르기, 초당 칸(앞 기획 24장, 기술 기본값).")]
+        public float WalkTilesPerSecond { get; private set; } = 2f;
+
+        [field: SerializeField, Tooltip("던전 안 손님 한 명이 초당 내는 마력(T1).")]
+        public float ManaPerGuestSecond { get; private set; } = 1f;
+
+        [field: Header("시설")]
+        [field: SerializeField, Tooltip("강화 전 시설의 회분(7-1).")]
+        public int FacilityBaseStock { get; private set; } = 4;
+
+        [field: SerializeField, Tooltip("강화 한 번에 늘어나는 회분(K6).")]
+        public int StockPerUpgrade { get; private set; } = 4;
+
+        [field: SerializeField, Tooltip("강화 최대 횟수(K6).")]
+        public int MaxUpgrades { get; private set; } = 2;
+
+        [field: SerializeField, Tooltip("고갈된 시설이 다시 차는 기본 초(7-1).")]
+        public float BaseRegenSeconds { get; private set; } = 20f;
+
+        [field: SerializeField, Tooltip("시설 놓기 값(마력).")]
+        public int FacilityCost { get; private set; } = 35;
+
+        [field: SerializeField, Tooltip("시설 강화 한 번 값(K6).")]
+        public int UpgradeCost { get; private set; } = 35;
+
+        [field: SerializeField, Tooltip("치울 때 돌려받는 몫, 그 시설에 쓴 마력 기준(K6).")]
+        public float RemoveRefundRatio { get; private set; } = 0.5f;
+
+        [field: Header("일꾼")]
+        [field: SerializeField, Tooltip("첫 일꾼 들이기 값(K9-6).")]
+        public int HireBaseCost { get; private set; } = 50;
+
+        [field: SerializeField, Tooltip("한 명 들일 때마다 오르는 들이기 값(K9-6).")]
+        public int HireCostStep { get; private set; } = 10;
+
+        [field: SerializeField, Tooltip("후보 다시 뽑기 첫 값(T4).")]
+        public int RerollBaseCost { get; private set; } = 10;
+
+        [field: SerializeField, Tooltip("다시 뽑을 때마다 오르는 값. 일꾼을 들이면 첫 값으로 돌아간다(T4).")]
+        public int RerollCostStep { get; private set; } = 10;
+
+        [field: SerializeField, Tooltip("한 번에 보이는 후보 수(T4).")]
+        public int CandidateCount { get; private set; } = 3;
+
+        [field: SerializeField, Tooltip("시설 하나에 붙는 일꾼 상한(K1-6).")]
+        public int WorkersPerFacility { get; private set; } = 3;
+
+        [field: SerializeField, Tooltip("옮기거나 시설이 옮겨지거나 치워진 일꾼이 쉬는 초(K1-4 · K6).")]
+        public float MoveRestSeconds { get; private set; } = 10f;
+
+        [field: SerializeField, Tooltip("레벨 올리기 값 = 지금 레벨 × 이 값(K9-5).")]
+        public int LevelCostPerLevel { get; private set; } = 25;
+
+        [field: SerializeField, Tooltip("레벨 1부터의 힘(K9-4). 길이가 레벨 상한이다.")]
+        public int[] StrengthByLevel { get; private set; } = { 10, 12, 14, 16, 18 };
+
+        [field: SerializeField, Tooltip("레벨 1부터의 재생 효과(0.1 = +10%, K9-4). 길이는 힘과 같게 둔다.")]
+        public float[] RegenEffectByLevel { get; private set; } = { 0.10f, 0.15f, 0.20f, 0.25f, 0.30f };
+
+        [field: Header("대결")]
+        [field: SerializeField, Tooltip("등급 0 전투 모험가의 힘(K8-7). 12에서 10으로(P4, 2026-12-09 사용자).")]
+        public int FightBaseStrength { get; private set; } = 10;
+
+        [field: SerializeField, Tooltip("등급마다 오르는 전투 모험가 힘(K8-7).")]
+        public int FightStrengthPerGrade { get; private set; } = 3;
+
+        [field: SerializeField, Tooltip("체력 = 힘 × 이 값(K8-7).")]
+        public int FightHealthPerStrength { get; private set; } = 2;
+
+        [field: SerializeField, Tooltip("남은 체력이 최대의 1/이 값(올림) 이하면 떠난다(K8-9).")]
+        public int LeaveHealthDivisor { get; private set; } = 3;
+
+        [field: SerializeField, Tooltip("모험가가 이기면 가장 약한 일꾼이 쉬는 초(K8-8).")]
+        public float LoseRestSeconds { get; private set; } = 20f;
+
+        [field: SerializeField, Tooltip("대결 결과를 보이는 초. 결과는 도착 때 정해진다(기술 기본값, E2).")]
+        public float DuelShowSeconds { get; private set; } = 2f;
+
+        [field: SerializeField, Tooltip("이긴 시설에서 싸운 일꾼마다 얻는 경험치(K9-3).")]
+        public int ExperiencePerWin { get; private set; } = 10;
+
+        [field: SerializeField, Tooltip("레벨 하나에 필요한 경험치(K9-3).")]
+        public int ExperiencePerLevel { get; private set; } = 30;
+
+        [field: SerializeField, Tooltip("진화에 필요한 승리 수(K9-1). 10에서 5로(2026-12-09 사용자).")]
+        public int EvolveWins { get; private set; } = 5;
+
+        [field: SerializeField, Tooltip("진화가 더하는 레벨 수만큼의 힘 · 재생 효과(K9-2).")]
+        public int EvolveBonusLevels { get; private set; } = 2;
+
+        [field: Header("등급")]
+        [field: SerializeField, Tooltip("만족 한 번의 등급 점수(K10).")]
+        public int SatisfiedPoints { get; private set; } = 1;
+
+        [field: SerializeField, Tooltip("일꾼이 대결에서 이긴 한 번의 등급 점수(K10).")]
+        public int DuelWinPoints { get; private set; } = 3;
+
+        [field: SerializeField, Tooltip("등급 n → n + 1에 필요한 점수는 이 값 × (n + 1)(K10).")]
+        public int GradeStepPoints { get; private set; } = 10;
+    }
+}

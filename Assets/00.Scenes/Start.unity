@@ -1923,6 +1923,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.UI.TitleMenuActions
   continueButton: {fileID: 2010809382}
   continueLabel: {fileID: 496891593}
+  tutorialButton: {fileID: 420030145}
   finalStageId: Stage_07
   clearRecord: {fileID: 292683916}
   settings: {fileID: 1508402495}

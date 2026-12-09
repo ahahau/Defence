@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08de3002fd7fb804b955d27a82ab2eab, type: 3}
+  m_Name: HabitatSettings
+  m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.Habitat.HabitatSettingsSO
+  <Settings>k__BackingField:
+    <FirstGuestSeconds>k__BackingField: 5
+    <GuestIntervalSeconds>k__BackingField: 20
+    <BaseGuestCap>k__BackingField: 3
+    <GuestCapPerGrade>k__BackingField: 0.9
+    <UsesPerGuest>k__BackingField: 4
+    <SecondsPerUse>k__BackingField: 5
+    <WaitSeconds>k__BackingField: 10
+    <SatisfiedStaySeconds>k__BackingField: 10
+    <WalkTilesPerSecond>k__BackingField: 2
+    <ManaPerGuestSecond>k__BackingField: 1
+    <FacilityBaseStock>k__BackingField: 4
+    <StockPerUpgrade>k__BackingField: 4
+    <MaxUpgrades>k__BackingField: 2
+    <BaseRegenSeconds>k__BackingField: 20
+    <FacilityCost>k__BackingField: 35
+    <UpgradeCost>k__BackingField: 35
+    <RemoveRefundRatio>k__BackingField: 0.5
+    <HireBaseCost>k__BackingField: 50
+    <HireCostStep>k__BackingField: 10
+    <RerollBaseCost>k__BackingField: 10
+    <RerollCostStep>k__BackingField: 10
+    <CandidateCount>k__BackingField: 3
+    <WorkersPerFacility>k__BackingField: 3
+    <MoveRestSeconds>k__BackingField: 10
+    <LevelCostPerLevel>k__BackingField: 25
+    <StrengthByLevel>k__BackingField: 0a0000000c0000000e0000001000000012000000i
+    <RegenEffectByLevel>k__BackingField:
+    - 0.1
+    - 0.15
+    - 0.2
+    - 0.25
+    - 0.3
+    <FightBaseStrength>k__BackingField: 10
+    <FightStrengthPerGrade>k__BackingField: 3
+    <FightHealthPerStrength>k__BackingField: 2
+    <LeaveHealthDivisor>k__BackingField: 3
+    <LoseRestSeconds>k__BackingField: 20
+    <DuelShowSeconds>k__BackingField: 2
+    <ExperiencePerWin>k__BackingField: 10
+    <ExperiencePerLevel>k__BackingField: 30
+    <EvolveWins>k__BackingField: 5
+    <EvolveBonusLevels>k__BackingField: 2
+    <SatisfiedPoints>k__BackingField: 1
+    <DuelWinPoints>k__BackingField: 3
+    <GradeStepPoints>k__BackingField: 10

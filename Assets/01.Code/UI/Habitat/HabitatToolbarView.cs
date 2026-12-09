@@ -1,0 +1,95 @@
+using Code.Habitat;
+using TMPro;
+using UnityEngine;
+
+namespace Code.UI.Habitat
+{
+    /// <summary>
+    /// 아래 막대: 광맥 · 식물 놓기(35), 영입 · 일꾼 창 열기, 놓기 · 옮기기 · 붙이기 중 안내 · 취소. 마력이 모자라면 놓기 버튼을 끈다.
+    /// </summary>
+    public sealed class HabitatToolbarView : MonoBehaviour
+    {
+        [SerializeField] private HabitatPlayController controller;
+        [SerializeField] private UiFrameButton oreButton;
+        [SerializeField] private UiFrameButton plantButton;
+        [SerializeField] private UiFrameButton hireButton;
+        [SerializeField] private UiFrameButton workersButton;
+        [SerializeField] private UiFrameButton cancelButton;
+        [SerializeField] private TMP_Text hint;
+
+        private HabitatPlayMode _shownMode = (HabitatPlayMode)(-1);
+        private HabitatFacilityKind _shownKind;
+        private int _shownAffordable = -1;
+        private HabitatSideWindow _shownWindow = (HabitatSideWindow)(-1);
+
+        private void OnEnable()
+        {
+            oreButton.Button.onClick.AddListener(BeginOre);
+            plantButton.Button.onClick.AddListener(BeginPlant);
+            cancelButton.Button.onClick.AddListener(controller.CancelMode);
+            hireButton.Button.onClick.AddListener(ToggleHire);
+            workersButton.Button.onClick.AddListener(ToggleWorkers);
+        }
+
+        private void OnDisable()
+        {
+            if (oreButton != null) oreButton.Button.onClick.RemoveListener(BeginOre);
+            if (plantButton != null) plantButton.Button.onClick.RemoveListener(BeginPlant);
+            if (hireButton != null) hireButton.Button.onClick.RemoveListener(ToggleHire);
+            if (workersButton != null) workersButton.Button.onClick.RemoveListener(ToggleWorkers);
+            if (cancelButton != null && controller != null) cancelButton.Button.onClick.RemoveListener(controller.CancelMode);
+        }
+
+        private void Update()
+        {
+            int affordable = controller.CanAfford(controller.World.Settings.FacilityCost) ? 1 : 0;
+            if (affordable != _shownAffordable)
+            {
+                _shownAffordable = affordable;
+                oreButton.SetInteractable(affordable == 1);
+                plantButton.SetInteractable(affordable == 1);
+            }
+
+            HabitatSideWindow window = controller.Window;
+            if (window != _shownWindow)
+            {
+                _shownWindow = window;
+                hireButton.SetSelected(window == HabitatSideWindow.Hire);
+                workersButton.SetSelected(window == HabitatSideWindow.Workers);
+            }
+
+            HabitatPlayMode mode = controller.Mode;
+            HabitatFacilityKind kind = controller.PlaceKind;
+            if (mode == _shownMode && kind == _shownKind) return;
+
+            _shownMode = mode;
+            _shownKind = kind;
+            oreButton.SetSelected(mode == HabitatPlayMode.Place && kind == HabitatFacilityKind.Ore);
+            plantButton.SetSelected(mode == HabitatPlayMode.Place && kind == HabitatFacilityKind.Plant);
+            cancelButton.SetVisible(mode != HabitatPlayMode.None);
+            switch (mode)
+            {
+                case HabitatPlayMode.Place:
+                    hint.SetText("놓을 자리를 누르세요 · 오른쪽 클릭으로 취소");
+                    break;
+                case HabitatPlayMode.Move:
+                    hint.SetText("옮길 자리를 누르세요 · 오른쪽 클릭으로 취소");
+                    break;
+                case HabitatPlayMode.Assign:
+                    hint.SetText("일꾼을 붙일 시설을 누르세요 · 오른쪽 클릭으로 취소");
+                    break;
+                default:
+                    hint.SetText(string.Empty);
+                    break;
+            }
+        }
+
+        private void BeginOre() => controller.BeginPlace(HabitatFacilityKind.Ore);
+
+        private void BeginPlant() => controller.BeginPlace(HabitatFacilityKind.Plant);
+
+        private void ToggleHire() => controller.ToggleWindow(HabitatSideWindow.Hire);
+
+        private void ToggleWorkers() => controller.ToggleWindow(HabitatSideWindow.Workers);
+    }
+}

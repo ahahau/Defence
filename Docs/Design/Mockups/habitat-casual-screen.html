@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>채집 던전 케주얼 · 첫 화면 목업</title>
+<style>
+:root{--deep:#16131b;--raised:#241e2a;--edge:#8a6f3e;--gold:#f2c25a;--text:#fff3d6;--dim:#c9b78f;--magic:#7fa6ff;--gain:#9be6a0;--danger:#ff9f8a;--fight:#e0705a}
+*{box-sizing:border-box}body{margin:0;background:#100f14;color:var(--text);font:15px/1.5 'Malgun Gothic',sans-serif}
+button,select{font:inherit;color:inherit;background:var(--raised);border:1px solid var(--edge);border-radius:3px;padding:9px 13px;cursor:pointer}
+button:hover:not(:disabled),button.active{border-color:var(--gold);background:#3b3026}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible{outline:3px solid var(--magic);outline-offset:2px}.primary{background:#5a3f16;border-color:var(--gold)}
+.review{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid #40354a;background:#17141e}.review strong{color:var(--gold)}.review small{color:var(--dim);margin-left:auto}
+.game{height:calc(100vh - 72px);min-height:660px;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#29292b,#202022)}
+.hud{position:absolute;z-index:3;top:20px;left:24px;right:24px;display:flex;gap:12px;align-items:flex-start;pointer-events:none}.hud>*{pointer-events:auto}
+.plate{background:#16131bf2;border:1px solid var(--edge);box-shadow:0 3px 0 #080709,inset 0 0 0 3px #241e2a;border-radius:3px;padding:10px 16px}
+.mana{display:flex;align-items:center;gap:12px;width:150px}.mana b{font-size:27px;line-height:1.2;color:var(--magic);font-variant-numeric:tabular-nums}
+.muted,.mana small{color:var(--dim)}
+.grade{width:290px;font-size:12px}.grade b{font-size:15px;color:var(--gold)}.grade .bar{height:6px;background:#3a3242;margin-top:6px}.grade .bar i{display:block;height:100%;background:var(--gold)}
+.guests{width:150px;font-size:12px}.guests b{font-size:15px}
+.time{margin-left:auto;display:flex;gap:4px;padding:5px}.time button{padding:8px 11px;width:52px}
+.mapwrap{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;cursor:grab}.mapwrap.drag{cursor:grabbing}
+.mapwrap svg{width:100%;height:100%;filter:drop-shadow(0 12px 6px #0008);image-rendering:pixelated;touch-action:none}
+.zoom{position:absolute;z-index:3;right:24px;bottom:24px;display:flex;gap:4px;padding:5px}.zoom button{padding:6px 11px}
+.fieldlabel{font-size:13px;fill:#fff3d6;paint-order:stroke;stroke:#1a1720;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.fieldsmall{font-size:11px;fill:#fff3d6;paint-order:stroke;stroke:#1a1720;stroke-width:3px;pointer-events:none}
+.fightlabel{font-size:13px;fill:#ffd1b9;paint-order:stroke;stroke:#2a1414;stroke-width:4px;pointer-events:none}
+.toolbar{position:absolute;z-index:3;bottom:24px;left:24px;display:flex;gap:5px;padding:6px}.toolbar button{min-width:84px}.toolbar span{display:block;font-size:10px;color:var(--dim)}
+.status{position:absolute;bottom:27px;right:200px;max-width:430px;font-size:12px;color:var(--dim)}
+.hint{position:absolute;z-index:4;left:50%;bottom:100px;transform:translateX(-50%);background:#16131bf5;border:1px solid var(--edge);padding:10px 18px;max-width:80%;text-align:center;pointer-events:none}
+.drawer{position:absolute;z-index:5;right:24px;top:110px;bottom:100px;width:330px;background:#16131bf5;border:1px solid var(--edge);box-shadow:0 12px 40px #0008;display:none;overflow-y:scroll;padding:16px;scrollbar-color:#8a6f3e #241e2a;scrollbar-width:thin}
+.drawer.open{display:block}.drawer h2{font-size:19px;margin:0}.drawer header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #5b4930;padding-bottom:10px;margin-bottom:12px}
+.drawer p{font-size:13px;color:var(--dim);margin:8px 0}.choice{display:block;width:100%;text-align:left;margin:7px 0;padding:11px}.choice b{display:block}.choice small{color:var(--dim)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}.line{border-top:1px solid #443849;margin:12px 0}
+.notice{padding:10px;border:1px solid #7a4b3c;background:#38252a;color:#ffd1b9;font-size:13px}.tag{color:var(--magic);font-size:12px}
+.card{padding:9px 11px;background:#241e2a;border:1px solid #514359;margin:7px 0}.card small{color:var(--dim)}.card button{padding:5px 9px;font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.slot{border:1px dashed #6b5a72;min-height:58px;padding:6px;font-size:12px;text-align:center}.slot.fill{border-style:solid;border-color:#8a6f3e;background:#2c2433}.slot.rest{opacity:.55}
+.pips{display:flex;gap:3px}.pips i{width:12px;height:5px;background:#3a3242}.pips i.on{background:var(--gold)}
+.xp{height:4px;background:#3a3242;margin:4px 0}.xp i{display:block;height:100%;background:var(--magic)}
+.close{padding:4px 9px}.full{width:100%}
+.toast{position:absolute;z-index:10;top:110px;left:24px;max-width:370px;padding:12px 16px;border-left:3px solid var(--gold);background:#16131bf5;display:none}.toast.show{display:block}
+dialog{background:var(--deep);color:var(--text);border:1px solid var(--gold);padding:26px;width:420px}dialog::backdrop{background:#09070dcc}dialog h2{margin-top:0}
+.stopped{font-size:12px;letter-spacing:2px;color:var(--gold)}
+@media(max-width:1050px){.review small{width:100%;margin:0;font-size:11px}.hud{left:12px;right:12px;gap:7px;flex-wrap:wrap}.grade{width:230px}.drawer{right:12px;width:300px;top:150px;bottom:110px}.toolbar{left:12px;bottom:45px}.status{bottom:10px;left:12px;right:auto}.game{height:calc(100vh - 100px)}}
+</style>
+<div class="review"><strong>채집 던전 케주얼 / 화면 목업</strong><label>확인 상태 <select id="scenario"><option value="start">처음 · 마력 부족</option><option value="hire">첫 영입 가능</option><option value="run">일꾼 운영</option><option value="fight">전투 모험가 대결</option></select></label><button id="reroll">지형 모양 다시 보기</button><small>케주얼 전환(K1 ~ K10 · T1 ~ T5) 기준 / 일꾼 그림은 새 에셋 전 임시 표식 / 휠 · 끌기로 필드 확대 · 이동 / 시간은 실제로 흐르지 않음 · 실제 게임 · 저장 변경 없음</small></div>
+<main class="game" id="game">
+ <div class="hud">
+  <div class="plate mana"><svg width="25" height="34" viewBox="0 0 25 34" aria-hidden="true"><path d="M12 1 2 19 4 28 12 33 22 27 24 19Z" fill="#7fa6ff" stroke="#c8dcff" stroke-width="2"/><path d="m12 6-5 14 5-3Z" fill="#e4efff"/></svg><div><small>마력</small><br><b id="mana">0</b></div></div>
+  <div class="plate grade"><div class="row" style="margin:0"><span>던전 등급 <b id="gradeName">빈 굴</b> <span class="muted" id="gradeNum">0</span></span><span id="gradeLeft" class="muted"></span></div><div class="bar"><i id="gradeBar"></i></div><div class="muted" style="margin-top:4px">만족 1점 · 전투 승리 3점</div></div>
+  <div class="plate guests"><span class="muted">손님</span> <b id="guests">0/3</b><div class="muted" id="purpose"></div></div>
+  <div class="plate time" aria-label="배속"><button data-speed="1" class="active">1배</button><button data-speed="2">2배</button><button data-speed="3">3배</button></div>
+ </div>
+ <div class="mapwrap"><svg id="field" viewBox="0 0 1792 1088" role="img" aria-label="던전 필드"><defs><pattern id="grass" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#526c3c"/><path d="m5 22 2-4 2 4m15-13 2-4 2 4" fill="none" stroke="#77944c" stroke-width="2"/></pattern><pattern id="dirt" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#90734f"/><path d="M5 7h3m15 14h4m-15 7h2" stroke="#b18d5f" stroke-width="2"/></pattern><pattern id="stone" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#6f7178"/><path d="M0 1h64M0 32h64M1 0v32m32 0v32" stroke="#56585f" stroke-width="2"/><path d="M7 7h18m14 31h17" stroke="#86878d" stroke-width="2"/></pattern><pattern id="water" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#357d94"/><path d="M3 12h18m10 9h21M7 46h28m7 11h16" stroke="#69b8bd" stroke-width="3"/></pattern></defs><g id="terrain"></g><g id="objects"></g><g id="actors"></g><g id="overlay" pointer-events="none"></g></svg></div>
+ <div class="plate zoom" aria-label="필드 보기"><button data-zoom="-1">−</button><button data-zoom="0">맞춤</button><button data-zoom="1">+</button></div>
+ <nav class="plate toolbar" aria-label="던전 운영"><button data-panel="build">시설<span>놓기 · 마력 35</span></button><button data-panel="hire">영입<span>후보 셋</span></button><button data-panel="workers">일꾼<span>붙이기 · 레벨</span></button><button id="settings">설정<span>열면 시간 멈춤</span></button></nav>
+  <div id="hint" class="hint" hidden></div><aside id="drawer" class="drawer" aria-label="선택 상세"></aside><div id="toast" class="toast" role="status" aria-live="polite"></div>
+</main>
+<dialog id="settingsDialog"><h2>설정</h2><p class="stopped">시간 멈춤 · 설정 창이 열린 동안만</p><p class="muted">음량 · 화면 · 자동 저장 상태 자리. 목업은 내용을 두지 않았습니다.</p><div class="row"><span></span><button id="closeSettings" class="primary">닫고 계속</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),N='http://www.w3.org/2000/svg';
+// 케주얼 전환 수치
+const FAC=35,UPG=35,REST_LOSS=20,REST_MOVE=10,WAIT=10,MAXW=3;
+const power=w=>10+2*(w.level-1)+(w.evolved?4:0);
+const regen=w=>10+5*(w.level-1)+(w.evolved?10:0);
+const gradeOf=pts=>{let g=0;while(5*(g+1)*(g+2)<=pts)g++;return g};
+const gradeName=g=>g>=12?'전설':g>=8?'악명':g>=5?'소문난':g>=3?'알려진':g>=1?'무명':'빈 굴';
+const guestCap=g=>3+Math.round(0.9*g);
+const advPower=g=>12+3*g;
+
+const W=56,H=34;let terrainSeed=271,tiles=[],entry=[4,10],exit=[49,24];
+function hash(x,y){const n=Math.sin(x*127.1+y*311.7+terrainSeed*13.3)*43758.5453;return n-Math.floor(n)}
+function ellipse(x,y,cx,cy,rx,ry){return ((x-cx)/rx)**2+((y-cy)/ry)**2}
+function ground(x,y){return x>=0&&x<W&&y>=0&&y<H?tiles[y*W+x]:null}
+function makeTerrain(){tiles=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const j=(hash(Math.floor(x/2),Math.floor(y/2))-.5)*.2;const g=ellipse(x,y,20,13,6.4331,4.5032),h=ellipse(x,y,29,20,10.293,5.1465),r=ellipse(x,y,34,16,4.5032,5.7898),n=ellipse(x,y,24,17,3.8599,4.5032);if(Math.min(g,h,r,n)>=1+j){tiles.push(null);continue}tiles.push(g<=Math.min(h,r,n)?'grass':r<=Math.min(g,h,n)?'stone':'dirt')}for(let y=11;y<13;y++)for(let x=19;x<21;x++)tiles[y*W+x]='grass';for(let y=14;y<16;y++)for(let x=34;x<36;x++)tiles[y*W+x]='stone';entry=[5,14];while(!ground(...entry)&&entry[0]<23)entry[0]++;exit=[50,21];while(!ground(...exit)&&exit[0]>30)exit[0]--}
+
+let state,panel='',mode=null,hover=null,selected=null,toastTimer;
+function node(tag,attrs={},parent){const el=document.createElementNS(N,tag);for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);if(parent)parent.appendChild(el);return el}
+function textAt(p,x,y,label,cls='fieldlabel'){const el=node('text',{x,y,class:cls,'text-anchor':'middle'},p);el.textContent=label;return el}
+function announce(m){$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),4500)}
+function worker(id,mark,level,extra={}){return Object.assign({id,mark,level,exp:0,wins:0,evolved:false,facility:null,rest:0},extra)}
+function fac(id,kind,x,y,extra={}){return Object.assign({id,kind,x,y,upg:0,used:0,regen:0,busy:false,spent:FAC},extra)}
+const cap=f=>4+4*f.upg;
+const facWorkers=f=>state.workers.filter(w=>w.facility===f.id);
+const activeWorkers=f=>facWorkers(f).filter(w=>!w.rest);
+const regenSum=f=>activeWorkers(f).reduce((s,w)=>s+regen(w),0);
+const regenTime=f=>20/(1+regenSum(f)/100);
+const marks='가나다라마바사아자차카타파하';
+function newCandidates(){return [0,1,2].map(i=>({mark:marks[(state.nextMark+i)%marks.length]}))}
+
+function reset(s){makeTerrain();
+ state={mana:0,points:0,speed:1,hired:0,rerolls:0,nextId:10,nextMark:0,facilities:[fac(1,'plant',19,11,{spent:0}),fac(2,'ore',34,14,{spent:0})],workers:[],guests:[],fight:null};
+ if(s==='start'){state.mana=12;state.points=3;state.guests=[{kind:'gather',x:21,y:13,label:'채집 중'},{kind:'mine',x:33,y:15,label:'채굴 중'}];state.facilities[0].busy=true;state.facilities[1].busy=true}
+ if(s==='hire'){state.mana=64;state.points=11;state.guests=[{kind:'gather',x:21,y:13,label:'채집 중 · 만족'},{kind:'mine',x:32,y:18,label:'기다림 7초'},{kind:'mine',x:13,y:16,label:'걸어오는 중'}];state.facilities[0].busy=true;state.facilities[1].used=4;state.facilities[1].regen=14}
+ if(s==='run'||s==='fight'){state.mana=96;state.points=s==='fight'?33:27;state.hired=3;state.facilities.push(fac(3,'ore',27,21,{upg:1,spent:FAC+UPG}),fac(4,'plant',23,10));
+  state.workers=[worker(1,'가',2,{exp:10,wins:2,facility:2}),worker(2,'나',1,{exp:20,wins:1,facility:2}),worker(3,'다',3,{exp:0,wins:5,facility:3,rest:s==='run'?12:0}),worker(4,'라',1,{facility:null})];state.hired=4;
+  state.guests=[{kind:'gather',x:21,y:13,label:'채집 중 · 만족'},{kind:'mine',x:29,y:23,label:'채굴 중'},{kind:'gather',x:22,y:11,label:'채집 중'},{kind:'mine',x:24,y:18,label:'걸어오는 중'}];state.facilities[0].busy=true;state.facilities[2].busy=true;state.facilities[3].busy=true;
+  if(s==='fight'){const g=gradeOf(state.points);state.fight={facility:2,adv:advPower(g),hp:2*advPower(g)};state.guests.push({kind:'fight',x:36,y:15,label:''})}}
+ state.candidates=newCandidates();panel='';mode=null;selected=null;fit();draw();renderPanel()}
+
+function rectCells(f){return [[f.x,f.y],[f.x+1,f.y],[f.x,f.y+1],[f.x+1,f.y+1]]}
+function occupied(x,y,ex=null){return state.facilities.some(f=>f.id!==ex&&x>=f.x&&x<f.x+2&&y>=f.y&&y<f.y+2)}
+function reach(blocked){const seen=new Set(),q=[entry];if(blocked.has(entry.join(',')))return seen;seen.add(entry.join(','));for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy]of [[0,-1],[-1,0],[0,1],[1,0]]){const a=x+dx,b=y+dy,k=a+','+b;if(ground(a,b)&&!blocked.has(k)&&!seen.has(k)){seen.add(k);q.push([a,b])}}}return seen}
+// 못 놓는 칸은 색으로만 보여 준다(K3). 이유 문장은 띄우지 않는다.
+function canPlace(x,y,kind,ex=null){const c=rectCells({x,y});if(c.some(p=>!ground(...p)))return false;if(kind==='plant'&&c.some(p=>ground(...p)==='stone'))return false;if(c.some(([a,b])=>occupied(a,b,ex)))return false;if(c.some(([a,b])=>(a===entry[0]&&b===entry[1])||(a===exit[0]&&b===exit[1])))return false;const fs=state.facilities.filter(f=>f.id!==ex).concat({x,y});const seen=reach(new Set(fs.flatMap(rectCells).map(p=>p.join(','))));if(!seen.has(exit.join(',')))return false;return fs.every(f=>rectCells(f).some(([a,b])=>[[0,-1],[-1,0],[0,1],[1,0]].some(([dx,dy])=>seen.has((a+dx)+','+(b+dy)))))}
+
+function segDist(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
+function drawTerrain(t){const river=[[15,21],[13,24],[15,27],[22,28],[30,28],[38,27],[42,24]];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=ground(x,y),px=x*32,py=y*32;if(k){node('rect',{x:px,y:py,width:32,height:32,fill:'url(#'+k+')'},t);continue}let wet=ellipse(x,y,16,20,4.5,3.3)<1;for(let i=1;i<river.length;i++)if(segDist(x,y,river[i-1],river[i])<1.25)wet=true;if(wet){node('rect',{x:px,y:py,width:32,height:32,fill:'url(#water)'},t);continue}if([[0,-1],[-1,0],[0,1],[1,0]].some(([dx,dy])=>ground(x+dx,y+dy))){node('rect',{x:px,y:py,width:32,height:32,fill:'#a9abb2',stroke:'#33303b','stroke-width':2},t);if(ground(x,y-1))node('rect',{x:px,y:py+19,width:32,height:13,fill:'#64616f'},t)}}}
+// 일꾼은 새 에셋 전이라 글자 표식만 쓴다.
+function workerToken(g,x,y,w){node('circle',{cx:x,cy:y,r:11,fill:w.rest?'#4a4152':'#5a3f16',stroke:w.evolved?'#f2c25a':'#d8c49a','stroke-width':w.evolved?3:2},g);textAt(g,x,y+4,w.mark,'fieldsmall')}
+function guest(g,x,y,kind){const col=kind==='fight'?'#e0705a':kind==='mine'?'#8fb3ff':'#9be6a0';node('ellipse',{cx:x,cy:y+12,rx:10,ry:4,fill:'#0006'},g);node('rect',{x:x-7,y:y-5,width:14,height:17,fill:col,stroke:'#26212a','stroke-width':2},g);node('rect',{x:x-6,y:y-16,width:12,height:11,fill:'#e8d3ad',stroke:'#26212a','stroke-width':2},g);if(kind==='mine')node('path',{d:`M${x+7} ${y+8}l8-16m-5-1 9 4`,stroke:'#d9d9d9','stroke-width':3},g);if(kind==='gather')node('path',{d:`M${x+8} ${y+10}v-12m-4 4 4-5 4 5`,stroke:'#cbe58c','stroke-width':3,fill:'none'},g);if(kind==='fight')node('path',{d:`M${x+8} ${y+8}v-24m-4 18h8`,stroke:'#f3e6c8','stroke-width':3},g)}
+
+function draw(){
+ const t=$('terrain');t.replaceChildren();drawTerrain(t);
+ const o=$('objects');o.replaceChildren();
+ const ex=entry[0]*32,ey=entry[1]*32;node('path',{d:'M'+ex+' '+(ey+30)+'v-28h29v28',fill:'#27242a',stroke:'#c0ab82','stroke-width':4},o);textAt(o,ex+16,ey-12,'입구');
+ const rx=exit[0]*32+16,ry=exit[1]*32+16;node('ellipse',{cx:rx,cy:ry,rx:12,ry:22,fill:'#302341',stroke:'#bc9bfa','stroke-width':3},o);textAt(o,rx,ry-32,'귀환');
+ for(const f of state.facilities){const g=node('g',{},o),x=f.x*32,y=f.y*32;node('rect',{x:x+3,y:y+4,width:58,height:57,rx:5,fill:f.kind==='plant'?'#354a2a':'#48464e',stroke:selected===f.id&&panel==='facility'?'#f2c25a':'#27242a','stroke-width':3},g);
+  if(f.kind==='plant')for(const [a,b]of [[18,28],[36,18],[43,39]])node('rect',{x:x+a-8,y:y+b-8,width:19,height:17,fill:'#7ba34b'},g);else for(const [a,b]of [[16,30],[31,19],[43,35]])node('path',{d:`M${x+a-8} ${y+b+12}l2-20 8-9 9 12-3 16Z`,fill:'#7fa6ff',stroke:'#c5d7ee','stroke-width':2},g);
+  textAt(g,x+32,y-8,(f.kind==='plant'?'식물':'광맥')+(f.upg?' +'+f.upg:''));
+  const left=cap(f)-f.used;textAt(g,x+32,y+80,f.regen?'재생 '+f.regen+'초':f.busy?'채집 중 · '+left+'/'+cap(f):left+'/'+cap(f),'fieldsmall');
+  facWorkers(f).forEach((w,i)=>workerToken(g,x+12+i*20,y+58+0,w))}
+ const a=$('actors');a.replaceChildren();
+ for(const s of state.guests){guest(a,s.x*32+16,s.y*32+16,s.kind);if(s.label)textAt(a,s.x*32+16,s.y*32+44,s.label,'fieldsmall')}
+ const idle=state.workers.filter(w=>w.facility===null);idle.forEach((w,i)=>workerToken(a,(entry[0]+2+i)*32,(entry[1]+2)*32,w));if(idle.length)textAt(a,(entry[0]+2)*32,(entry[1]+3)*32+8,'붙지 않은 일꾼','fieldsmall');
+ if(state.fight){const f=state.facilities.find(f=>f.id===state.fight.facility),sum=activeWorkers(f).reduce((s,w)=>s+power(w),0),cx=f.x*32+32,cy=f.y*32-44;node('rect',{x:cx-118,y:cy-22,width:236,height:30,rx:4,fill:'#2a1414e6',stroke:'#e0705a','stroke-width':2},a);textAt(a,cx,cy-2,'일꾼 '+sum+'  대  모험가 '+state.fight.adv,'fightlabel')}
+ const v=$('overlay');v.replaceChildren();if(mode&&hover&&(mode.type==='build'||mode.type==='move')){const [x,y]=hover,ok=canPlace(x,y,mode.kind,mode.id);node('rect',{x:x*32+1,y:y*32+1,width:62,height:62,fill:ok?'#9be6a033':'#ff9f8a44',stroke:ok?'#9be6a0':'#ff9f8a','stroke-width':3},v)}
+ if(mode&&mode.type==='assign')for(const f of state.facilities){const full=facWorkers(f).filter(w=>w.id!==mode.worker).length>=MAXW;node('rect',{x:f.x*32,y:f.y*32,width:64,height:64,fill:'none',stroke:full?'#ff9f8a':'#9be6a0','stroke-width':3,'stroke-dasharray':'6 4'},v)}
+ const g=gradeOf(state.points),lo=5*g*(g+1),hi=5*(g+1)*(g+2);$('gradeName').textContent=gradeName(g);$('gradeNum').textContent='등급 '+g;$('gradeLeft').textContent='다음까지 '+(hi-state.points)+'점';$('gradeBar').style.width=((state.points-lo)/(hi-lo)*100)+'%';
+ $('mana').textContent=Math.floor(state.mana);$('guests').textContent=state.guests.length+'/'+guestCap(g);
+ const ore=state.facilities.filter(f=>f.kind==='ore').length,plant=state.facilities.filter(f=>f.kind==='plant').length,fight=state.facilities.filter(f=>facWorkers(f).length).length,sum=ore+plant+fight;$('purpose').textContent='채굴 '+ore+' · 채집 '+plant+' · 전투 '+fight+' (표 '+sum+')';
+ document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('active',+b.dataset.speed===state.speed));
+ $('hint').hidden=!mode;$('hint').textContent=!mode?'':mode.type==='assign'?'일꾼을 붙일 시설을 고르세요 · 시설당 3명 · 옮기면 10초 쉼':mode.type==='move'?'시설 옮기기 · 무료 · 붙은 일꾼은 함께 옮겨지고 10초 쉼':'시설 놓기 · 마력 '+FAC+' · 초록 칸에만 놓입니다';
+}
+function header(t){return `<header><h2>${t}</h2><button class="close" data-action="close">닫기</button></header>`}
+function workerCard(w,actions=true){const at=w.facility?state.facilities.find(f=>f.id===w.facility):null,where=at?(at.kind==='plant'?'식물':'광맥')+(at.upg?' +'+at.upg:''):'붙지 않음',lvCost=w.level*25;
+ return `<div class="card"><div class="row"><b>일꾼 ${w.mark}${w.evolved?' · 진화':''}</b><span class="tag">레벨 ${w.level}/5</span></div><small>힘 ${power(w)} · 재생 +${regen(w)}% · ${where}${w.rest?' · 쉼 '+w.rest+'초':''}</small><div class="xp" title="경험치 ${w.exp}/30"><i style="width:${w.level>=5?100:w.exp/30*100}%"></i></div><div class="row" style="margin:2px 0"><small>진화 ${w.wins}/10승</small><div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<w.wins?'on':''}"></i>`).join('')}</div></div>${actions?`<div class="row" style="margin:4px 0 0"><button data-assign="${w.id}">${w.facility?'옮기기':'붙이기'}</button><button data-level="${w.id}" ${w.level>=5||state.mana<lvCost?'disabled':''}>${w.level>=5?'최대 레벨':'레벨 업 · 마력 '+lvCost}</button></div>`:''}</div>`}
+function renderPanel(){const d=$('drawer');d.classList.toggle('open',!!panel);if(!panel){d.innerHTML='';return}let h='';
+ if(panel==='build')h=header('시설 놓기')+['ore','plant'].map(k=>`<button class="choice" data-build="${k}" ${state.mana<FAC?'disabled':''}><b>${k==='plant'?'식물':'광맥'} <span class="tag">마력 ${FAC}</span></b><small>채집 4회분 · 고갈 후 20초 재생 · ${k==='plant'?'채집':'채굴'} 손님이 늘어남</small></button>`).join('')+(state.mana<FAC?'<div class="notice">마력이 모자랍니다. 손님이 머무는 동안 쌓입니다.</div>':'<p>고른 뒤 필드에서 초록 칸을 누릅니다. 빨간 칸에는 놓이지 않습니다.</p>');
+ if(panel==='facility'){const f=state.facilities.find(f=>f.id===selected),ws=facWorkers(f),sum=activeWorkers(f).reduce((s,w)=>s+power(w),0),refund=Math.floor(f.spent/2);
+  h=header((f.kind==='plant'?'식물':'광맥')+(f.upg?' +'+f.upg:''))+`<p>${f.busy?'손님이 채집 중 · 옮기기 · 강화 · 치우기 불가':f.regen?'재생 중':'비어 있음'}</p><div class="row"><span>남은 채집</span><b>${cap(f)-f.used}/${cap(f)}</b></div><div class="row"><span>재생 시간</span><b>${regenTime(f).toFixed(1)}초 <span class="muted">(기본 20 · +${regenSum(f)}%)</span></b></div><div class="row"><span>대결 힘</span><b>${sum}</b></div>`+
+  `<div class="line"></div><p>일꾼 ${ws.length}/${MAXW}</p><div class="slots">${Array.from({length:MAXW},(_,i)=>{const w=ws[i];return w?`<div class="slot fill ${w.rest?'rest':''}"><b>${w.mark}</b><br>힘 ${power(w)}<br>${w.rest?'쉼 '+w.rest+'초':'+'+regen(w)+'%'}</div>`:'<div class="slot">빈 자리</div>'}).join('')}</div>`+
+  `<div class="line"></div><button class="primary full" data-action="upgrade" ${f.busy||f.upg>=2||state.mana<UPG?'disabled':''}>${f.upg>=2?'강화 끝 (12회분)':'강화 '+(f.upg+1)+'/2 · 채집 +4회 · 마력 '+UPG}</button><div class="row"><button class="full" data-action="move" ${f.busy?'disabled':''}>옮기기 · 무료</button><button class="full" data-action="remove" ${f.busy?'disabled':''}>치우기 · +${refund}</button></div><p>${f.busy?'손님이 떠난 뒤에 손댈 수 있습니다.':'옮기면 붙은 일꾼이 10초 쉽니다. 치우면 쓴 마력의 절반을 돌려받고 일꾼은 빠져 10초 쉽니다.'}</p>`}
+ if(panel==='hire'){const cost=50+10*state.hired,rr=10*(state.rerolls+1);h=header('일꾼 영입')+`<p>후보 셋 중 하나를 들입니다. 들이면 새 후보가 나옵니다. <span class="tag">이번 값 ${cost}</span></p>`+state.candidates.map((c,i)=>`<button class="choice" data-hire="${i}" ${state.mana<cost?'disabled':''}><b>후보 ${c.mark} <span class="tag">레벨 1 · 힘 10 · 재생 +10%</span></b><small>종류 · 모습 · 후보 사이 차이는 새 에셋 뒤</small></button>`).join('')+`<div class="line"></div><button class="full" data-action="reroll" ${state.mana<rr?'disabled':''}>후보 다시 뽑기 · 마력 ${rr}</button><p>다시 뽑을수록 10씩 오르고, 일꾼을 들이면 10으로 돌아갑니다. 일꾼 수 상한은 없고 내보낼 수 없습니다.</p>`+(state.mana<cost?'<div class="notice">마력이 모자랍니다.</div>':'')}
+ if(panel==='workers')h=header('일꾼')+(state.workers.length?'<p>레벨은 대결에서 이겨 얻는 경험치(10, 레벨마다 30)나 마력으로 올립니다. 진화는 10승.</p>'+state.workers.map(w=>workerCard(w)).join(''):'<p>아직 일꾼이 없습니다.</p><button class="primary full" data-panel="hire">영입 열기</button>');
+ d.innerHTML=h}
+function openPanel(n){panel=panel===n?'':n;mode=null;hover=null;renderPanel();draw()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.closest('dialog'))return;
+ if(b.dataset.panel){openPanel(b.dataset.panel);return}if(b.dataset.speed){state.speed=+b.dataset.speed;draw();return}
+ if(b.dataset.build){mode={type:'build',kind:b.dataset.build};panel='';renderPanel();draw();return}
+ if(b.dataset.hire!==undefined){const cost=50+10*state.hired;if(state.mana<cost)return;const c=state.candidates[+b.dataset.hire];state.mana-=cost;state.hired++;state.rerolls=0;state.workers.push(worker(++state.nextId,c.mark,1));state.nextMark+=3;state.candidates=newCandidates();announce('일꾼 '+c.mark+' 들임 · 마력 '+cost+' · 새 후보 셋');draw();renderPanel();return}
+ if(b.dataset.assign){mode={type:'assign',worker:+b.dataset.assign};panel='';renderPanel();draw();return}
+ if(b.dataset.level){const w=state.workers.find(w=>w.id===+b.dataset.level),c=w.level*25;if(w.level<5&&state.mana>=c){state.mana-=c;w.level++;announce('레벨 '+w.level+' · 모은 경험치는 그대로')}draw();renderPanel();return}
+ const f=state.facilities.find(f=>f.id===selected);
+ switch(b.dataset.action){case 'close':panel='';mode=null;renderPanel();draw();break;
+  case 'reroll':{const rr=10*(state.rerolls+1);state.mana-=rr;state.rerolls++;state.nextMark+=3;state.candidates=newCandidates();announce('후보 다시 뽑음 · 마력 '+rr);draw();renderPanel();break}
+  case 'upgrade':if(f&&!f.busy&&f.upg<2&&state.mana>=UPG){state.mana-=UPG;f.upg++;f.spent+=UPG;announce('강화 · 채집 '+cap(f)+'회분');draw();renderPanel()}break;
+  case 'move':if(f&&!f.busy){mode={type:'move',kind:f.kind,id:f.id};panel='';renderPanel();draw()}break;
+  case 'remove':if(f&&!f.busy){const r=Math.floor(f.spent/2);state.mana+=r;facWorkers(f).forEach(w=>{w.facility=null;w.rest=REST_MOVE});state.facilities=state.facilities.filter(x=>x!==f);if(state.fight&&state.fight.facility===f.id)state.fight=null;panel='';announce('치움 · 마력 +'+r);draw();renderPanel()}break}
+});
+
+// 필드 보기: 땅에 맞춰 viewBox를 잡고, 휠 · 버튼으로 확대, 끌어서 이동한다.
+let view=null,fitView=null,dragFrom=null,dragged=false;
+function landBounds(){let x0=W,y0=H,x1=0,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(ground(x,y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+ // 둘레 벽 한 칸, 위 막대 · 아래 버튼 자리로 위아래 여유
+ return {x:(x0-2)*32,y:(y0-4)*32,w:(x1-x0+5)*32,h:(y1-y0+9)*32}}
+function applyView(){$('field').setAttribute('viewBox',view.x+' '+view.y+' '+view.w+' '+view.h)}
+function fit(){fitView=landBounds();view=Object.assign({},fitView);applyView()}
+function zoomAt(f,cx,cy){const w=Math.min(fitView.w*1.4,Math.max(fitView.w/3.5,view.w*f)),k=w/view.w;view.x=cx-(cx-view.x)*k;view.y=cy-(cy-view.y)*k;view.w=w;view.h=view.h*k;applyView()}
+function svgPoint(e){const p=$('field').createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform($('field').getScreenCTM().inverse())}
+function tileOf(e){const p=$('field').createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform($('field').getScreenCTM().inverse());return [Math.floor(q.x/32),Math.floor(q.y/32)]}
+$('field').addEventListener('pointermove',e=>{if(mode){hover=tileOf(e);draw()}});
+$('field').addEventListener('click',e=>{if(dragged){dragged=false;return}const [x,y]=tileOf(e),hit=state.facilities.find(f=>x>=f.x&&x<f.x+2&&y>=f.y&&y<f.y+2);
+ if(mode&&mode.type==='assign'){if(!hit)return;const w=state.workers.find(w=>w.id===mode.worker);if(facWorkers(hit).filter(o=>o.id!==w.id).length>=MAXW){announce('이 시설은 일꾼 3명이 찼습니다');return}const moved=w.facility!==null&&w.facility!==hit.id;w.facility=hit.id;if(moved)w.rest=REST_MOVE;mode=null;selected=hit.id;panel='facility';announce('일꾼 '+w.mark+(moved?' 옮김 · 10초 쉼':' 붙임'));draw();renderPanel();return}
+ if(mode){if(!canPlace(x,y,mode.kind,mode.id))return;if(mode.type==='build'){if(state.mana<FAC)return;state.mana-=FAC;state.facilities.push(fac(++state.nextId,mode.kind,x,y))}else{const m=state.facilities.find(f=>f.id===mode.id);m.x=x;m.y=y;facWorkers(m).forEach(w=>w.rest=REST_MOVE)}mode=null;hover=null;draw();return}
+ if(hit){selected=hit.id;panel='facility';renderPanel();draw()}});
+$('field').addEventListener('wheel',e=>{e.preventDefault();const p=svgPoint(e);zoomAt(e.deltaY>0?1.15:1/1.15,p.x,p.y)},{passive:false});
+$('field').addEventListener('pointerdown',e=>{dragFrom={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};dragged=false});
+window.addEventListener('pointermove',e=>{if(!dragFrom)return;const dx=e.clientX-dragFrom.x,dy=e.clientY-dragFrom.y;if(!dragged&&Math.hypot(dx,dy)<5)return;dragged=true;document.querySelector('.mapwrap').classList.add('drag');const k=view.w/$('field').getBoundingClientRect().width;view.x=dragFrom.vx-dx*k;view.y=dragFrom.vy-dy*k;applyView()});
+window.addEventListener('pointerup',()=>{dragFrom=null;document.querySelector('.mapwrap').classList.remove('drag')});
+document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('click',()=>{const z=+b.dataset.zoom;if(!z){view=Object.assign({},fitView);applyView();return}zoomAt(z>0?1/1.25:1.25,view.x+view.w/2,view.y+view.h/2)}));
+$('settings').addEventListener('click',()=>$('settingsDialog').showModal());$('closeSettings').addEventListener('click',()=>$('settingsDialog').close());
+$('scenario').addEventListener('change',e=>reset(e.target.value));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settingsDialog').open){mode=null;panel='';hover=null;draw();renderPanel()}});
+$('reroll').addEventListener('click',()=>{terrainSeed+=19;reset($('scenario').value)});
+const init=new URLSearchParams(location.search).get('state')||'run';$('scenario').value=init;reset(init);
+</script>
+</html>
