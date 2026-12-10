@@ -164,14 +164,16 @@ namespace Code.UI.Habitat
 
             bool affordable = controller.CanAfford(settings.UpgradeCost);
             bool last = HabitatFacilityRules.IsLastFacility(world.State.Facilities);
-            int buttons = (inUse ? 1 : 0) | (canUpgrade ? 2 : 0) | (affordable ? 4 : 0) | (last ? 8 : 0);
+            // 도전이 잡힌 시설은 결과 표시가 끝날 때까지 옮기기 · 치우기를 막는다. 강화는 그대로 된다(C3 · C9).
+            bool locked = world.IsChallengeLocked(facility.Id);
+            int buttons = (inUse ? 1 : 0) | (canUpgrade ? 2 : 0) | (affordable ? 4 : 0) | (last ? 8 : 0) | (locked ? 16 : 0);
             if (buttons == _shownButtons) return;
 
             _shownButtons = buttons;
             upgradeButton.SetInteractable(!inUse && canUpgrade && affordable);
-            moveButton.SetInteractable(!inUse);
-            removeButton.SetInteractable(!inUse && !last);
-            if (note != null) note.SetText(last ? "마지막 시설은 치울 수 없습니다" : "손님이 쓰는 동안은 바꿀 수 없습니다");
+            moveButton.SetInteractable(!inUse && !locked);
+            removeButton.SetInteractable(!inUse && !last && !locked);
+            if (note != null) note.SetText(locked ? "도전 중 잠김 · 결과가 나오면 풀립니다" : last ? "마지막 시설은 치울 수 없습니다" : "손님이 쓰는 동안은 바꿀 수 없습니다");
         }
 
         // 붙은 일꾼을 들인 순서로 세 칸에 둔다. 칸마다 이름 · 레벨 · 쉼이 바뀔 때만 다시 쓴다.

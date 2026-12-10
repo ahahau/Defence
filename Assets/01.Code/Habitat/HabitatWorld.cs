@@ -100,6 +100,56 @@ namespace Code.Habitat
             return null;
         }
 
+        /// <summary>도전이 이 시설을 잠그고 있으면 true(C3 · C9: 이동 · 철거 · 새 일반 이용 불가).</summary>
+        public bool IsChallengeLocked(int facilityId)
+        {
+            HabitatChallenge challenge = State.Challenge;
+            return challenge != null && challenge.LocksFacility && challenge.FacilityId == facilityId;
+        }
+
+        /// <summary>
+        /// 도전을 시작한다(최종 버튼, C11). 조건은 부르는 쪽이 이미 확인했다. 입구에서 대상까지 길이 없으면 아무것도 바꾸지 않고 false.
+        /// 성립하면 결제 · 도전자 · 잠금 · 기존 예약 재선택을 한 번에 한다(C7). 이용 중인 손님은 그대로 둔다(C1).
+        /// </summary>
+        public bool TryStartChallenge(HabitatFacility facility, int stage, int cost)
+        {
+            int start = Map.ToIndex(Map.Entry);
+            List<int> path = PathToFacility(start, facility);
+            if (path == null) return false;
+
+            HabitatChallenge challenge = State.Challenge;
+            State.Mana -= cost;
+            challenge.Phase = HabitatChallengePhase.Walking;
+            challenge.Stage = stage;
+            challenge.FacilityId = facility.Id;
+            challenge.Paid = cost;
+            challenge.WorkersWon = false;
+            challenge.JudgedPower = 0;
+            challenge.ShowRemaining = 0f;
+            int strength = HabitatChallengeRules.Strength(Settings, stage);
+            challenge.Guest = new HabitatGuest
+            {
+                Id = State.NextId++,
+                Purpose = HabitatGuestPurpose.Fight,
+                Phase = HabitatGuestPhase.Walking,
+                TargetFacilityId = facility.Id,
+                Strength = strength,
+                MaxHealth = HabitatChallengeRules.MaxHealth(Settings, stage),
+                Health = HabitatChallengeRules.MaxHealth(Settings, stage)
+            };
+            SetPath(challenge.Guest, path);
+
+            List<HabitatGuest> guests = State.Guests;
+            for (int i = 0; i < guests.Count; i++)
+            {
+                HabitatGuest guest = guests[i];
+                if (guest.TargetFacilityId != facility.Id) continue;
+                if (guest.Phase == HabitatGuestPhase.Walking || guest.Phase == HabitatGuestPhase.Waiting) ChooseTarget(guest);
+            }
+
+            return true;
+        }
+
         /// <summary>손님이 지금 쓰는 중인 시설이면 true(T3: 옮기기 · 강화 · 치우기 불가).</summary>
         public bool IsInUse(HabitatFacility facility)
         {
@@ -157,6 +207,160 @@ namespace Code.Habitat
                         break;
                 }
             }
+
+            RefreshChallengeRoute();
+        }
+
+        // 시설이 놓이거나 치워져 길이 바뀌면 도전자 길도 다시 잡는다. 결과 전 길이 끊기면 환급 중단(C5), 귀환 길이 없으면 그 자리 퇴장(10-2).
+        private void RefreshChallengeRoute()
+        {
+            HabitatChallenge challenge = State.Challenge;
+            if (challenge == null) return;
+
+            HabitatGuest challenger = challenge.Guest;
+            if (challenge.Phase == HabitatChallengePhase.Walking)
+            {
+                HabitatFacility facility = FindFacility(challenge.FacilityId);
+                List<int> path = facility == null ? null : PathToFacility(challenger.CurrentCellIndex, facility);
+                if (path == null)
+                {
+                    AbortChallenge();
+                    return;
+                }
+
+                SetPath(challenger, path);
+            }
+            else if (challenge.Phase == HabitatChallengePhase.Returning)
+            {
+                RouteToExit(challenger);
+                if (challenger.Phase == HabitatGuestPhase.Gone) EndChallenge();
+            }
+        }
+
+        // 출발 칸에서 시설 작업 칸까지 길. 없으면 null.
+        private List<int> PathToFacility(int start, HabitatFacility facility)
+        {
+            if (start < 0) start = Map.ToIndex(Map.Entry);
+            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities);
+            int[] distances = HabitatGridRules.Distances(Map, blocked, start, _parents);
+            int cell = HabitatGridRules.FindWorkCell(Map, distances, facility.Cell);
+            if (cell < 0) return null;
+            return HabitatGridRules.BuildPath(_parents, start, cell);
+        }
+
+        private void UpdateChallenge(float dt)
+        {
+            HabitatChallenge challenge = State.Challenge;
+            if (challenge == null || !challenge.IsActive) return;
+
+            HabitatGuest challenger = challenge.Guest;
+            switch (challenge.Phase)
+            {
+                case HabitatChallengePhase.Walking:
+                    if (FindFacility(challenge.FacilityId) == null)
+                    {
+                        AbortChallenge();
+                        return;
+                    }
+
+                    Advance(challenger, dt);
+                    if (!challenger.IsAtPathEnd) return;
+                    challenge.Phase = HabitatChallengePhase.WaitingTurn;
+                    challenger.Phase = HabitatGuestPhase.Waiting;
+                    goto case HabitatChallengePhase.WaitingTurn;
+                case HabitatChallengePhase.WaitingTurn:
+                    HabitatFacility facility = FindFacility(challenge.FacilityId);
+                    if (facility == null)
+                    {
+                        AbortChallenge();
+                        return;
+                    }
+
+                    // 이미 쓰는 손님은 마치게 하고 그다음 차례다(C1).
+                    if (IsInUse(facility)) return;
+                    JudgeChallenge(challenge, facility);
+                    return;
+                case HabitatChallengePhase.Showing:
+                    challenge.ShowRemaining -= dt;
+                    if (challenge.ShowRemaining > 0f) return;
+
+                    // 결과 표시가 끝나면 시설 잠금을 풀고 귀환한다(C9 · C10).
+                    challenge.Phase = HabitatChallengePhase.Returning;
+                    challenger.Phase = HabitatGuestPhase.Leaving;
+                    RouteToExit(challenger);
+                    if (challenger.Phase == HabitatGuestPhase.Gone) EndChallenge();
+                    return;
+                case HabitatChallengePhase.Returning:
+                    Advance(challenger, dt);
+                    if (challenger.IsAtPathEnd) EndChallenge();
+                    return;
+            }
+        }
+
+        /// <summary>
+        /// 도전자 차례의 판정과 한 번 정산(C4 · C6). 활동 일꾼이 없으면 자동 패배.
+        /// 이기면 단계 마력 · 점수, 싸운 일꾼 모두 경험치 10 · 1승(일반 승리 3점은 없다). 지면 가장 약한 일꾼이 쉰다. 어느 쪽이든 공통 대기를 시작한다.
+        /// </summary>
+        private void JudgeChallenge(HabitatChallenge challenge, HabitatFacility facility)
+        {
+            HabitatGuest challenger = challenge.Guest;
+            int power = HabitatDuelRules.FacilityPower(Settings, State.Workers, facility.Id);
+            bool won = false;
+            if (power > 0)
+            {
+                double coin = HabitatRandom.Value(State.Seed, HabitatRandomStream.DuelCoin, challenger.Id, facility.Id);
+                won = HabitatDuelRules.WorkersWin(power, challenger.Strength, coin);
+            }
+
+            challenge.JudgedPower = power;
+            challenge.WorkersWon = won;
+            challenger.LastDuelPower = power;
+            challenger.LastDuelWorkersWon = won;
+            State.DuelsFought++;
+            if (won)
+            {
+                RewardWorkers(facility);
+                State.Mana += HabitatChallengeRules.RewardMana(Settings, challenge.Stage);
+                State.GradePoints += HabitatChallengeRules.Points(Settings, challenge.Stage);
+                State.ChallengeWinMask |= 1 << (challenge.Stage - 1);
+                _events.Add(new HabitatEvent(HabitatEventKind.ChallengeWon, facility.Cell, challenge.Stage));
+            }
+            else
+            {
+                HabitatWorker weakest = power > 0 ? HabitatDuelRules.Weakest(Settings, State.Workers, facility.Id) : null;
+                if (weakest != null && weakest.RestRemaining < Settings.LoseRestSeconds) weakest.RestRemaining = Settings.LoseRestSeconds;
+                _events.Add(new HabitatEvent(HabitatEventKind.ChallengeLost, facility.Cell, challenge.Stage));
+            }
+
+            State.NextChallengeAt = State.Time + Settings.ChallengeCooldownSeconds;
+            challenge.Phase = HabitatChallengePhase.Showing;
+            challenge.ShowRemaining = Settings.DuelShowSeconds;
+            challenger.Phase = HabitatGuestPhase.Dueling;
+        }
+
+        // 결과 전 진행 오류: 낸 마력만 돌려주고 대기 없이 끝낸다(C5).
+        private void AbortChallenge()
+        {
+            HabitatChallenge challenge = State.Challenge;
+            HabitatFacility facility = FindFacility(challenge.FacilityId);
+            State.Mana += challenge.Paid;
+            _events.Add(new HabitatEvent(HabitatEventKind.ChallengeAborted, facility != null ? facility.Cell : Map.Entry, challenge.Paid));
+            EndChallenge();
+        }
+
+        private void EndChallenge()
+        {
+            HabitatChallenge challenge = State.Challenge;
+            challenge.Phase = HabitatChallengePhase.None;
+            challenge.FacilityId = -1;
+            challenge.Paid = 0;
+            challenge.Guest.Phase = HabitatGuestPhase.Gone;
+        }
+
+        // 목표는 순서대로 하나씩 마친다. 한 틱에 여러 목표를 만족하면 함께 마친다(같은 목표를 두 번 마치지 않음).
+        private void UpdateGoals()
+        {
+            while (State.GoalsDone < HabitatChallengeRules.GoalCount && HabitatChallengeRules.GoalMet(this, State.GoalsDone + 1)) State.GoalsDone++;
         }
 
         private void Step(float dt)
@@ -172,8 +376,10 @@ namespace Code.Habitat
                 UpdateGuest(guests[i], dt);
             }
 
+            UpdateChallenge(dt);
             RemoveGoneGuests();
             TrySpawnGuest();
+            UpdateGoals();
         }
 
         private int CountEarningGuests()
@@ -377,6 +583,7 @@ namespace Code.Habitat
         {
             if (!HabitatFacilityRules.HasStock(facility)) return false;
             if (facility.HolderGuestId >= 0 && facility.HolderGuestId != guest.Id) return false;
+            if (IsChallengeLocked(facility.Id)) return false;
             return !HasWaiterBefore(guest, facility.Id);
         }
 
@@ -428,7 +635,8 @@ namespace Code.Habitat
             for (int i = 0; i < facilities.Count; i++)
             {
                 HabitatFacility facility = facilities[i];
-                if (facility.Kind != kind) continue;
+                // 도전이 잡힌 시설은 새 일반 이용 후보에서 뺀다(C7).
+                if (facility.Kind != kind || IsChallengeLocked(facility.Id)) continue;
 
                 int cell = HabitatGridRules.FindWorkCell(Map, distances, facility.Cell);
                 if (cell < 0) continue;
@@ -482,7 +690,7 @@ namespace Code.Habitat
             for (int i = 0; i < facilities.Count; i++)
             {
                 HabitatFacility facility = facilities[i];
-                if (guest.FoughtFacilityIds.Contains(facility.Id)) continue;
+                if (guest.FoughtFacilityIds.Contains(facility.Id) || IsChallengeLocked(facility.Id)) continue;
                 if (HabitatDuelRules.FacilityPower(Settings, State.Workers, facility.Id) <= 0) continue;
 
                 int cell = HabitatGridRules.FindWorkCell(Map, distances, facility.Cell);

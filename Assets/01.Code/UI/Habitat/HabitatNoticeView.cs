@@ -56,8 +56,13 @@ namespace Code.UI.Habitat
             }
 
             CollectNotices(world);
-            // 첫 성장 목표를 이루면 한 번만 알린다. 알렸다는 표시는 판에 저장된다(F1).
-            if (HabitatGoalRules.TakeCompletionNotice(world)) Enqueue("첫 성장 목표 완료 · 계속 운영할 수 있습니다");
+            // 목표를 마치면 한 번만 알린다. 알렸다는 표시는 판에 저장된다(F1 · 목표 사슬 6-3).
+            while (HabitatChallengeRules.TakeGoalNotice(world.State, out int goal))
+            {
+                Enqueue(goal < HabitatChallengeRules.GoalCount
+                    ? $"목표 {goal} 완료 · 도전 {goal}단계 열림"
+                    : $"목표 {goal} 완료 · 도전을 계속 즐길 수 있습니다");
+            }
 
             if (_left <= 0f && _queue.Count > 0)
             {
@@ -96,7 +101,23 @@ namespace Code.UI.Habitat
             IReadOnlyList<HabitatEvent> events = world.Events;
             for (int i = 0; i < events.Count; i++)
             {
-                if (events[i].Kind == HabitatEventKind.Evolved) Enqueue($"일꾼 {events[i].Value} 진화 · 힘이 크게 오릅니다");
+                HabitatEvent e = events[i];
+                HabitatSettings settings = world.Settings;
+                switch (e.Kind)
+                {
+                    case HabitatEventKind.Evolved:
+                        Enqueue($"일꾼 {e.Value} 진화 · 힘이 크게 오릅니다");
+                        break;
+                    case HabitatEventKind.ChallengeWon:
+                        Enqueue($"도전 {e.Value}단계 승리 · 마력 +{HabitatChallengeRules.RewardMana(settings, e.Value)} · 등급 +{HabitatChallengeRules.Points(settings, e.Value)}점");
+                        break;
+                    case HabitatEventKind.ChallengeLost:
+                        Enqueue(world.State.Challenge.JudgedPower > 0 ? $"도전 {e.Value}단계 패배 · 가장 약한 일꾼이 쉽니다" : $"도전 {e.Value}단계 패배 · 활동 일꾼 없음");
+                        break;
+                    case HabitatEventKind.ChallengeAborted:
+                        Enqueue($"도전을 진행할 수 없어 마력 {e.Value}을 돌려받았습니다");
+                        break;
+                }
             }
         }
 

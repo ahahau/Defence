@@ -23,11 +23,16 @@ namespace Code.UI.Habitat
         [field: SerializeField, Tooltip("바닥 가까운 바깥 칸 장식(종유석 · 바위).")] public HabitatArtPiece[] OuterDecor { get; private set; }
         [field: SerializeField, Tooltip("수정 광맥 한 무리를 이루는 수정.")] public HabitatArtPiece[] Crystals { get; private set; }
         [field: SerializeField, Tooltip("버섯밭 한 무리를 이루는 버섯.")] public HabitatArtPiece[] Mushrooms { get; private set; }
+        [field: SerializeField, Tooltip("수정 광맥 마지막 강화 때 앞줄에 더하는 금빛 수정(2026-12-10 사용자 A안).")] public HabitatArtPiece CrystalBonus { get; private set; }
+        [field: SerializeField, Tooltip("버섯밭 마지막 강화 때 앞줄에 더하는 버섯.")] public HabitatArtPiece MushroomBonus { get; private set; }
+        [field: SerializeField, Tooltip("다 캐서 재생 중일 때 무리 대신 보이는 돌무더기 둘.")] public HabitatArtPiece[] Rubble { get; private set; }
         [field: SerializeField, Tooltip("일꾼(초록 슬라임) 움직임 장면.")] public HabitatArtPiece[] Slime { get; private set; }
         [field: SerializeField, Tooltip("진화한 일꾼(푸른 슬라임) 움직임 장면.")] public HabitatArtPiece[] SlimeEvolved { get; private set; }
         [field: SerializeField, Tooltip("채굴 손님(곡괭이) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroMine { get; private set; }
         [field: SerializeField, Tooltip("채집 손님(맨손) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroGather { get; private set; }
         [field: SerializeField, Tooltip("전투 손님(활) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroFight { get; private set; }
+        [field: SerializeField, Tooltip("도전 모험가(검 · 흰 윤곽선) 장면. 생성기가 영웅 시트에서 구워 낸 18×18 그림.")] public HabitatArtPiece[] HeroChallenger { get; private set; }
+        [field: SerializeField, Tooltip("도전 모험가를 일반 손님보다 키우는 배율(2026-12-10 사용자 C안 1.25배).")] public float ChallengerScale { get; private set; } = 1.25f;
         [field: SerializeField, Tooltip("영웅 색 수. 색마다 시트에서 오른쪽으로 HeroColorStride만큼 옮겨 간다.")] public int HeroColorCount { get; private set; } = 4;
         [field: SerializeField] public int HeroColorStride { get; private set; } = 64;
         [field: SerializeField, Tooltip("움직임 장면 넘김(초당 장). 고전 게임처럼 느리게 4(2026-12-10 사용자).")] public float FramesPerSecond { get; private set; } = 4f;
@@ -50,6 +55,20 @@ namespace Code.UI.Habitat
             CampDecor = campDecor;
             EntryArch = entryArch;
             ExitStairs = exitStairs;
+        }
+
+        /// <summary>생성기에서만 부른다(시설 강화 · 빈 모습, 2026-12-10 사용자 A안).</summary>
+        public void FillUpgradeLook(HabitatArtPiece crystalBonus, HabitatArtPiece mushroomBonus, HabitatArtPiece[] rubble)
+        {
+            CrystalBonus = crystalBonus;
+            MushroomBonus = mushroomBonus;
+            Rubble = rubble;
+        }
+
+        /// <summary>생성기에서만 부른다(도전 모험가 모습, 2026-12-10 사용자 C안).</summary>
+        public void FillChallenger(HabitatArtPiece[] heroChallenger)
+        {
+            HeroChallenger = heroChallenger;
         }
 
         /// <summary>생성기에서만 부른다.</summary>

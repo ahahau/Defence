@@ -108,7 +108,7 @@ namespace Code.UI.Habitat
         public void BeginMoveSelected()
         {
             HabitatFacility facility = SelectedFacility;
-            if (_settingsOpen || facility == null || World.IsInUse(facility)) return;
+            if (_settingsOpen || facility == null || World.IsInUse(facility) || World.IsChallengeLocked(facility.Id)) return;
             _window = HabitatSideWindow.None;
             _hasHover = false;
             _mode = HabitatPlayMode.Move;
@@ -178,6 +178,19 @@ namespace Code.UI.Habitat
         {
             HabitatFacility facility = SelectedFacility;
             return facility == null ? HabitatCommandResult.NotFound : HabitatCommands.UpgradeFacility(World, facility.Id);
+        }
+
+        /// <summary>고른 시설로 도전을 부른다. 최종 버튼에서만 결제한다(C11). 막히면 이유를 알린다.</summary>
+        public HabitatCommandResult CallChallengeSelected(int stage)
+        {
+            HabitatFacility facility = SelectedFacility;
+            if (facility == null) return HabitatCommandResult.NotFound;
+
+            HabitatCommandResult result = HabitatCommands.CallChallenge(World, facility.Id, stage);
+            if (result == HabitatCommandResult.NotEnoughMana) Tell("마력이 모자랍니다");
+            else if (result == HabitatCommandResult.NoPath) Tell("입구에서 이 시설까지 길이 없습니다");
+            else if (result != HabitatCommandResult.Ok) Tell("지금은 도전을 부를 수 없습니다");
+            return result;
         }
 
         public HabitatCommandResult RemoveSelected()

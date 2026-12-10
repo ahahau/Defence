@@ -6,6 +6,15 @@ namespace Code.Habitat
         Satisfied,
         DuelWon,
         DuelLost,
-        Evolved
+        Evolved,
+
+        /// <summary>도전에서 일꾼이 이겼다. 값은 단계.</summary>
+        ChallengeWon,
+
+        /// <summary>도전에서 일꾼이 졌다(일꾼 없음 패배 포함). 값은 단계.</summary>
+        ChallengeLost,
+
+        /// <summary>진행 오류로 도전을 멈추고 낸 마력을 돌려줬다(C5). 값은 돌려준 마력.</summary>
+        ChallengeAborted
     }
 }

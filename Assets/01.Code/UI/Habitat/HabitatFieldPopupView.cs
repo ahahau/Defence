@@ -77,6 +77,14 @@ namespace Code.UI.Habitat
                     popup.Text.SetText("패배 · 일꾼 휴식");
                     popup.Start(origin, HudPalette.Loss);
                     break;
+                case HabitatEventKind.ChallengeWon:
+                    popup.Text.SetText("도전 {0}단계 승리", e.Value);
+                    popup.Start(origin, HudPalette.Gain);
+                    break;
+                case HabitatEventKind.ChallengeLost:
+                    popup.Text.SetText("도전 패배");
+                    popup.Start(origin, HudPalette.Loss);
+                    break;
                 case HabitatEventKind.Evolved:
                     popup.Text.SetText("일꾼 {0} 진화", e.Value);
                     // 같은 대결의 승리 글자와 겹치지 않게 한 줄 위에서 시작한다.

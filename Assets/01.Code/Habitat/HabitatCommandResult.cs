@@ -14,6 +14,15 @@ namespace Code.Habitat
         InvalidChoice = 8,
         LastFacility = 9,
         NodeLocked = 10,
-        NoFacilityNearby = 11
+        NoFacilityNearby = 11,
+
+        /// <summary>도전이 이 시설을 잠그고 있다(C3 · C9).</summary>
+        ChallengeLocked = 12,
+
+        /// <summary>도전을 지금 부를 수 없다(단계 잠김 · 진행 중 · 대기 · 일꾼 없음, C2 · C4).</summary>
+        ChallengeUnavailable = 13,
+
+        /// <summary>입구에서 대상 시설까지 길이 없다.</summary>
+        NoPath = 14
     }
 }

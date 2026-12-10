@@ -1,0 +1,97 @@
+using System;
+
+namespace Code.Habitat
+{
+    /// <summary>
+    /// 목표 사슬(안 E)과 도전 단계 표(목표 사슬 기획 2 · 3장). 상태를 바꾸지 않는다.
+    /// 목표 1은 첫 성장 목표(F1) 그대로다. 목표 n(2 ~ 5)은 등급과 도전 n - 1단계 승리, 목표 3은 진화 일꾼 2명도 본다.
+    /// </summary>
+    public static class HabitatChallengeRules
+    {
+        public const int StageCount = 4;
+        public const int GoalCount = 5;
+
+        /// <summary>목표 n(1 ~ 5)의 등급 조건.</summary>
+        public static int GoalGrade(int goal) => goal switch
+        {
+            1 => HabitatGoalRules.TargetGrade,
+            2 => 9,
+            3 => 12,
+            4 => 15,
+            _ => 18
+        };
+
+        /// <summary>목표 n의 진화 일꾼 수 조건. 없으면 0.</summary>
+        public static int GoalEvolved(int goal) => goal == 1 ? 1 : goal == 3 ? 2 : 0;
+
+        /// <summary>목표 n이 요구하는 도전 단계 승리. 없으면 0.</summary>
+        public static int GoalStageWin(int goal) => goal >= 2 ? goal - 1 : 0;
+
+        public static int CountEvolved(HabitatWorldState state)
+        {
+            int count = 0;
+            for (int i = 0; i < state.Workers.Count; i++) if (state.Workers[i].Evolved) count++;
+            return count;
+        }
+
+        public static bool HasWon(HabitatWorldState state, int stage) => stage >= 1 && (state.ChallengeWinMask & (1 << (stage - 1))) != 0;
+
+        /// <summary>목표 n의 조건을 지금 모두 만족하는가(순서 상관없음).</summary>
+        public static bool GoalMet(HabitatWorld world, int goal)
+        {
+            if (world.Grade < GoalGrade(goal)) return false;
+            if (CountEvolved(world.State) < GoalEvolved(goal)) return false;
+            int stage = GoalStageWin(goal);
+            return stage == 0 || HasWon(world.State, stage);
+        }
+
+        /// <summary>단계가 열렸는가. 목표 n을 마치면 n단계가 열린다.</summary>
+        public static bool IsUnlocked(HabitatWorldState state, int stage) => stage >= 1 && stage <= StageCount && state.GoalsDone >= stage;
+
+        public static int Strength(HabitatSettings settings, int stage) => Pick(settings.ChallengeStrengths, stage);
+
+        public static int MaxHealth(HabitatSettings settings, int stage) => Strength(settings, stage) * settings.FightHealthPerStrength;
+
+        public static int Cost(HabitatSettings settings, int stage) => Pick(settings.ChallengeCosts, stage);
+
+        public static int RewardMana(HabitatSettings settings, int stage) => Pick(settings.ChallengeRewardMana, stage);
+
+        public static int Points(HabitatSettings settings, int stage) => Pick(settings.ChallengePoints, stage);
+
+        /// <summary>다음 도전까지 남은 게임 초. 0이면 대기 없음.</summary>
+        public static float CooldownLeft(HabitatWorldState state) => (float)Math.Max(0d, state.NextChallengeAt - state.Time);
+
+        /// <summary>이 시설로 이 단계를 지금 부를 수 있는가. 길이 이어졌는지는 부를 때 따로 본다.</summary>
+        public static HabitatChallengeAvailability Check(HabitatWorld world, HabitatFacility facility, int stage)
+        {
+            HabitatWorldState state = world.State;
+            if (!IsUnlocked(state, stage)) return HabitatChallengeAvailability.StageLocked;
+            if (state.Challenge.IsActive) return HabitatChallengeAvailability.Busy;
+            if (CooldownLeft(state) > 0f) return HabitatChallengeAvailability.Cooldown;
+            if (facility == null) return HabitatChallengeAvailability.NoFacility;
+            if (HabitatDuelRules.FacilityPower(world.Settings, state.Workers, facility.Id) <= 0) return HabitatChallengeAvailability.NoWorkers;
+            if (state.Mana < Cost(world.Settings, stage)) return HabitatChallengeAvailability.NotEnoughMana;
+            return HabitatChallengeAvailability.Ready;
+        }
+
+        /// <summary>마친 목표 수를 알리지 않은 만큼 하나 꺼낸다. 예전 첫 목표 알림(GoalNoticed)은 목표 1로 센다.</summary>
+        public static bool TakeGoalNotice(HabitatWorldState state, out int goal)
+        {
+            if (state.GoalsNoticed == 0 && state.GoalNoticed && state.GoalsDone >= 1) state.GoalsNoticed = 1;
+            goal = 0;
+            if (state.GoalsNoticed >= state.GoalsDone) return false;
+
+            state.GoalsNoticed++;
+            state.GoalNoticed = true;
+            goal = state.GoalsNoticed;
+            return true;
+        }
+
+        private static int Pick(int[] values, int stage)
+        {
+            if (values == null || values.Length == 0) return 0;
+            int index = Math.Clamp(stage - 1, 0, values.Length - 1);
+            return values[index];
+        }
+    }
+}

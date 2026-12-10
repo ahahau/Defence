@@ -342,6 +342,33 @@ MonoBehaviour:
       y: 192
       width: 16
       height: 16
+  <CrystalBonus>k__BackingField:
+    <Sheet>k__BackingField: {fileID: 2800000, guid: 3fc23ebd5e57891448666252109b8f2c, type: 3}
+    <Rect>k__BackingField:
+      x: 64
+      y: 176
+      width: 16
+      height: 16
+  <MushroomBonus>k__BackingField:
+    <Sheet>k__BackingField: {fileID: 2800000, guid: 3fc23ebd5e57891448666252109b8f2c, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 192
+      width: 16
+      height: 16
+  <Rubble>k__BackingField:
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 3fc23ebd5e57891448666252109b8f2c, type: 3}
+    <Rect>k__BackingField:
+      x: 80
+      y: 16
+      width: 16
+      height: 16
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 3fc23ebd5e57891448666252109b8f2c, type: 3}
+    <Rect>k__BackingField:
+      x: 96
+      y: 16
+      width: 16
+      height: 16
   <Slime>k__BackingField:
   - <Sheet>k__BackingField: {fileID: 2800000, guid: b9e3a152349bf7e409588f32b282fc5a, type: 3}
     <Rect>k__BackingField:
@@ -437,17 +464,217 @@ MonoBehaviour:
       y: 720
       width: 16
       height: 16
-  <HeroColorCount>k__BackingField: 4
-  <HeroColorStride>k__BackingField: 64
-  <FramesPerSecond>k__BackingField: 4
-  <Particles>k__BackingField: []
-  <ManaMote>k__BackingField:
-    <Sheet>k__BackingField: {fileID: 0}
+  <HeroChallenger>k__BackingField:
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 4614c647d17f3b445a922a8aa95f185a, type: 3}
     <Rect>k__BackingField:
       x: 0
       y: 0
-      width: 0
-      height: 0
+      width: 18
+      height: 18
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 4614c647d17f3b445a922a8aa95f185a, type: 3}
+    <Rect>k__BackingField:
+      x: 18
+      y: 0
+      width: 18
+      height: 18
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 4614c647d17f3b445a922a8aa95f185a, type: 3}
+    <Rect>k__BackingField:
+      x: 36
+      y: 0
+      width: 18
+      height: 18
+  <ChallengerScale>k__BackingField: 1.25
+  <HeroColorCount>k__BackingField: 4
+  <HeroColorStride>k__BackingField: 64
+  <FramesPerSecond>k__BackingField: 4
+  <Particles>k__BackingField:
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 0
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 8
+      y: 0
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 16
+      y: 0
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 24
+      y: 0
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 32
+      y: 0
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 8
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 8
+      y: 8
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 16
+      y: 8
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 24
+      y: 8
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 32
+      y: 8
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 16
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 8
+      y: 16
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 16
+      y: 16
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 24
+      y: 16
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 32
+      y: 16
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 24
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 8
+      y: 24
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 16
+      y: 24
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 24
+      y: 24
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 32
+      y: 24
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 32
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 8
+      y: 32
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 16
+      y: 32
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 24
+      y: 32
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 32
+      y: 32
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 40
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 8
+      y: 40
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 16
+      y: 40
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 24
+      y: 40
+      width: 8
+      height: 8
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 257f12a1a3165b644970705520d36101, type: 3}
+    <Rect>k__BackingField:
+      x: 32
+      y: 40
+      width: 8
+      height: 8
+  <ManaMote>k__BackingField:
+    <Sheet>k__BackingField: {fileID: 2800000, guid: e37a19ed75b7e2b4495e87cd68ceb90f, type: 3}
+    <Rect>k__BackingField:
+      x: 32
+      y: 240
+      width: 16
+      height: 16
   <WallsBrown>k__BackingField:
   - <Sheet>k__BackingField: {fileID: 2800000, guid: 3fc23ebd5e57891448666252109b8f2c, type: 3}
     <Rect>k__BackingField:

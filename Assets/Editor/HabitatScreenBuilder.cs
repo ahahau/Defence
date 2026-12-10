@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Code.Habitat;
 using Code.UI;
 using Code.UI.Habitat;
@@ -30,7 +31,9 @@ public static class HabitatScreenBuilder
     private const float BarHeight = 72f;
     private const float Pad = 20f;
     private const float PanelWidth = 440f;
-    private const float PanelHeight = 520f;
+    // 위에 "시설 / 도전 대결" 탭이 붙어 520에서 640으로(2026-12-10 도전 목업).
+    private const float PanelHeight = 640f;
+    private const float TabShift = 60f;
     private const float WideWidth = 640f;
     // 오른쪽 창은 둥근 버튼 줄(오른쪽 끝 30 + 지름 60) 왼쪽에 두고, 위는 띠 제목이 걸칠 자리를 남긴다.
     private const float RightPad = 54f;
@@ -109,6 +112,25 @@ public static class HabitatScreenBuilder
             new[] { Piece(cave, 32, 256), Piece(cave, 16, 256), Piece(cave, 0, 256) },
             new[] { Piece(cave, 0, 160), Piece(cave, 16, 160), Piece(cave, 32, 160), Piece(cave, 48, 160) },
             Piece(cave, 16, 96));
+        // 효과 조각(2026-12-09 효과 목업 "이대로 구현", 2026-12-10 "이대로 진행"): Particles.png 8×8, 줄 6개 × 크기 5단계. 마력 조각은 Items의 수정.
+        Texture2D particles = Sheet("No-Background/Particles.png");
+        HabitatArtPiece[] fx = new HabitatArtPiece[6 * 5];
+        for (int row = 0; row < 6; row++)
+        {
+            for (int size = 0; size < 5; size++) fx[row * 5 + size] = Piece(particles, size * 8, row * 8, 8, 8);
+        }
+
+        art.FillFx(fx, Piece(Sheet("No-Background/Items.png"), 32, 240));
+        // 시설 강화 · 빈 모습(2026-12-10 사용자 A안, 목업 habitat-facility-upgrade-look-20261210): 금빛 수정 · 앞줄 버섯 · 돌무더기 둘.
+        Texture2D caveArt = Sheet("No-Background/Cave.png");
+        art.FillUpgradeLook(Piece(caveArt, 64, 176), Piece(caveArt, 0, 192), new[] { Piece(caveArt, 80, 16), Piece(caveArt, 96, 16) });
+        Texture2D challenger = BakeChallenger(Sheet("No-Background/Heroes.png"));
+        art.FillChallenger(new[]
+        {
+            Piece(challenger, 0, 0, ChallengerFrame, ChallengerFrame),
+            Piece(challenger, ChallengerFrame, 0, ChallengerFrame, ChallengerFrame),
+            Piece(challenger, ChallengerFrame * 2, 0, ChallengerFrame, ChallengerFrame)
+        });
         EditorUtility.SetDirty(art);
         AssetDatabase.SaveAssetIfDirty(art);
         return art;
@@ -148,6 +170,74 @@ public static class HabitatScreenBuilder
         Texture2D sheet = AssetDatabase.LoadAssetAtPath<Texture2D>(ArtSheets + name);
         if (sheet == null) throw new InvalidOperationException("그림 시트가 없습니다: " + ArtSheets + name);
         return sheet;
+    }
+
+    private const string ChallengerPath = "Assets/04.Sprites/Habitat/HabitatChallenger.png";
+    private const int ChallengerFrame = 18;
+    private const int ChallengerHeroTop = 960;
+
+    // 도전 모험가(2026-12-10 사용자 C안 "검 + 윤곽선 + 크게"): 검 든 영웅(첫 색)의 서 있는 장면 3개에 1픽셀 흰 윤곽선을 둘러 한 장으로 굽는다.
+    // 팩 원본은 읽기만 한다. 원본은 읽기 불가 시트라 렌더 텍스처로 옮겨 읽는다.
+    private static Texture2D BakeChallenger(Texture2D heroes)
+    {
+        RenderTexture rt = RenderTexture.GetTemporary(heroes.width, heroes.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        Graphics.Blit(heroes, rt);
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture.active = rt;
+        Texture2D source = new Texture2D(heroes.width, heroes.height, TextureFormat.RGBA32, false);
+        source.ReadPixels(new Rect(0, 0, heroes.width, heroes.height), 0, 0);
+        source.Apply();
+        RenderTexture.active = previous;
+        RenderTexture.ReleaseTemporary(rt);
+
+        const int frames = 3;
+        Texture2D baked = new Texture2D(ChallengerFrame * frames, ChallengerFrame, TextureFormat.RGBA32, false);
+        Color32[] pixels = new Color32[baked.width * baked.height];
+        Color32 outline = HudPalette.HabitatCream;
+        for (int frame = 0; frame < frames; frame++)
+        {
+            for (int y = -1; y <= 16; y++)
+            {
+                for (int x = -1; x <= 16; x++)
+                {
+                    Color32 color = HeroPixel(source, frame * 16 + x, y, frame * 16);
+                    if (color.a < 26)
+                    {
+                        bool edge = HeroPixel(source, frame * 16 + x + 1, y, frame * 16).a >= 26 || HeroPixel(source, frame * 16 + x - 1, y, frame * 16).a >= 26
+                            || HeroPixel(source, frame * 16 + x, y + 1, frame * 16).a >= 26 || HeroPixel(source, frame * 16 + x, y - 1, frame * 16).a >= 26;
+                        if (!edge) continue;
+                        color = outline;
+                    }
+
+                    pixels[(y + 1) * baked.width + frame * ChallengerFrame + x + 1] = color;
+                }
+            }
+        }
+
+        baked.SetPixels32(pixels);
+        baked.Apply();
+        UiKit.EnsureFolder("Assets/04.Sprites/Habitat");
+        File.WriteAllBytes(ChallengerPath, baked.EncodeToPNG());
+        UnityEngine.Object.DestroyImmediate(source);
+        UnityEngine.Object.DestroyImmediate(baked);
+        AssetDatabase.ImportAsset(ChallengerPath, ImportAssetOptions.ForceUpdate);
+        if (AssetImporter.GetAtPath(ChallengerPath) is TextureImporter importer)
+        {
+            importer.filterMode = FilterMode.Point;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.SaveAndReimport();
+        }
+
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(ChallengerPath);
+    }
+
+    // x는 시트 왼쪽부터, y는 장면 아래부터 센다. 장면(16칸) 밖은 투명이다.
+    private static Color32 HeroPixel(Texture2D source, int x, int y, int frameLeft)
+    {
+        if (x < frameLeft || x >= frameLeft + 16 || y < 0 || y >= 16) return new Color32(0, 0, 0, 0);
+        return source.GetPixel(x, source.height - ChallengerHeroTop - 16 + y);
     }
 
     private static HabitatArtPiece Piece(Texture2D sheet, int x, int y, int width = 16, int height = 16) => new HabitatArtPiece(sheet, new RectInt(x, y, width, height));
@@ -300,24 +390,32 @@ public static class HabitatScreenBuilder
         UiFrameButton close = HabitatSignSkin.CloseButton(panel);
         float inner = 36f;
         float width = PanelWidth - inner * 2f;
-
-        TextMeshProUGUI stock = Label(panel, "Stock", "남은 회분 4 / 4", 20f, HudPalette.HabitatCream, inner, 40f, width, 30f, true);
-        TextMeshProUGUI status = Label(panel, "Status", "비어 있음", 16f, HudPalette.HabitatPeach, inner, 72f, width, 26f);
-
-        UiFrameButton upgrade = UiKit.Button(UiKit.TopLeft(UiKit.Rect("UpgradeButton", panel), inner, 110f, width, 50f), "강화 · 35  (0/2)", UiKit.ButtonKind.Primary, 18f);
         float half = (width - 12f) / 2f;
-        UiFrameButton move = UiKit.Button(UiKit.TopLeft(UiKit.Rect("MoveButton", panel), inner, 170f, half, 46f), "옮기기", UiKit.ButtonKind.Secondary, 17f);
-        UiFrameButton remove = UiKit.Button(UiKit.TopLeft(UiKit.Rect("RemoveButton", panel), inner + half + 12f, 170f, half, 46f), "치우기 · +0", UiKit.ButtonKind.Danger, 17f);
-        TextMeshProUGUI note = Label(panel, "Note", "손님이 쓰는 동안은 바꿀 수 없습니다", 14f, HudPalette.HabitatMist, inner, 222f, width, 24f);
 
-        TextMeshProUGUI workersHeader = Label(panel, "WorkersHeader", "일꾼 0 / 3 · 힘 0 · 재생 +0%", 17f, HudPalette.HabitatGold, inner, 262f, width, 28f, true);
+        // 탭: 시설(지금 내용) / 도전 대결(목표 사슬 C11). 두 내용은 패널을 채우는 묶음이고, 하나만 켠다.
+        UiFrameButton facilityTabButton = UiKit.Button(UiKit.TopLeft(UiKit.Rect("FacilityTabButton", panel), inner, 44f, half, 48f), "시설", UiKit.ButtonKind.Secondary, 24f);
+        UiFrameButton challengeTabButton = UiKit.Button(UiKit.TopLeft(UiKit.Rect("ChallengeTabButton", panel), inner + half + 12f, 44f, half, 48f), "도전 대결", UiKit.ButtonKind.Secondary, 24f);
+        RectTransform facilityTab = UiKit.Fill(UiKit.Rect("FacilityTab", panel));
+        RectTransform challengeTab = UiKit.Fill(UiKit.Rect("ChallengeTab", panel));
+        BuildChallengeTab(rootObject, challengeTab, inner, width, facilityTab, facilityTabButton, challengeTabButton);
+
+        float t = TabShift;
+        TextMeshProUGUI stock = Label(facilityTab, "Stock", "남은 회분 4 / 4", 20f, HudPalette.HabitatCream, inner, t + 40f, width, 30f, true);
+        TextMeshProUGUI status = Label(facilityTab, "Status", "비어 있음", 16f, HudPalette.HabitatPeach, inner, t + 72f, width, 26f);
+
+        UiFrameButton upgrade = UiKit.Button(UiKit.TopLeft(UiKit.Rect("UpgradeButton", facilityTab), inner, t + 110f, width, 50f), "강화 · 35  (0/2)", UiKit.ButtonKind.Primary, 18f);
+        UiFrameButton move = UiKit.Button(UiKit.TopLeft(UiKit.Rect("MoveButton", facilityTab), inner, t + 170f, half, 46f), "옮기기", UiKit.ButtonKind.Secondary, 17f);
+        UiFrameButton remove = UiKit.Button(UiKit.TopLeft(UiKit.Rect("RemoveButton", facilityTab), inner + half + 12f, t + 170f, half, 46f), "치우기 · +0", UiKit.ButtonKind.Danger, 17f);
+        TextMeshProUGUI note = Label(facilityTab, "Note", "손님이 쓰는 동안은 바꿀 수 없습니다", 14f, HudPalette.HabitatMist, inner, t + 222f, width, 24f);
+
+        TextMeshProUGUI workersHeader = Label(facilityTab, "WorkersHeader", "일꾼 0 / 3 · 힘 0 · 재생 +0%", 17f, HudPalette.HabitatGold, inner, t + 262f, width, 28f, true);
         TextMeshProUGUI[] workerNames = new TextMeshProUGUI[3];
         UiFrameButton[] unassign = new UiFrameButton[3];
         UiFrameButton[] moveWorkers = new UiFrameButton[3];
         for (int i = 0; i < workerNames.Length; i++)
         {
-            float y = 298f + i * 62f;
-            RectTransform row = UiKit.TopLeft(UiKit.Rect($"WorkerRow{i}", panel), inner, y, width, 54f);
+            float y = t + 298f + i * 62f;
+            RectTransform row = UiKit.TopLeft(UiKit.Rect($"WorkerRow{i}", facilityTab), inner, y, width, 54f);
             HabitatSignSkin.Card(row, HabitatSignSkin.CardTone.Plum, false);
             workerNames[i] = Label(row, "Name", "빈 자리", 15f, HudPalette.HabitatCream, 14f, 0f, width - 180f, 54f, true);
             moveWorkers[i] = UiKit.Button(UiKit.TopRight(UiKit.Rect("MoveWorker", row), 90f, 8f, 76f, 38f), "옮기기", UiKit.ButtonKind.Secondary, 14f);
@@ -341,6 +439,61 @@ public static class HabitatScreenBuilder
         UiKit.WireArray(view, "unassignButtons", unassign);
         UiKit.WireArray(view, "moveWorkerButtons", moveWorkers);
         panel.gameObject.SetActive(false);
+    }
+
+    // 도전 탭(2026-12-10 목업 "이 배치로 시작"): 단계 고르기 · 우리 힘 : 상대 힘 · 규칙 · 보상 · 최종 버튼 · 상태 한 줄. 버튼과 칸 크기는 문구와 상관없이 고정이다.
+    private static void BuildChallengeTab(GameObject rootObject, RectTransform tab, float inner, float width,
+        RectTransform facilityTab, UiFrameButton facilityTabButton, UiFrameButton challengeTabButton)
+    {
+        Label(tab, "StageHeader", "단계 고르기", 24f, HudPalette.HabitatPeach, inner, 102f, width, 30f);
+        UiFrameButton[] stages = new UiFrameButton[HabitatChallengeRules.StageCount];
+        float stageWidth = (width - 8f * (stages.Length - 1)) / stages.Length;
+        for (int i = 0; i < stages.Length; i++)
+        {
+            stages[i] = UiKit.Button(UiKit.TopLeft(UiKit.Rect($"Stage{i + 1}", tab), inner + i * (stageWidth + 8f), 136f, stageWidth, 76f), $"{i + 1}단계\n목표 {i + 1}", UiKit.ButtonKind.Secondary, 24f);
+            stages[i].Label.textWrappingMode = TextWrappingModes.Normal;
+            stages[i].Label.overflowMode = TextOverflowModes.Overflow;
+        }
+
+        float cardWidth = (width - 16f) / 2f;
+        TextMeshProUGUI ours = PowerCard(tab, "OurCard", "우리 힘", inner, cardWidth);
+        TextMeshProUGUI enemy = PowerCard(tab, "EnemyCard", "상대 힘", inner + cardWidth + 16f, cardWidth);
+        TextMeshProUGUI colon = UiKit.Text("Colon", tab, ":", 24f, HudPalette.HabitatGold, TextAlignmentOptions.Center, false, true);
+        UiKit.TopLeft(colon.rectTransform, inner + cardWidth, 262f, 16f, 30f);
+
+        TextMeshProUGUI rule = UiKit.Text("Rule", tab, "같으면 반반 · 지면 일꾼 하나 쉼", 24f, HudPalette.HabitatMist, TextAlignmentOptions.Center, false, true);
+        UiKit.TopLeft(rule.rectTransform, inner, 340f, width, 30f);
+        TextMeshProUGUI reward = UiKit.Text("Reward", tab, "이기면 마력 600 · 등급 +20점\n일꾼 경험 +10 · 승리 +1", 24f, HudPalette.HabitatCream, TextAlignmentOptions.Center);
+        UiKit.TopLeft(reward.rectTransform, inner, 376f, width, 72f);
+        UiFrameButton call = UiKit.Button(UiKit.TopLeft(UiKit.Rect("CallButton", tab), inner, 464f, width, 64f), "도전 부르기 · 300", UiKit.ButtonKind.Primary, 24f);
+        TextMeshProUGUI status = UiKit.Text("Status", tab, "지금 부를 수 있음 · 부르면 취소 안 됨", 24f, HudPalette.HabitatMint, TextAlignmentOptions.Center);
+        UiKit.TopLeft(status.rectTransform, inner, 536f, width, 64f);
+
+        HabitatChallengePanelView view = rootObject.AddComponent<HabitatChallengePanelView>();
+        UiKit.Wire(view, "facilityTab", facilityTab.gameObject);
+        UiKit.Wire(view, "challengeTab", tab.gameObject);
+        UiKit.Wire(view, "facilityTabButton", facilityTabButton);
+        UiKit.Wire(view, "challengeTabButton", challengeTabButton);
+        UiKit.WireArray(view, "stageButtons", stages);
+        UiKit.Wire(view, "ourPower", ours);
+        UiKit.Wire(view, "enemyPower", enemy);
+        UiKit.Wire(view, "rule", rule);
+        UiKit.Wire(view, "reward", reward);
+        UiKit.Wire(view, "callButton", call);
+        UiKit.Wire(view, "status", status);
+        tab.gameObject.SetActive(false);
+    }
+
+    // 힘 카드: 위에 이름, 아래에 큰 숫자. 숫자 칸만 돌려준다.
+    private static TextMeshProUGUI PowerCard(RectTransform tab, string name, string caption, float x, float width)
+    {
+        RectTransform card = UiKit.TopLeft(UiKit.Rect(name, tab), x, 226f, width, 104f);
+        HabitatSignSkin.Card(card, HabitatSignSkin.CardTone.Plum, false);
+        TextMeshProUGUI title = UiKit.Text("Caption", card, caption, 24f, HudPalette.HabitatPeach, TextAlignmentOptions.Center, false, true);
+        UiKit.TopLeft(title.rectTransform, 0f, 8f, width, 30f);
+        TextMeshProUGUI value = UiKit.Text("Value", card, "0", 48f, HudPalette.HabitatMint, TextAlignmentOptions.Center, false, true);
+        UiKit.TopLeft(value.rectTransform, 0f, 40f, width, 56f);
+        return value;
     }
 
     // 설치 패널: 버섯밭 · 수정 광맥 · 슬라임 카드(목업 6 install-panel).
@@ -467,10 +620,14 @@ public static class HabitatScreenBuilder
     // 값 판 아래 첫 성장 목표 줄(F1). 클릭을 막지 않는다.
     private static void BuildGoal(GameObject rootObject, RectTransform root)
     {
-        RectTransform card = UiKit.TopLeft(UiKit.Rect("Goal", root), 30f, 248f, 470f, 40f);
+        // 목표 사슬은 조건이 둘이라 두 줄(2026-12-10 도전 목업).
+        RectTransform card = UiKit.TopLeft(UiKit.Rect("Goal", root), 30f, 248f, 470f, 76f);
         HabitatSignSkin.Plate(card, false);
-        HabitatCaveSkin.Icon(card, HabitatCaveSkin.IconGoal, 12f, 8f, 24f);
-        TextMeshProUGUI text = Label(card, "Text", "목표 · 등급 5 (0/5) · 첫 진화 아직", 15f, HudPalette.HabitatCream, 44f, 0f, 414f, 40f, true);
+        HabitatCaveSkin.Icon(card, HabitatCaveSkin.IconGoal, 12f, 26f, 24f);
+        TextMeshProUGUI text = UiKit.Text("Text", card, "목표 1/5 · 등급 5 (0/5)\n진화 일꾼 1 (0/1)", 24f, HudPalette.HabitatCream, TextAlignmentOptions.MidlineLeft);
+        UiKit.TopLeft(text.rectTransform, 44f, 0f, 414f, 76f);
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.overflowMode = TextOverflowModes.Ellipsis;
 
         HabitatGoalView view = rootObject.AddComponent<HabitatGoalView>();
         UiKit.Wire(view, "text", text);
@@ -577,6 +734,12 @@ public static class HabitatScreenBuilder
         UiKit.Wire(fieldView, "art", art);
         HabitatFieldPopupView popupView = field.AddComponent<HabitatFieldPopupView>();
         UiKit.Wire(popupView, "controller", controller);
+        HabitatFieldFxView fxView = field.AddComponent<HabitatFieldFxView>();
+        UiKit.Wire(fxView, "controller", controller);
+        UiKit.Wire(fxView, "field", fieldView);
+        UiKit.Wire(fxView, "popups", popupView);
+        UiKit.Wire(fxView, "art", art);
+        UiKit.Wire(fxView, "spriteMaterial", AssetDatabase.LoadAssetAtPath<Material>(UnlitMaterialPath));
 
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
         GameObject screen = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
@@ -591,6 +754,7 @@ public static class HabitatScreenBuilder
         UiKit.Wire(screen.GetComponent<HabitatTutorialView>(), "controller", controller);
         UiKit.Wire(screen.GetComponent<HabitatNoticeView>(), "controller", controller);
         UiKit.Wire(screen.GetComponent<HabitatGoalView>(), "controller", controller);
+        UiKit.Wire(screen.GetComponent<HabitatChallengePanelView>(), "controller", controller);
 
         if (!EditorSceneManager.SaveScene(scene, ScenePath))
             throw new InvalidOperationException($"{ScenePath} 저장 실패");

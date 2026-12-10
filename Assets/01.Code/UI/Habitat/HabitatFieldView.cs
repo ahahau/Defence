@@ -40,6 +40,15 @@ namespace Code.UI.Habitat
         private const float LabelOutlineWidth = 0.2f;
         private const float ArtLabelY = -0.22f;
         private static readonly Vector2[] ClusterOffsets = { new Vector2(-0.5f, -0.05f), new Vector2(0f, 0.12f), new Vector2(0.5f, -0.05f) };
+        // 강화 단계별 무리(2026-12-10 사용자 A안): 0은 둘, 1은 셋, 2는 셋 + 앞줄 하나. 다 캐면 무리 대신 돌무더기 둘.
+        private static readonly Vector2[] PairOffsets = { new Vector2(-0.31f, 0f), new Vector2(0.31f, 0f) };
+        private static readonly Vector2 FrontOffset = new Vector2(0f, -0.31f);
+        private static readonly Vector2[] RubbleOffsets = { new Vector2(-0.31f, 0f), new Vector2(0.38f, -0.06f) };
+        private const int ClusterLeft = 0;
+        private const int ClusterCenter = 1;
+        private const int ClusterRight = 2;
+        private const int ClusterFront = 3;
+        private const int ClusterRubble = 4;
         private static readonly Vector2 SlimeOffset = new Vector2(0.55f, -0.12f);
 
         [SerializeField] private HabitatPlayController controller;
@@ -83,10 +92,17 @@ namespace Code.UI.Habitat
         private Sprite[] _decorSprites;
         private Sprite[] _crystalSprites;
         private Sprite[] _mushroomSprites;
+        private Sprite _crystalBonusSprite;
+        private Sprite _mushroomBonusSprite;
+        private Sprite[] _rubbleSprites = new Sprite[0];
         private Sprite[] _slimeSprites;
         private Sprite[] _slimeEvolvedSprites;
         private Sprite[][][] _heroSprites;
+        private Sprite[] _challengerSprites = new Sprite[0];
         private readonly List<GuestVisual> _guests = new List<GuestVisual>();
+        // 도전자 그림 하나(C2: 전체에서 하나). 처음 도전 때 만든다.
+        private const int ChallengerVisualIndex = 999;
+        private GuestVisual _challenger;
         private Sprite _square;
         private Sprite _terrainSprite;
         private Texture2D _terrainTexture;
@@ -323,6 +339,9 @@ namespace Code.UI.Habitat
             _decorSprites = _sprites.MakeAll(art.OuterDecor, foot);
             _crystalSprites = _sprites.MakeAll(art.Crystals, foot);
             _mushroomSprites = _sprites.MakeAll(art.Mushrooms, foot);
+            _crystalBonusSprite = _sprites.Make(art.CrystalBonus, foot);
+            _mushroomBonusSprite = _sprites.Make(art.MushroomBonus, foot);
+            _rubbleSprites = _sprites.MakeAll(art.Rubble, foot);
             _slimeSprites = _sprites.MakeAll(art.Slime, foot);
             _slimeEvolvedSprites = _sprites.MakeAll(art.SlimeEvolved, foot);
             HabitatArtPiece[][] purposes = { art.HeroMine, art.HeroGather, art.HeroFight };
@@ -335,6 +354,9 @@ namespace Code.UI.Habitat
                     _heroSprites[purpose][color] = _sprites.MakeAll(purposes[purpose], foot, color * art.HeroColorStride);
                 }
             }
+
+            // 구운 도전자 그림은 둘레에 윤곽선 1픽셀이 있어 발끝이 아래에서 한 칸 위다(18칸 중 1칸).
+            _challengerSprites = _sprites.MakeAll(art.HeroChallenger, new Vector2(0.5f, 1f / 18f));
         }
 
         // 바깥은 어둠 한 장을 반복해 깔고, 땅 · 지하수 둘레에 벽 줄을 이은 뒤 벽 바로 바깥에 바위 · 종유석을 드문드문 놓는다(목업 habitat-cave-walls-field).
@@ -536,7 +558,8 @@ namespace Code.UI.Habitat
 
                 int max = HabitatFacilityRules.MaxStock(world.Settings, facility);
                 float amount = regenerating ? 1f - facility.RegenRemaining / world.Settings.BaseRegenSeconds : (float)facility.Stock / max;
-                SetFill(visual.Fill, amount, regenerating ? HudPalette.Magic : HudPalette.Gain);
+                // 그림이 있으면 재고 막대를 쓰지 않는다(2026-12-10 사용자 "체력바 없애자").
+                if (art == null) SetFill(visual.Fill, amount, regenerating ? HudPalette.Magic : HudPalette.Gain);
                 int regen = HabitatFacilityRules.IsRegenerating(facility) ? Mathf.CeilToInt(HabitatFacilityRules.RegenSecondsLeft(facility, world.RegenSum(facility))) : 0;
                 int assigned = HabitatWorkerRules.CountAssigned(world.State.Workers, facility.Id);
                 int working = CountWorking(world, facility.Id);
@@ -568,12 +591,13 @@ namespace Code.UI.Habitat
         // 다 캐서 재생 중이면 무리를 어둡게, 붙은 일꾼이 있으면 슬라임 하나로 보인다(진화한 일꾼이 있으면 푸른 슬라임, 모두 쉬면 어둡게).
         private void SyncFacilityArt(HabitatWorld world, FacilityVisual visual, HabitatFacility facility, bool regenerating)
         {
-            if (visual.ShownDim != regenerating || visual.ShownKind != facility.Kind || visual.ShownStock < 0)
+            if (visual.ShownDim != regenerating || visual.ShownKind != facility.Kind || visual.ShownUpgrades != facility.Upgrades || visual.ShownStock < 0)
             {
                 visual.ShownDim = regenerating;
-                Color tint = regenerating ? HudPalette.TextDim : Color.white;
-                for (int i = 0; i < visual.OreArt.Length; i++) visual.OreArt[i].color = facility.Kind == HabitatFacilityKind.Ore ? tint : Color.white;
-                for (int i = 0; i < visual.PlantArt.Length; i++) visual.PlantArt[i].color = facility.Kind == HabitatFacilityKind.Plant ? tint : Color.white;
+                visual.ShownUpgrades = facility.Upgrades;
+                // 강화할수록 무리가 늘고, 다 캐서 재생 중이면 무리 대신 돌무더기가 남는다(2026-12-10 사용자 A안).
+                SyncClusterLook(visual.OreArt, facility.Upgrades, regenerating);
+                SyncClusterLook(visual.PlantArt, facility.Upgrades, regenerating);
             }
 
             bool anyAssigned = false;
@@ -608,7 +632,30 @@ namespace Code.UI.Habitat
                 if (visual.Root.activeSelf != active) visual.Root.SetActive(active);
                 if (!active) continue;
 
-                HabitatGuest guest = guests[i];
+                SyncGuest(world, visual, guests[i], justShown, 0);
+            }
+
+            // 도전자는 일반 손님 목록 밖에 있다(C8). 도전자 그림으로 그리고 글자에 단계를 붙인다.
+            HabitatChallenge challenge = world.State.Challenge;
+            bool challengerShown = challenge.IsActive && challenge.Guest.Phase != HabitatGuestPhase.Gone;
+            if (_challenger == null)
+            {
+                if (!challengerShown) return;
+                _challenger = CreateGuestVisual(ChallengerVisualIndex);
+                _challenger.Root.SetActive(false);
+                // 도전 모험가는 검 · 흰 윤곽선 · 크게 그린다(2026-12-10 사용자 C안). 발끝 기준으로 키운다.
+                if (art != null && _challengerSprites.Length > 0) _challenger.Body.transform.localScale = Vector3.one * art.ChallengerScale;
+            }
+
+            bool challengerJustShown = challengerShown && !_challenger.Root.activeSelf;
+            if (_challenger.Root.activeSelf != challengerShown) _challenger.Root.SetActive(challengerShown);
+            if (challengerShown) SyncGuest(world, _challenger, challenge.Guest, challengerJustShown, challenge.Stage);
+        }
+
+        // challengeStage가 0보다 크면 도전자다.
+        private void SyncGuest(HabitatWorld world, GuestVisual visual, HabitatGuest guest, bool justShown, int challengeStage)
+        {
+            {
                 Vector3 position = GuestPosition(world.Map, guest);
                 // 사다리를 타는 동안(약 1초, R7)은 그림을 숨긴다.
                 bool climbing = guest.PathStep < guest.Path.Count - 1 && world.IsLadderStep(guest.Path[guest.PathStep], guest.Path[guest.PathStep + 1]);
@@ -616,7 +663,7 @@ namespace Code.UI.Habitat
                 if (climbing)
                 {
                     SetLabelShown(visual.Label, false);
-                    continue;
+                    return;
                 }
 
                 // 고전 게임처럼 정해진 박자에만 그림 픽셀 단위로 옮긴다. 그 사이에는 제자리다.
@@ -627,7 +674,7 @@ namespace Code.UI.Habitat
                     // 영웅은 발이 칸 아래쪽에 닿게 세우고, 왼쪽으로 걸으면 뒤집는다.
                     float dx = position.x - visual.Root.transform.localPosition.x;
                     if (Mathf.Abs(dx) > 0.001f) visual.Body.flipX = dx < 0f;
-                    visual.Body.sprite = HeroFrame(guest);
+                    visual.Body.sprite = challengeStage > 0 && _challengerSprites.Length > 0 ? Frame(_challengerSprites, guest.Id) : HeroFrame(guest);
                 }
                 else
                 {
@@ -642,8 +689,8 @@ namespace Code.UI.Habitat
                 if (guest.Purpose == HabitatGuestPurpose.Fight)
                 {
                     SetLabelShown(visual.Label, true);
-                    SyncFightLabel(visual, guest);
-                    continue;
+                    SyncFightLabel(visual, guest, challengeStage);
+                    return;
                 }
 
                 // 채굴 · 채집 손님 글자는 기다림과 마우스를 올린 칸에서만 보인다(2026-12-09 사용자 "채집 손님 글자 숨기기" · 목업 "이대로 구현").
@@ -654,7 +701,7 @@ namespace Code.UI.Habitat
                 visual.Label.color = HudPalette.Text;
                 int shown = guest.Phase == HabitatGuestPhase.Waiting ? Mathf.CeilToInt(guest.WaitRemaining) : 0;
                 if (visual.ShownState == shown && visual.ShownGuestId == guest.Id
-                    && visual.ShownPhase == guest.Phase && visual.ShownPurpose == guest.Purpose) continue;
+                    && visual.ShownPhase == guest.Phase && visual.ShownPurpose == guest.Purpose) return;
 
                 visual.ShownState = shown;
                 visual.ShownGuestId = guest.Id;
@@ -677,7 +724,7 @@ namespace Code.UI.Habitat
         }
 
         // 전투 모험가는 힘 · 체력을 늘 보이고(K8-16), 대결 중에는 결과와 두 힘을 보인다.
-        private static void SyncFightLabel(GuestVisual visual, HabitatGuest guest)
+        private static void SyncFightLabel(GuestVisual visual, HabitatGuest guest, int challengeStage)
         {
             bool dueling = guest.Phase == HabitatGuestPhase.Dueling;
             if (visual.ShownGuestId == guest.Id && visual.ShownPurpose == guest.Purpose
@@ -693,6 +740,16 @@ namespace Code.UI.Habitat
             visual.ShownDuelPower = guest.LastDuelPower;
             visual.ShownWon = guest.LastDuelWorkersWon;
             visual.Label.color = dueling ? guest.LastDuelWorkersWon ? HudPalette.Gain : HudPalette.Loss : HudPalette.Text;
+            if (challengeStage > 0)
+            {
+                // 도전자는 한 시설과 한 번만 싸우므로 체력은 보이지 않는다(C10).
+                if (guest.Phase == HabitatGuestPhase.Leaving) visual.Label.SetText("도전 {0}단계 · 귀환", (float)challengeStage);
+                else if (!dueling) visual.Label.SetText("도전 {0}단계 · 힘 {1}", (float)challengeStage, (float)guest.Strength);
+                else if (guest.LastDuelWorkersWon) visual.Label.SetText("일꾼 승리 {0} 대 {1}", (float)guest.LastDuelPower, (float)guest.Strength);
+                else visual.Label.SetText("도전자 승리 {0} 대 {1}", (float)guest.Strength, (float)guest.LastDuelPower);
+                return;
+            }
+
             if (guest.Phase == HabitatGuestPhase.Leaving) visual.Label.SetText("귀환 · 힘 {0} · 체력 {1}", (float)guest.Strength, (float)guest.Health);
             else if (!dueling) visual.Label.SetText("힘 {0} · 체력 {1}", (float)guest.Strength, (float)guest.Health);
             else if (guest.LastDuelWorkersWon) visual.Label.SetText("일꾼 승리 {0} 대 {1}\n힘 {1} · 체력 {2}", (float)guest.LastDuelPower, (float)guest.Strength, (float)guest.Health);
@@ -819,8 +876,8 @@ namespace Code.UI.Habitat
             SpriteRenderer body = NewSquare("Body", root.transform, bodyPosition, bodySize, HudPalette.HabitatOre, FacilityOrder + 1);
             // 그림이 있으면 아래 어두운 판을 그리지 않는다. 판만 남으면 빈칸처럼 보인다(2026-12-10 사용자).
             if (art != null) body.enabled = false;
-            GameObject ore = art != null ? CreateCluster(root.transform, "Crystals", _crystalSprites) : CreateFacilityArt(root.transform, true);
-            GameObject plant = art != null ? CreateCluster(root.transform, "Mushrooms", _mushroomSprites) : CreateFacilityArt(root.transform, false);
+            GameObject ore = art != null ? CreateCluster(root.transform, "Crystals", _crystalSprites, _crystalBonusSprite) : CreateFacilityArt(root.transform, true);
+            GameObject plant = art != null ? CreateCluster(root.transform, "Mushrooms", _mushroomSprites, _mushroomBonusSprite) : CreateFacilityArt(root.transform, false);
             ore.transform.localPosition = new Vector3(0f, ArtLift, 0f);
             plant.transform.localPosition = new Vector3(0f, ArtLift, 0f);
             SpriteRenderer slime = null;
@@ -829,8 +886,14 @@ namespace Code.UI.Habitat
                 slime = NewSprite("Slime", root.transform, new Vector3(SlimeOffset.x, SlimeOffset.y, 0f), null, FacilityOrder + 3);
                 slime.enabled = false;
             }
-            NewSquare("StockTrack", root.transform, new Vector3(0f, StockBarY, 0f), new Vector2(1.45f, 0.13f), HudPalette.Deep, FacilityOrder + 3);
+            SpriteRenderer track = NewSquare("StockTrack", root.transform, new Vector3(0f, StockBarY, 0f), new Vector2(1.45f, 0.13f), HudPalette.Deep, FacilityOrder + 3);
             SpriteRenderer fill = NewSquare("StockFill", root.transform, new Vector3(0f, StockBarY, 0f), new Vector2(1.4f, 0.08f), HudPalette.Gain, FacilityOrder + 4);
+            // 광물 · 식물 그림에는 재고 막대를 그리지 않는다. 남은 양은 이름표 숫자로 본다(2026-12-10 사용자 "체력바 없애자").
+            if (art != null)
+            {
+                track.enabled = false;
+                fill.enabled = false;
+            }
             TextMeshPro label = NewLabel("Label", root.transform, new Vector3(0f, art != null ? ArtLabelY : FacilityLabelY, 0f), facilityLabelSize, HudPalette.Text);
             if (art != null)
             {
@@ -849,7 +912,8 @@ namespace Code.UI.Habitat
             return new FacilityVisual(root, frame, body, label, workers.gameObject, workerLabel, ore, plant, fill, slime);
         }
 
-        private GameObject CreateCluster(Transform parent, string name, Sprite[] sprites)
+        // 자식 순서: 왼쪽 · 가운데(뒤) · 오른쪽 · 앞줄 · 돌무더기 둘. 자리와 보임은 SyncClusterLook이 강화 단계로 정한다.
+        private GameObject CreateCluster(Transform parent, string name, Sprite[] sprites, Sprite bonus)
         {
             GameObject root = NewChild(name, parent);
             for (int i = 0; i < ClusterOffsets.Length; i++)
@@ -859,7 +923,30 @@ namespace Code.UI.Habitat
                 NewSprite(name + i, root.transform, new Vector3(ClusterOffsets[i].x, ClusterOffsets[i].y, 0f), sprite, FacilityOrder + (i == 1 ? 1 : 2));
             }
 
+            NewSprite(name + "Front", root.transform, new Vector3(FrontOffset.x, FrontOffset.y, 0f), bonus, FacilityOrder + 3);
+            for (int i = 0; i < RubbleOffsets.Length; i++)
+            {
+                Sprite rubble = _rubbleSprites.Length == 0 ? null : _rubbleSprites[i % _rubbleSprites.Length];
+                NewSprite(name + "Rubble" + i, root.transform, new Vector3(RubbleOffsets[i].x, RubbleOffsets[i].y, 0f), rubble, FacilityOrder + 2);
+            }
+
             return root;
+        }
+
+        private static void SyncClusterLook(SpriteRenderer[] parts, int upgrades, bool empty)
+        {
+            if (parts.Length < ClusterRubble + RubbleOffsets.Length) return;
+
+            bool pair = upgrades <= 0;
+            parts[ClusterLeft].enabled = !empty;
+            parts[ClusterRight].enabled = !empty;
+            parts[ClusterCenter].enabled = !empty && !pair;
+            parts[ClusterFront].enabled = !empty && upgrades >= 2;
+            Vector2 left = pair ? PairOffsets[0] : ClusterOffsets[ClusterLeft];
+            Vector2 right = pair ? PairOffsets[1] : ClusterOffsets[ClusterRight];
+            parts[ClusterLeft].transform.localPosition = new Vector3(left.x, left.y, 0f);
+            parts[ClusterRight].transform.localPosition = new Vector3(right.x, right.y, 0f);
+            for (int i = 0; i < RubbleOffsets.Length; i++) parts[ClusterRubble + i].enabled = empty;
         }
 
         private GuestVisual CreateGuestVisual(int index)
@@ -1018,6 +1105,7 @@ namespace Code.UI.Habitat
             public SpriteRenderer[] OreArt { get; }
             public SpriteRenderer[] PlantArt { get; }
             public bool ShownDim { get; set; }
+            public int ShownUpgrades { get; set; } = -1;
             public int ShownAssigned { get; set; } = -1;
             public int ShownWorking { get; set; } = -1;
             public int ShownPower { get; set; } = -1;

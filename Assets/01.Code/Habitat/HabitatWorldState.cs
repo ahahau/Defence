@@ -65,5 +65,20 @@ namespace Code.Habitat
 
         /// <summary>플레이어가 마력으로 연 노드 수. 여는 값이 여기서 오른다(R6).</summary>
         [field: SerializeField] public int NodesOpened { get; set; }
+
+        /// <summary>마친 목표 수(0 ~ 5). n이면 도전 n단계까지 열려 있다(목표 사슬 안 E).</summary>
+        [field: SerializeField] public int GoalsDone { get; set; }
+
+        /// <summary>완료를 알린 목표 수. 다시 알리지 않는다.</summary>
+        [field: SerializeField] public int GoalsNoticed { get; set; }
+
+        /// <summary>이긴 도전 단계. 1단계가 1, 2단계가 2, 3단계가 4, 4단계가 8이다.</summary>
+        [field: SerializeField] public int ChallengeWinMask { get; set; }
+
+        /// <summary>다음 도전을 부를 수 있는 게임 시각(C2). 결과가 나올 때 정해진다.</summary>
+        [field: SerializeField] public double NextChallengeAt { get; set; }
+
+        /// <summary>진행 중인 도전 하나(C2). 진행 단계가 None이면 없다.</summary>
+        [field: SerializeField] public HabitatChallenge Challenge { get; set; } = new HabitatChallenge();
     }
 }

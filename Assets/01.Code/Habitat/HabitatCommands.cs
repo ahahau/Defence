@@ -38,6 +38,7 @@ namespace Code.Habitat
         {
             HabitatFacility facility = world.FindFacility(facilityId);
             if (facility == null) return HabitatCommandResult.NotFound;
+            if (world.IsChallengeLocked(facility.Id)) return HabitatCommandResult.ChallengeLocked;
             if (world.IsInUse(facility)) return HabitatCommandResult.InUse;
             if (!HabitatGridRules.CanPlace(world.Map, world.State.Facilities, facility.Kind, origin, facility.Id)) return HabitatCommandResult.CannotPlaceHere;
 
@@ -55,6 +56,7 @@ namespace Code.Habitat
             if (facility == null) return HabitatCommandResult.NotFound;
             // 환급 · 일꾼 해제 · 쉼보다 먼저 본다(F3).
             if (HabitatFacilityRules.IsLastFacility(world.State.Facilities)) return HabitatCommandResult.LastFacility;
+            if (world.IsChallengeLocked(facility.Id)) return HabitatCommandResult.ChallengeLocked;
             if (world.IsInUse(facility)) return HabitatCommandResult.InUse;
 
             world.State.Mana += HabitatFacilityRules.RemoveRefund(world.Settings, facility);
@@ -91,6 +93,22 @@ namespace Code.Habitat
             world.State.Mana -= cost;
             world.State.CallLevel++;
             return HabitatCommandResult.Ok;
+        }
+
+        /// <summary>
+        /// 고른 시설로 도전을 부른다(최종 버튼에서만 결제, C11). 화면이 열린 사이 상태가 바뀌었을 수 있어 모든 조건을 여기서 다시 본다.
+        /// 실패하면 마력 · 대기 · 잠금 · 예약을 하나도 바꾸지 않는다.
+        /// </summary>
+        public static HabitatCommandResult CallChallenge(HabitatWorld world, int facilityId, int stage)
+        {
+            HabitatFacility facility = world.FindFacility(facilityId);
+            HabitatChallengeAvailability availability = HabitatChallengeRules.Check(world, facility, stage);
+            if (availability == HabitatChallengeAvailability.NoFacility) return HabitatCommandResult.NotFound;
+            if (availability == HabitatChallengeAvailability.NotEnoughMana) return HabitatCommandResult.NotEnoughMana;
+            if (availability != HabitatChallengeAvailability.Ready) return HabitatCommandResult.ChallengeUnavailable;
+
+            int cost = HabitatChallengeRules.Cost(world.Settings, stage);
+            return world.TryStartChallenge(facility, stage, cost) ? HabitatCommandResult.Ok : HabitatCommandResult.NoPath;
         }
 
         /// <summary>노드를 하나 여는 값. 100부터 연 개수마다 +100(R6).</summary>

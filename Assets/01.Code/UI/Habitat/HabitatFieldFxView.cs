@@ -100,7 +100,9 @@ namespace Code.UI.Habitat
                     Emit(Leaf, center + new Vector3(-0.2f, 0.2f, 0f), 0f, 0f, 0.9f, 0f, 0f, 0f, 1f, 2, 4, true, true);
                     Emit(Leaf, center + new Vector3(0.25f, 0.2f, 0f), 0f, 0f, 0.9f, 0f, 0f, 0.15f, 1f, 2, 4, true, true);
                     break;
+                // 도전 승패는 일반 대결과 같은 연출이다(2026-12-10 "이대로 진행").
                 case HabitatEventKind.DuelWon:
+                case HabitatEventKind.ChallengeWon:
                     Emit(Slash, slime + new Vector3(-0.1f, 0.15f, 0f), 0f, 0f, 0f, 0f, 0f, 0f, 0.25f, 0, 4, false, false);
                     for (int i = 0; i < 4; i++)
                     {
@@ -111,6 +113,7 @@ namespace Code.UI.Habitat
                     PunchSlime(index, 0.2f, 0.3f, 0.25f);
                     break;
                 case HabitatEventKind.DuelLost:
+                case HabitatEventKind.ChallengeLost:
                     for (int i = 0; i < 3; i++) Emit(Blood, slime, 90f + (i - 1) * 50f, 0.4f, 0f, 0f, 0f, 0f, 0.45f, 3, 1, false, false);
                     break;
                 case HabitatEventKind.Evolved:
@@ -324,7 +327,10 @@ namespace Code.UI.Habitat
                 if (_life <= 0f) return;
 
                 _age += dt;
-                float t = (_age - _delay) / _life;
+                // 고전 게임처럼 정해진 박자에만 모양 · 자리를 바꾼다(2026-12-10 "고전게임처럼 둔탁하게").
+                float stepped = HabitatFieldMath.ChunkyTick(_age) / HabitatFieldMath.ChunkyStepsPerSecond;
+                float t = (stepped - _delay) / _life;
+                if (_age - _delay >= _life) t = 1f;
                 if (t < 0f) return;
                 if (t >= 1f)
                 {
@@ -337,7 +343,7 @@ namespace Code.UI.Habitat
                 float eased = 1f - (1f - t) * (1f - t);
                 float angle = _angle + _spin * t;
                 Vector3 offset = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * (_radius * eased);
-                _renderer.transform.localPosition = _origin + offset + new Vector3(0f, _lift * eased + _arc * Mathf.Sin(Mathf.PI * t), 0f);
+                _renderer.transform.localPosition = HabitatFieldMath.SnapToArtPixel(_origin + offset + new Vector3(0f, _lift * eased + _arc * Mathf.Sin(Mathf.PI * t), 0f));
 
                 if (_fixed == null)
                 {
