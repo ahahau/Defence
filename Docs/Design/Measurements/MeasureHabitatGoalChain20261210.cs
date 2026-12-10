@@ -380,7 +380,7 @@ public sealed class MeasureHabitatGoalChain
             for (int x = 0; x < _world.Map.Width - 1; x++)
             {
                 Vector2Int cell = new Vector2Int(x, y);
-                if (!HabitatGridRules.CanPlace(_world.Map, _world.State.Facilities, kind, cell)) continue;
+                if (!HabitatGridRules.CanPlace(_world.Map, _world.State.Facilities, _world.State.Decorations, kind, cell)) continue;
                 Require(HabitatCommands.PlaceFacility(_world, kind, cell));
                 return;
             }

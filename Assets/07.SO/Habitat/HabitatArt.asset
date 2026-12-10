@@ -483,6 +483,77 @@ MonoBehaviour:
       y: 32
       width: 16
       height: 16
+  <DecorCandle>k__BackingField:
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: b55095afd3986a846a94b1dd8c4d84d9, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 288
+      width: 16
+      height: 16
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: b55095afd3986a846a94b1dd8c4d84d9, type: 3}
+    <Rect>k__BackingField:
+      x: 16
+      y: 288
+      width: 16
+      height: 16
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: b55095afd3986a846a94b1dd8c4d84d9, type: 3}
+    <Rect>k__BackingField:
+      x: 32
+      y: 288
+      width: 16
+      height: 16
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: b55095afd3986a846a94b1dd8c4d84d9, type: 3}
+    <Rect>k__BackingField:
+      x: 48
+      y: 288
+      width: 16
+      height: 16
+  <DecorPot>k__BackingField:
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 3fc23ebd5e57891448666252109b8f2c, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 128
+      width: 16
+      height: 16
+  <DecorBookshelf>k__BackingField:
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: b55095afd3986a846a94b1dd8c4d84d9, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 128
+      width: 16
+      height: 16
+  <DecorCampfire>k__BackingField:
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 3fc23ebd5e57891448666252109b8f2c, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 144
+      width: 16
+      height: 16
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 3fc23ebd5e57891448666252109b8f2c, type: 3}
+    <Rect>k__BackingField:
+      x: 16
+      y: 144
+      width: 16
+      height: 16
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 3fc23ebd5e57891448666252109b8f2c, type: 3}
+    <Rect>k__BackingField:
+      x: 32
+      y: 144
+      width: 16
+      height: 16
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: 3fc23ebd5e57891448666252109b8f2c, type: 3}
+    <Rect>k__BackingField:
+      x: 48
+      y: 144
+      width: 16
+      height: 16
+  <DecorChest>k__BackingField:
+  - <Sheet>k__BackingField: {fileID: 2800000, guid: b55095afd3986a846a94b1dd8c4d84d9, type: 3}
+    <Rect>k__BackingField:
+      x: 0
+      y: 144
+      width: 16
+      height: 16
   <HeroMine>k__BackingField:
   - <Sheet>k__BackingField: {fileID: 2800000, guid: e0822d8e3b3a8b8428d3517445329a85, type: 3}
     <Rect>k__BackingField:

@@ -45,6 +45,12 @@ public static class HabitatCaveSkin
     public const string IconGolemEvolved = "GolemEvolved";
     public const string IconFlower = "Flower";
     public const string IconFlowerEvolved = "FlowerEvolved";
+    public const string IconCandle = "DecorCandle";
+    public const string IconPot = "DecorPot";
+    public const string IconBookshelf = "DecorBookshelf";
+    public const string IconCampfire = "DecorCampfire";
+    public const string IconChest = "DecorChest";
+    public const string IconClear = "DecorClear";
 
     /// <summary>창 · 막대: 동굴 벽 테두리 + 먹색 바탕. 벽 칸(16)은 1배로 그려 높이 72 막대에도 버튼이 안쪽에 든다.</summary>
     public static Image Panel(RectTransform rt, bool raycast)
@@ -203,13 +209,22 @@ public static class HabitatCaveSkin
 
     private static void EnsureIcons()
     {
-        // 마지막에 더한 아이콘이 있으면 모두 있다(2026-12-10 일꾼 종류 추가로 다시 만든다).
-        if (System.IO.File.Exists($"{IconFolder}/{IconFlowerEvolved}.png")) return;
+        // 마지막에 더한 아이콘이 있으면 모두 있다(2026-12-10 장식 추가로 다시 만든다).
+        if (System.IO.File.Exists($"{IconFolder}/{IconClear}.png")) return;
 
         UiKit.EnsureFolder(IconFolder);
         Texture2D items = LoadSheet("Items.png");
         Texture2D cave = LoadSheet("Cave.png");
         Texture2D monsters = LoadSheet("Monsters.png");
+        Texture2D dungeon = LoadSheet("Dungeon.png");
+        // 장식(2026-12-10 사용자 "꾸미기 장식"): 촛불 · 책장 · 보물상자는 던전 시트, 항아리 · 모닥불은 동굴 시트, 치우기는 망치.
+        SaveIcon(dungeon, 0, 288, IconCandle);
+        SaveIcon(cave, 0, 128, IconPot);
+        SaveIcon(dungeon, 0, 128, IconBookshelf);
+        SaveIcon(cave, 0, 144, IconCampfire);
+        SaveIcon(dungeon, 0, 144, IconChest);
+        SaveIcon(items, 32, 16, IconClear);
+        UnityEngine.Object.DestroyImmediate(dungeon);
         SaveIcon(items, 32, 240, IconMana);
         SaveIcon(items, 112, 48, IconGrade);
         SaveIcon(items, 48, 80, IconGuest);

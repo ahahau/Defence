@@ -16,8 +16,8 @@ namespace Code.Habitat
         public static bool Covers(Vector2Int origin, int x, int y) =>
             x >= origin.x && x < origin.x + FacilitySize && y >= origin.y && y < origin.y + FacilitySize;
 
-        /// <summary>시설이 차지한 칸을 true로 둔 칸 배열. ignoreId 시설은 빼고 센다(옮기기 판정용).</summary>
-        public static bool[] BuildBlocked(HabitatMap map, IReadOnlyList<HabitatFacility> facilities, int ignoreId = -1)
+        /// <summary>시설 · 장식이 차지한 칸을 true로 둔 칸 배열. ignoreId 시설은 빼고 센다(옮기기 판정용).</summary>
+        public static bool[] BuildBlocked(HabitatMap map, IReadOnlyList<HabitatFacility> facilities, IReadOnlyList<HabitatDecoration> decorations, int ignoreId = -1)
         {
             bool[] blocked = new bool[map.CellCount];
             for (int i = 0; i < facilities.Count; i++)
@@ -27,7 +27,39 @@ namespace Code.Habitat
                 MarkFacility(map, blocked, facility.Cell);
             }
 
+            if (decorations == null) return blocked;
+            for (int i = 0; i < decorations.Count; i++)
+            {
+                Vector2Int cell = decorations[i].Cell;
+                if (map.Contains(cell.x, cell.y)) blocked[map.ToIndex(cell)] = true;
+            }
+
             return blocked;
+        }
+
+        /// <summary>
+        /// 장식을 cell에 놓을 수 있는가(2026-12-10 사용자 "빈 바닥 칸 하나"). 열린 노드의 걷는 칸이고 사다리 · 입구 · 귀환 칸 · 시설 · 다른 장식과 겹치지 않으며,
+        /// 놓은 뒤에도 시설 놓기와 같은 길(입구에서 귀환 칸 · 열린 사다리 · 모든 시설의 작업 자리)이 남아야 한다.
+        /// </summary>
+        public static bool CanPlaceDecoration(HabitatMap map, IReadOnlyList<HabitatFacility> facilities, IReadOnlyList<HabitatDecoration> decorations, Vector2Int cell)
+        {
+            if (!map.IsWalkable(cell.x, cell.y) || map.IsLadder(cell.x, cell.y)) return false;
+            if (cell == map.Entry || cell == map.Exit) return false;
+
+            bool[] blocked = BuildBlocked(map, facilities, decorations);
+            int index = map.ToIndex(cell);
+            if (blocked[index]) return false;
+
+            blocked[index] = true;
+            int[] distances = Distances(map, blocked, map.ToIndex(map.Entry));
+            if (distances[map.ToIndex(map.Exit)] < 0) return false;
+            if (!LaddersReachable(map, distances)) return false;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                if (FindWorkCell(map, distances, facilities[i].Cell) < 0) return false;
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -134,9 +166,9 @@ namespace Code.Habitat
 
         /// <summary>
         /// 시설을 origin에 놓을 수 있는가. 네 칸이 열린 노드의 땅이고 종류에 맞는 구역(버섯밭 = 이끼 · 수정 광맥 = 돌, R1)이며,
-        /// 다른 시설 · 사다리 · 입구 · 귀환 칸과 겹치지 않음. 놓은 뒤에도 입구에서 귀환 칸 · 열린 사다리 · 모든 시설의 작업 자리로 걸어갈 수 있어야 한다. ignoreId는 옮기는 시설이다.
+        /// 다른 시설 · 장식 · 사다리 · 입구 · 귀환 칸과 겹치지 않음. 놓은 뒤에도 입구에서 귀환 칸 · 열린 사다리 · 모든 시설의 작업 자리로 걸어갈 수 있어야 한다. ignoreId는 옮기는 시설이다.
         /// </summary>
-        public static bool CanPlace(HabitatMap map, IReadOnlyList<HabitatFacility> facilities, HabitatFacilityKind kind, Vector2Int origin, int ignoreId = -1)
+        public static bool CanPlace(HabitatMap map, IReadOnlyList<HabitatFacility> facilities, IReadOnlyList<HabitatDecoration> decorations, HabitatFacilityKind kind, Vector2Int origin, int ignoreId = -1)
         {
             for (int dy = 0; dy < FacilitySize; dy++)
             {
@@ -150,7 +182,7 @@ namespace Code.Habitat
                 }
             }
 
-            bool[] blocked = BuildBlocked(map, facilities, ignoreId);
+            bool[] blocked = BuildBlocked(map, facilities, decorations, ignoreId);
             for (int dy = 0; dy < FacilitySize; dy++)
             {
                 for (int dx = 0; dx < FacilitySize; dx++)

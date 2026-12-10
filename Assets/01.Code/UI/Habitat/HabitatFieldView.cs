@@ -107,6 +107,10 @@ namespace Code.UI.Habitat
         private Sprite[][][] _workerSprites;
         private Sprite[][][] _heroSprites;
         private Sprite[] _challengerSprites = new Sprite[0];
+        // 놓인 장식 그림(2026-12-10 사용자 꾸미기 장식). [HabitatDecorationKind][장면].
+        private Sprite[][] _placedDecorSprites = new Sprite[0][];
+        private readonly List<SpriteRenderer> _placedDecor = new List<SpriteRenderer>();
+        private Transform _placedDecorRoot;
         // 상태 동작(2026-12-10 사용자 ①~⑤): [손님 종류][색][장면]. 다침은 전투 손님 하나뿐이라 종류 칸이 하나다.
         private Sprite[][][] _heroWait;
         private Sprite[][][] _heroCheer;
@@ -166,6 +170,7 @@ namespace Code.UI.Habitat
             _moveNow = tick != _moveTick;
             _moveTick = tick;
             SyncFacilities(world);
+            SyncDecorations(world);
             SyncGuests(world);
             SyncPlacement(world);
             AnimateTorches();
@@ -383,6 +388,15 @@ namespace Code.UI.Habitat
             _heroHurt = MakeHeroMotion(art.HeroHurt, 2, 1, foot);
             _overlayWait = _sprites.MakeAll(art.OverlayWait, foot);
             _overlayHurt = _sprites.MakeAll(art.OverlayHurt, foot);
+
+            _placedDecorSprites = new[]
+            {
+                _sprites.MakeAll(art.DecorationFrames(HabitatDecorationKind.Candle), center),
+                _sprites.MakeAll(art.DecorationFrames(HabitatDecorationKind.Pot), center),
+                _sprites.MakeAll(art.DecorationFrames(HabitatDecorationKind.Bookshelf), center),
+                _sprites.MakeAll(art.DecorationFrames(HabitatDecorationKind.Campfire), center),
+                _sprites.MakeAll(art.DecorationFrames(HabitatDecorationKind.Chest), center),
+            };
 
             // 구운 도전자 그림은 둘레에 윤곽선 1픽셀이 있어 발끝이 아래에서 한 칸 위다(18칸 중 1칸).
             _challengerSprites = _sprites.MakeAll(art.HeroChallenger, new Vector2(0.5f, 1f / 18f));
@@ -674,6 +688,45 @@ namespace Code.UI.Habitat
             }
         }
 
+        // 놓인 장식을 칸마다 하나씩 그린다. 장면이 여럿인 장식(촛불 · 모닥불)은 타오른다. 치우기 모드에서는 누를 장식을 노랗게 짚는다.
+        private void SyncDecorations(HabitatWorld world)
+        {
+            List<HabitatDecoration> decorations = world.State.Decorations;
+            if (_placedDecorRoot == null) _placedDecorRoot = NewChild("PlacedDecorations", transform).transform;
+            while (_placedDecor.Count < decorations.Count)
+            {
+                SpriteRenderer created = NewSprite($"PlacedDecor_{_placedDecor.Count}", _placedDecorRoot, Vector3.zero, null, FacilityOrder);
+                _placedDecor.Add(created);
+            }
+
+            bool clearing = controller.Mode == HabitatPlayMode.ClearDecoration;
+            for (int i = 0; i < _placedDecor.Count; i++)
+            {
+                SpriteRenderer renderer = _placedDecor[i];
+                bool active = i < decorations.Count;
+                if (renderer.gameObject.activeSelf != active) renderer.gameObject.SetActive(active);
+                if (!active) continue;
+
+                HabitatDecoration decoration = decorations[i];
+                renderer.transform.localPosition = HabitatFieldMath.CellCenter(decoration.Cell);
+                int kind = (int)decoration.Kind;
+                Sprite[] frames = kind >= 0 && kind < _placedDecorSprites.Length ? _placedDecorSprites[kind] : null;
+                if (frames != null && frames.Length > 0)
+                {
+                    renderer.sprite = Frame(frames, decoration.Id);
+                    renderer.transform.localScale = Vector3.one;
+                    renderer.color = clearing && controller.HasHover && controller.HoverCell == decoration.Cell ? HudPalette.Warn : Color.white;
+                }
+                else
+                {
+                    // 그림이 없는 에셋이면 작은 판으로 대신한다.
+                    renderer.sprite = _square;
+                    renderer.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
+                    renderer.color = HudPalette.HabitatGold;
+                }
+            }
+        }
+
         // 강화 단계 · 빈 모습으로 무리를 고르고, 붙은 일꾼 수만큼 슬라임을 보인다.
         private void SyncFacilityArt(HabitatWorld world, FacilityVisual visual, HabitatFacility facility, bool regenerating)
         {
@@ -893,14 +946,15 @@ namespace Code.UI.Habitat
             HabitatPlayMode mode = controller.Mode;
             bool placing = controller.IsPlacing;
             bool slime = mode == HabitatPlayMode.HireSlime || mode == HabitatPlayMode.MoveWorker;
-            bool showGhost = (placing || slime) && controller.HasHover;
+            bool decorating = controller.IsDecorating;
+            bool showGhost = (placing || slime || decorating) && controller.HasHover;
             if (_ghost.enabled != showGhost) _ghost.enabled = showGhost;
             if (showGhost)
             {
                 // 놓기는 2×2 미리보기, 슬라임은 누른 칸 한 칸이다.
                 _ghost.transform.localScale = placing ? new Vector3(2f, 2f, 1f) : Vector3.one;
                 _ghost.transform.localPosition = placing ? HabitatFieldMath.FacilityCenter(controller.HoverOrigin) : HabitatFieldMath.CellCenter(controller.HoverCell);
-                bool valid = placing ? controller.HoverValid : controller.IsGridCellOpen(controller.HoverCell);
+                bool valid = placing || decorating ? controller.HoverValid : controller.IsGridCellOpen(controller.HoverCell);
                 _ghost.color = valid ? HudPalette.HabitatGhostValid : HudPalette.HabitatGhostInvalid;
             }
 
@@ -914,7 +968,7 @@ namespace Code.UI.Habitat
                 for (int i = 0; i < _outlines.Length; i++) _outlines[i].SetActive(i == outline);
             }
 
-            int stamp = HabitatLayoutStamp.Compute(world.State.Facilities);
+            int stamp = HabitatLayoutStamp.Compute(world.State.Facilities, world.State.Decorations);
             if (stamp != _decorStamp)
             {
                 _decorStamp = stamp;
@@ -979,10 +1033,13 @@ namespace Code.UI.Habitat
         private void HideCoveredDecor(HabitatWorld world)
         {
             List<HabitatFacility> facilities = world.State.Facilities;
+            List<HabitatDecoration> decorations = world.State.Decorations;
             for (int i = 0; i < _decor.Count; i++)
             {
                 bool covered = false;
                 for (int f = 0; f < facilities.Count && !covered; f++) covered = HabitatGridRules.Covers(facilities[f].Cell, _decorCell[i].x, _decorCell[i].y);
+                // 놓인 장식 아래의 바닥 장식도 숨긴다.
+                for (int d = 0; d < decorations.Count && !covered; d++) covered = decorations[d].Cell == _decorCell[i];
                 if (_decor[i].enabled == covered) _decor[i].enabled = !covered;
             }
         }

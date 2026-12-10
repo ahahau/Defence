@@ -114,7 +114,7 @@ namespace Code.UI.Habitat
             float y = Mathf.Clamp(right.y, -half.y + size.y / 2f, half.y - size.y / 2f);
             popup.anchoredPosition = new Vector2(x, y);
 
-            int key = node * 100000 + HabitatLayoutStamp.Compute(world.State.Facilities) % 100000 + world.State.Workers.Count * 7;
+            int key = node * 100000 + HabitatLayoutStamp.Compute(world.State.Facilities, world.State.Decorations) % 100000 + world.State.Workers.Count * 7;
             if (key == _shownPopupKey) return;
             _shownPopupKey = key;
             popupTitle.SetText(HabitatNodeNames.Name(world.Map, node));
@@ -145,7 +145,7 @@ namespace Code.UI.Habitat
                 for (int x = 0; x < map.Width; x++)
                 {
                     if (map.NodeOf(x, y) != node || !map.IsGround(x, y)) continue;
-                    if (HabitatGridRules.CanPlace(map, world.State.Facilities, kind, new Vector2Int(x, y))) placeable++;
+                    if (HabitatGridRules.CanPlace(map, world.State.Facilities, world.State.Decorations, kind, new Vector2Int(x, y))) placeable++;
                 }
             }
         }

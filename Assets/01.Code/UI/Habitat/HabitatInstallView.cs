@@ -8,6 +8,7 @@ namespace Code.UI.Habitat
     /// 설치 패널(R9 · R10, 목업 habitat-mockup6-install-panel): 위 줄 버섯밭 · 수정 광맥, 아래 줄 슬라임 · 골렘 · 꽃눈(2026-12-10 사용자 "두 줄").
     /// 이 노드에 못 두거나 아직 열리지 않은 카드는 어둡게 잠근다.
     /// 카드를 고르면 패널을 닫고 칸 그리드 모드로 들어간다.
+    /// 장식 탭(2026-12-10 사용자 "설치 창에 '장식' 탭"): 위 줄 촛불 · 항아리 · 책장, 아래 줄 모닥불 · 보물상자 · 치우기.
     /// </summary>
     public sealed class HabitatInstallView : MonoBehaviour, IEscapeClosable
     {
@@ -24,10 +25,17 @@ namespace Code.UI.Habitat
         [SerializeField, Tooltip("카드 값 글자. cards와 같은 순서.")] private TMP_Text[] costs;
         [SerializeField, Tooltip("카드 아래 설명 글자. cards와 같은 순서.")] private TMP_Text[] notes;
         [SerializeField, Tooltip("카드를 잠글 때 흐리게 하는 묶음. cards와 같은 순서.")] private CanvasGroup[] cardGroups;
+        [SerializeField] private GameObject facilityTab;
+        [SerializeField] private GameObject decorationTab;
+        [SerializeField] private UiFrameButton facilityTabButton;
+        [SerializeField] private UiFrameButton decorationTabButton;
+        [SerializeField, Tooltip("촛불 · 항아리 · 책장 · 모닥불 · 보물상자(HabitatDecorationKind) · 치우기 순서.")] private UiFrameButton[] decorationCards;
+        [SerializeField, Tooltip("장식 카드 값 글자. decorationCards와 같은 순서.")] private TMP_Text[] decorationCosts;
         [SerializeField] private UiFrameButton closeButton;
         [SerializeField] private UiFrameButton bottomCloseButton;
 
         private int _shownKey = int.MinValue;
+        private bool _showDecorations;
 
         public bool IsOpen => controller != null && controller.Window == HabitatSideWindow.Install;
 
@@ -42,6 +50,13 @@ namespace Code.UI.Habitat
             cards[FlowerCard].Button.onClick.AddListener(PickFlower);
             closeButton.Button.onClick.AddListener(Close);
             bottomCloseButton.Button.onClick.AddListener(Close);
+            facilityTabButton.Button.onClick.AddListener(ShowFacilities);
+            decorationTabButton.Button.onClick.AddListener(ShowDecorations);
+            for (int i = 0; i < decorationCards.Length; i++)
+            {
+                int index = i;
+                decorationCards[i].Button.onClick.AddListener(() => PickDecoration(index));
+            }
         }
 
         private void OnDisable()
@@ -57,6 +72,13 @@ namespace Code.UI.Habitat
 
             if (closeButton != null) closeButton.Button.onClick.RemoveListener(Close);
             if (bottomCloseButton != null) bottomCloseButton.Button.onClick.RemoveListener(Close);
+            if (facilityTabButton != null) facilityTabButton.Button.onClick.RemoveListener(ShowFacilities);
+            if (decorationTabButton != null) decorationTabButton.Button.onClick.RemoveListener(ShowDecorations);
+            if (decorationCards == null) return;
+            for (int i = 0; i < decorationCards.Length; i++)
+            {
+                if (decorationCards[i] != null) decorationCards[i].Button.onClick.RemoveAllListeners();
+            }
         }
 
         private void Update()
@@ -80,11 +102,17 @@ namespace Code.UI.Habitat
             bool golemOpen = world.State.GolemUnlocked;
             bool flowerOpen = world.State.FlowerUnlocked;
             int flags = (plant ? 1 : 0) + (ore ? 2 : 0) + (slime ? 4 : 0) + (golemOpen ? 8 : 0) + (flowerOpen ? 16 : 0);
-            int key = ((node * 32 + flags) * 1000 + facilityCost) * 1000 + hireCost;
+            int key = (((node * 32 + flags) * 1000 + facilityCost) * 1000 + hireCost) * 2 + (_showDecorations ? 1 : 0);
             if (key == _shownKey) return;
             _shownKey = key;
 
             title.SetText("설치 · " + HabitatNodeNames.Name(world.Map, node));
+            facilityTab.SetActive(!_showDecorations);
+            decorationTab.SetActive(_showDecorations);
+            facilityTabButton.SetSelected(!_showDecorations);
+            decorationTabButton.SetSelected(_showDecorations);
+            int kinds = decorationCards.Length - 1;
+            for (int i = 0; i < kinds && i < decorationCosts.Length; i++) decorationCosts[i].SetText("{0}", HabitatCommands.DecorationCost(world.Settings, (HabitatDecorationKind)i));
             costs[PlantCard].SetText("{0}", facilityCost);
             costs[OreCard].SetText("{0}", facilityCost);
             costs[SlimeCard].SetText("{0}", hireCost);
@@ -120,6 +148,16 @@ namespace Code.UI.Habitat
             }
 
             return false;
+        }
+
+        private void ShowFacilities() => _showDecorations = false;
+        private void ShowDecorations() => _showDecorations = true;
+
+        // 마지막 카드는 치우기다.
+        private void PickDecoration(int index)
+        {
+            if (index >= decorationCards.Length - 1) controller.BeginClearDecoration();
+            else controller.BeginPlaceDecoration((HabitatDecorationKind)index);
         }
 
         private void PickPlant() => controller.BeginPlace(HabitatFacilityKind.Plant);

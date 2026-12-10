@@ -24,6 +24,17 @@ namespace Code.UI.Habitat
         public static string WorkerName(HabitatWorkerKind kind) =>
             kind == HabitatWorkerKind.Golem ? "골렘" : kind == HabitatWorkerKind.Flower ? "꽃눈" : "슬라임";
 
+        /// <summary>장식 이름(2026-12-10 사용자 꾸미기 장식).</summary>
+        public static string DecorationName(HabitatDecorationKind kind) => kind switch
+        {
+            HabitatDecorationKind.Candle => "촛불",
+            HabitatDecorationKind.Pot => "항아리",
+            HabitatDecorationKind.Bookshelf => "책장",
+            HabitatDecorationKind.Campfire => "모닥불",
+            HabitatDecorationKind.Chest => "보물상자",
+            _ => "장식"
+        };
+
         /// <summary>도전 단계 이름. 마지막 단계는 "용사"다(2026-12-10 사용자).</summary>
         public static string ChallengeName(int stage) => stage == HabitatChallengeRules.FinalStage ? "용사" : $"{stage}단계";
 

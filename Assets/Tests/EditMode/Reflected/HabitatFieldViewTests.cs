@@ -126,9 +126,12 @@ public sealed class HabitatFieldViewTests
     {
         HabitatPlayController controller = _host.GetComponent<HabitatPlayController>();
         HabitatFacility original = _world.State.Facilities[1];
+        // 현재 시작 시 열린 수정 동굴 안의 유효한 자리여야 캐시만 검증할 수 있다.
+        Vector2Int otherCell = new Vector2Int(36, 16);
+        Assert.That(HabitatGridRules.CanPlace(_world.Map, _world.State.Facilities, _world.State.Decorations, HabitatFacilityKind.Ore, otherCell), Is.True);
         HabitatFacility other = new HabitatFacility
         {
-            Id = _world.State.NextId++, Kind = HabitatFacilityKind.Ore, Cell = new Vector2Int(27, 21), Stock = 4
+            Id = _world.State.NextId++, Kind = HabitatFacilityKind.Ore, Cell = otherCell, Stock = 4
         };
         _world.State.Facilities.Add(other);
         SetField(controller, "_selectedFacilityId", original.Id);

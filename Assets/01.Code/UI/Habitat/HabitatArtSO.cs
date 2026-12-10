@@ -1,3 +1,4 @@
+using Code.Habitat;
 using UnityEngine;
 
 namespace Code.UI.Habitat
@@ -32,6 +33,11 @@ namespace Code.UI.Habitat
         [field: SerializeField, Tooltip("진화한 골렘(회색) 움직임 장면.")] public HabitatArtPiece[] GolemEvolved { get; private set; }
         [field: SerializeField, Tooltip("꽃눈 일꾼(초록) 움직임 장면.")] public HabitatArtPiece[] Flower { get; private set; }
         [field: SerializeField, Tooltip("진화한 꽃눈(푸른색) 움직임 장면.")] public HabitatArtPiece[] FlowerEvolved { get; private set; }
+        [field: SerializeField, Tooltip("장식 촛불(타오름) 장면(2026-12-10 사용자 꾸미기 장식).")] public HabitatArtPiece[] DecorCandle { get; private set; }
+        [field: SerializeField, Tooltip("장식 항아리.")] public HabitatArtPiece[] DecorPot { get; private set; }
+        [field: SerializeField, Tooltip("장식 책장.")] public HabitatArtPiece[] DecorBookshelf { get; private set; }
+        [field: SerializeField, Tooltip("장식 모닥불(타오름) 장면.")] public HabitatArtPiece[] DecorCampfire { get; private set; }
+        [field: SerializeField, Tooltip("장식 보물상자.")] public HabitatArtPiece[] DecorChest { get; private set; }
         [field: SerializeField, Tooltip("채굴 손님(곡괭이) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroMine { get; private set; }
         [field: SerializeField, Tooltip("채집 손님(맨손) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroGather { get; private set; }
         [field: SerializeField, Tooltip("전투 손님(활) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroFight { get; private set; }
@@ -64,6 +70,27 @@ namespace Code.UI.Habitat
             CampDecor = campDecor;
             EntryArch = entryArch;
             ExitStairs = exitStairs;
+        }
+
+        /// <summary>장식 종류의 장면들. 없으면 null.</summary>
+        public HabitatArtPiece[] DecorationFrames(HabitatDecorationKind kind) => kind switch
+        {
+            HabitatDecorationKind.Candle => DecorCandle,
+            HabitatDecorationKind.Pot => DecorPot,
+            HabitatDecorationKind.Bookshelf => DecorBookshelf,
+            HabitatDecorationKind.Campfire => DecorCampfire,
+            HabitatDecorationKind.Chest => DecorChest,
+            _ => null
+        };
+
+        /// <summary>생성기에서만 부른다(장식, 2026-12-10 사용자).</summary>
+        public void FillDecorations(HabitatArtPiece[] candle, HabitatArtPiece[] pot, HabitatArtPiece[] bookshelf, HabitatArtPiece[] campfire, HabitatArtPiece[] chest)
+        {
+            DecorCandle = candle;
+            DecorPot = pot;
+            DecorBookshelf = bookshelf;
+            DecorCampfire = campfire;
+            DecorChest = chest;
         }
 
         /// <summary>생성기에서만 부른다(일꾼 종류, 2026-12-10 사용자).</summary>

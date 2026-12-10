@@ -20,6 +20,7 @@ namespace Code.UI.Habitat
         private HabitatPlayMode _mode;
         private HabitatFacilityKind _placeKind;
         private HabitatWorkerKind _hireKind;
+        private HabitatDecorationKind _decorationKind;
         private int _selectedFacilityId = -1;
         private int _selectedNode = -1;
         private int _movingWorkerId = -1;
@@ -71,6 +72,12 @@ namespace Code.UI.Habitat
 
         /// <summary>놓기 · 옮기기처럼 2×2 판정이 필요한 모드인가.</summary>
         public bool IsPlacing => _mode == HabitatPlayMode.Place || _mode == HabitatPlayMode.Move;
+
+        /// <summary>장식을 놓거나 치우는 모드인가. 한 칸 판정이다.</summary>
+        public bool IsDecorating => _mode == HabitatPlayMode.PlaceDecoration || _mode == HabitatPlayMode.ClearDecoration;
+
+        /// <summary>놓으려는 장식 종류.</summary>
+        public HabitatDecorationKind DecorationKind => _decorationKind;
         public bool HasHover => _hasHover;
         public Vector2Int HoverCell => _hoverCell;
         public Vector2Int HoverOrigin => _hoverOrigin;
@@ -107,6 +114,27 @@ namespace Code.UI.Habitat
             _window = HabitatSideWindow.None;
             _hasHover = false;
             _mode = HabitatPlayMode.HireSlime;
+            _selectedFacilityId = -1;
+        }
+
+        /// <summary>설치 창 장식 탭에서 장식을 고른다. 빈 바닥 칸을 누르면 결제하고 놓는다.</summary>
+        public void BeginPlaceDecoration(HabitatDecorationKind kind)
+        {
+            if (_settingsOpen) return;
+            _decorationKind = kind;
+            _window = HabitatSideWindow.None;
+            _hasHover = false;
+            _mode = HabitatPlayMode.PlaceDecoration;
+            _selectedFacilityId = -1;
+        }
+
+        /// <summary>설치 창 장식 탭의 치우기. 필드의 장식을 누르면 치운다(환불 없음).</summary>
+        public void BeginClearDecoration()
+        {
+            if (_settingsOpen) return;
+            _window = HabitatSideWindow.None;
+            _hasHover = false;
+            _mode = HabitatPlayMode.ClearDecoration;
             _selectedFacilityId = -1;
         }
 
@@ -255,12 +283,16 @@ namespace Code.UI.Habitat
             {
                 case HabitatPlayMode.Place:
                 case HabitatPlayMode.Move:
-                    return HabitatGridRules.CanPlace(world.Map, world.State.Facilities, _placeKind, cell, MovingFacilityId);
+                    return HabitatGridRules.CanPlace(world.Map, world.State.Facilities, world.State.Decorations, _placeKind, cell, MovingFacilityId);
                 case HabitatPlayMode.HireSlime:
                     return world.Map.IsWalkable(cell.x, cell.y) && HabitatWorkerRules.NearestOpenFacility(world, cell, -1) != null;
                 case HabitatPlayMode.MoveWorker:
                     HabitatWorker worker = world.FindWorker(_movingWorkerId);
                     return worker != null && world.Map.IsWalkable(cell.x, cell.y) && HabitatWorkerRules.NearestOpenFacility(world, cell, worker.FacilityId) != null;
+                case HabitatPlayMode.PlaceDecoration:
+                    return HabitatGridRules.CanPlaceDecoration(world.Map, world.State.Facilities, world.State.Decorations, cell);
+                case HabitatPlayMode.ClearDecoration:
+                    return HasDecorationAt(cell);
                 default:
                     return false;
             }
@@ -272,6 +304,8 @@ namespace Code.UI.Habitat
             HabitatMap map = World.Map;
             if (!map.IsNodeOpen(node)) return false;
             if (IsPlacing) return map.NodeTile(node) == HabitatGridRules.ZoneTile(_placeKind);
+            // 장식은 열린 노드 어디에나 놓는다(야영지 포함).
+            if (IsDecorating) return true;
             return node != CampNode;
         }
 
@@ -318,13 +352,28 @@ namespace Code.UI.Habitat
             _hasHover = true;
             _hoverCell = HabitatFieldMath.WorldToCell(world);
             _hoverOrigin = HabitatFieldMath.WorldToFacilityOrigin(world);
-            _hoverValid = IsPlacing && IsHoverPlaceable();
+            _hoverValid = IsPlacing ? IsHoverPlaceable() : _mode == HabitatPlayMode.PlaceDecoration ? IsHoverDecorationPlaceable() : _mode == HabitatPlayMode.ClearDecoration && HasDecorationAt(_hoverCell);
+        }
+
+        // 장식 판정도 경로 계산이라, 칸 · 배치가 바뀔 때만 다시 센다.
+        private bool IsHoverDecorationPlaceable()
+        {
+            int stamp = HabitatLayoutStamp.Compute(World.State.Facilities, World.State.Decorations);
+            bool same = stamp == _validatedStamp && _hoverCell == _validatedOrigin && _mode == _validatedMode;
+            if (same) return _validatedResult;
+
+            _validatedStamp = stamp;
+            _validatedOrigin = _hoverCell;
+            _validatedMode = _mode;
+            _validatedMovingId = -1;
+            _validatedResult = HabitatGridRules.CanPlaceDecoration(World.Map, World.State.Facilities, World.State.Decorations, _hoverCell);
+            return _validatedResult;
         }
 
         // 놓기 판정은 경로 계산이라, 자리 · 배치 · 모드가 바뀔 때만 다시 센다.
         private bool IsHoverPlaceable()
         {
-            int stamp = HabitatLayoutStamp.Compute(World.State.Facilities);
+            int stamp = HabitatLayoutStamp.Compute(World.State.Facilities, World.State.Decorations);
             bool same = stamp == _validatedStamp && _hoverOrigin == _validatedOrigin && _mode == _validatedMode && _placeKind == _validatedKind && MovingFacilityId == _validatedMovingId;
             if (same) return _validatedResult;
 
@@ -333,7 +382,7 @@ namespace Code.UI.Habitat
             _validatedMode = _mode;
             _validatedKind = _placeKind;
             _validatedMovingId = MovingFacilityId;
-            _validatedResult = HabitatGridRules.CanPlace(World.Map, World.State.Facilities, _placeKind, _hoverOrigin, MovingFacilityId);
+            _validatedResult = HabitatGridRules.CanPlace(World.Map, World.State.Facilities, World.State.Decorations, _placeKind, _hoverOrigin, MovingFacilityId);
             return _validatedResult;
         }
 
@@ -355,6 +404,13 @@ namespace Code.UI.Habitat
                     break;
                 case HabitatPlayMode.MoveWorker:
                     MoveWorkerAt(_hoverCell);
+                    break;
+                case HabitatPlayMode.PlaceDecoration:
+                    PlaceDecorationAt(_hoverCell);
+                    break;
+                case HabitatPlayMode.ClearDecoration:
+                    if (HabitatCommands.RemoveDecoration(World, _hoverCell) == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
+                    else Tell("장식을 누르세요");
                     break;
                 default:
                     SelectAt(_hoverCell);
@@ -403,6 +459,24 @@ namespace Code.UI.Habitat
             HabitatCommandResult result = HabitatCommands.MoveWorkerTo(World, _movingWorkerId, cell);
             if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
             else Tell("자리가 남은 시설이 있는 굴 안을 누르세요");
+        }
+
+        private void PlaceDecorationAt(Vector2Int cell)
+        {
+            HabitatCommandResult result = HabitatCommands.PlaceDecoration(World, _decorationKind, cell);
+            if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
+            else Tell(result == HabitatCommandResult.NotEnoughMana ? "마력이 모자랍니다" : "여기에는 놓을 수 없습니다");
+        }
+
+        private bool HasDecorationAt(Vector2Int cell)
+        {
+            List<HabitatDecoration> decorations = World.State.Decorations;
+            for (int i = 0; i < decorations.Count; i++)
+            {
+                if (decorations[i].Cell == cell) return true;
+            }
+
+            return false;
         }
 
         private void Tell(string notice)

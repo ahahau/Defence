@@ -16,6 +16,8 @@ namespace Code.UI.Habitat
         [SerializeField] private Sprite plantIcon;
         [SerializeField] private Sprite oreIcon;
         [SerializeField, Tooltip("일꾼 종류 아이콘. 슬라임 · 골렘 · 꽃눈 순서(HabitatWorkerKind).")] private Sprite[] workerIcons;
+        [SerializeField, Tooltip("장식 아이콘. 촛불 · 항아리 · 책장 · 모닥불 · 보물상자 순서(HabitatDecorationKind).")] private Sprite[] decorationIcons;
+        [SerializeField, Tooltip("장식 치우기 아이콘.")] private Sprite clearIcon;
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text hint;
         [SerializeField] private UiFrameButton cancelButton;
@@ -25,6 +27,7 @@ namespace Code.UI.Habitat
         private int _shownWorker = int.MinValue;
         private int _shownHireCost = int.MinValue;
         private HabitatWorkerKind _shownHireKind;
+        private HabitatDecorationKind _shownDecoration;
 
         public bool IsOpen => controller != null && controller.Mode != HabitatPlayMode.None;
 
@@ -54,8 +57,10 @@ namespace Code.UI.Habitat
             HabitatWorld world = controller.World;
             int hireCost = HabitatWorkerRules.HireCost(world.Settings, world.State.HiredCount);
             int worker = controller.MovingWorkerId;
-            if (mode == _shownMode && controller.PlaceKind == _shownKind && worker == _shownWorker && hireCost == _shownHireCost && controller.HireKind == _shownHireKind) return;
+            if (mode == _shownMode && controller.PlaceKind == _shownKind && worker == _shownWorker && hireCost == _shownHireCost && controller.HireKind == _shownHireKind
+                && controller.DecorationKind == _shownDecoration) return;
             _shownMode = mode;
+            _shownDecoration = controller.DecorationKind;
             _shownHireKind = controller.HireKind;
             _shownKind = controller.PlaceKind;
             _shownWorker = worker;
@@ -78,6 +83,17 @@ namespace Code.UI.Habitat
                     icon.sprite = WorkerIcon(controller.HireKind);
                     title.SetText(HabitatNodeNames.WorkerName(controller.HireKind) + " 들이기 · {0}", hireCost);
                     hint.SetText("굴 안 밝은 칸을 누르면 가장 가까운 시설에 붙습니다 · 오른쪽 클릭 / ESC 취소");
+                    break;
+                case HabitatPlayMode.PlaceDecoration:
+                    int index = (int)controller.DecorationKind;
+                    icon.sprite = decorationIcons != null && index < decorationIcons.Length ? decorationIcons[index] : null;
+                    title.SetText(HabitatNodeNames.DecorationName(controller.DecorationKind) + " 놓기 · {0}", HabitatCommands.DecorationCost(world.Settings, controller.DecorationKind));
+                    hint.SetText("밝은 칸을 누르면 놓습니다 · 오른쪽 클릭 / ESC 취소");
+                    break;
+                case HabitatPlayMode.ClearDecoration:
+                    icon.sprite = clearIcon;
+                    title.SetText("장식 치우기 · 환불 없음");
+                    hint.SetText("치울 장식을 누르세요 · 오른쪽 클릭 / ESC 취소");
                     break;
                 default:
                     HabitatWorker moving = world.FindWorker(worker);

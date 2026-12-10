@@ -146,6 +146,14 @@ public static class HabitatScreenBuilder
             new[] { Piece(monsters, 64, 112), Piece(monsters, 80, 112), Piece(monsters, 96, 112) },
             new[] { Piece(monsters, 64, 32), Piece(monsters, 80, 32), Piece(monsters, 96, 32) },
             new[] { Piece(monsters, 0, 32), Piece(monsters, 16, 32), Piece(monsters, 32, 32) });
+        // 장식(2026-12-10 사용자 "꾸미기 장식"): 촛불 · 모닥불은 4장면으로 타오른다.
+        Texture2D dungeonSheet = Sheet("No-Background/Dungeon.png");
+        art.FillDecorations(
+            new[] { Piece(dungeonSheet, 0, 288), Piece(dungeonSheet, 16, 288), Piece(dungeonSheet, 32, 288), Piece(dungeonSheet, 48, 288) },
+            new[] { Piece(cave, 0, 128) },
+            new[] { Piece(dungeonSheet, 0, 128) },
+            new[] { Piece(cave, 0, 144), Piece(cave, 16, 144), Piece(cave, 32, 144), Piece(cave, 48, 144) },
+            new[] { Piece(dungeonSheet, 0, 144) });
         Texture2D challenger = BakeChallenger(Sheet("No-Background/Heroes.png"));
         art.FillChallenger(new[]
         {
@@ -409,6 +417,8 @@ public static class HabitatScreenBuilder
         UiKit.Wire(view, "plantIcon", HabitatCaveSkin.LoadIcon(HabitatCaveSkin.IconMushroom));
         UiKit.Wire(view, "oreIcon", HabitatCaveSkin.LoadIcon(HabitatCaveSkin.IconCrystal));
         UiKit.WireArray(view, "workerIcons", WorkerIcons(false));
+        UiKit.WireArray(view, "decorationIcons", DecorationIcons(false));
+        UiKit.Wire(view, "clearIcon", HabitatCaveSkin.LoadIcon(HabitatCaveSkin.IconClear));
         UiKit.Wire(view, "title", title);
         UiKit.Wire(view, "hint", hint);
         UiKit.Wire(view, "cancelButton", cancel);
@@ -543,18 +553,35 @@ public static class HabitatScreenBuilder
             : new[] { HabitatCaveSkin.LoadIcon(HabitatCaveSkin.IconSlime), HabitatCaveSkin.LoadIcon(HabitatCaveSkin.IconGolem), HabitatCaveSkin.LoadIcon(HabitatCaveSkin.IconFlower) };
     }
 
-    // 설치 패널: 위 줄 버섯밭 · 수정 광맥, 아래 줄 슬라임 · 골렘 · 꽃눈(목업 6 install-panel, 2026-12-10 사용자 "두 줄").
+    // 장식 아이콘: 촛불 · 항아리 · 책장 · 모닥불 · 보물상자 순서(HabitatDecorationKind). withClear면 끝에 치우기를 더한다.
+    private static Sprite[] DecorationIcons(bool withClear)
+    {
+        string[] icons = { HabitatCaveSkin.IconCandle, HabitatCaveSkin.IconPot, HabitatCaveSkin.IconBookshelf, HabitatCaveSkin.IconCampfire, HabitatCaveSkin.IconChest, HabitatCaveSkin.IconClear };
+        Sprite[] sprites = new Sprite[withClear ? icons.Length : icons.Length - 1];
+        for (int i = 0; i < sprites.Length; i++) sprites[i] = HabitatCaveSkin.LoadIcon(icons[i]);
+        return sprites;
+    }
+
+    // 설치 패널: 탭 "시설·일꾼" · "장식"(2026-12-10 사용자). 시설 탭은 위 줄 버섯밭 · 수정 광맥, 아래 줄 슬라임 · 골렘 · 꽃눈(목업 6 install-panel, "두 줄").
+    // 장식 탭은 위 줄 촛불 · 항아리 · 책장, 아래 줄 모닥불 · 보물상자 · 치우기다.
     private static void BuildInstallPanel(GameObject rootObject, RectTransform root)
     {
         const float cardWidth = 176f;
-        const float cardHeight = 190f;
+        const float cardHeight = 180f;
         const float cardStep = 190f;
-        const float firstRowTop = 62f;
-        const float secondRowTop = 266f;
+        const float firstRowTop = 108f;
+        const float secondRowTop = 300f;
         RectTransform panel = UiKit.TopRight(UiKit.Rect("InstallPanel", root), RightPad, RightTop, WideWidth, 640f);
         HabitatSignSkin.Dialog(panel, true);
         TextMeshProUGUI title = HabitatSignSkin.Banner(panel, "설치 · 버섯 굴", 300f);
         UiFrameButton close = HabitatSignSkin.CloseButton(panel);
+
+        float inner = 42f;
+        float half = (WideWidth - inner * 2f - 12f) / 2f;
+        UiFrameButton facilityTabButton = UiKit.Button(UiKit.TopLeft(UiKit.Rect("FacilityTabButton", panel), inner, 44f, half, 48f), "시설·일꾼", UiKit.ButtonKind.Secondary, 22f);
+        UiFrameButton decorationTabButton = UiKit.Button(UiKit.TopLeft(UiKit.Rect("DecorationTabButton", panel), inner + half + 12f, 44f, half, 48f), "장식", UiKit.ButtonKind.Secondary, 22f);
+        RectTransform facilityTab = UiKit.Fill(UiKit.Rect("FacilityTab", panel));
+        RectTransform decorationTab = UiKit.Fill(UiKit.Rect("DecorationTab", panel));
 
         string[] icons = { HabitatCaveSkin.IconMushroom, HabitatCaveSkin.IconCrystal, HabitatCaveSkin.IconSlime, HabitatCaveSkin.IconGolem, HabitatCaveSkin.IconFlower };
         string[] names = { "버섯밭", "수정 광맥", "슬라임", "골렘", "꽃눈" };
@@ -566,29 +593,30 @@ public static class HabitatScreenBuilder
         {
             // 위 줄 2장은 가운데로 모으고, 아래 줄 3장은 예전 한 줄 자리 그대로.
             bool facilityRow = i < 2;
-            float left = facilityRow ? 42f + cardStep / 2f + i * cardStep : 42f + (i - 2) * cardStep;
-            RectTransform card = UiKit.TopLeft(UiKit.Rect($"Card{i}", panel), left, facilityRow ? firstRowTop : secondRowTop, cardWidth, cardHeight);
-            cards[i] = UiKit.Button(card, string.Empty, UiKit.ButtonKind.Secondary, 14f);
-            UnityEngine.UI.Image face = (UnityEngine.UI.Image)cards[i].Button.targetGraphic;
-            Object.DestroyImmediate(face);
-            HabitatSignSkin.Card(card, HabitatSignSkin.CardTone.Plum, true);
-            cards[i].Button.targetGraphic = card.GetComponent<UnityEngine.UI.Image>();
-            Transform outline = card.Find("Outline");
-            if (outline != null) Object.DestroyImmediate(outline.gameObject);
-            groups[i] = card.gameObject.AddComponent<CanvasGroup>();
-            HabitatCaveSkin.Icon(card, icons[i], 58f, 14f, 60f);
-            TextMeshProUGUI name = UiKit.Text("Name", card, names[i], 22f, HudPalette.HabitatCream, TextAlignmentOptions.Center, true, true);
-            UiKit.TopLeft(name.rectTransform, 0f, 80f, cardWidth, 30f);
-            costs[i] = UiKit.Text("Cost", card, "35", 20f, HudPalette.HabitatMint, TextAlignmentOptions.Center, true, true);
-            UiKit.TopLeft(costs[i].rectTransform, 0f, 112f, cardWidth, 28f);
-            notes[i] = UiKit.Text("Note", card, "이 굴에 놓기", 15f, HudPalette.HabitatPeach, TextAlignmentOptions.Center, true, true);
-            UiKit.TopLeft(notes[i].rectTransform, 0f, 152f, cardWidth, 26f);
+            float left = facilityRow ? inner + cardStep / 2f + i * cardStep : inner + (i - 2) * cardStep;
+            cards[i] = InstallCard(facilityTab, $"Card{i}", icons[i], names[i], left, facilityRow ? firstRowTop : secondRowTop, cardWidth, cardHeight, out costs[i], out notes[i], out groups[i]);
+        }
+
+        string[] decorationIcons = { HabitatCaveSkin.IconCandle, HabitatCaveSkin.IconPot, HabitatCaveSkin.IconBookshelf, HabitatCaveSkin.IconCampfire, HabitatCaveSkin.IconChest, HabitatCaveSkin.IconClear };
+        string[] decorationNames = { "촛불", "항아리", "책장", "모닥불", "보물상자", "치우기" };
+        UiFrameButton[] decorationCards = new UiFrameButton[decorationIcons.Length];
+        TextMeshProUGUI[] decorationCosts = new TextMeshProUGUI[decorationIcons.Length];
+        for (int i = 0; i < decorationCards.Length; i++)
+        {
+            bool clear = i == decorationCards.Length - 1;
+            float left = inner + i % 3 * cardStep;
+            decorationCards[i] = InstallCard(decorationTab, $"DecorCard{i}", decorationIcons[i], decorationNames[i], left, i < 3 ? firstRowTop : secondRowTop, cardWidth, cardHeight,
+                out decorationCosts[i], out TextMeshProUGUI note, out _);
+            note.SetText(clear ? "장식을 누름" : "빈 바닥 한 칸");
+            if (!clear) continue;
+            decorationCosts[i].SetText("환불 없음");
+            decorationCosts[i].color = HudPalette.Warn;
         }
 
         TextMeshProUGUI guide = UiKit.Text("Guide", panel, "고른 뒤 굴의 밝은 칸을 누르세요", 18f, HudPalette.HabitatCream, TextAlignmentOptions.Center, true, true);
-        UiKit.TopLeft(guide.rectTransform, 40f, 478f, WideWidth - 80f, 28f);
+        UiKit.TopLeft(guide.rectTransform, 40f, 492f, WideWidth - 80f, 28f);
         TextMeshProUGUI guide2 = UiKit.Text("Guide2", panel, "놓을 수 없는 칸은 어둡게 보입니다", 16f, HudPalette.HabitatMist, TextAlignmentOptions.Center, false, true);
-        UiKit.TopLeft(guide2.rectTransform, 40f, 510f, WideWidth - 80f, 26f);
+        UiKit.TopLeft(guide2.rectTransform, 40f, 522f, WideWidth - 80f, 26f);
         UiFrameButton bottomClose = UiKit.Button(UiKit.TopLeft(UiKit.Rect("BottomClose", panel), 60f, 560f, WideWidth - 120f, 54f), "닫기", UiKit.ButtonKind.Secondary, 20f);
 
         HabitatInstallView view = rootObject.AddComponent<HabitatInstallView>();
@@ -600,7 +628,37 @@ public static class HabitatScreenBuilder
         UiKit.WireArray(view, "cardGroups", groups);
         UiKit.Wire(view, "closeButton", close);
         UiKit.Wire(view, "bottomCloseButton", bottomClose);
+        UiKit.Wire(view, "facilityTab", facilityTab.gameObject);
+        UiKit.Wire(view, "decorationTab", decorationTab.gameObject);
+        UiKit.Wire(view, "facilityTabButton", facilityTabButton);
+        UiKit.Wire(view, "decorationTabButton", decorationTabButton);
+        UiKit.WireArray(view, "decorationCards", decorationCards);
+        UiKit.WireArray(view, "decorationCosts", decorationCosts);
+        decorationTab.gameObject.SetActive(false);
         panel.gameObject.SetActive(false);
+    }
+
+    // 설치 카드 하나: 아이콘 · 이름 · 값 · 설명.
+    private static UiFrameButton InstallCard(RectTransform parent, string name, string icon, string label, float left, float top, float width, float height,
+        out TextMeshProUGUI cost, out TextMeshProUGUI note, out CanvasGroup group)
+    {
+        RectTransform card = UiKit.TopLeft(UiKit.Rect(name, parent), left, top, width, height);
+        UiFrameButton button = UiKit.Button(card, string.Empty, UiKit.ButtonKind.Secondary, 14f);
+        UnityEngine.UI.Image face = (UnityEngine.UI.Image)button.Button.targetGraphic;
+        Object.DestroyImmediate(face);
+        HabitatSignSkin.Card(card, HabitatSignSkin.CardTone.Plum, true);
+        button.Button.targetGraphic = card.GetComponent<UnityEngine.UI.Image>();
+        Transform outline = card.Find("Outline");
+        if (outline != null) Object.DestroyImmediate(outline.gameObject);
+        group = card.gameObject.AddComponent<CanvasGroup>();
+        HabitatCaveSkin.Icon(card, icon, 58f, 12f, 60f);
+        TextMeshProUGUI title = UiKit.Text("Name", card, label, 22f, HudPalette.HabitatCream, TextAlignmentOptions.Center, true, true);
+        UiKit.TopLeft(title.rectTransform, 0f, 76f, width, 30f);
+        cost = UiKit.Text("Cost", card, "35", 20f, HudPalette.HabitatMint, TextAlignmentOptions.Center, true, true);
+        UiKit.TopLeft(cost.rectTransform, 0f, 106f, width, 28f);
+        note = UiKit.Text("Note", card, "이 굴에 놓기", 15f, HudPalette.HabitatPeach, TextAlignmentOptions.Center, true, true);
+        UiKit.TopLeft(note.rectTransform, 0f, 144f, width, 26f);
+        return button;
     }
 
     // 야영지 패널: 손님 · 손님 부르기 · 일꾼 목록(목업 6 camp). 줄은 실행 중에 틀을 복제해 늘린다.

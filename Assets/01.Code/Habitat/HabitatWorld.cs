@@ -255,7 +255,7 @@ namespace Code.Habitat
         private List<int> PathToFacility(int start, HabitatFacility facility)
         {
             if (start < 0) start = Map.ToIndex(Map.Entry);
-            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities);
+            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities, State.Decorations);
             int[] distances = HabitatGridRules.Distances(Map, blocked, start, _parents);
             int cell = HabitatGridRules.FindWorkCell(Map, distances, facility.Cell);
             if (cell < 0) return null;
@@ -629,7 +629,7 @@ namespace Code.Habitat
             if (previous != null && previous.HolderGuestId == guest.Id) previous.HolderGuestId = -1;
 
             int start = guest.CurrentCellIndex >= 0 ? guest.CurrentCellIndex : Map.ToIndex(Map.Entry);
-            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities);
+            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities, State.Decorations);
             int[] distances = HabitatGridRules.Distances(Map, blocked, start, _parents);
             if (guest.Purpose == HabitatGuestPurpose.Fight)
             {
@@ -808,7 +808,7 @@ namespace Code.Habitat
         private void RouteToExit(HabitatGuest guest)
         {
             int start = guest.CurrentCellIndex >= 0 ? guest.CurrentCellIndex : Map.ToIndex(Map.Entry);
-            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities);
+            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities, State.Decorations);
             HabitatGridRules.Distances(Map, blocked, start, _parents);
             List<int> path = HabitatGridRules.BuildPath(_parents, start, Map.ToIndex(Map.Exit));
 

@@ -66,7 +66,7 @@ namespace Code.Habitat
         /// <summary>플레이어가 마력으로 연 노드 수. 여는 값이 여기서 오른다(R6).</summary>
         [field: SerializeField] public int NodesOpened { get; set; }
 
-        /// <summary>마친 목표 수(0 ~ 5). n이면 도전 n단계까지 열려 있다(목표 사슬 안 E).</summary>
+        /// <summary>마친 목표 수(0 ~ 8). n이면 도전 n단계까지 열려 있다(목표 사슬 안 E, 7 = 용사).</summary>
         [field: SerializeField] public int GoalsDone { get; set; }
 
         /// <summary>완료를 알린 목표 수. 다시 알리지 않는다.</summary>
@@ -86,5 +86,8 @@ namespace Code.Habitat
 
         /// <summary>꽃눈을 들일 수 있는가. 버섯밭이 한 번이라도 생기면 열리고 닫히지 않는다(2026-12-10 사용자).</summary>
         [field: SerializeField] public bool FlowerUnlocked { get; set; }
+
+        /// <summary>놓인 장식(2026-12-10 사용자 "꾸미기 장식"). 예전 저장은 빈 목록으로 읽는다.</summary>
+        [field: SerializeField] public List<HabitatDecoration> Decorations { get; set; } = new List<HabitatDecoration>();
     }
 }

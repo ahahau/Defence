@@ -192,5 +192,10 @@ namespace Code.Habitat
 
         [field: SerializeField, Tooltip("결과가 나온 뒤 다음 도전까지 공통 게임 초(C2).")]
         public float ChallengeCooldownSeconds { get; private set; } = 180f;
+
+        // 장식(2026-12-10 사용자 "꾸미기 장식"): 효과 없음 · 종류별 고정값 · 개수 제한 없음 · 치우면 환불 없음.
+        [field: Header("장식")]
+        [field: SerializeField, Tooltip("장식 값. 순서는 HabitatDecorationKind(촛불 · 항아리 · 책장 · 모닥불 · 보물상자).")]
+        public int[] DecorationCosts { get; private set; } = { 100, 200, 400, 800, 1500 };
     }
 }
