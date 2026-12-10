@@ -16,7 +16,7 @@ namespace Code.UI.Habitat
         [SerializeField] private GameObject challengeTab;
         [SerializeField] private UiFrameButton facilityTabButton;
         [SerializeField] private UiFrameButton challengeTabButton;
-        [SerializeField, Tooltip("1 ~ 4단계 버튼. 순서가 단계다.")] private UiFrameButton[] stageButtons;
+        [SerializeField, Tooltip("1 ~ 7단계 버튼. 순서가 단계이고 마지막이 용사다.")] private UiFrameButton[] stageButtons;
         [SerializeField] private TMP_Text ourPower;
         [SerializeField] private TMP_Text enemyPower;
         [SerializeField] private TMP_Text rule;
@@ -132,7 +132,7 @@ namespace Code.UI.Habitat
 
                 _shownStageKeys[i] = key;
                 string sub = won ? "승리" : unlocked ? HabitatChallengeRules.Cost(world.Settings, stage).ToString() : $"목표 {stage}";
-                stageButtons[i].SetLabel($"{stage}단계\n{sub}");
+                stageButtons[i].SetLabel($"{HabitatNodeNames.ChallengeName(stage)}\n{sub}");
                 stageButtons[i].SetSelected(stage == _stage);
                 stageButtons[i].SetLabelColor(unlocked ? HudPalette.HabitatCream : HudPalette.HabitatMist);
             }
@@ -178,7 +178,7 @@ namespace Code.UI.Habitat
                 switch (challenge.Phase)
                 {
                     case HabitatChallengePhase.Walking:
-                        return $"도전자 이동 중 · {challenge.Stage}단계";
+                        return $"도전자 이동 중 · {HabitatNodeNames.ChallengeName(challenge.Stage)}";
                     case HabitatChallengePhase.WaitingTurn:
                         return "손님이 이용을 마치면 대결합니다";
                     case HabitatChallengePhase.Showing:
@@ -192,7 +192,8 @@ namespace Code.UI.Habitat
             switch (availability)
             {
                 case HabitatChallengeAvailability.StageLocked:
-                    return world.State.GoalsDone == 0 ? "첫 목표를 마치면 도전이 열립니다" : $"목표 {_stage}을 마치면 {_stage}단계가 열립니다";
+                    return world.State.GoalsDone == 0 ? "첫 목표를 마치면 도전이 열립니다"
+                        : $"목표 {_stage}{HabitatNodeNames.ObjectParticle(_stage)} 마치면 {HabitatNodeNames.ChallengeName(_stage)}{(_stage == HabitatChallengeRules.FinalStage ? " 도전이" : "가")} 열립니다";
                 case HabitatChallengeAvailability.Cooldown:
                     return "결과 뒤 공통 대기 · 어느 시설이든 같습니다";
                 case HabitatChallengeAvailability.NoWorkers:

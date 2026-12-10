@@ -176,19 +176,19 @@ namespace Code.Habitat
         [field: SerializeField, Tooltip("사다리에서 이어진 사다리로 옮겨 가는 초(R7, 기술 기본값 약 1초).")]
         public float LadderSeconds { get; private set; } = 1f;
 
-        // 도전 대결(목표 사슬 기획 3장 · C1~C12, 2026-12-09 사용자). 배열 순서가 1 ~ 4단계다.
+        // 도전 대결(목표 사슬 기획 3장 · C1~C12, 2026-12-09 사용자). 배열 순서가 1 ~ 7단계(7 = 용사, 2026-12-10 사용자)다.
         [field: Header("도전 대결")]
         [field: SerializeField, Tooltip("단계별 도전자 힘. 일반 모험가 힘 상한(64)과 따로다.")]
-        public int[] ChallengeStrengths { get; private set; } = { 40, 50, 58, 66 };
+        public int[] ChallengeStrengths { get; private set; } = { 40, 50, 58, 66, 72, 84, 96 };
 
         [field: SerializeField, Tooltip("단계별 부르는 값(마력).")]
-        public int[] ChallengeCosts { get; private set; } = { 300, 600, 900, 1200 };
+        public int[] ChallengeCosts { get; private set; } = { 300, 600, 900, 1200, 1500, 1800, 2400 };
 
         [field: SerializeField, Tooltip("단계별 이기면 받는 마력(낸 값의 2배, 낸 값 포함).")]
-        public int[] ChallengeRewardMana { get; private set; } = { 600, 1200, 1800, 2400 };
+        public int[] ChallengeRewardMana { get; private set; } = { 600, 1200, 1800, 2400, 3000, 3600, 4800 };
 
         [field: SerializeField, Tooltip("단계별 이기면 받는 등급 점수. 일반 승리 3점은 더하지 않는다(C6).")]
-        public int[] ChallengePoints { get; private set; } = { 20, 30, 40, 50 };
+        public int[] ChallengePoints { get; private set; } = { 20, 30, 40, 50, 60, 70, 100 };
 
         [field: SerializeField, Tooltip("결과가 나온 뒤 다음 도전까지 공통 게임 초(C2).")]
         public float ChallengeCooldownSeconds { get; private set; } = 180f;

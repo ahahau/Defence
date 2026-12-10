@@ -23,5 +23,15 @@ namespace Code.UI.Habitat
         /// <summary>일꾼 종류 이름(2026-12-10 사용자: 슬라임 · 골렘 · 꽃눈).</summary>
         public static string WorkerName(HabitatWorkerKind kind) =>
             kind == HabitatWorkerKind.Golem ? "골렘" : kind == HabitatWorkerKind.Flower ? "꽃눈" : "슬라임";
+
+        /// <summary>도전 단계 이름. 마지막 단계는 "용사"다(2026-12-10 사용자).</summary>
+        public static string ChallengeName(int stage) => stage == HabitatChallengeRules.FinalStage ? "용사" : $"{stage}단계";
+
+        /// <summary>숫자 뒤 목적격 조사(2 · 4 · 5 · 9는 "를").</summary>
+        public static string ObjectParticle(int number)
+        {
+            int last = number % 10;
+            return last == 2 || last == 4 || last == 5 || last == 9 ? "를" : "을";
+        }
     }
 }

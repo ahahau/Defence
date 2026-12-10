@@ -1,15 +1,20 @@
 using System;
+using System.Collections.Generic;
 
 namespace Code.Habitat
 {
     /// <summary>
     /// 목표 사슬(안 E)과 도전 단계 표(목표 사슬 기획 2 · 3장). 상태를 바꾸지 않는다.
-    /// 목표 1은 첫 성장 목표(F1) 그대로다. 목표 n(2 ~ 5)은 등급과 도전 n - 1단계 승리, 목표 3은 진화 일꾼 2명도 본다.
+    /// 목표 1은 첫 성장 목표(F1) 그대로다. 목표 n(2 ~ 8)은 도전 n - 1단계 승리와 목표별 조건을 본다.
+    /// 목표 6 ~ 8과 도전 5 · 6 · 최종(용사)은 2026-12-10 사용자 "목표 3개 + 최종 도전"이다.
     /// </summary>
     public static class HabitatChallengeRules
     {
-        public const int StageCount = 4;
-        public const int GoalCount = 5;
+        public const int StageCount = 7;
+        public const int GoalCount = 8;
+
+        /// <summary>마지막 단계(용사). 목표 7을 마치면 열리고, 이기는 것이 목표 8의 조건이다.</summary>
+        public const int FinalStage = StageCount;
 
         /// <summary>목표 n(1 ~ 5)의 등급 조건.</summary>
         public static int GoalGrade(int goal) => goal switch
@@ -18,11 +23,23 @@ namespace Code.Habitat
             2 => 9,
             3 => 12,
             4 => 15,
-            _ => 18
+            5 => 18,
+            6 => 21,
+            7 => 24,
+            _ => 0
         };
 
         /// <summary>목표 n의 진화 일꾼 수 조건. 없으면 0.</summary>
         public static int GoalEvolved(int goal) => goal == 1 ? 1 : goal == 3 ? 2 : 0;
+
+        /// <summary>목표 n이 진화한 골렘 1명 · 꽃눈 1명을 요구하는가(목표 6).</summary>
+        public static bool GoalNeedsEvolvedKinds(int goal) => goal == 6;
+
+        /// <summary>목표 n이 노드를 모두 열기를 요구하는가(목표 7).</summary>
+        public static bool GoalNeedsAllNodes(int goal) => goal == 7;
+
+        /// <summary>목표 n이 요구하는 최대 강화 시설 수. 없으면 0(목표 8은 2).</summary>
+        public static int GoalMaxUpgraded(int goal) => goal == 8 ? 2 : 0;
 
         /// <summary>목표 n이 요구하는 도전 단계 승리. 없으면 0.</summary>
         public static int GoalStageWin(int goal) => goal >= 2 ? goal - 1 : 0;
@@ -34,6 +51,31 @@ namespace Code.Habitat
             return count;
         }
 
+        public static bool HasEvolved(HabitatWorldState state, HabitatWorkerKind kind)
+        {
+            for (int i = 0; i < state.Workers.Count; i++) if (state.Workers[i].Evolved && state.Workers[i].Kind == kind) return true;
+            return false;
+        }
+
+        /// <summary>진화한 골렘 · 꽃눈 중 갖춘 종류 수(0 ~ 2).</summary>
+        public static int CountEvolvedKinds(HabitatWorldState state) =>
+            (HasEvolved(state, HabitatWorkerKind.Golem) ? 1 : 0) + (HasEvolved(state, HabitatWorkerKind.Flower) ? 1 : 0);
+
+        public static int CountOpenNodes(HabitatWorld world)
+        {
+            int count = 0;
+            for (int i = 0; i < world.Map.NodeCount; i++) if (world.Map.IsNodeOpen(i)) count++;
+            return count;
+        }
+
+        public static int CountMaxUpgraded(HabitatWorld world)
+        {
+            int count = 0;
+            List<HabitatFacility> facilities = world.State.Facilities;
+            for (int i = 0; i < facilities.Count; i++) if (facilities[i].Upgrades >= world.Settings.MaxUpgrades) count++;
+            return count;
+        }
+
         public static bool HasWon(HabitatWorldState state, int stage) => stage >= 1 && (state.ChallengeWinMask & (1 << (stage - 1))) != 0;
 
         /// <summary>목표 n의 조건을 지금 모두 만족하는가(순서 상관없음).</summary>
@@ -41,6 +83,9 @@ namespace Code.Habitat
         {
             if (world.Grade < GoalGrade(goal)) return false;
             if (CountEvolved(world.State) < GoalEvolved(goal)) return false;
+            if (GoalNeedsEvolvedKinds(goal) && CountEvolvedKinds(world.State) < 2) return false;
+            if (GoalNeedsAllNodes(goal) && CountOpenNodes(world) < world.Map.NodeCount) return false;
+            if (CountMaxUpgraded(world) < GoalMaxUpgraded(goal)) return false;
             int stage = GoalStageWin(goal);
             return stage == 0 || HasWon(world.State, stage);
         }

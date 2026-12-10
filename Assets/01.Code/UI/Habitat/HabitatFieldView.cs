@@ -116,6 +116,9 @@ namespace Code.UI.Habitat
         private readonly List<GuestVisual> _guests = new List<GuestVisual>();
         // 도전자 그림 하나(C2: 전체에서 하나). 처음 도전 때 만든다.
         private const int ChallengerVisualIndex = 999;
+        private const float FinalChallengerBoost = 1.3f;
+        private const float GuestLabelY = 0.85f;
+        private const float FinalChallengerLabelY = 1.3f;
         private GuestVisual _challenger;
         private Sprite _square;
         private Sprite _terrainSprite;
@@ -742,13 +745,21 @@ namespace Code.UI.Habitat
                 if (!challengerShown) return;
                 _challenger = CreateGuestVisual(ChallengerVisualIndex);
                 _challenger.Root.SetActive(false);
-                // 도전 모험가는 검 · 흰 윤곽선 · 크게 그린다(2026-12-10 사용자 C안). 발끝 기준으로 키운다.
-                if (art != null && _challengerSprites.Length > 0) _challenger.Body.transform.localScale = Vector3.one * art.ChallengerScale;
             }
 
             bool challengerJustShown = challengerShown && !_challenger.Root.activeSelf;
             if (_challenger.Root.activeSelf != challengerShown) _challenger.Root.SetActive(challengerShown);
-            if (challengerShown) SyncGuest(world, _challenger, challenge.Guest, challengerJustShown, challenge.Stage);
+            if (!challengerShown) return;
+
+            SyncGuest(world, _challenger, challenge.Guest, challengerJustShown, challenge.Stage);
+            // 도전 모험가는 검 · 흰 윤곽선 · 크게(C안), 최종 용사는 더 크게 금빛으로 그린다(2026-12-10 사용자). 발끝 기준으로 키운다.
+            if (art != null && _challengerSprites.Length > 0)
+            {
+                bool final = challenge.Stage == HabitatChallengeRules.FinalStage;
+                _challenger.Body.transform.localScale = Vector3.one * (art.ChallengerScale * (final ? FinalChallengerBoost : 1f));
+                _challenger.Body.color = final ? HudPalette.HabitatGold : Color.white;
+                _challenger.Label.transform.localPosition = new Vector3(0f, final ? FinalChallengerLabelY : GuestLabelY, 0f);
+            }
         }
 
         // challengeStage가 0보다 크면 도전자다.
@@ -855,8 +866,17 @@ namespace Code.UI.Habitat
             if (challengeStage > 0)
             {
                 // 도전자는 한 시설과 한 번만 싸우므로 체력은 보이지 않는다(C10).
-                if (guest.Phase == HabitatGuestPhase.Leaving) visual.Label.SetText("도전 {0}단계 · 귀환", (float)challengeStage);
-                else if (!dueling) visual.Label.SetText("도전 {0}단계 · 힘 {1}", (float)challengeStage, (float)guest.Strength);
+                bool final = challengeStage == HabitatChallengeRules.FinalStage;
+                if (guest.Phase == HabitatGuestPhase.Leaving)
+                {
+                    if (final) visual.Label.SetText("용사 · 귀환");
+                    else visual.Label.SetText("도전 {0}단계 · 귀환", (float)challengeStage);
+                }
+                else if (!dueling)
+                {
+                    if (final) visual.Label.SetText("용사 · 힘 {0}", (float)guest.Strength);
+                    else visual.Label.SetText("도전 {0}단계 · 힘 {1}", (float)challengeStage, (float)guest.Strength);
+                }
                 else if (guest.LastDuelWorkersWon) visual.Label.SetText("일꾼 승리 {0} 대 {1}", (float)guest.LastDuelPower, (float)guest.Strength);
                 else visual.Label.SetText("도전자 승리 {0} 대 {1}", (float)guest.Strength, (float)guest.LastDuelPower);
                 return;
@@ -1090,7 +1110,7 @@ namespace Code.UI.Habitat
             if (art != null)
             {
                 SpriteRenderer hero = NewSprite("Body", root.transform, new Vector3(0f, HeroBodyY, 0f), null, GuestOrder);
-                TextMeshPro heroLabel = NewLabel("Label", root.transform, new Vector3(0f, 0.85f, 0f), guestLabelSize, HudPalette.Text);
+                TextMeshPro heroLabel = NewLabel("Label", root.transform, new Vector3(0f, GuestLabelY, 0f), guestLabelSize, HudPalette.Text);
                 GuestVisual heroVisual = new GuestVisual(root, hero, heroLabel, null, null, null);
                 heroVisual.Overlay = NewSprite("Overlay", root.transform, new Vector3(0f, HeroBodyY, 0f), null, GuestOrder + 1);
                 heroVisual.Overlay.enabled = false;
@@ -1102,7 +1122,7 @@ namespace Code.UI.Habitat
             GameObject mine = CreateTool(root.transform, HabitatGuestPurpose.Mine);
             GameObject gather = CreateTool(root.transform, HabitatGuestPurpose.Gather);
             GameObject fight = CreateTool(root.transform, HabitatGuestPurpose.Fight);
-            TextMeshPro label = NewLabel("Label", root.transform, new Vector3(0f, 0.85f, 0f), guestLabelSize, HudPalette.Text);
+            TextMeshPro label = NewLabel("Label", root.transform, new Vector3(0f, GuestLabelY, 0f), guestLabelSize, HudPalette.Text);
             return new GuestVisual(root, body, label, mine, gather, fight);
         }
 

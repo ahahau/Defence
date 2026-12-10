@@ -479,11 +479,17 @@ public static class HabitatScreenBuilder
         RectTransform facilityTab, UiFrameButton facilityTabButton, UiFrameButton challengeTabButton)
     {
         Label(tab, "StageHeader", "단계 고르기", 24f, HudPalette.HabitatPeach, inner, 102f, width, 30f);
+        // 단계 7개(2026-12-10 사용자 "목표 3개 + 최종 도전")는 두 줄: 위 1 ~ 4단계, 아래 5 · 6단계 · 용사. 버튼 폭은 두 줄이 같다.
         UiFrameButton[] stages = new UiFrameButton[HabitatChallengeRules.StageCount];
-        float stageWidth = (width - 8f * (stages.Length - 1)) / stages.Length;
+        const int perRow = 4;
+        float stageWidth = (width - 8f * (perRow - 1)) / perRow;
         for (int i = 0; i < stages.Length; i++)
         {
-            stages[i] = UiKit.Button(UiKit.TopLeft(UiKit.Rect($"Stage{i + 1}", tab), inner + i * (stageWidth + 8f), 136f, stageWidth, 76f), $"{i + 1}단계\n목표 {i + 1}", UiKit.ButtonKind.Secondary, 24f);
+            int row = i / perRow;
+            int column = i % perRow;
+            int rowCount = Mathf.Min(perRow, stages.Length - row * perRow);
+            float rowLeft = inner + (width - (rowCount * stageWidth + 8f * (rowCount - 1))) / 2f;
+            stages[i] = UiKit.Button(UiKit.TopLeft(UiKit.Rect($"Stage{i + 1}", tab), rowLeft + column * (stageWidth + 8f), 132f + row * 68f, stageWidth, 64f), $"{HabitatNodeNames.ChallengeName(i + 1)}\n목표 {i + 1}", UiKit.ButtonKind.Secondary, 24f);
             stages[i].Label.textWrappingMode = TextWrappingModes.Normal;
             stages[i].Label.overflowMode = TextOverflowModes.Overflow;
         }
@@ -492,13 +498,13 @@ public static class HabitatScreenBuilder
         TextMeshProUGUI ours = PowerCard(tab, "OurCard", "우리 힘", inner, cardWidth);
         TextMeshProUGUI enemy = PowerCard(tab, "EnemyCard", "상대 힘", inner + cardWidth + 16f, cardWidth);
         TextMeshProUGUI colon = UiKit.Text("Colon", tab, ":", 24f, HudPalette.HabitatGold, TextAlignmentOptions.Center, false, true);
-        UiKit.TopLeft(colon.rectTransform, inner + cardWidth, 262f, 16f, 30f);
+        UiKit.TopLeft(colon.rectTransform, inner + cardWidth, 298f, 16f, 30f);
 
         TextMeshProUGUI rule = UiKit.Text("Rule", tab, "같으면 반반 · 지면 일꾼 하나 쉼", 24f, HudPalette.HabitatMist, TextAlignmentOptions.Center, false, true);
-        UiKit.TopLeft(rule.rectTransform, inner, 340f, width, 30f);
+        UiKit.TopLeft(rule.rectTransform, inner, 362f, width, 30f);
         TextMeshProUGUI reward = UiKit.Text("Reward", tab, "이기면 마력 600 · 등급 +20점\n일꾼 경험 +10 · 승리 +1", 24f, HudPalette.HabitatCream, TextAlignmentOptions.Center);
-        UiKit.TopLeft(reward.rectTransform, inner, 376f, width, 72f);
-        UiFrameButton call = UiKit.Button(UiKit.TopLeft(UiKit.Rect("CallButton", tab), inner, 464f, width, 64f), "도전 부르기 · 300", UiKit.ButtonKind.Primary, 24f);
+        UiKit.TopLeft(reward.rectTransform, inner, 394f, width, 72f);
+        UiFrameButton call = UiKit.Button(UiKit.TopLeft(UiKit.Rect("CallButton", tab), inner, 472f, width, 56f), "도전 부르기 · 300", UiKit.ButtonKind.Primary, 24f);
         TextMeshProUGUI status = UiKit.Text("Status", tab, "지금 부를 수 있음 · 부르면 취소 안 됨", 24f, HudPalette.HabitatMint, TextAlignmentOptions.Center);
         UiKit.TopLeft(status.rectTransform, inner, 536f, width, 64f);
 
@@ -520,12 +526,12 @@ public static class HabitatScreenBuilder
     // 힘 카드: 위에 이름, 아래에 큰 숫자. 숫자 칸만 돌려준다.
     private static TextMeshProUGUI PowerCard(RectTransform tab, string name, string caption, float x, float width)
     {
-        RectTransform card = UiKit.TopLeft(UiKit.Rect(name, tab), x, 226f, width, 104f);
+        RectTransform card = UiKit.TopLeft(UiKit.Rect(name, tab), x, 272f, width, 84f);
         HabitatSignSkin.Card(card, HabitatSignSkin.CardTone.Plum, false);
         TextMeshProUGUI title = UiKit.Text("Caption", card, caption, 24f, HudPalette.HabitatPeach, TextAlignmentOptions.Center, false, true);
-        UiKit.TopLeft(title.rectTransform, 0f, 8f, width, 30f);
+        UiKit.TopLeft(title.rectTransform, 0f, 4f, width, 30f);
         TextMeshProUGUI value = UiKit.Text("Value", card, "0", 48f, HudPalette.HabitatMint, TextAlignmentOptions.Center, false, true);
-        UiKit.TopLeft(value.rectTransform, 0f, 40f, width, 56f);
+        UiKit.TopLeft(value.rectTransform, 0f, 32f, width, 48f);
         return value;
     }
 

@@ -59,9 +59,9 @@ namespace Code.UI.Habitat
             // 목표를 마치면 한 번만 알린다. 알렸다는 표시는 판에 저장된다(F1 · 목표 사슬 6-3).
             while (HabitatChallengeRules.TakeGoalNotice(world.State, out int goal))
             {
-                Enqueue(goal < HabitatChallengeRules.GoalCount
-                    ? $"목표 {goal} 완료 · 도전 {goal}단계 열림"
-                    : $"목표 {goal} 완료 · 도전을 계속 즐길 수 있습니다");
+                Enqueue(goal >= HabitatChallengeRules.GoalCount ? $"목표 {goal} 완료 · 용사를 물리쳤습니다 · 계속 운영할 수 있습니다"
+                    : goal == HabitatChallengeRules.FinalStage ? $"목표 {goal} 완료 · 최종 도전 용사 열림"
+                    : $"목표 {goal} 완료 · 도전 {goal}단계 열림");
             }
 
             if (_left <= 0f && _queue.Count > 0)
