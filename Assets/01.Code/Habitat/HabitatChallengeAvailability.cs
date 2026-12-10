@@ -9,6 +9,9 @@ namespace Code.Habitat
         Cooldown = 3,
         NoFacility = 4,
         NoWorkers = 5,
-        NotEnoughMana = 6
+        NotEnoughMana = 6,
+
+        /// <summary>용사 n회차에 필요한 활동 일꾼 있는 시설 n곳이 없다.</summary>
+        NotEnoughFacilities = 7
     }
 }

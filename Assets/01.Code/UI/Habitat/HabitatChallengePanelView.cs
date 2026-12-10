@@ -126,13 +126,17 @@ namespace Code.UI.Habitat
             {
                 int stage = i + 1;
                 bool unlocked = HabitatChallengeRules.IsUnlocked(state, stage);
-                bool won = HabitatChallengeRules.HasWon(state, stage);
-                int key = (unlocked ? 1 : 0) | (won ? 2 : 0) | (stage == _stage ? 4 : 0);
+                // 용사는 이겨도 다음 회차가 열려 있다(2026-12-10 사용자 "다음 회차만").
+                int lap = HabitatChallengeRules.NextLap(state, stage);
+                bool won = HabitatChallengeRules.HasWon(state, stage) && stage != HabitatChallengeRules.FinalStage;
+                int key = ((unlocked ? 1 : 0) | (won ? 2 : 0) | (stage == _stage ? 4 : 0)) + lap * 8;
                 if (key == _shownStageKeys[i]) continue;
 
                 _shownStageKeys[i] = key;
-                string sub = won ? "승리" : unlocked ? HabitatChallengeRules.Cost(world.Settings, stage).ToString() : $"목표 {stage}";
-                stageButtons[i].SetLabel($"{HabitatNodeNames.ChallengeName(stage)}\n{sub}");
+                string sub = won ? "승리" : unlocked ? HabitatChallengeRules.Cost(world.Settings, stage, lap).ToString() : $"목표 {stage}";
+                // 단계 버튼은 좁아서 용사 2회차부터 "n회차"만 적는다(마지막 버튼이 용사다).
+                string name = stage == HabitatChallengeRules.FinalStage && lap > 1 ? $"{lap}회차" : HabitatNodeNames.ChallengeName(stage);
+                stageButtons[i].SetLabel($"{name}\n{sub}");
                 stageButtons[i].SetSelected(stage == _stage);
                 stageButtons[i].SetLabelColor(unlocked ? HudPalette.HabitatCream : HudPalette.HabitatMist);
             }
@@ -145,45 +149,52 @@ namespace Code.UI.Habitat
             HabitatChallenge challenge = state.Challenge;
             int power = HabitatDuelRules.FacilityPower(settings, state.Workers, facility);
             int enemy = HabitatChallengeRules.Strength(settings, _stage);
-            int cost = HabitatChallengeRules.Cost(settings, _stage);
+            int lap = HabitatChallengeRules.NextLap(state, _stage);
+            int cost = HabitatChallengeRules.Cost(settings, _stage, lap);
             int mana = (int)System.Math.Floor(state.Mana);
             int cooldown = Mathf.CeilToInt(HabitatChallengeRules.CooldownLeft(state));
             HabitatChallengeAvailability availability = HabitatChallengeRules.Check(world, facility, _stage);
             int manaKey = availability == HabitatChallengeAvailability.NotEnoughMana ? mana : -1;
-            int key = (((((int)availability * 8 + (int)challenge.Phase) * 8 + _stage) * 512 + power) * 4096 + cooldown) ^ (manaKey * 7919);
+            int key = ((((((int)availability * 8 + (int)challenge.Phase) * 8 + _stage) * 512 + power) * 4096 + cooldown) ^ (manaKey * 7919)) + (lap * 31 + challenge.Cleared) * 104729;
             if (key == _shownKey) return;
 
             _shownKey = key;
             ourPower.SetText("{0}", (float)power);
             enemyPower.SetText("{0}", (float)enemy);
             enemyPower.color = enemy > power ? HudPalette.Loss : enemy == power ? HudPalette.HabitatGold : HudPalette.HabitatMint;
-            rule.SetText(enemy == power ? "힘이 같아 반반 · 지면 일꾼 하나 쉼" : "같으면 반반 · 지면 일꾼 하나 쉼");
-            reward.SetText($"이기면 <color=#{Hex(HudPalette.HabitatMint)}>마력 {HabitatChallengeRules.RewardMana(settings, _stage)}</color> · <color=#{Hex(HudPalette.HabitatGold)}>등급 +{HabitatChallengeRules.Points(settings, _stage)}점</color>\n<color=#{Hex(HudPalette.HabitatPeach)}>일꾼 경험 +{settings.ExperiencePerWin} · 승리 +1</color>");
+            // 용사 n회차는 이 시설부터 가까운 시설 n곳을 차례로 이겨야 한다.
+            if (lap > 1) rule.SetText($"시설 {lap}곳 차례로 · 지면 일꾼 하나 쉼");
+            else rule.SetText(enemy == power ? "힘이 같아 반반 · 지면 일꾼 하나 쉼" : "같으면 반반 · 지면 일꾼 하나 쉼");
+            reward.SetText($"이기면 <color=#{Hex(HudPalette.HabitatMint)}>마력 {HabitatChallengeRules.RewardMana(settings, _stage, lap)}</color> · <color=#{Hex(HudPalette.HabitatGold)}>등급 +{HabitatChallengeRules.Points(settings, _stage, lap)}점</color>\n<color=#{Hex(HudPalette.HabitatPeach)}>일꾼 경험 +{settings.ExperiencePerWin} · 승리 +1</color>");
 
             callButton.SetInteractable(availability == HabitatChallengeAvailability.Ready);
             if (challenge.IsActive) callButton.SetLabel("도전 진행 중");
             else if (availability == HabitatChallengeAvailability.Cooldown) callButton.SetLabel($"다음 도전까지 {cooldown / 60:00}:{cooldown % 60:00}");
             else callButton.SetLabel($"도전 부르기 · {cost}");
 
-            status.SetText(StatusText(world, challenge, availability, cost, mana, cooldown));
+            status.SetText(StatusText(world, challenge, availability, cost, mana, cooldown, lap));
             status.color = availability == HabitatChallengeAvailability.Ready ? HudPalette.HabitatMint
-                : availability == HabitatChallengeAvailability.NotEnoughMana || availability == HabitatChallengeAvailability.NoWorkers ? HudPalette.Loss
+                : availability == HabitatChallengeAvailability.NotEnoughMana || availability == HabitatChallengeAvailability.NoWorkers
+                  || availability == HabitatChallengeAvailability.NotEnoughFacilities ? HudPalette.Loss
                 : HudPalette.HabitatGold;
         }
 
-        private string StatusText(HabitatWorld world, HabitatChallenge challenge, HabitatChallengeAvailability availability, int cost, int mana, int cooldown)
+        private string StatusText(HabitatWorld world, HabitatChallenge challenge, HabitatChallengeAvailability availability, int cost, int mana, int cooldown, int lap)
         {
             if (challenge.IsActive)
             {
+                string name = HabitatNodeNames.ChallengeName(challenge.Stage, challenge.Lap);
+                string progress = challenge.Lap > 1 ? $" ({System.Math.Min(challenge.Cleared + 1, challenge.Lap)}/{challenge.Lap})" : string.Empty;
                 switch (challenge.Phase)
                 {
                     case HabitatChallengePhase.Walking:
-                        return $"도전자 이동 중 · {HabitatNodeNames.ChallengeName(challenge.Stage)}";
+                        return $"도전자 이동 중 · {name}{progress}";
                     case HabitatChallengePhase.WaitingTurn:
                         return "손님이 이용을 마치면 대결합니다";
                     case HabitatChallengePhase.Showing:
                         if (!challenge.WorkersWon) return challenge.JudgedPower > 0 ? "패배 · 가장 약한 일꾼이 쉼" : "패배 · 활동 일꾼 없음";
-                        return $"승리 · 마력 +{HabitatChallengeRules.RewardMana(world.Settings, challenge.Stage)} · 등급 +{HabitatChallengeRules.Points(world.Settings, challenge.Stage)}점";
+                        if (challenge.HasNextFacility) return $"{challenge.Cleared}/{challenge.Lap}곳 승리 · 다음 시설로 갑니다";
+                        return $"승리 · 마력 +{HabitatChallengeRules.RewardMana(world.Settings, challenge.Stage, challenge.Lap)} · 등급 +{HabitatChallengeRules.Points(world.Settings, challenge.Stage, challenge.Lap)}점";
                     default:
                         return "도전자 귀환 중";
                 }
@@ -198,6 +209,8 @@ namespace Code.UI.Habitat
                     return "결과 뒤 공통 대기 · 어느 시설이든 같습니다";
                 case HabitatChallengeAvailability.NoWorkers:
                     return "활동 중인 일꾼이 필요합니다";
+                case HabitatChallengeAvailability.NotEnoughFacilities:
+                    return $"일꾼 있는 시설 {lap}곳 필요 · 지금 {HabitatChallengeRules.CountWorkingFacilities(world)}곳";
                 case HabitatChallengeAvailability.NotEnoughMana:
                     return $"필요 마력 {cost} · 지금 {mana}";
                 default:

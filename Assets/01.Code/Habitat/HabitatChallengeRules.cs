@@ -104,6 +104,33 @@ namespace Code.Habitat
 
         public static int Points(HabitatSettings settings, int stage) => Pick(settings.ChallengePoints, stage);
 
+        // 용사 회차(2026-12-10 사용자 "용사 뒤 끝없는 도전"): n회차는 힘 96 그대로 시설 n곳을 차례로 이겨야 하고, 값 · 마력 · 점수가 n배다. 다음 회차만 부른다.
+
+        /// <summary>이긴 용사 최고 회차. 회차가 생기기 전 저장에서 용사를 이겼으면 1이다.</summary>
+        public static int HeroLapsWon(HabitatWorldState state) => Math.Max(state.HeroLapsWon, HasWon(state, FinalStage) ? 1 : 0);
+
+        /// <summary>이 단계를 부르면 몇 회차인가. 용사는 최고 회차 + 1, 다른 단계는 1.</summary>
+        public static int NextLap(HabitatWorldState state, int stage) => stage == FinalStage ? HeroLapsWon(state) + 1 : 1;
+
+        public static int Cost(HabitatSettings settings, int stage, int lap) => Cost(settings, stage) * Math.Max(1, lap);
+
+        public static int RewardMana(HabitatSettings settings, int stage, int lap) => RewardMana(settings, stage) * Math.Max(1, lap);
+
+        public static int Points(HabitatSettings settings, int stage, int lap) => Points(settings, stage) * Math.Max(1, lap);
+
+        /// <summary>활동 일꾼이 있는(힘이 0보다 큰) 시설 수.</summary>
+        public static int CountWorkingFacilities(HabitatWorld world)
+        {
+            int count = 0;
+            List<HabitatFacility> facilities = world.State.Facilities;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                if (HabitatDuelRules.FacilityPower(world.Settings, world.State.Workers, facilities[i]) > 0) count++;
+            }
+
+            return count;
+        }
+
         /// <summary>다음 도전까지 남은 게임 초. 0이면 대기 없음.</summary>
         public static float CooldownLeft(HabitatWorldState state) => (float)Math.Max(0d, state.NextChallengeAt - state.Time);
 
@@ -116,7 +143,9 @@ namespace Code.Habitat
             if (CooldownLeft(state) > 0f) return HabitatChallengeAvailability.Cooldown;
             if (facility == null) return HabitatChallengeAvailability.NoFacility;
             if (HabitatDuelRules.FacilityPower(world.Settings, state.Workers, facility) <= 0) return HabitatChallengeAvailability.NoWorkers;
-            if (state.Mana < Cost(world.Settings, stage)) return HabitatChallengeAvailability.NotEnoughMana;
+            int lap = NextLap(state, stage);
+            if (lap > 1 && CountWorkingFacilities(world) < lap) return HabitatChallengeAvailability.NotEnoughFacilities;
+            if (state.Mana < Cost(world.Settings, stage, lap)) return HabitatChallengeAvailability.NotEnoughMana;
             return HabitatChallengeAvailability.Ready;
         }
 

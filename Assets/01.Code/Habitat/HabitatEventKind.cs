@@ -15,6 +15,9 @@ namespace Code.Habitat
         ChallengeLost,
 
         /// <summary>진행 오류로 도전을 멈추고 낸 마력을 돌려줬다(C5). 값은 돌려준 마력.</summary>
-        ChallengeAborted
+        ChallengeAborted,
+
+        /// <summary>용사 회차 중간에 한 시설이 이겼다. 회차는 이어진다. 값은 이번 회차에서 이긴 시설 수.</summary>
+        ChallengeStepWon
     }
 }

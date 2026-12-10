@@ -81,6 +81,10 @@ namespace Code.UI.Habitat
                     popup.Text.SetText("도전 {0}단계 승리", e.Value);
                     popup.Start(origin, HudPalette.Gain);
                     break;
+                case HabitatEventKind.ChallengeStepWon:
+                    popup.Text.SetText("{0}곳째 승리", e.Value);
+                    popup.Start(origin, HudPalette.Gain);
+                    break;
                 case HabitatEventKind.ChallengeLost:
                     popup.Text.SetText("도전 패배");
                     popup.Start(origin, HudPalette.Loss);

@@ -87,6 +87,9 @@ namespace Code.Habitat
         /// <summary>꽃눈을 들일 수 있는가. 버섯밭이 한 번이라도 생기면 열리고 닫히지 않는다(2026-12-10 사용자).</summary>
         [field: SerializeField] public bool FlowerUnlocked { get; set; }
 
+        /// <summary>이긴 용사 최고 회차(2026-12-10 사용자 "용사 뒤 끝없는 도전"). 예전 저장에서 용사를 이겼으면 규칙이 1로 본다.</summary>
+        [field: SerializeField] public int HeroLapsWon { get; set; }
+
         /// <summary>놓인 장식(2026-12-10 사용자 "꾸미기 장식"). 예전 저장은 빈 목록으로 읽는다.</summary>
         [field: SerializeField] public List<HabitatDecoration> Decorations { get; set; } = new List<HabitatDecoration>();
     }

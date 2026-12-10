@@ -865,7 +865,7 @@ namespace Code.UI.Habitat
                 if (guest.Purpose == HabitatGuestPurpose.Fight)
                 {
                     SetLabelShown(visual.Label, true);
-                    SyncFightLabel(visual, guest, challengeStage);
+                    SyncFightLabel(visual, guest, challengeStage, challengeStage > 0 ? world.State.Challenge : null);
                     return;
                 }
 
@@ -900,7 +900,7 @@ namespace Code.UI.Habitat
         }
 
         // 전투 모험가는 힘 · 체력을 늘 보이고(K8-16), 대결 중에는 결과와 두 힘을 보인다.
-        private static void SyncFightLabel(GuestVisual visual, HabitatGuest guest, int challengeStage)
+        private static void SyncFightLabel(GuestVisual visual, HabitatGuest guest, int challengeStage, HabitatChallenge challenge)
         {
             bool dueling = guest.Phase == HabitatGuestPhase.Dueling;
             if (visual.ShownGuestId == guest.Id && visual.ShownPurpose == guest.Purpose
@@ -920,14 +920,17 @@ namespace Code.UI.Habitat
             {
                 // 도전자는 한 시설과 한 번만 싸우므로 체력은 보이지 않는다(C10).
                 bool final = challengeStage == HabitatChallengeRules.FinalStage;
+                int lap = challenge != null ? challenge.Lap : 1;
+                // 용사 n회차는 지금 몇 번째 시설인지 붙인다(2026-12-10 사용자 "용사 뒤 끝없는 도전").
+                string hero = lap > 1 ? $"용사 {lap}회차 {System.Math.Min(challenge.Cleared + 1, lap)}/{lap}" : "용사";
                 if (guest.Phase == HabitatGuestPhase.Leaving)
                 {
-                    if (final) visual.Label.SetText("용사 · 귀환");
+                    if (final) visual.Label.SetText(lap > 1 ? $"용사 {lap}회차 · 귀환" : "용사 · 귀환");
                     else visual.Label.SetText("도전 {0}단계 · 귀환", (float)challengeStage);
                 }
                 else if (!dueling)
                 {
-                    if (final) visual.Label.SetText("용사 · 힘 {0}", (float)guest.Strength);
+                    if (final) visual.Label.SetText($"{hero} · 힘 {guest.Strength}");
                     else visual.Label.SetText("도전 {0}단계 · 힘 {1}", (float)challengeStage, (float)guest.Strength);
                 }
                 else if (guest.LastDuelWorkersWon) visual.Label.SetText("일꾼 승리 {0} 대 {1}", (float)guest.LastDuelPower, (float)guest.Strength);

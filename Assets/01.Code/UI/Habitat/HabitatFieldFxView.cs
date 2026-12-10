@@ -103,6 +103,7 @@ namespace Code.UI.Habitat
                 // 도전 승패는 일반 대결과 같은 연출이다(2026-12-10 "이대로 진행").
                 case HabitatEventKind.DuelWon:
                 case HabitatEventKind.ChallengeWon:
+                case HabitatEventKind.ChallengeStepWon:
                     Emit(Slash, slime + new Vector3(-0.1f, 0.15f, 0f), 0f, 0f, 0f, 0f, 0f, 0f, 0.25f, 0, 4, false, false);
                     for (int i = 0; i < 4; i++)
                     {

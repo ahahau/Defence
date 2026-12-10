@@ -109,11 +109,24 @@ namespace Code.UI.Habitat
                         Enqueue($"일꾼 {e.Value} 진화 · 힘이 크게 오릅니다");
                         break;
                     case HabitatEventKind.ChallengeWon:
-                        Enqueue($"도전 {e.Value}단계 승리 · 마력 +{HabitatChallengeRules.RewardMana(settings, e.Value)} · 등급 +{HabitatChallengeRules.Points(settings, e.Value)}점");
+                    {
+                        int lap = world.State.Challenge.Lap;
+                        string name = e.Value == HabitatChallengeRules.FinalStage ? HabitatNodeNames.ChallengeName(e.Value, lap) : $"도전 {e.Value}단계";
+                        Enqueue($"{name} 승리 · 마력 +{HabitatChallengeRules.RewardMana(settings, e.Value, lap)} · 등급 +{HabitatChallengeRules.Points(settings, e.Value, lap)}점");
                         break;
+                    }
                     case HabitatEventKind.ChallengeLost:
-                        Enqueue(world.State.Challenge.JudgedPower > 0 ? $"도전 {e.Value}단계 패배 · 가장 약한 일꾼이 쉽니다" : $"도전 {e.Value}단계 패배 · 활동 일꾼 없음");
+                    {
+                        string name = e.Value == HabitatChallengeRules.FinalStage ? HabitatNodeNames.ChallengeName(e.Value, world.State.Challenge.Lap) : $"도전 {e.Value}단계";
+                        Enqueue(world.State.Challenge.JudgedPower > 0 ? $"{name} 패배 · 가장 약한 일꾼이 쉽니다" : $"{name} 패배 · 활동 일꾼 없음");
                         break;
+                    }
+                    case HabitatEventKind.ChallengeStepWon:
+                    {
+                        int lap = world.State.Challenge.Lap;
+                        Enqueue($"{HabitatNodeNames.ChallengeName(HabitatChallengeRules.FinalStage, lap)} · {e.Value}/{lap}곳 승리 · 다음 시설로");
+                        break;
+                    }
                     case HabitatEventKind.ChallengeAborted:
                         Enqueue($"도전을 진행할 수 없어 마력 {e.Value}을 돌려받았습니다");
                         break;

@@ -124,7 +124,7 @@ namespace Code.Habitat
         /// 도전을 시작한다(최종 버튼, C11). 조건은 부르는 쪽이 이미 확인했다. 입구에서 대상까지 길이 없으면 아무것도 바꾸지 않고 false.
         /// 성립하면 결제 · 도전자 · 잠금 · 기존 예약 재선택을 한 번에 한다(C7). 이용 중인 손님은 그대로 둔다(C1).
         /// </summary>
-        public bool TryStartChallenge(HabitatFacility facility, int stage, int cost)
+        public bool TryStartChallenge(HabitatFacility facility, int stage, int lap, int cost)
         {
             int start = Map.ToIndex(Map.Entry);
             List<int> path = PathToFacility(start, facility);
@@ -134,6 +134,9 @@ namespace Code.Habitat
             State.Mana -= cost;
             challenge.Phase = HabitatChallengePhase.Walking;
             challenge.Stage = stage;
+            challenge.Lap = System.Math.Max(1, lap);
+            challenge.Cleared = 0;
+            challenge.Visited.Clear();
             challenge.FacilityId = facility.Id;
             challenge.Paid = cost;
             challenge.WorkersWon = false;
@@ -151,16 +154,61 @@ namespace Code.Habitat
                 Health = HabitatChallengeRules.MaxHealth(Settings, stage)
             };
             SetPath(challenge.Guest, path);
+            RerouteGuestsFrom(facility.Id);
+            return true;
+        }
 
+        // 도전이 잠근 시설로 오거나 기다리던 손님은 다른 시설을 고른다(C7).
+        private void RerouteGuestsFrom(int facilityId)
+        {
             List<HabitatGuest> guests = State.Guests;
             for (int i = 0; i < guests.Count; i++)
             {
                 HabitatGuest guest = guests[i];
-                if (guest.TargetFacilityId != facility.Id) continue;
+                if (guest.TargetFacilityId != facilityId) continue;
                 if (guest.Phase == HabitatGuestPhase.Walking || guest.Phase == HabitatGuestPhase.Waiting) ChooseTarget(guest);
             }
+        }
 
-            return true;
+        /// <summary>
+        /// 용사 회차 중간(2026-12-10 사용자): 이긴 자리에서 걸어서 가장 가까운, 활동 일꾼이 있고 이번 회차에 아직 이기지 않은 시설로 간다.
+        /// 갈 시설이 없으면 결과 전 진행 오류로 보고 낸 마력을 돌려준다(C5).
+        /// </summary>
+        private void MoveToNextFacility(HabitatChallenge challenge)
+        {
+            HabitatGuest challenger = challenge.Guest;
+            int start = challenger.CurrentCellIndex >= 0 ? challenger.CurrentCellIndex : Map.ToIndex(Map.Entry);
+            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities, State.Decorations);
+            int[] distances = HabitatGridRules.Distances(Map, blocked, start, _parents);
+            HabitatFacility next = null;
+            int bestCell = -1;
+            int bestDistance = int.MaxValue;
+            List<HabitatFacility> facilities = State.Facilities;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                HabitatFacility facility = facilities[i];
+                if (challenge.Visited.Contains(facility.Id)) continue;
+                if (HabitatDuelRules.FacilityPower(Settings, State.Workers, facility) <= 0) continue;
+                int cell = HabitatGridRules.FindWorkCell(Map, distances, facility.Cell);
+                // 거리가 같으면 먼저 놓은 시설이다.
+                if (cell < 0 || distances[cell] >= bestDistance) continue;
+                next = facility;
+                bestCell = cell;
+                bestDistance = distances[cell];
+            }
+
+            if (next == null)
+            {
+                AbortChallenge();
+                return;
+            }
+
+            challenge.FacilityId = next.Id;
+            challenge.Phase = HabitatChallengePhase.Walking;
+            challenger.Phase = HabitatGuestPhase.Walking;
+            challenger.TargetFacilityId = next.Id;
+            SetPath(challenger, HabitatGridRules.BuildPath(_parents, start, bestCell));
+            RerouteGuestsFrom(next.Id);
         }
 
         /// <summary>손님이 지금 쓰는 중인 시설이면 true(T3: 옮기기 · 강화 · 치우기 불가).</summary>
@@ -298,6 +346,13 @@ namespace Code.Habitat
                     challenge.ShowRemaining -= dt;
                     if (challenge.ShowRemaining > 0f) return;
 
+                    // 용사 회차 중간이면 다음 시설로 간다.
+                    if (challenge.HasNextFacility)
+                    {
+                        MoveToNextFacility(challenge);
+                        return;
+                    }
+
                     // 결과 표시가 끝나면 시설 잠금을 풀고 귀환한다(C9 · C10).
                     challenge.Phase = HabitatChallengePhase.Returning;
                     challenger.Phase = HabitatGuestPhase.Leaving;
@@ -334,9 +389,22 @@ namespace Code.Habitat
             if (won)
             {
                 RewardWorkers(facility);
-                State.Mana += HabitatChallengeRules.RewardMana(Settings, challenge.Stage);
-                State.GradePoints += HabitatChallengeRules.Points(Settings, challenge.Stage);
+                challenge.Cleared++;
+                challenge.Visited.Add(facility.Id);
+                // 용사 회차 중간 승리는 일꾼 보상만 주고 다음 시설로 간다. 정산 · 대기는 회차 끝에 한 번이다.
+                if (challenge.Cleared < challenge.Lap)
+                {
+                    _events.Add(new HabitatEvent(HabitatEventKind.ChallengeStepWon, facility.Cell, challenge.Cleared));
+                    challenge.Phase = HabitatChallengePhase.Showing;
+                    challenge.ShowRemaining = Settings.DuelShowSeconds;
+                    challenger.Phase = HabitatGuestPhase.Dueling;
+                    return;
+                }
+
+                State.Mana += HabitatChallengeRules.RewardMana(Settings, challenge.Stage, challenge.Lap);
+                State.GradePoints += HabitatChallengeRules.Points(Settings, challenge.Stage, challenge.Lap);
                 State.ChallengeWinMask |= 1 << (challenge.Stage - 1);
+                if (challenge.Stage == HabitatChallengeRules.FinalStage) State.HeroLapsWon = System.Math.Max(HabitatChallengeRules.HeroLapsWon(State), challenge.Lap);
                 _events.Add(new HabitatEvent(HabitatEventKind.ChallengeWon, facility.Cell, challenge.Stage));
             }
             else

@@ -154,8 +154,9 @@ namespace Code.Habitat
             if (availability == HabitatChallengeAvailability.NotEnoughMana) return HabitatCommandResult.NotEnoughMana;
             if (availability != HabitatChallengeAvailability.Ready) return HabitatCommandResult.ChallengeUnavailable;
 
-            int cost = HabitatChallengeRules.Cost(world.Settings, stage);
-            return world.TryStartChallenge(facility, stage, cost) ? HabitatCommandResult.Ok : HabitatCommandResult.NoPath;
+            int lap = HabitatChallengeRules.NextLap(world.State, stage);
+            int cost = HabitatChallengeRules.Cost(world.Settings, stage, lap);
+            return world.TryStartChallenge(facility, stage, lap, cost) ? HabitatCommandResult.Ok : HabitatCommandResult.NoPath;
         }
 
         /// <summary>노드를 하나 여는 값. 100부터 연 개수마다 +100(R6).</summary>

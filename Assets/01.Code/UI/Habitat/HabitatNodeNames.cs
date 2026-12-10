@@ -38,6 +38,9 @@ namespace Code.UI.Habitat
         /// <summary>도전 단계 이름. 마지막 단계는 "용사"다(2026-12-10 사용자).</summary>
         public static string ChallengeName(int stage) => stage == HabitatChallengeRules.FinalStage ? "용사" : $"{stage}단계";
 
+        /// <summary>회차를 붙인 도전 이름. 용사 2회차부터 "용사 n회차"다(2026-12-10 사용자 "용사 뒤 끝없는 도전").</summary>
+        public static string ChallengeName(int stage, int lap) => stage == HabitatChallengeRules.FinalStage && lap > 1 ? $"용사 {lap}회차" : ChallengeName(stage);
+
         /// <summary>숫자 뒤 목적격 조사(2 · 4 · 5 · 9는 "를").</summary>
         public static string ObjectParticle(int number)
         {

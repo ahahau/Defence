@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code.Habitat
@@ -12,8 +13,20 @@ namespace Code.Habitat
     {
         [field: SerializeField] public HabitatChallengePhase Phase { get; set; }
 
-        /// <summary>1 ~ 4단계.</summary>
+        /// <summary>1 ~ 7단계(7 = 용사).</summary>
         [field: SerializeField] public int Stage { get; set; }
+
+        /// <summary>용사 회차. 이 수만큼 시설을 차례로 이겨야 한다(2026-12-10 사용자 "용사 뒤 끝없는 도전"). 다른 단계와 첫 용사는 1.</summary>
+        [field: SerializeField] public int Lap { get; set; } = 1;
+
+        /// <summary>이번 회차에서 이긴 시설 수.</summary>
+        [field: SerializeField] public int Cleared { get; set; }
+
+        /// <summary>이번 회차에서 이미 이긴 시설. 다시 찾아가지 않는다.</summary>
+        [field: SerializeField] public List<int> Visited { get; set; } = new List<int>();
+
+        /// <summary>이긴 시설 뒤 다음 시설로 가야 하는가(회차 중간).</summary>
+        public bool HasNextFacility => WorkersWon && Cleared < Lap;
 
         [field: SerializeField] public int FacilityId { get; set; } = -1;
 
