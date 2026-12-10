@@ -30,7 +30,7 @@ namespace Code.UI.Habitat
         [field: SerializeField, Tooltip("전투 손님(활) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroFight { get; private set; }
         [field: SerializeField, Tooltip("영웅 색 수. 색마다 시트에서 오른쪽으로 HeroColorStride만큼 옮겨 간다.")] public int HeroColorCount { get; private set; } = 4;
         [field: SerializeField] public int HeroColorStride { get; private set; } = 64;
-        [field: SerializeField, Tooltip("움직임 장면 넘김(초당 장).")] public float FramesPerSecond { get; private set; } = 6f;
+        [field: SerializeField, Tooltip("움직임 장면 넘김(초당 장). 고전 게임처럼 느리게 4(2026-12-10 사용자).")] public float FramesPerSecond { get; private set; } = 4f;
         [field: SerializeField, Tooltip("효과 조각(Particles.png, 8×8). 줄마다 크기 5단계, 줄 순서 흙덩이 · 베기 · 반짝임 · 주황 · 초록 · 빨강.")] public HabitatArtPiece[] Particles { get; private set; }
         [field: SerializeField, Tooltip("마력을 버는 손님 머리 위에 떠오르는 마력 조각.")] public HabitatArtPiece ManaMote { get; private set; }
         [field: SerializeField, Tooltip("갈색 동굴 벽 16칸(버섯 굴 · 야영지, R1). 번호는 Walls와 같다. 회색 Walls는 수정 동굴이다.")] public HabitatArtPiece[] WallsBrown { get; private set; }

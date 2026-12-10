@@ -439,7 +439,7 @@ MonoBehaviour:
       height: 16
   <HeroColorCount>k__BackingField: 4
   <HeroColorStride>k__BackingField: 64
-  <FramesPerSecond>k__BackingField: 6
+  <FramesPerSecond>k__BackingField: 4
   <Particles>k__BackingField: []
   <ManaMote>k__BackingField:
     <Sheet>k__BackingField: {fileID: 0}

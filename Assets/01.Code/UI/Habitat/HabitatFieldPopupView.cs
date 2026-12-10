@@ -13,6 +13,7 @@ namespace Code.UI.Habitat
     {
         private const int PoolSize = 16;
         private const int SortingOrder = 30;
+        private const float FadeSteps = 3f;
 
         [SerializeField] private HabitatPlayController controller;
         [SerializeField, Tooltip("비우면 TMP 기본 글꼴.")] private TMP_FontAsset font;
@@ -91,7 +92,8 @@ namespace Code.UI.Habitat
             TextMeshPro text = go.AddComponent<TextMeshPro>();
             if (font != null) text.font = font;
             text.fontSize = fontSize;
-            text.fontStyle = FontStyles.Bold;
+            // 픽셀 글꼴은 가짜 굵게가 번진다.
+            text.fontStyle = FontStyles.Normal;
             text.alignment = TextAlignmentOptions.Center;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.rectTransform.sizeDelta = new Vector2(6f, 1.5f);
@@ -133,11 +135,12 @@ namespace Code.UI.Habitat
                     return;
                 }
 
-                float t = _age / life;
-                // 빨리 올라 천천히 멈추고, 뒤쪽 절반에서 흐려진다.
-                Text.transform.localPosition = _origin + new Vector3(0f, rise * (1f - (1f - t) * (1f - t)), 0f);
+                // 고전 게임처럼 박자마다 그림 픽셀 단위로 뚝뚝 오르고, 흐림도 단계로 줄인다.
+                float stepped = HabitatFieldMath.ChunkyTick(_age) / HabitatFieldMath.ChunkyStepsPerSecond;
+                float t = Mathf.Clamp01(stepped / life);
+                Text.transform.localPosition = HabitatFieldMath.SnapToArtPixel(_origin + new Vector3(0f, rise * (1f - (1f - t) * (1f - t)), 0f));
                 Color color = _color;
-                color.a = t < 0.5f ? 1f : 1f - (t - 0.5f) * 2f;
+                color.a = t < 0.5f ? 1f : Mathf.Ceil((1f - (t - 0.5f) * 2f) * FadeSteps) / FadeSteps;
                 Text.color = color;
             }
         }

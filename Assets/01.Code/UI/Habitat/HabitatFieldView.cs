@@ -37,6 +37,7 @@ namespace Code.UI.Habitat
         // 그림이 있을 때 시설 카드: 위쪽은 수정 · 버섯 무리, 아래쪽 판에 이름 · 남은 양 · 일꾼 줄.
         private const float ArtPlateY = -0.5f;
         private const float ArtPlateHeight = 1f;
+        private const float LabelOutlineWidth = 0.2f;
         private const float ArtLabelY = -0.22f;
         private static readonly Vector2[] ClusterOffsets = { new Vector2(-0.5f, -0.05f), new Vector2(0f, 0.12f), new Vector2(0.5f, -0.05f) };
         private static readonly Vector2 SlimeOffset = new Vector2(0.55f, -0.12f);
@@ -75,6 +76,8 @@ namespace Code.UI.Habitat
         private int _shownOutline = int.MinValue;
         private Sprite[] _debrisSprites;
         private Sprite[] _torchSprites;
+        private int _moveTick = int.MinValue;
+        private bool _moveNow;
         private Sprite _ladderSprite;
         private readonly List<SpriteRenderer> _torches = new List<SpriteRenderer>();
         private Sprite[] _decorSprites;
@@ -126,6 +129,9 @@ namespace Code.UI.Habitat
             if (!_built) return;
 
             HabitatWorld world = controller.World;
+            int tick = HabitatFieldMath.ChunkyTick(Time.time);
+            _moveNow = tick != _moveTick;
+            _moveTick = tick;
             SyncFacilities(world);
             SyncGuests(world);
             SyncPlacement(world);
@@ -598,6 +604,7 @@ namespace Code.UI.Habitat
             {
                 GuestVisual visual = _guests[i];
                 bool active = i < guests.Count;
+                bool justShown = active && !visual.Root.activeSelf;
                 if (visual.Root.activeSelf != active) visual.Root.SetActive(active);
                 if (!active) continue;
 
@@ -612,6 +619,9 @@ namespace Code.UI.Habitat
                     continue;
                 }
 
+                // 고전 게임처럼 정해진 박자에만 그림 픽셀 단위로 옮긴다. 그 사이에는 제자리다.
+                bool move = _moveNow || justShown;
+                position = move ? HabitatFieldMath.SnapToArtPixel(position) : visual.Root.transform.localPosition;
                 if (art != null)
                 {
                     // 영웅은 발이 칸 아래쪽에 닿게 세우고, 왼쪽으로 걸으면 뒤집는다.
@@ -807,6 +817,8 @@ namespace Code.UI.Habitat
             Vector3 bodyPosition = art != null ? new Vector3(0f, ArtPlateY, 0f) : Vector3.zero;
             Vector2 bodySize = art != null ? new Vector2(FacilityBodySize, ArtPlateHeight) : new Vector2(FacilityBodySize, FacilityBodySize);
             SpriteRenderer body = NewSquare("Body", root.transform, bodyPosition, bodySize, HudPalette.HabitatOre, FacilityOrder + 1);
+            // 그림이 있으면 아래 어두운 판을 그리지 않는다. 판만 남으면 빈칸처럼 보인다(2026-12-10 사용자).
+            if (art != null) body.enabled = false;
             GameObject ore = art != null ? CreateCluster(root.transform, "Crystals", _crystalSprites) : CreateFacilityArt(root.transform, true);
             GameObject plant = art != null ? CreateCluster(root.transform, "Mushrooms", _mushroomSprites) : CreateFacilityArt(root.transform, false);
             ore.transform.localPosition = new Vector3(0f, ArtLift, 0f);
@@ -820,6 +832,11 @@ namespace Code.UI.Habitat
             NewSquare("StockTrack", root.transform, new Vector3(0f, StockBarY, 0f), new Vector2(1.45f, 0.13f), HudPalette.Deep, FacilityOrder + 3);
             SpriteRenderer fill = NewSquare("StockFill", root.transform, new Vector3(0f, StockBarY, 0f), new Vector2(1.4f, 0.08f), HudPalette.Gain, FacilityOrder + 4);
             TextMeshPro label = NewLabel("Label", root.transform, new Vector3(0f, art != null ? ArtLabelY : FacilityLabelY, 0f), facilityLabelSize, HudPalette.Text);
+            if (art != null)
+            {
+                label.outlineWidth = LabelOutlineWidth;
+                label.outlineColor = HudPalette.HabitatInk;
+            }
             // 일꾼 줄은 카드(몸통 1.7) 안 맨 아래에 두어, 시설을 붙여 놓아도 아래 시설을 덮지 않는다.
             SpriteRenderer workers = NewSquare("Workers", root.transform, new Vector3(0f, WorkerLineY, 0f), new Vector2(FacilityBodySize, 0.26f), HudPalette.Deep, FacilityOrder + 2);
             TextMeshPro workerLabel = NewLabel("WorkerLabel", workers.transform.parent, new Vector3(0f, WorkerLineY, 0f), guestLabelSize, HudPalette.AccentSoft);
