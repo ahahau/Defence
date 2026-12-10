@@ -39,6 +39,10 @@ namespace Code.UI.Habitat
         private int _validatedMovingId = -1;
         private string _notice = string.Empty;
         private int _noticeVersion;
+        private readonly List<HabitatFacility> _route = new List<HabitatFacility>();
+        private readonly List<int> _routeVisited = new List<int>();
+        private int _routeKey = int.MinValue;
+        private int _routeRequestedFrame = -10;
 
         public HabitatDirector Director => director;
         public HabitatWorld World => director.World;
@@ -213,6 +217,27 @@ namespace Code.UI.Habitat
             return facility == null ? HabitatCommandResult.NotFound : HabitatCommands.UpgradeFacility(World, facility.Id);
         }
 
+        /// <summary>도전 탭이 용사 2회차 이상을 보이는 동안 매 프레임 부른다. 탭과 지도가 같은 길을 쓴다(2026-12-10 사용자 "가장 약한 곳 + 지도 번호").</summary>
+        public void RequestRoutePreview() => _routeRequestedFrame = Time.frameCount;
+
+        /// <summary>고른 시설에서 다음 용사 회차를 부르면 갈 시설 순서. 미리 보기를 요청하지 않으면 비어 있다.</summary>
+        public IReadOnlyList<HabitatFacility> RoutePreview
+        {
+            get
+            {
+                HabitatFacility start = SelectedFacility;
+                if (Time.frameCount - _routeRequestedFrame > 1 || start == null)
+                {
+                    _route.Clear();
+                    _routeKey = int.MinValue;
+                    return _route;
+                }
+
+                RefreshRoute(start);
+                return _route;
+            }
+        }
+
         /// <summary>고른 시설로 도전을 부른다. 최종 버튼에서만 결제한다(C11). 막히면 이유를 알린다.</summary>
         public HabitatCommandResult CallChallengeSelected(int stage)
         {
@@ -338,6 +363,28 @@ namespace Code.UI.Habitat
             if (cameraController != null && cameraController.DraggedThisPress) return;
 
             HandleClick();
+        }
+
+        // 길은 배치 · 일꾼 힘 · 출발 시설 · 회차가 바뀔 때만 다시 잰다.
+        private void RefreshRoute(HabitatFacility start)
+        {
+            HabitatWorldState state = World.State;
+            int lap = HabitatChallengeRules.NextLap(state, HabitatChallengeRules.FinalStage);
+            int key = (start.Id * 64 + lap) * 31 + state.Decorations.Count;
+            List<HabitatFacility> facilities = state.Facilities;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                HabitatFacility facility = facilities[i];
+                int power = HabitatDuelRules.FacilityPower(World.Settings, state.Workers, facility);
+                key = key * 31 + ((facility.Id * 128 + power) * 4096 + World.Map.ToIndex(facility.Cell));
+            }
+
+            List<HabitatDecoration> decorations = state.Decorations;
+            for (int i = 0; i < decorations.Count; i++) key = key * 31 + World.Map.ToIndex(decorations[i].Cell);
+            if (key == _routeKey) return;
+
+            _routeKey = key;
+            HabitatChallengeRules.PredictRoute(World, start, lap, _route, _routeVisited);
         }
 
         private void UpdateHover(Mouse mouse, bool overUi)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Code.Habitat;
 using TMPro;
 using UnityEngine;
@@ -80,6 +81,8 @@ namespace Code.UI.Habitat
             if (!_showChallenge) return;
 
             RefreshStages(world);
+            if (_stage == HabitatChallengeRules.FinalStage && !world.State.Challenge.IsActive
+                && HabitatChallengeRules.NextLap(world.State, _stage) > 1) controller.RequestRoutePreview();
             Refresh(world, facility);
         }
 
@@ -150,12 +153,22 @@ namespace Code.UI.Habitat
             int power = HabitatDuelRules.FacilityPower(settings, state.Workers, facility);
             int enemy = HabitatChallengeRules.Strength(settings, _stage);
             int lap = HabitatChallengeRules.NextLap(state, _stage);
+            // 용사 n회차를 부르기 전에는 우리 힘이 길 위 가장 약한 시설 힘이다(2026-12-10 사용자 "가장 약한 곳 + 지도 번호").
+            IReadOnlyList<HabitatFacility> route = controller.RoutePreview;
+            int weakestAt = 0;
+            for (int i = 0; i < route.Count; i++)
+            {
+                int routePower = HabitatDuelRules.FacilityPower(settings, state.Workers, route[i]);
+                if (weakestAt != 0 && routePower >= power) continue;
+                power = routePower;
+                weakestAt = i + 1;
+            }
             int cost = HabitatChallengeRules.Cost(settings, _stage, lap);
             int mana = (int)System.Math.Floor(state.Mana);
             int cooldown = Mathf.CeilToInt(HabitatChallengeRules.CooldownLeft(state));
             HabitatChallengeAvailability availability = HabitatChallengeRules.Check(world, facility, _stage);
             int manaKey = availability == HabitatChallengeAvailability.NotEnoughMana ? mana : -1;
-            int key = ((((((int)availability * 8 + (int)challenge.Phase) * 8 + _stage) * 512 + power) * 4096 + cooldown) ^ (manaKey * 7919)) + (lap * 31 + challenge.Cleared) * 104729;
+            int key = ((((((int)availability * 8 + (int)challenge.Phase) * 8 + _stage) * 512 + power) * 4096 + cooldown) ^ (manaKey * 7919)) + (lap * 31 + challenge.Cleared) * 104729 + (weakestAt * 64 + route.Count) * 7;
             if (key == _shownKey) return;
 
             _shownKey = key;
@@ -163,7 +176,9 @@ namespace Code.UI.Habitat
             enemyPower.SetText("{0}", (float)enemy);
             enemyPower.color = enemy > power ? HudPalette.Loss : enemy == power ? HudPalette.HabitatGold : HudPalette.HabitatMint;
             // 용사 n회차는 이 시설부터 가까운 시설 n곳을 차례로 이겨야 한다.
-            if (lap > 1) rule.SetText($"시설 {lap}곳 차례로 · 지면 일꾼 하나 쉼");
+            if (lap > 1 && route.Count > 0 && route.Count < lap) rule.SetText($"{lap}곳 중 {route.Count}곳만 갈 수 있음");
+            else if (lap > 1 && weakestAt > 0) rule.SetText($"{lap}곳 차례로 · 가장 약한 곳은 {weakestAt}곳째");
+            else if (lap > 1) rule.SetText($"시설 {lap}곳 차례로 · 지면 일꾼 하나 쉼");
             else rule.SetText(enemy == power ? "힘이 같아 반반 · 지면 일꾼 하나 쉼" : "같으면 반반 · 지면 일꾼 하나 쉼");
             reward.SetText($"이기면 <color=#{Hex(HudPalette.HabitatMint)}>마력 {HabitatChallengeRules.RewardMana(settings, _stage, lap)}</color> · <color=#{Hex(HudPalette.HabitatGold)}>등급 +{HabitatChallengeRules.Points(settings, _stage, lap)}점</color>\n<color=#{Hex(HudPalette.HabitatPeach)}>일꾼 경험 +{settings.ExperiencePerWin} · 승리 +1</color>");
 

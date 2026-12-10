@@ -132,6 +132,57 @@ namespace Code.Habitat
             return count;
         }
 
+        /// <summary>
+        /// 도전자가 distances의 출발 칸에 서 있을 때 다음에 갈 시설: 걸어서 가장 가까운, 활동 일꾼이 있는, visited에 없는 시설(거리가 같으면 먼저 놓은 시설).
+        /// 없으면 null. 용사 회차 진행과 미리 보기가 같은 규칙을 쓴다.
+        /// </summary>
+        public static HabitatFacility NextFacility(HabitatWorld world, int[] distances, List<int> visited, out int workCell)
+        {
+            HabitatFacility next = null;
+            workCell = -1;
+            int bestDistance = int.MaxValue;
+            List<HabitatFacility> facilities = world.State.Facilities;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                HabitatFacility facility = facilities[i];
+                if (visited.Contains(facility.Id)) continue;
+                if (HabitatDuelRules.FacilityPower(world.Settings, world.State.Workers, facility) <= 0) continue;
+                int cell = HabitatGridRules.FindWorkCell(world.Map, distances, facility.Cell);
+                if (cell < 0 || distances[cell] >= bestDistance) continue;
+                next = facility;
+                workCell = cell;
+                bestDistance = distances[cell];
+            }
+
+            return next;
+        }
+
+        /// <summary>
+        /// start에서 용사 lap회차를 부르면 갈 시설 순서를 route에 채운다(지금 배치 · 일꾼 그대로라고 볼 때). 끝까지 갈 수 없으면 route가 lap보다 짧다.
+        /// 지도가 바뀔 때만 부른다(거리 배열을 새로 만든다).
+        /// </summary>
+        public static void PredictRoute(HabitatWorld world, HabitatFacility start, int lap, List<HabitatFacility> route, List<int> visited)
+        {
+            route.Clear();
+            visited.Clear();
+            HabitatMap map = world.Map;
+            bool[] blocked = HabitatGridRules.BuildBlocked(map, world.State.Facilities, world.State.Decorations);
+            int[] distances = HabitatGridRules.Distances(map, blocked, map.ToIndex(map.Entry));
+            int cell = HabitatGridRules.FindWorkCell(map, distances, start.Cell);
+            if (cell < 0) return;
+
+            route.Add(start);
+            visited.Add(start.Id);
+            while (route.Count < lap)
+            {
+                distances = HabitatGridRules.Distances(map, blocked, cell);
+                HabitatFacility next = NextFacility(world, distances, visited, out cell);
+                if (next == null) return;
+                route.Add(next);
+                visited.Add(next.Id);
+            }
+        }
+
         /// <summary>다음 도전까지 남은 게임 초. 0이면 대기 없음.</summary>
         public static float CooldownLeft(HabitatWorldState state) => (float)Math.Max(0d, state.NextChallengeAt - state.Time);
 

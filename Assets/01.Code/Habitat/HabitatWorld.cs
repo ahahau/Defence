@@ -180,23 +180,7 @@ namespace Code.Habitat
             int start = challenger.CurrentCellIndex >= 0 ? challenger.CurrentCellIndex : Map.ToIndex(Map.Entry);
             bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities, State.Decorations);
             int[] distances = HabitatGridRules.Distances(Map, blocked, start, _parents);
-            HabitatFacility next = null;
-            int bestCell = -1;
-            int bestDistance = int.MaxValue;
-            List<HabitatFacility> facilities = State.Facilities;
-            for (int i = 0; i < facilities.Count; i++)
-            {
-                HabitatFacility facility = facilities[i];
-                if (challenge.Visited.Contains(facility.Id)) continue;
-                if (HabitatDuelRules.FacilityPower(Settings, State.Workers, facility) <= 0) continue;
-                int cell = HabitatGridRules.FindWorkCell(Map, distances, facility.Cell);
-                // 거리가 같으면 먼저 놓은 시설이다.
-                if (cell < 0 || distances[cell] >= bestDistance) continue;
-                next = facility;
-                bestCell = cell;
-                bestDistance = distances[cell];
-            }
-
+            HabitatFacility next = HabitatChallengeRules.NextFacility(this, distances, challenge.Visited, out int bestCell);
             if (next == null)
             {
                 AbortChallenge();

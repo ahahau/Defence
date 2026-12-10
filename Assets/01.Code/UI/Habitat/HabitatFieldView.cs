@@ -40,6 +40,8 @@ namespace Code.UI.Habitat
         private const float ArtPlateHeight = 1f;
         private const float LabelOutlineWidth = 0.2f;
         private const float ArtLabelY = -0.22f;
+        // 용사 회차 길 미리 보기 글자(카드 바로 위 바닥, 2026-12-10 사용자 "가장 약한 곳 + 지도 번호").
+        private const float RouteLabelY = 1.2f;
         private static readonly Vector2[] ClusterOffsets = { new Vector2(-0.5f, -0.05f), new Vector2(0f, 0.12f), new Vector2(0.5f, -0.05f) };
         // 강화 단계별 무리(2026-12-10 사용자 A안): 0은 둘, 1은 셋, 2는 셋 + 앞줄 하나. 다 캐면 무리 대신 돌무더기 둘.
         private static readonly Vector2[] PairOffsets = { new Vector2(-0.31f, 0f), new Vector2(0.31f, 0f) };
@@ -631,6 +633,8 @@ namespace Code.UI.Habitat
 
             HabitatFacility selected = controller.SelectedFacility;
             int movingId = controller.MovingFacilityId;
+            IReadOnlyList<HabitatFacility> route = controller.RoutePreview;
+            int heroStrength = HabitatChallengeRules.Strength(world.Settings, HabitatChallengeRules.FinalStage);
             for (int i = 0; i < _facilities.Count; i++)
             {
                 FacilityVisual visual = _facilities[i];
@@ -638,6 +642,7 @@ namespace Code.UI.Habitat
                 if (visual.Root.activeSelf != active) visual.Root.SetActive(active);
                 if (!active) continue;
 
+                SyncRouteLabel(world, visual, facilities[i], route, heroStrength);
                 HabitatFacility facility = facilities[i];
                 visual.Root.transform.localPosition = HabitatFieldMath.FacilityCenter(facility.Cell);
                 bool regenerating = HabitatFacilityRules.IsRegenerating(facility);
@@ -686,6 +691,38 @@ namespace Code.UI.Habitat
                 if (regen > 0) visual.Label.SetText(kindName + "\n재생 {0}", regen);
                 else visual.Label.SetText(kindName + "\n{0}/{1}", (float)facility.Stock, (float)max);
             }
+        }
+
+        // 길 위 시설 머리에 "순서 · 힘"을 띄운다. 용사보다 세면 민트, 같으면 금색, 약하면 빨강.
+        private void SyncRouteLabel(HabitatWorld world, FacilityVisual visual, HabitatFacility facility, IReadOnlyList<HabitatFacility> route, int heroStrength)
+        {
+            int order = 0;
+            for (int i = 0; i < route.Count; i++)
+            {
+                if (route[i].Id != facility.Id) continue;
+                order = i + 1;
+                break;
+            }
+
+            int power = order > 0 ? HabitatDuelRules.FacilityPower(world.Settings, world.State.Workers, facility) : 0;
+            int key = order * 1024 + power;
+            if (key == visual.ShownRouteKey) return;
+
+            visual.ShownRouteKey = key;
+            if (visual.RouteLabel == null) visual.RouteLabel = CreateRouteLabel(visual.Root.transform);
+            visual.RouteLabel.enabled = order > 0;
+            if (order == 0) return;
+
+            visual.RouteLabel.SetText("{0} · 힘 {1}", (float)order, (float)power);
+            visual.RouteLabel.color = power > heroStrength ? HudPalette.HabitatMint : power == heroStrength ? HudPalette.HabitatGold : HudPalette.Loss;
+        }
+
+        private TextMeshPro CreateRouteLabel(Transform root)
+        {
+            TextMeshPro label = NewLabel("RouteLabel", root, new Vector3(0f, RouteLabelY, 0f), facilityLabelSize, HudPalette.HabitatMint);
+            label.outlineWidth = LabelOutlineWidth;
+            label.outlineColor = HudPalette.HabitatInk;
+            return label;
         }
 
         // 놓인 장식을 칸마다 하나씩 그린다. 장면이 여럿인 장식(촛불 · 모닥불)은 타오른다. 치우기 모드에서는 누를 장식을 노랗게 짚는다.
@@ -1330,6 +1367,8 @@ namespace Code.UI.Habitat
             public int ShownAssigned { get; set; } = -1;
             public int ShownWorking { get; set; } = -1;
             public int ShownPower { get; set; } = -1;
+            public TextMeshPro RouteLabel { get; set; }
+            public int ShownRouteKey { get; set; }
             public int ShownStock { get; set; } = -1;
             public int ShownMax { get; set; } = -1;
             public int ShownRegen { get; set; } = -1;
