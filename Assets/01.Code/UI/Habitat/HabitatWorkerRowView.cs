@@ -8,9 +8,9 @@ namespace Code.UI.Habitat
     public sealed class HabitatWorkerRowView : MonoBehaviour
     {
         [SerializeField] private TMP_Text title;
-        [SerializeField, Tooltip("줄 왼쪽 슬라임 아이콘(돌벽 스킨). 진화하면 푸른 슬라임. 비어 있으면 쓰지 않는다.")] private UnityEngine.UI.Image icon;
-        [SerializeField] private Sprite normalIcon;
-        [SerializeField] private Sprite evolvedIcon;
+        [SerializeField, Tooltip("줄 왼쪽 일꾼 아이콘(돌벽 스킨). 비어 있으면 쓰지 않는다.")] private UnityEngine.UI.Image icon;
+        [SerializeField, Tooltip("종류별 아이콘. 슬라임 · 골렘 · 꽃눈 순서(HabitatWorkerKind).")] private Sprite[] kindIcons;
+        [SerializeField, Tooltip("종류별 진화 아이콘. kindIcons와 같은 순서.")] private Sprite[] evolvedIcons;
         [SerializeField] private TMP_Text stats;
         [SerializeField] private TMP_Text status;
         [SerializeField] private TMP_Text progress;
@@ -42,15 +42,21 @@ namespace Code.UI.Habitat
             }
 
             HabitatSettings settings = world.Settings;
-            int key = ((worker.Level * 100 + worker.Experience) * 1000 + worker.Wins) * 2 + (worker.Evolved ? 1 : 0);
+            HabitatFacility facility = world.FindFacility(worker.FacilityId);
+            // 붙은 시설이 바뀌면 궁합 값이 바뀐다. 시설 없음은 0, 있으면 종류 + 1.
+            int facilityKey = facility == null ? 0 : (int)facility.Kind + 1;
+            int key = (((worker.Level * 100 + worker.Experience) * 1000 + worker.Wins) * 2 + (worker.Evolved ? 1 : 0)) * 3 + facilityKey;
             if (key != _shownKey)
             {
                 _shownKey = key;
-                if (icon != null) icon.sprite = worker.Evolved ? evolvedIcon : normalIcon;
-                if (worker.Evolved) title.SetText("일꾼 {0} · 레벨 {1} · 진화", (float)worker.Number, (float)worker.Level);
-                else title.SetText("일꾼 {0} · 레벨 {1}", (float)worker.Number, (float)worker.Level);
-                int strength = HabitatWorkerRules.Strength(settings, worker);
-                int percent = Mathf.RoundToInt(HabitatWorkerRules.RegenEffect(settings, worker) * 100f);
+                if (icon != null) icon.sprite = KindIcon(worker);
+                string name = HabitatNodeNames.WorkerName(worker.Kind);
+                if (worker.Evolved) title.SetText(name + " {0} · 레벨 {1} · 진화", (float)worker.Number, (float)worker.Level);
+                else title.SetText(name + " {0} · 레벨 {1}", (float)worker.Number, (float)worker.Level);
+                // 붙은 시설의 궁합을 반영한 값(2026-12-10 사용자). 시설이 없으면 기본값.
+                int strength = facility == null ? HabitatWorkerRules.Strength(settings, worker) : HabitatWorkerRules.Strength(settings, worker, facility.Kind);
+                float regen = facility == null ? HabitatWorkerRules.RegenEffect(settings, worker) : HabitatWorkerRules.RegenEffect(settings, worker, facility.Kind);
+                int percent = Mathf.RoundToInt(regen * 100f);
                 // 경험치는 다음 레벨까지의 진척(E12), 승리는 진화까지 센다. 레벨 5면 경험치는 적지 않는다(E8).
                 stats.SetText("힘 {0} · 재생 +{1}%", (float)strength, (float)percent);
                 if (worker.Evolved) progress.SetText("승리 {0}", worker.Wins);
@@ -61,7 +67,6 @@ namespace Code.UI.Habitat
                 else levelButton.Label.SetText("최고");
             }
 
-            HabitatFacility facility = world.FindFacility(worker.FacilityId);
             int rest = HabitatWorkerRules.IsResting(worker) ? Mathf.CeilToInt(worker.RestRemaining) : 0;
             int statusKey = (facility == null ? 0 : facility.Id + 1) * 1000 + rest;
             if (statusKey != _shownStatusKey)
@@ -85,6 +90,13 @@ namespace Code.UI.Habitat
         {
             if (moveButton != null) moveButton.Button.onClick.RemoveListener(BeginMove);
             if (levelButton != null) levelButton.Button.onClick.RemoveListener(LevelUp);
+        }
+
+        private Sprite KindIcon(HabitatWorker worker)
+        {
+            Sprite[] icons = worker.Evolved ? evolvedIcons : kindIcons;
+            int index = (int)worker.Kind;
+            return icons != null && index < icons.Length ? icons[index] : null;
         }
 
         private void BeginMove() => _controller.BeginMoveWorker(_workerId);

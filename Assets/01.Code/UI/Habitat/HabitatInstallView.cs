@@ -5,7 +5,8 @@ using UnityEngine;
 namespace Code.UI.Habitat
 {
     /// <summary>
-    /// 설치 패널(R9 · R10, 목업 habitat-mockup6-install-panel): 고른 노드에 버섯밭 · 수정 광맥 · 슬라임 카드. 이 노드에 못 두는 카드는 어둡게 잠근다.
+    /// 설치 패널(R9 · R10, 목업 habitat-mockup6-install-panel): 위 줄 버섯밭 · 수정 광맥, 아래 줄 슬라임 · 골렘 · 꽃눈(2026-12-10 사용자 "두 줄").
+    /// 이 노드에 못 두거나 아직 열리지 않은 카드는 어둡게 잠근다.
     /// 카드를 고르면 패널을 닫고 칸 그리드 모드로 들어간다.
     /// </summary>
     public sealed class HabitatInstallView : MonoBehaviour, IEscapeClosable
@@ -13,11 +14,13 @@ namespace Code.UI.Habitat
         private const int PlantCard = 0;
         private const int OreCard = 1;
         private const int SlimeCard = 2;
+        private const int GolemCard = 3;
+        private const int FlowerCard = 4;
 
         [SerializeField] private HabitatPlayController controller;
         [SerializeField] private GameObject root;
         [SerializeField] private TMP_Text title;
-        [SerializeField, Tooltip("버섯밭 · 수정 광맥 · 슬라임 순서.")] private UiFrameButton[] cards;
+        [SerializeField, Tooltip("버섯밭 · 수정 광맥 · 슬라임 · 골렘 · 꽃눈 순서.")] private UiFrameButton[] cards;
         [SerializeField, Tooltip("카드 값 글자. cards와 같은 순서.")] private TMP_Text[] costs;
         [SerializeField, Tooltip("카드 아래 설명 글자. cards와 같은 순서.")] private TMP_Text[] notes;
         [SerializeField, Tooltip("카드를 잠글 때 흐리게 하는 묶음. cards와 같은 순서.")] private CanvasGroup[] cardGroups;
@@ -35,17 +38,21 @@ namespace Code.UI.Habitat
             cards[PlantCard].Button.onClick.AddListener(PickPlant);
             cards[OreCard].Button.onClick.AddListener(PickOre);
             cards[SlimeCard].Button.onClick.AddListener(PickSlime);
+            cards[GolemCard].Button.onClick.AddListener(PickGolem);
+            cards[FlowerCard].Button.onClick.AddListener(PickFlower);
             closeButton.Button.onClick.AddListener(Close);
             bottomCloseButton.Button.onClick.AddListener(Close);
         }
 
         private void OnDisable()
         {
-            if (cards != null && cards.Length > SlimeCard)
+            if (cards != null && cards.Length > FlowerCard)
             {
                 if (cards[PlantCard] != null) cards[PlantCard].Button.onClick.RemoveListener(PickPlant);
                 if (cards[OreCard] != null) cards[OreCard].Button.onClick.RemoveListener(PickOre);
                 if (cards[SlimeCard] != null) cards[SlimeCard].Button.onClick.RemoveListener(PickSlime);
+                if (cards[GolemCard] != null) cards[GolemCard].Button.onClick.RemoveListener(PickGolem);
+                if (cards[FlowerCard] != null) cards[FlowerCard].Button.onClick.RemoveListener(PickFlower);
             }
 
             if (closeButton != null) closeButton.Button.onClick.RemoveListener(Close);
@@ -70,7 +77,10 @@ namespace Code.UI.Habitat
             bool plant = zone == HabitatTile.Grass;
             bool ore = zone == HabitatTile.Stone;
             bool slime = HasOpenFacility(world, node);
-            int key = ((node * 8 + (plant ? 1 : 0) + (ore ? 2 : 0) + (slime ? 4 : 0)) * 1000 + facilityCost) * 1000 + hireCost;
+            bool golemOpen = world.State.GolemUnlocked;
+            bool flowerOpen = world.State.FlowerUnlocked;
+            int flags = (plant ? 1 : 0) + (ore ? 2 : 0) + (slime ? 4 : 0) + (golemOpen ? 8 : 0) + (flowerOpen ? 16 : 0);
+            int key = ((node * 32 + flags) * 1000 + facilityCost) * 1000 + hireCost;
             if (key == _shownKey) return;
             _shownKey = key;
 
@@ -78,12 +88,20 @@ namespace Code.UI.Habitat
             costs[PlantCard].SetText("{0}", facilityCost);
             costs[OreCard].SetText("{0}", facilityCost);
             costs[SlimeCard].SetText("{0}", hireCost);
+            costs[GolemCard].SetText("{0}", hireCost);
+            costs[FlowerCard].SetText("{0}", hireCost);
             notes[PlantCard].SetText(plant ? "이 굴에 놓기" : "버섯 굴에만");
             notes[OreCard].SetText(ore ? "이 굴에 놓기" : "수정 동굴에만");
-            notes[SlimeCard].SetText(slime ? "시설 옆에 붙음" : "자리 남은 시설 없음");
+            string seat = slime ? "시설 옆에 붙음" : "자리 남은 시설 없음";
+            notes[SlimeCard].SetText(seat);
+            // 골렘 · 꽃눈은 맞는 시설이 생기면 열린다(2026-12-10 사용자). 열리기 전에는 여는 법을 적는다.
+            notes[GolemCard].SetText(golemOpen ? seat : "수정 광맥을 놓으면");
+            notes[FlowerCard].SetText(flowerOpen ? seat : "버섯밭을 놓으면");
             SetCard(PlantCard, plant);
             SetCard(OreCard, ore);
             SetCard(SlimeCard, slime);
+            SetCard(GolemCard, slime && golemOpen);
+            SetCard(FlowerCard, slime && flowerOpen);
         }
 
         private void SetCard(int index, bool enabled)
@@ -106,6 +124,8 @@ namespace Code.UI.Habitat
 
         private void PickPlant() => controller.BeginPlace(HabitatFacilityKind.Plant);
         private void PickOre() => controller.BeginPlace(HabitatFacilityKind.Ore);
-        private void PickSlime() => controller.BeginHireSlime();
+        private void PickSlime() => controller.BeginHireSlime(HabitatWorkerKind.Slime);
+        private void PickGolem() => controller.BeginHireSlime(HabitatWorkerKind.Golem);
+        private void PickFlower() => controller.BeginHireSlime(HabitatWorkerKind.Flower);
     }
 }

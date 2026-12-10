@@ -28,6 +28,10 @@ namespace Code.UI.Habitat
         [field: SerializeField, Tooltip("다 캐서 재생 중일 때 무리 대신 보이는 돌무더기 둘.")] public HabitatArtPiece[] Rubble { get; private set; }
         [field: SerializeField, Tooltip("일꾼(초록 슬라임) 움직임 장면.")] public HabitatArtPiece[] Slime { get; private set; }
         [field: SerializeField, Tooltip("진화한 일꾼(푸른 슬라임) 움직임 장면.")] public HabitatArtPiece[] SlimeEvolved { get; private set; }
+        [field: SerializeField, Tooltip("골렘 일꾼(갈색) 움직임 장면(2026-12-10 사용자 일꾼 종류).")] public HabitatArtPiece[] Golem { get; private set; }
+        [field: SerializeField, Tooltip("진화한 골렘(회색) 움직임 장면.")] public HabitatArtPiece[] GolemEvolved { get; private set; }
+        [field: SerializeField, Tooltip("꽃눈 일꾼(초록) 움직임 장면.")] public HabitatArtPiece[] Flower { get; private set; }
+        [field: SerializeField, Tooltip("진화한 꽃눈(푸른색) 움직임 장면.")] public HabitatArtPiece[] FlowerEvolved { get; private set; }
         [field: SerializeField, Tooltip("채굴 손님(곡괭이) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroMine { get; private set; }
         [field: SerializeField, Tooltip("채집 손님(맨손) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroGather { get; private set; }
         [field: SerializeField, Tooltip("전투 손님(활) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroFight { get; private set; }
@@ -60,6 +64,15 @@ namespace Code.UI.Habitat
             CampDecor = campDecor;
             EntryArch = entryArch;
             ExitStairs = exitStairs;
+        }
+
+        /// <summary>생성기에서만 부른다(일꾼 종류, 2026-12-10 사용자).</summary>
+        public void FillWorkerKinds(HabitatArtPiece[] golem, HabitatArtPiece[] golemEvolved, HabitatArtPiece[] flower, HabitatArtPiece[] flowerEvolved)
+        {
+            Golem = golem;
+            GolemEvolved = golemEvolved;
+            Flower = flower;
+            FlowerEvolved = flowerEvolved;
         }
 
         /// <summary>생성기에서만 부른다(영웅 상태 동작, 2026-12-10 사용자 ①~⑤).</summary>

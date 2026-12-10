@@ -143,7 +143,7 @@ namespace Code.UI.Habitat
             HabitatSettings settings = world.Settings;
             HabitatWorldState state = world.State;
             HabitatChallenge challenge = state.Challenge;
-            int power = HabitatDuelRules.FacilityPower(settings, state.Workers, facility.Id);
+            int power = HabitatDuelRules.FacilityPower(settings, state.Workers, facility);
             int enemy = HabitatChallengeRules.Strength(settings, _stage);
             int cost = HabitatChallengeRules.Cost(settings, _stage);
             int mana = (int)System.Math.Floor(state.Mana);

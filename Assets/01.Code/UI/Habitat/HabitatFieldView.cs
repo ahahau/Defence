@@ -103,6 +103,8 @@ namespace Code.UI.Habitat
         private Sprite[] _rubbleSprites = new Sprite[0];
         private Sprite[] _slimeSprites;
         private Sprite[] _slimeEvolvedSprites;
+        // 종류별 일꾼 그림(2026-12-10 사용자: 골렘 갈색 → 회색, 꽃눈 초록 → 푸른색). [종류][0 보통 · 1 진화].
+        private Sprite[][][] _workerSprites;
         private Sprite[][][] _heroSprites;
         private Sprite[] _challengerSprites = new Sprite[0];
         // 상태 동작(2026-12-10 사용자 ①~⑤): [손님 종류][색][장면]. 다침은 전투 손님 하나뿐이라 종류 칸이 하나다.
@@ -356,6 +358,12 @@ namespace Code.UI.Habitat
             _rubbleSprites = _sprites.MakeAll(art.Rubble, foot);
             _slimeSprites = _sprites.MakeAll(art.Slime, foot);
             _slimeEvolvedSprites = _sprites.MakeAll(art.SlimeEvolved, foot);
+            _workerSprites = new[]
+            {
+                new[] { _slimeSprites, _slimeEvolvedSprites },
+                new[] { _sprites.MakeAll(art.Golem, foot), _sprites.MakeAll(art.GolemEvolved, foot) },
+                new[] { _sprites.MakeAll(art.Flower, foot), _sprites.MakeAll(art.FlowerEvolved, foot) },
+            };
             HabitatArtPiece[][] purposes = { art.HeroMine, art.HeroGather, art.HeroFight };
             _heroSprites = new Sprite[purposes.Length][][];
             for (int purpose = 0; purpose < purposes.Length; purpose++)
@@ -555,6 +563,15 @@ namespace Code.UI.Habitat
             return Frame(frames, guest.Id);
         }
 
+        // 종류 그림이 비어 있으면(그림 칸이 아직 없는 에셋) 슬라임으로 그린다.
+        private Sprite[] WorkerFrames(HabitatWorker worker)
+        {
+            int kind = (int)worker.Kind;
+            int evolved = worker.Evolved ? 1 : 0;
+            if (kind < _workerSprites.Length && _workerSprites[kind][evolved].Length > 0) return _workerSprites[kind][evolved];
+            return worker.Evolved ? _slimeEvolvedSprites : _slimeSprites;
+        }
+
         private Sprite Frame(Sprite[] frames, int seed)
         {
             if (frames == null || frames.Length == 0) return null;
@@ -629,7 +646,7 @@ namespace Code.UI.Habitat
                 int regen = HabitatFacilityRules.IsRegenerating(facility) ? Mathf.CeilToInt(HabitatFacilityRules.RegenSecondsLeft(facility, world.RegenSum(facility))) : 0;
                 int assigned = HabitatWorkerRules.CountAssigned(world.State.Workers, facility.Id);
                 int working = CountWorking(world, facility.Id);
-                int power = HabitatDuelRules.FacilityPower(world.Settings, world.State.Workers, facility.Id);
+                int power = HabitatDuelRules.FacilityPower(world.Settings, world.State.Workers, facility);
                 // 일꾼 줄은 카드 안 맨 아래 한 줄이고, 일꾼이 없으면 숨긴다(2026-12-09 사용자 · 목업 habitat-facility-label "이대로 구현").
                 if (visual.Workers.activeSelf != assigned > 0) visual.Workers.SetActive(assigned > 0);
                 if (assigned != visual.ShownAssigned || working != visual.ShownWorking || power != visual.ShownPower)
@@ -678,7 +695,7 @@ namespace Code.UI.Habitat
 
                 SpriteRenderer slime = visual.Slimes[shown];
                 bool resting = !HabitatWorkerRules.IsWorking(worker);
-                Sprite[] frames = worker.Evolved ? _slimeEvolvedSprites : _slimeSprites;
+                Sprite[] frames = WorkerFrames(worker);
                 if (!slime.enabled) slime.enabled = true;
                 slime.sprite = resting ? (frames.Length > 0 ? frames[0] : null) : Frame(frames, facility.Id + shown);
                 int restState = resting ? 1 : 0;

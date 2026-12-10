@@ -11,9 +11,11 @@ Unity 6000.6.3f1 · URP 2D · New Input System · Unity Behavior · Feel · DOTw
 
 **2026-11-05 기획 전환:** 타워 디펜스에 가까운 함정 본편을 **던전 FTL** 방식으로 바꾼다. 기준 문서는 `Docs/Design/DungeonFtlDesign.md` 하나다. 이전 기획 문서는 모두 지웠다. 새 방식은 1구역 시연 런까지 구현했고(2026-11-06), 타이틀의 새 게임·이어하기는 Start(타이틀) → DungeonRun(시연 런)으로 갔다. **2026-12-09부터 Habitat(채집 던전) 씬이 빌드에 있으면 새 게임·이어하기는 Habitat으로 가고 튜토리얼 버튼은 잠긴다(`TitleMenuActions`, 저장 `defence-habitat-v1.json`·`HabitatSave`).** 함정 본편(TrapCampaign)은 빌드에 남아 있지만 `DungeonRun`이 빌드 설정에 있으면 타이틀에서 가지 않는다(`TitleMenuActions`).
 
+**2026-12-10 현재 구현:** 전체 읽기 기준은 `Docs/Design/DungeonHabitatFirstVersionDesign.md` 통합 기획서다. 케주얼 전환 11장 R1~R10의 7노드·사다리·해금·패널 UI·슬라임 첫 배정은 목업 6 기준으로 구현했다. 노드는 곧은 벽의 다양한 모양이며 면적은 48~136칸이다. 저장은 `defence-habitat-v2.json`이고 v1은 읽거나 변환하지 않고 보존한다. 목표 5개·도전 4단계(C1~C12)와 필드 효과도 구현돼 있으며 2026-12-10 플레이 확인 기록은 `Sequences.md`에 있다. 아래 기본판 완료·일꾼 그림 미정 표현은 후속 변경 전 기록으로 읽는다. 게임 규칙 충돌은 최신 사용자 결정을 따른다.
+
 ## 작업 규칙
 
-새 채집 던전 작업은 `Docs/Design/DungeonHabitatCasualRules.md`와 `Docs/Design/DungeonHabitatCasualDesign.md`, `Docs/Design/DungeonHabitatImplementationDesign.md` 10-1을 먼저 읽는다. 케주얼 A ~ D · 안내 · 알림 · 단일 영입 · F1/F2/F3(성장 목표 줄 · 힘 64 상한 · 마지막 시설 보호)는 구현됐다. F1/F2/F3 플레이 확인과 손님 간격 등급당 +10%까지 끝났고, 첫 버전 기획에서 정했는데 구현 안 된 항목은 없다(2026-12-09). 남는 마력은 손님 부르기(끝없는 단계, 300부터 300씩 오름)에 쓴다(구현 · 플레이 확인). 일꾼 종류 · 그림은 미정이다. 앞 파티 기획 `DungeonHabitatDesign.md` 2장·38장은 기록·참조이며 케주얼 규칙과 충돌하면 계승하지 않는다.
+새 채집 던전 작업은 `Docs/Design/DungeonHabitatCasualRules.md`와 `Docs/Design/DungeonHabitatCasualDesign.md`, `Docs/Design/DungeonHabitatImplementationDesign.md` 10-1·10-2를 먼저 읽는다. 케주얼 A ~ D · 안내 · 알림 · 단일 영입 · F1/F2/F3(성장 목표 줄 · 힘 64 상한 · 마지막 시설 보호), R1~R10, 목표 사슬·도전은 구현됐다. 기본판과 후속 기능의 확인 범위는 구현 설계와 `Sequences.md`에서 구분한다. 남는 마력은 손님 부르기(끝없는 단계, 300부터 300씩 오름)에 쓴다(구현 · 플레이 확인). 일꾼은 슬라임 · 돌 골렘 · 꽃눈 3종이고 시설 궁합(골렘 = 수정 광맥, 꽃눈 = 버섯밭, ×1.5 / ×0.75)이 있다(2026-12-10, 케주얼 전환 13장). 앞 파티 기획 `DungeonHabitatDesign.md` 2장·38장은 기록·참조이며 케주얼 규칙과 충돌하면 계승하지 않는다.
 
 1. **모든 변경사항은 `Sequences.md`에 기록한다.** 작업마다 날짜별로, 새 항목을 맨 위에 쌓는다. git 활동(커밋·푸시)은 적지 않는다.
 2. **코드를 고치기 전에 사용자 승인을 받는다.** 무엇을 어떻게 고칠지 먼저 설명한다.
@@ -71,9 +73,10 @@ Unity 6000.6.3f1 · URP 2D · New Input System · Unity Behavior · Feel · DOTw
 
 ## 코드 구조
 
+- **채집 던전(현재):** 규칙·명령·상태·저장은 `Assets/01.Code/Habitat/`, 입력·표시는 `Assets/01.Code/UI/Habitat/`, 데이터는 `Assets/07.SO/Habitat/`다. `HabitatDirector`가 `HabitatWorld.Tick`과 저장 주기를 돌리고, `HabitatCommands`가 조작을 검사한다. 지도는 `HabitatDefaultMap`, 도전은 별도 `HabitatChallenge` 상태이며 일반 손님 목록과 섞지 않는다. `HabitatSave`는 v2 파일을 독립적으로 저장한다.
 - **구성:** 씬에 놓인 MonoBehaviour를 직렬화 참조로 잇는다. 매니저 참조는 `GameScope` 주입으로 이전 중이며 정적 `Current`와 검색 폴백도 남아 있다. 시스템 사이는 `GameEventChannelSO`(`Assets/01.Code/Core/GameEventChannelSO.cs`)와 이벤트 타입(`Assets/01.Code/Events`)으로 잇는다. 데이터는 SO, 진행 중 변하는 값은 런타임 상태에 둔다.
 - **엔티티:** `Unit`/`Enemy`는 GameLib `Entity`(`ModuleOwner`)를 상속하고, 모듈은 `Initialize` → `AfterInitialize` 순으로 깨어난다. Unity Behavior 그래프 액션이 `BattleAgent`를 호출해 움직이고, 모든 피해는 `HealthModule.TakeDamage`를 지난다.
-- **던전 FTL(지금 주 작업):** 규칙은 `Assets/01.Code/Run/`이다. `RunBattle`(dt 시뮬레이션, Unity 오브젝트 없음)·`RunNavigation`·`RunTelegraphRules`가 맡고, 데이터는 `Assets/07.SO/Run/`(`RunEncounter_Stage1`·`RunCombatantSO`·스킬 효과 SO)다. 런 진행은 `RunDemoCampaign`·`RunDemoRoute`·`RunDemoSave`, 화면은 `RunBattleDirector`와 `Assets/01.Code/UI/Run/`(`RunSessionController`가 준비·전투·지도·상인·정산을 잇는다)이다. 행동 트리(`BattleAgent`)는 쓰지 않는다. 함정 버튼·화면은 방 번호가 아니라 방 종류로 방을 찾는다.
+- **던전 FTL(이전 시연):** 규칙은 `Assets/01.Code/Run/`이다. `RunBattle`(dt 시뮬레이션, Unity 오브젝트 없음)·`RunNavigation`·`RunTelegraphRules`가 맡고, 데이터는 `Assets/07.SO/Run/`(`RunEncounter_Stage1`·`RunCombatantSO`·스킬 효과 SO)다. 런 진행은 `RunDemoCampaign`·`RunDemoRoute`·`RunDemoSave`, 화면은 `RunBattleDirector`와 `Assets/01.Code/UI/Run/`(`RunSessionController`가 준비·전투·지도·상인·정산을 잇는다)이다. 행동 트리(`BattleAgent`)는 쓰지 않는다. 함정 버튼·화면은 방 번호가 아니라 방 종류로 방을 찾는다.
 - **함정 본편:** `Assets/01.Code/Stages/`(StageSession·StagePlacement·StageActor 등)와 `Assets/01.Code/UI/Stages/`. 저장은 프로필(`StageProfile`)과 준비 저장(`StageCheckpointStore`)이다.
 - **돈의 두 경로(경영 판):** 즉시 결제(`CostManager`)와 웨이브 후 정산(`ManagementSettlementManager`)을 섞지 않는다. 이중 차감 사고가 있었다.
 - **저장:** `SaveAgentRegistry` 인스펙터 배열 순서가 곧 복원 순서다. 복원이 불완전하면 그 판의 이후 저장을 막는다. 다시 불러도 같아야 하는 난수는 전역 `Random` 대신 `RunRandom`으로 뽑는다.
@@ -87,7 +90,7 @@ Unity 6000.6.3f1 · URP 2D · New Input System · Unity Behavior · Feel · DOTw
 | `Assets/07.SO/` | 데이터 SO (유닛·적·건물·웨이브·스킬·유물·대화·스테이지) |
 | `Assets/03.Prefabs/` | 프리팹 |
 | `Assets/09.UI/` | UI 그림 |
-| `Assets/00.Scenes/` | Start(타이틀) → DungeonRun(던전 FTL 시연 런). TrapCampaign(함정 본편)은 타이틀에서 가지 않는다. SampleScene은 보존한 예전 경영 판 |
+| `Assets/00.Scenes/` | Start(타이틀) → Habitat(현재 경영판). DungeonRun(FTL 시연)·TrapCampaign·SampleScene은 이전 구현이며 빌드에 보존돼 있다 |
 | `Assets/04.Sprites/` · `05.Materials/` · `08.Fonts/` | 그림(`Characters`·`Tilesets`·`UI`·`Effects`, 외부 팩 포함)·재질·셰이더·폰트 |
 | `Assets/Resources/` | 옛 uGUI 프리팹·스킨(`UI/<이름>`)과 `DOTweenSettings`만. 옮기면 코드의 문자열 경로도 고친다 |
 | `Assets/Tests/EditMode/Reflected/` | EditMode 테스트 (asmdef `Defence.EditMode.Tests`) |

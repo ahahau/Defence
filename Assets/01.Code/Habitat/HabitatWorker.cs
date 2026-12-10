@@ -15,6 +15,9 @@ namespace Code.Habitat
         /// <summary>들인 차례(1부터). 화면 이름에 쓴다.</summary>
         [field: SerializeField] public int Number { get; set; }
 
+        /// <summary>종류(시설 궁합). 예전 저장에는 없어 슬라임(0)으로 읽힌다.</summary>
+        [field: SerializeField] public HabitatWorkerKind Kind { get; set; }
+
         [field: SerializeField] public int Level { get; set; } = 1;
 
         /// <summary>붙은 시설. 없으면 -1.</summary>

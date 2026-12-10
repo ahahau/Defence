@@ -69,7 +69,7 @@ namespace Code.Habitat
             if (state.Challenge.IsActive) return HabitatChallengeAvailability.Busy;
             if (CooldownLeft(state) > 0f) return HabitatChallengeAvailability.Cooldown;
             if (facility == null) return HabitatChallengeAvailability.NoFacility;
-            if (HabitatDuelRules.FacilityPower(world.Settings, state.Workers, facility.Id) <= 0) return HabitatChallengeAvailability.NoWorkers;
+            if (HabitatDuelRules.FacilityPower(world.Settings, state.Workers, facility) <= 0) return HabitatChallengeAvailability.NoWorkers;
             if (state.Mana < Cost(world.Settings, stage)) return HabitatChallengeAvailability.NotEnoughMana;
             return HabitatChallengeAvailability.Ready;
         }

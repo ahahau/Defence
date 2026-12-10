@@ -80,5 +80,11 @@ namespace Code.Habitat
 
         /// <summary>진행 중인 도전 하나(C2). 진행 단계가 None이면 없다.</summary>
         [field: SerializeField] public HabitatChallenge Challenge { get; set; } = new HabitatChallenge();
+
+        /// <summary>골렘을 들일 수 있는가. 수정 광맥이 한 번이라도 생기면 열리고 닫히지 않는다(2026-12-10 사용자).</summary>
+        [field: SerializeField] public bool GolemUnlocked { get; set; }
+
+        /// <summary>꽃눈을 들일 수 있는가. 버섯밭이 한 번이라도 생기면 열리고 닫히지 않는다(2026-12-10 사용자).</summary>
+        [field: SerializeField] public bool FlowerUnlocked { get; set; }
     }
 }

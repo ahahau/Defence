@@ -86,7 +86,20 @@ namespace Code.Habitat
         }
 
         /// <summary>시설에서 일하는 일꾼 재생 효과 합.</summary>
-        public float RegenSum(HabitatFacility facility) => HabitatWorkerRules.FacilityRegenSum(Settings, State.Workers, facility.Id);
+        // 맞는 시설이 한 번이라도 있으면 골렘 · 꽃눈이 열린다. 시설을 치워도 닫지 않는다(2026-12-10 사용자).
+        private void UpdateWorkerUnlocks()
+        {
+            if (State.GolemUnlocked && State.FlowerUnlocked) return;
+
+            List<HabitatFacility> facilities = State.Facilities;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                if (facilities[i].Kind == HabitatFacilityKind.Ore) State.GolemUnlocked = true;
+                else if (facilities[i].Kind == HabitatFacilityKind.Plant) State.FlowerUnlocked = true;
+            }
+        }
+
+        public float RegenSum(HabitatFacility facility) => HabitatWorkerRules.FacilityRegenSum(Settings, State.Workers, facility);
 
         public HabitatGuest FindGuest(int id)
         {
@@ -175,6 +188,7 @@ namespace Code.Habitat
         {
             _events.Clear();
             EventsVersion++;
+            UpdateWorkerUnlocks();
             float remaining = deltaSeconds;
             while (remaining > 0f)
             {
@@ -304,7 +318,7 @@ namespace Code.Habitat
         private void JudgeChallenge(HabitatChallenge challenge, HabitatFacility facility)
         {
             HabitatGuest challenger = challenge.Guest;
-            int power = HabitatDuelRules.FacilityPower(Settings, State.Workers, facility.Id);
+            int power = HabitatDuelRules.FacilityPower(Settings, State.Workers, facility);
             bool won = false;
             if (power > 0)
             {
@@ -327,7 +341,7 @@ namespace Code.Habitat
             }
             else
             {
-                HabitatWorker weakest = power > 0 ? HabitatDuelRules.Weakest(Settings, State.Workers, facility.Id) : null;
+                HabitatWorker weakest = power > 0 ? HabitatDuelRules.Weakest(Settings, State.Workers, facility) : null;
                 if (weakest != null && weakest.RestRemaining < Settings.LoseRestSeconds) weakest.RestRemaining = Settings.LoseRestSeconds;
                 _events.Add(new HabitatEvent(HabitatEventKind.ChallengeLost, facility.Cell, challenge.Stage));
             }
@@ -691,7 +705,7 @@ namespace Code.Habitat
             {
                 HabitatFacility facility = facilities[i];
                 if (guest.FoughtFacilityIds.Contains(facility.Id) || IsChallengeLocked(facility.Id)) continue;
-                if (HabitatDuelRules.FacilityPower(Settings, State.Workers, facility.Id) <= 0) continue;
+                if (HabitatDuelRules.FacilityPower(Settings, State.Workers, facility) <= 0) continue;
 
                 int cell = HabitatGridRules.FindWorkCell(Map, distances, facility.Cell);
                 if (cell < 0 || distances[cell] >= bestDistance) continue;
@@ -721,7 +735,7 @@ namespace Code.Habitat
         private void ResolveDuel(HabitatGuest guest)
         {
             HabitatFacility facility = FindFacility(guest.TargetFacilityId);
-            int power = facility == null ? 0 : HabitatDuelRules.FacilityPower(Settings, State.Workers, facility.Id);
+            int power = facility == null ? 0 : HabitatDuelRules.FacilityPower(Settings, State.Workers, facility);
             if (power <= 0)
             {
                 ChooseTarget(guest);
@@ -743,7 +757,7 @@ namespace Code.Habitat
             }
             else
             {
-                HabitatWorker weakest = HabitatDuelRules.Weakest(Settings, State.Workers, facility.Id);
+                HabitatWorker weakest = HabitatDuelRules.Weakest(Settings, State.Workers, facility);
                 guest.Health -= power;
                 if (guest.Health < 0) guest.Health = 0;
                 guest.LeaveAfterDuel = guest.Health <= HabitatDuelRules.LeaveHealth(Settings, guest.MaxHealth);

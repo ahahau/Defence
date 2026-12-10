@@ -137,6 +137,12 @@ namespace Code.Habitat
         [field: SerializeField, Tooltip("진화가 더하는 레벨 수만큼의 힘 · 재생 효과(K9-2).")]
         public int EvolveBonusLevels { get; private set; } = 2;
 
+        [field: SerializeField, Tooltip("골렘 · 꽃눈이 맞는 시설에서 힘 · 재생에 곱하는 값(2026-12-10 사용자 +50%).")]
+        public float AffinityGoodMultiplier { get; private set; } = 1.5f;
+
+        [field: SerializeField, Tooltip("골렘 · 꽃눈이 맞지 않는 시설에서 힘 · 재생에 곱하는 값(2026-12-10 사용자 -25%).")]
+        public float AffinityBadMultiplier { get; private set; } = 0.75f;
+
         [field: Header("등급")]
         [field: SerializeField, Tooltip("만족 한 번의 등급 점수(K10).")]
         public int SatisfiedPoints { get; private set; } = 1;

@@ -27,6 +27,41 @@ namespace Code.Habitat
             return value + step * settings.EvolveBonusLevels;
         }
 
+        /// <summary>
+        /// 시설 궁합(2026-12-10 사용자): 골렘은 수정 광맥 · 꽃눈은 버섯밭에서 좋은 값, 다른 시설에서 나쁜 값. 슬라임은 어디서나 1.
+        /// </summary>
+        public static float Affinity(HabitatSettings settings, HabitatWorkerKind kind, HabitatFacilityKind facilityKind)
+        {
+            if (kind == HabitatWorkerKind.Slime) return 1f;
+            return GoodFacility(kind) == facilityKind ? settings.AffinityGoodMultiplier : settings.AffinityBadMultiplier;
+        }
+
+        /// <summary>종류가 잘 맞는 시설. 슬라임은 맞는 시설이 따로 없어 광맥을 돌려주지만 궁합에는 쓰지 않는다.</summary>
+        public static HabitatFacilityKind GoodFacility(HabitatWorkerKind kind) =>
+            kind == HabitatWorkerKind.Flower ? HabitatFacilityKind.Plant : HabitatFacilityKind.Ore;
+
+        /// <summary>그 시설에서의 힘(궁합 반영). 반올림하고 최소 1.</summary>
+        public static int Strength(HabitatSettings settings, HabitatWorker worker, HabitatFacilityKind facilityKind)
+        {
+            int value = UnityEngine.Mathf.RoundToInt(Strength(settings, worker) * Affinity(settings, worker.Kind, facilityKind));
+            return value < 1 ? 1 : value;
+        }
+
+        /// <summary>그 시설에서의 재생 효과(궁합 반영).</summary>
+        public static float RegenEffect(HabitatSettings settings, HabitatWorker worker, HabitatFacilityKind facilityKind) =>
+            RegenEffect(settings, worker) * Affinity(settings, worker.Kind, facilityKind);
+
+        /// <summary>그 종류를 들일 수 있는가. 슬라임은 처음부터, 골렘 · 꽃눈은 맞는 시설이 생긴 뒤(2026-12-10 사용자).</summary>
+        public static bool IsKindUnlocked(HabitatWorldState state, HabitatWorkerKind kind)
+        {
+            switch (kind)
+            {
+                case HabitatWorkerKind.Golem: return state.GolemUnlocked;
+                case HabitatWorkerKind.Flower: return state.FlowerUnlocked;
+                default: return true;
+            }
+        }
+
         public static bool IsResting(HabitatWorker worker) => worker.RestRemaining > 0f;
 
         /// <summary>시설에 붙어 있고 쉬지 않으면 일한다.</summary>
@@ -41,13 +76,13 @@ namespace Code.Habitat
         public static int HireCost(HabitatSettings settings, int hiredCount) => settings.HireBaseCost + settings.HireCostStep * hiredCount;
 
         /// <summary>시설에서 일하는 일꾼 재생 효과 합(K1-6). 쉬는 일꾼은 빠진다.</summary>
-        public static float FacilityRegenSum(HabitatSettings settings, IReadOnlyList<HabitatWorker> workers, int facilityId)
+        public static float FacilityRegenSum(HabitatSettings settings, IReadOnlyList<HabitatWorker> workers, HabitatFacility facility)
         {
             float sum = 0f;
             for (int i = 0; i < workers.Count; i++)
             {
                 HabitatWorker worker = workers[i];
-                if (worker.FacilityId == facilityId && IsWorking(worker)) sum += RegenEffect(settings, worker);
+                if (worker.FacilityId == facility.Id && IsWorking(worker)) sum += RegenEffect(settings, worker, facility.Kind);
             }
 
             return sum;

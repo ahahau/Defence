@@ -31,14 +31,14 @@ namespace Code.Habitat
             return (maxHealth + divisor - 1) / divisor;
         }
 
-        /// <summary>시설에서 일하는 일꾼 힘 합. 0이면 싸울 일꾼이 없다.</summary>
-        public static int FacilityPower(HabitatSettings settings, IReadOnlyList<HabitatWorker> workers, int facilityId)
+        /// <summary>시설에서 일하는 일꾼 힘 합(시설 궁합 반영). 0이면 싸울 일꾼이 없다.</summary>
+        public static int FacilityPower(HabitatSettings settings, IReadOnlyList<HabitatWorker> workers, HabitatFacility facility)
         {
             int power = 0;
             for (int i = 0; i < workers.Count; i++)
             {
                 HabitatWorker worker = workers[i];
-                if (worker.FacilityId == facilityId && HabitatWorkerRules.IsWorking(worker)) power += HabitatWorkerRules.Strength(settings, worker);
+                if (worker.FacilityId == facility.Id && HabitatWorkerRules.IsWorking(worker)) power += HabitatWorkerRules.Strength(settings, worker, facility.Kind);
             }
 
             return power;
@@ -49,16 +49,16 @@ namespace Code.Habitat
             workerPower > guestStrength || (workerPower == guestStrength && coin < 0.5);
 
         /// <summary>싸운 일꾼 중 가장 약한 일꾼(진 뒤 쉰다, K8-8). 없으면 null. 같은 힘이면 먼저 들인 일꾼.</summary>
-        public static HabitatWorker Weakest(HabitatSettings settings, IReadOnlyList<HabitatWorker> workers, int facilityId)
+        public static HabitatWorker Weakest(HabitatSettings settings, IReadOnlyList<HabitatWorker> workers, HabitatFacility facility)
         {
             HabitatWorker best = null;
             int bestStrength = 0;
             for (int i = 0; i < workers.Count; i++)
             {
                 HabitatWorker worker = workers[i];
-                if (worker.FacilityId != facilityId || !HabitatWorkerRules.IsWorking(worker)) continue;
+                if (worker.FacilityId != facility.Id || !HabitatWorkerRules.IsWorking(worker)) continue;
 
-                int strength = HabitatWorkerRules.Strength(settings, worker);
+                int strength = HabitatWorkerRules.Strength(settings, worker, facility.Kind);
                 if (best != null && strength >= bestStrength) continue;
 
                 best = worker;

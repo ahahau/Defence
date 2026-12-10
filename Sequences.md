@@ -1,5 +1,16 @@
 # Sequences
 
+- 2026-12-10 · 사용자 "빌드말고 컨텐츠쪽" → "일꾼 종류 늘리기" → 차이 "시설 궁합" · 들이기 "종류를 골라 들임" → 목업(`Docs/Design/Mockups/habitat-worker-kinds-20261210.png`) "이 3종" · 궁합 "맞으면 +50%, 안 맞으면 -25%" · 해금 "그 시설을 처음 놓거나 열면" · 설치 창 "두 줄" → "이대로 진행". 기획은 케주얼 전환 13장.
+  - 규칙: 새 `HabitatWorkerKind`(Slime 0 · Golem 1 · Flower 2), `HabitatWorker.Kind`(예전 저장은 슬라임), `HabitatWorldState.GolemUnlocked` · `FlowerUnlocked`(`HabitatWorld.Tick`이 맞는 시설이 있으면 켜고 끄지 않음), `HabitatSettings.AffinityGoodMultiplier` 1.5 · `AffinityBadMultiplier` 0.75. `HabitatWorkerRules`에 `Affinity` · `Strength`/`RegenEffect`(시설 종류 받는 판, 힘 반올림 · 최소 1) · `IsKindUnlocked`. `FacilityPower` · `Weakest` · `FacilityRegenSum`은 시설을 받아 궁합을 반영한다(호출처 시설 Id → 시설). `HireWorker` · `HireWorkerAt`에 종류(기본 슬라임), 잠긴 종류는 `InvalidChoice`.
+  - 화면: 설치 창 두 줄(위 시설 2장, 아래 일꾼 3장, 카드 176×190, 창 높이 640), 잠긴 종류는 "수정 광맥을 놓으면" · "버섯밭을 놓으면". `HabitatPlayController.BeginHireSlime(kind)` · `HireKind`, 칸 모드 막대 아이콘 · "골렘 들이기". 필드 일꾼 그림을 종류 · 진화별로(몬스터 시트 골렘 0,112 → 64,112, 꽃눈 64,32 → 0,32). 야영지 일꾼 줄 · 시설 패널 이름이 "꽃눈 1"처럼 종류로, 줄의 힘 · 재생은 붙은 시설의 궁합 반영. 아이콘 `Golem` · `GolemEvolved` · `Flower` · `FlowerEvolved`(`HabitatCaveSkin`). CLAUDE.md 일꾼 문장 갱신.
+  - 확인: 런타임 · 테스트 빌드 오류 0, Unity 재컴파일 오류 0, 씬 다시 만듦(그림 칸 3장면씩, 카드 5). 플레이: 버섯밭에 꽃눈 · 진화 골렘 · 슬라임, 수정 광맥에 골렘 · 꽃눈 → 힘 15 · 10 · 10 / 15 · 8, 재생 15% · 15% · 10% / 15% · 7.5%, 시설 힘 35 · 23. 골렘을 잠그면 카드가 어둡고 "수정 광맥을 놓으면", 들이기 `InvalidChoice`. 캡처 `Docs/Design/Mockups/habitat-worker-kinds-applied-20261210.png`. 눈에 띈 점: 키 큰 골렘이 같은 시설의 다른 일꾼을 많이 가리고, 카드 아래 "자리 남은 시설 없음"은 카드 폭에서 잘린다(예전 한 줄 카드와 같은 폭). 사용자 저장은 백업과 해시로 대조해 되돌렸다.
+  - 함께 고칠 것: 돌벽 스킨 폴더 `Assets/09.UI/Skin/Cave/`(아이콘 · 카드 · 버튼 면)가 지금까지 커밋되지 않았다. 커밋된 씬 · 프리팹이 이 그림을 쓴다.
+
+- 2026-12-10 · 사용자 "커밋하고 다음작업" → "실제 한 판 흐름 점검"(코드 변경 없음). 사용자 저장으로 플레이에 들어가 마력 +3000, 시작 시설에 일꾼 2명 영입, 버섯밭 1개 설치, 손님 부르기 뒤 3배속으로 150초(실제 시간) 돌렸다.
+  - 결과: 등급 0 → 2(점수 39), 대결 8번, 손님 최대 4명, 저장 실패 없음(`HabitatDirector.SaveFailed` false). 본 상태: 채굴 · 채집 손님 걷기 · 쓰기 · 기다림 · 만족 · 떠남, 전투 손님 걷기 · 대결 · 떠남. 앞의 저장 실패 알림은 상태를 직접 넣은 손님 때문이었다.
+  - 캡처(`Docs/Design/Mockups/habitat-flow-check-20261210.png`): 걷기 두 장면, 기다림(지침 + 점), 만족(환호), 전투 손님이 진 대결(다침 + 빨간 조각), 등급 2 오름(간판 흔들림 · 반짝이 · 막대 번쩍임)이 평소 흐름에서 나온다. 걷기 통통은 카메라가 손님을 따라 옮겨 캡처로는 판별하기 어렵다.
+  - 콘솔: 새 오류 없음(확인 명령 시간 초과와 앞서 고친 컴파일 오류 기록만). 저장은 백업과 해시로 대조해 되돌렸다.
+
 - 2026-12-10 · 사용자 "다음 작업해줘" → "등급 오름 HUD 효과" → 목업(`Docs/Design/Mockups/habitat-grade-up-hud-20261210.png`) C 간판 흔들림 → "이대로 진행".
   - `HabitatHudView`: 표시 중인 등급보다 오르면(불러온 직후 첫 표시는 제외) 0.8초 효과. 간판(`sign`)이 위 가운데(사슬)를 축으로 4도에서 감쇠하며 흔들리고 초당 20번 끊어 움직인다. 0.4초까지 막대를 꽉 채워 크림 → 금빛 번쩍임(`gradeBarFlash`), 반짝이 5개(`sparkles`) 크림 큰 십자 → 금빛 작은 십자. 실제 시간(`unscaledDeltaTime`)으로 돈다. 끝나면 새 등급 채움으로 돌아간다.
   - `HabitatSignSkin`: `Sparkle`(7×7 픽셀 십자) · `BarFlash`(막대 안쪽 흰 면), 스킨 그림 `Sparkle.png` · `White.png`. `HabitatScreenBuilder.BuildHud`가 반짝이를 root에 두고(간판과 함께 돌지 않게) 배선한다. 씬 · 프리팹 다시 만듦.

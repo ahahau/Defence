@@ -19,5 +19,9 @@ namespace Code.UI.Habitat
         }
 
         public static string FacilityName(HabitatFacilityKind kind) => kind == HabitatFacilityKind.Ore ? "수정 광맥" : "버섯밭";
+
+        /// <summary>일꾼 종류 이름(2026-12-10 사용자: 슬라임 · 골렘 · 꽃눈).</summary>
+        public static string WorkerName(HabitatWorkerKind kind) =>
+            kind == HabitatWorkerKind.Golem ? "골렘" : kind == HabitatWorkerKind.Flower ? "꽃눈" : "슬라임";
     }
 }

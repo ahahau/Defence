@@ -160,14 +160,15 @@ namespace Code.Habitat
         /// 슬라임을 노드 칸에 놓아 들이면서 그 노드에서 자리가 남은 가장 가까운 시설에 붙인다(R10, 2026-12-10 사용자:
         /// 직선 거리 · 동률은 먼저 놓은 시설, 누를 때 결제, 첫 배정은 쉬지 않고 바로 일함).
         /// </summary>
-        public static HabitatCommandResult HireWorkerAt(HabitatWorld world, Vector2Int cell)
+        public static HabitatCommandResult HireWorkerAt(HabitatWorld world, Vector2Int cell, HabitatWorkerKind kind = HabitatWorkerKind.Slime)
         {
+            if (!HabitatWorkerRules.IsKindUnlocked(world.State, kind)) return HabitatCommandResult.InvalidChoice;
             if (!world.Map.IsWalkable(cell.x, cell.y)) return HabitatCommandResult.CannotPlaceHere;
 
             HabitatFacility facility = HabitatWorkerRules.NearestOpenFacility(world, cell, -1);
             if (facility == null) return HabitatCommandResult.NoFacilityNearby;
 
-            HabitatCommandResult result = HireWorker(world);
+            HabitatCommandResult result = HireWorker(world, kind);
             if (result != HabitatCommandResult.Ok) return result;
 
             List<HabitatWorker> workers = world.State.Workers;
@@ -189,17 +190,19 @@ namespace Code.Habitat
         }
 
         /// <summary>레벨 1 일꾼을 단일 영입한다. 붙지 않은 채로 둔다(E7, 2026-12-09 단일 영입).</summary>
-        public static HabitatCommandResult HireWorker(HabitatWorld world)
+        public static HabitatCommandResult HireWorker(HabitatWorld world, HabitatWorkerKind kind = HabitatWorkerKind.Slime)
         {
             HabitatSettings settings = world.Settings;
             HabitatWorldState state = world.State;
+            // 골렘 · 꽃눈은 맞는 시설이 생긴 뒤에만(2026-12-10 사용자). 값은 세 종류가 같다.
+            if (!HabitatWorkerRules.IsKindUnlocked(state, kind)) return HabitatCommandResult.InvalidChoice;
 
             int cost = HabitatWorkerRules.HireCost(settings, state.HiredCount);
             if (!CanAfford(world, cost)) return HabitatCommandResult.NotEnoughMana;
 
             state.Mana -= cost;
             state.HiredCount++;
-            state.Workers.Add(new HabitatWorker { Id = state.NextId++, Number = state.HiredCount });
+            state.Workers.Add(new HabitatWorker { Id = state.NextId++, Number = state.HiredCount, Kind = kind });
             return HabitatCommandResult.Ok;
         }
 

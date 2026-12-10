@@ -41,6 +41,10 @@ public static class HabitatCaveSkin
     public const string IconMushroom = "Mushroom";
     public const string IconSlime = "Slime";
     public const string IconSlimeEvolved = "SlimeEvolved";
+    public const string IconGolem = "Golem";
+    public const string IconGolemEvolved = "GolemEvolved";
+    public const string IconFlower = "Flower";
+    public const string IconFlowerEvolved = "FlowerEvolved";
 
     /// <summary>창 · 막대: 동굴 벽 테두리 + 먹색 바탕. 벽 칸(16)은 1배로 그려 높이 72 막대에도 버튼이 안쪽에 든다.</summary>
     public static Image Panel(RectTransform rt, bool raycast)
@@ -199,7 +203,8 @@ public static class HabitatCaveSkin
 
     private static void EnsureIcons()
     {
-        if (System.IO.File.Exists($"{IconFolder}/{IconSlimeEvolved}.png")) return;
+        // 마지막에 더한 아이콘이 있으면 모두 있다(2026-12-10 일꾼 종류 추가로 다시 만든다).
+        if (System.IO.File.Exists($"{IconFolder}/{IconFlowerEvolved}.png")) return;
 
         UiKit.EnsureFolder(IconFolder);
         Texture2D items = LoadSheet("Items.png");
@@ -215,6 +220,10 @@ public static class HabitatCaveSkin
         SaveIcon(cave, 16, 176, IconCrystal);
         SaveIcon(monsters, 64, 48, IconSlime);
         SaveIcon(monsters, 0, 48, IconSlimeEvolved);
+        SaveIcon(monsters, 0, 112, IconGolem);
+        SaveIcon(monsters, 64, 112, IconGolemEvolved);
+        SaveIcon(monsters, 64, 32, IconFlower);
+        SaveIcon(monsters, 0, 32, IconFlowerEvolved);
         UnityEngine.Object.DestroyImmediate(items);
         UnityEngine.Object.DestroyImmediate(cave);
         UnityEngine.Object.DestroyImmediate(monsters);

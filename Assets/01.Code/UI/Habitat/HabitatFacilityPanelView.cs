@@ -190,7 +190,7 @@ namespace Code.UI.Habitat
             for (int i = filled; i < _slotWorkerIds.Length; i++) _slotWorkerIds[i] = -1;
 
             int percent = Mathf.RoundToInt(world.RegenSum(facility) * 100f);
-            int power = HabitatDuelRules.FacilityPower(settings, workers, facility.Id);
+            int power = HabitatDuelRules.FacilityPower(settings, workers, facility);
             int headerKey = (filled * 1000 + percent) * 1000 + power;
             if (headerKey != _shownWorkersKey)
             {
@@ -209,8 +209,8 @@ namespace Code.UI.Habitat
                 unassignButtons[i].SetVisible(worker != null);
                 moveWorkerButtons[i].SetVisible(worker != null);
                 if (worker == null) workerNames[i].SetText("빈 자리");
-                else if (rest > 0) workerNames[i].SetText("일꾼 {0} · 레벨 {1} · 쉼 {2}초", worker.Number, worker.Level, rest);
-                else workerNames[i].SetText("일꾼 {0} · 레벨 {1}", (float)worker.Number, (float)worker.Level);
+                else if (rest > 0) workerNames[i].SetText(HabitatNodeNames.WorkerName(worker.Kind) + " {0} · 레벨 {1} · 쉼 {2}초", worker.Number, worker.Level, rest);
+                else workerNames[i].SetText(HabitatNodeNames.WorkerName(worker.Kind) + " {0} · 레벨 {1}", (float)worker.Number, (float)worker.Level);
             }
         }
 

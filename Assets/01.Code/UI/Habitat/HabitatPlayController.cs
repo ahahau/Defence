@@ -19,6 +19,7 @@ namespace Code.UI.Habitat
 
         private HabitatPlayMode _mode;
         private HabitatFacilityKind _placeKind;
+        private HabitatWorkerKind _hireKind;
         private int _selectedFacilityId = -1;
         private int _selectedNode = -1;
         private int _movingWorkerId = -1;
@@ -45,6 +46,9 @@ namespace Code.UI.Habitat
 
         /// <summary>놓거나 옮기려는 시설 종류.</summary>
         public HabitatFacilityKind PlaceKind => _placeKind;
+
+        /// <summary>들이기 모드에서 들일 일꾼 종류.</summary>
+        public HabitatWorkerKind HireKind => _hireKind;
 
         public bool SettingsOpen => _settingsOpen;
         public HabitatSideWindow Window => _window;
@@ -95,10 +99,11 @@ namespace Code.UI.Habitat
             _selectedFacilityId = -1;
         }
 
-        /// <summary>설치 패널에서 슬라임을 고른다. 노드 칸을 누르면 들이면서 가장 가까운 시설에 붙인다(R10).</summary>
-        public void BeginHireSlime()
+        /// <summary>설치 패널에서 일꾼 종류를 고른다. 노드 칸을 누르면 들이면서 가장 가까운 시설에 붙인다(R10).</summary>
+        public void BeginHireSlime(HabitatWorkerKind kind = HabitatWorkerKind.Slime)
         {
             if (_settingsOpen) return;
+            _hireKind = kind;
             _window = HabitatSideWindow.None;
             _hasHover = false;
             _mode = HabitatPlayMode.HireSlime;
@@ -388,7 +393,7 @@ namespace Code.UI.Habitat
 
         private void HireSlimeAt(Vector2Int cell)
         {
-            HabitatCommandResult result = HabitatCommands.HireWorkerAt(World, cell);
+            HabitatCommandResult result = HabitatCommands.HireWorkerAt(World, cell, _hireKind);
             if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
             else Tell(result == HabitatCommandResult.NotEnoughMana ? "마력이 모자랍니다" : "자리가 남은 시설이 있는 굴 안을 누르세요");
         }

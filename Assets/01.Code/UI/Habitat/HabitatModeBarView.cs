@@ -15,7 +15,7 @@ namespace Code.UI.Habitat
         [SerializeField] private UnityEngine.UI.Image icon;
         [SerializeField] private Sprite plantIcon;
         [SerializeField] private Sprite oreIcon;
-        [SerializeField] private Sprite slimeIcon;
+        [SerializeField, Tooltip("일꾼 종류 아이콘. 슬라임 · 골렘 · 꽃눈 순서(HabitatWorkerKind).")] private Sprite[] workerIcons;
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text hint;
         [SerializeField] private UiFrameButton cancelButton;
@@ -24,6 +24,7 @@ namespace Code.UI.Habitat
         private HabitatFacilityKind _shownKind;
         private int _shownWorker = int.MinValue;
         private int _shownHireCost = int.MinValue;
+        private HabitatWorkerKind _shownHireKind;
 
         public bool IsOpen => controller != null && controller.Mode != HabitatPlayMode.None;
 
@@ -53,8 +54,9 @@ namespace Code.UI.Habitat
             HabitatWorld world = controller.World;
             int hireCost = HabitatWorkerRules.HireCost(world.Settings, world.State.HiredCount);
             int worker = controller.MovingWorkerId;
-            if (mode == _shownMode && controller.PlaceKind == _shownKind && worker == _shownWorker && hireCost == _shownHireCost) return;
+            if (mode == _shownMode && controller.PlaceKind == _shownKind && worker == _shownWorker && hireCost == _shownHireCost && controller.HireKind == _shownHireKind) return;
             _shownMode = mode;
+            _shownHireKind = controller.HireKind;
             _shownKind = controller.PlaceKind;
             _shownWorker = worker;
             _shownHireCost = hireCost;
@@ -73,17 +75,23 @@ namespace Code.UI.Habitat
                     hint.SetText("밝은 칸을 누르면 옮깁니다 · 오른쪽 클릭 / ESC 취소");
                     break;
                 case HabitatPlayMode.HireSlime:
-                    icon.sprite = slimeIcon;
-                    title.SetText("슬라임 들이기 · {0}", hireCost);
+                    icon.sprite = WorkerIcon(controller.HireKind);
+                    title.SetText(HabitatNodeNames.WorkerName(controller.HireKind) + " 들이기 · {0}", hireCost);
                     hint.SetText("굴 안 밝은 칸을 누르면 가장 가까운 시설에 붙습니다 · 오른쪽 클릭 / ESC 취소");
                     break;
                 default:
-                    icon.sprite = slimeIcon;
                     HabitatWorker moving = world.FindWorker(worker);
+                    icon.sprite = WorkerIcon(moving == null ? HabitatWorkerKind.Slime : moving.Kind);
                     title.SetText("일꾼 {0} 옮기기", moving == null ? 0 : moving.Number);
                     hint.SetText("굴 안 밝은 칸을 누르면 가장 가까운 시설로 옮깁니다(10초 쉼) · ESC 취소");
                     break;
             }
+        }
+
+        private Sprite WorkerIcon(HabitatWorkerKind kind)
+        {
+            int index = (int)kind;
+            return workerIcons != null && index < workerIcons.Length ? workerIcons[index] : null;
         }
     }
 }
