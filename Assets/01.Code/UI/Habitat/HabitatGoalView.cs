@@ -37,17 +37,17 @@ namespace Code.UI.Habitat
                 return;
             }
 
-            // 목표 8은 등급 조건이 없어 첫 줄에 용사 승리를, 둘째 줄에 최대 강화 시설을 쓴다.
+            int needGrade = HabitatChallengeRules.GoalGrade(goal);
+            string first = $"{head}</color> · 등급 {needGrade} {Count(Mathf.Min(grade, needGrade), needGrade)}";
+
+            // 목표 8은 둘째 줄에 용사 승리와 최대 강화 시설을 쓴다.
             if (goal == HabitatChallengeRules.GoalCount)
             {
                 bool finalWon = HabitatChallengeRules.HasWon(state, HabitatChallengeRules.FinalStage);
                 int needUpgraded = HabitatChallengeRules.GoalMaxUpgraded(goal);
-                text.SetText($"{head}</color> · 용사 승리 {Count(finalWon ? 1 : 0, 1)}\n최대 강화 시설 {Count(Mathf.Min(upgraded, needUpgraded), needUpgraded)}");
+                text.SetText($"{first}\n용사 {Count(finalWon ? 1 : 0, 1)} · 최대 강화 {Count(Mathf.Min(upgraded, needUpgraded), needUpgraded)}");
                 return;
             }
-
-            int needGrade = HabitatChallengeRules.GoalGrade(goal);
-            string first = $"{head}</color> · 등급 {needGrade} {Count(Mathf.Min(grade, needGrade), needGrade)}";
 
             // 목표 6 · 7은 조건 하나와 도전 승리를 한 줄에 담는다.
             int stageWin = HabitatChallengeRules.GoalStageWin(goal);
