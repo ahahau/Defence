@@ -59,5 +59,11 @@ namespace Code.Habitat
 
         /// <summary>손님 부르기 단계. 끝이 없고 줄지 않는다(2026-12-09 사용자).</summary>
         [field: SerializeField] public int CallLevel { get; set; }
+
+        /// <summary>열린 노드 번호(R5 · R6). 비어 있으면 지도의 시작 노드를 연다.</summary>
+        [field: SerializeField] public List<int> OpenNodes { get; set; } = new List<int>();
+
+        /// <summary>플레이어가 마력으로 연 노드 수. 여는 값이 여기서 오른다(R6).</summary>
+        [field: SerializeField] public int NodesOpened { get; set; }
     }
 }

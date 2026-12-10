@@ -104,17 +104,18 @@ public sealed class HabitatFieldViewTests
     {
         HabitatPlayController controller = _host.GetComponent<HabitatPlayController>();
         controller.BeginPlace(HabitatFacilityKind.Ore);
-        controller.ToggleWindow(HabitatSideWindow.Hire);
+        SetField(controller, "_selectedNode", _world.Map.NodeOf(_world.State.Facilities[0].Cell));
+        controller.OpenInstall();
         Assert.That(controller.Mode, Is.EqualTo(HabitatPlayMode.None));
-        Assert.That(controller.Window, Is.EqualTo(HabitatSideWindow.Hire));
+        Assert.That(controller.Window, Is.EqualTo(HabitatSideWindow.Install));
         controller.BeginPlace(HabitatFacilityKind.Plant);
         Assert.That(controller.Window, Is.EqualTo(HabitatSideWindow.None));
-        controller.ToggleWindow(HabitatSideWindow.Workers);
+        controller.OpenInstall();
         _world.State.Mana = 500;
         Assert.That(HabitatCommands.HireWorker(_world), Is.EqualTo(HabitatCommandResult.Ok));
-        controller.BeginAssign(_world.State.Workers[0].Id);
+        controller.BeginMoveWorker(_world.State.Workers[0].Id);
         Assert.That(controller.Window, Is.EqualTo(HabitatSideWindow.None));
-        Assert.That(controller.Mode, Is.EqualTo(HabitatPlayMode.Assign));
+        Assert.That(controller.Mode, Is.EqualTo(HabitatPlayMode.MoveWorker));
         Assert.That(controller.SelectedFacility, Is.Null);
         controller.CancelMode();
         Assert.That(controller.Mode, Is.EqualTo(HabitatPlayMode.None));
@@ -142,22 +143,22 @@ public sealed class HabitatFieldViewTests
     }
 
     [Test]
-    public void Controller_AssignmentTargetsExcludeCurrentAndFullFacilities()
+    public void Controller_MoveWorkerGridExcludesCurrentAndFullFacilities()
     {
         HabitatPlayController controller = _host.GetComponent<HabitatPlayController>();
         _world.State.Mana = 1000;
         for (int i = 0; i < 4; i++) Assert.That(HabitatCommands.HireWorker(_world), Is.EqualTo(HabitatCommandResult.Ok));
-        int first = _world.State.Facilities[0].Id;
-        int second = _world.State.Facilities[1].Id;
+        HabitatFacility first = _world.State.Facilities[0];
+        HabitatFacility second = _world.State.Facilities[1];
         HabitatWorker worker = _world.State.Workers[0];
-        controller.BeginAssign(worker.Id);
-        Assert.That(controller.CanAssignTo(first), Is.True);
-        Assert.That(HabitatCommands.AssignWorker(_world, worker.Id, first), Is.EqualTo(HabitatCommandResult.Ok));
-        Assert.That(controller.CanAssignTo(first), Is.False);
-        for (int i = 1; i < 4; i++) Assert.That(HabitatCommands.AssignWorker(_world, _world.State.Workers[i].Id, second), Is.EqualTo(HabitatCommandResult.Ok));
-        Assert.That(controller.CanAssignTo(second), Is.False);
+        controller.BeginMoveWorker(worker.Id);
+        Assert.That(controller.IsGridCellOpen(first.Cell), Is.True);
+        Assert.That(HabitatCommands.AssignWorker(_world, worker.Id, first.Id), Is.EqualTo(HabitatCommandResult.Ok));
+        Assert.That(controller.IsGridCellOpen(first.Cell), Is.False, "지금 붙은 시설 하나뿐인 노드로는 옮길 곳이 없다.");
+        for (int i = 1; i < 4; i++) Assert.That(HabitatCommands.AssignWorker(_world, _world.State.Workers[i].Id, second.Id), Is.EqualTo(HabitatCommandResult.Ok));
+        Assert.That(controller.IsGridCellOpen(second.Cell), Is.False, "가득 찬 시설뿐인 노드는 어둡다.");
         controller.CancelMode();
-        Assert.That(controller.CanAssignTo(first), Is.False);
+        Assert.That(controller.IsGridCellOpen(first.Cell), Is.False);
     }
 
     [Test]

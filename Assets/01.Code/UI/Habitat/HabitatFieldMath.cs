@@ -6,21 +6,8 @@ namespace Code.UI.Habitat
     /// <summary>칸 ↔ 월드 좌표. 칸 하나가 1유닛이고, 지도의 y(아래로 늘어남)는 월드에서 −y다.</summary>
     public static class HabitatFieldMath
     {
-        /// <summary>목업의 호수와 강. 바닥을 덮지 않는 그림이며 지도/경로 데이터에는 넣지 않는다.</summary>
-        public static bool IsDecorativeWater(HabitatMap map, int x, int y)
-        {
-            if (!map.Contains(x, y) || map.IsGround(x, y)) return false;
-            float lakeX = (x - 16f) / 4.5f;
-            float lakeY = (y - 20f) / 3.3f;
-            Vector2 point = new Vector2(x, y);
-            return lakeX * lakeX + lakeY * lakeY < 1f
-                || NearSegment(point, new Vector2(15, 21), new Vector2(13, 24))
-                || NearSegment(point, new Vector2(13, 24), new Vector2(15, 27))
-                || NearSegment(point, new Vector2(15, 27), new Vector2(22, 28))
-                || NearSegment(point, new Vector2(22, 28), new Vector2(30, 28))
-                || NearSegment(point, new Vector2(30, 28), new Vector2(38, 27))
-                || NearSegment(point, new Vector2(38, 27), new Vector2(42, 24));
-        }
+        /// <summary>버섯 굴 안 웅덩이(R1). 걷지도 놓지도 못하는 장식 칸이다.</summary>
+        public static bool IsDecorativeWater(HabitatMap map, int x, int y) => map.IsWater(x, y);
 
         /// <summary>물 장식을 포함한 월드 경계. 시설 설치/통행 경계와 분리한다.</summary>
         public static Rect VisualBounds(HabitatMap map)
@@ -48,6 +35,28 @@ namespace Code.UI.Habitat
             Vector2 delta = end - start;
             float progress = Mathf.Clamp01(Vector2.Dot(point - start, delta) / delta.sqrMagnitude);
             return (point - start - delta * progress).sqrMagnitude < 1.25f * 1.25f;
+        }
+
+        /// <summary>노드 칸(벽 한 줄 포함)을 덮는 월드 사각형. 노드가 없으면 Rect.zero.</summary>
+        public static Rect NodeBounds(HabitatMap map, int node)
+        {
+            int minX = map.Width;
+            int minY = map.Height;
+            int maxX = -1;
+            int maxY = -1;
+            for (int y = 0; y < map.Height; y++)
+            {
+                for (int x = 0; x < map.Width; x++)
+                {
+                    if (map.NodeOf(x, y) != node) continue;
+                    minX = Mathf.Min(minX, x);
+                    minY = Mathf.Min(minY, y);
+                    maxX = Mathf.Max(maxX, x);
+                    maxY = Mathf.Max(maxY, y);
+                }
+            }
+
+            return maxX < 0 ? Rect.zero : Rect.MinMaxRect(minX - 1, -(maxY + 2), maxX + 2, -(minY - 1));
         }
 
         public static Vector3 CellCenter(int x, int y) => new Vector3(x + 0.5f, -(y + 0.5f), 0f);

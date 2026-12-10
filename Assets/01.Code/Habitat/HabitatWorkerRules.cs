@@ -65,6 +65,38 @@ namespace Code.Habitat
             return count;
         }
 
+        /// <summary>
+        /// cell이 속한 노드에서 자리(3명)가 남은 가장 가까운 시설. 거리는 칸에서 시설 가운데까지 직선, 동률은 먼저 놓은 시설(R10,
+        /// 2026-12-10 사용자). ignoreId 시설은 뺀다(옮기는 일꾼의 지금 시설). 없으면 null.
+        /// </summary>
+        public static HabitatFacility NearestOpenFacility(HabitatWorld world, UnityEngine.Vector2Int cell, int ignoreId)
+        {
+            int node = world.Map.NodeOf(cell);
+            if (node < 0) return null;
+
+            HabitatFacility best = null;
+            float bestDistance = float.MaxValue;
+            List<HabitatFacility> facilities = world.State.Facilities;
+            for (int i = 0; i < facilities.Count; i++)
+            {
+                HabitatFacility facility = facilities[i];
+                if (facility.Id == ignoreId || world.Map.NodeOf(facility.Cell) != node) continue;
+                if (CountAssigned(world.State.Workers, facility.Id) >= world.Settings.WorkersPerFacility) continue;
+
+                float dx = facility.Cell.x + 1f - (cell.x + 0.5f);
+                float dy = facility.Cell.y + 1f - (cell.y + 0.5f);
+                float distance = dx * dx + dy * dy;
+                // 같은 거리면 목록 앞(먼저 놓은 시설)을 그대로 둔다.
+                if (distance < bestDistance)
+                {
+                    best = facility;
+                    bestDistance = distance;
+                }
+            }
+
+            return best;
+        }
+
         private static int LevelIndex(HabitatSettings settings, int level)
         {
             int max = settings.StrengthByLevel.Length - 1;

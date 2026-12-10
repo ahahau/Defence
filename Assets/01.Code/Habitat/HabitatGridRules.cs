@@ -59,18 +59,30 @@ namespace Code.Habitat
                     Vector2Int step = Step(direction);
                     int x = cell.x + step.x;
                     int y = cell.y + step.y;
-                    if (!map.IsGround(x, y)) continue;
+                    if (!map.IsWalkable(x, y)) continue;
 
-                    int next = map.ToIndex(x, y);
-                    if (blocked[next] || distances[next] >= 0) continue;
+                    Visit(blocked, distances, parents, queue, ref tail, current, map.ToIndex(x, y));
+                }
 
-                    distances[next] = distances[current] + 1;
-                    if (parents != null) parents[next] = current;
-                    queue[tail++] = next;
+                // 사다리는 이어진 사다리 칸으로 한 걸음(R7). 잠긴 노드 쪽으로는 가지 못한다.
+                int partner = map.LadderPartner(current);
+                if (partner >= 0)
+                {
+                    Vector2Int other = map.ToCell(partner);
+                    if (map.IsWalkable(other.x, other.y)) Visit(blocked, distances, parents, queue, ref tail, current, partner);
                 }
             }
 
             return distances;
+        }
+
+        private static void Visit(bool[] blocked, int[] distances, int[] parents, int[] queue, ref int tail, int current, int next)
+        {
+            if (blocked[next] || distances[next] >= 0) return;
+
+            distances[next] = distances[current] + 1;
+            if (parents != null) parents[next] = current;
+            queue[tail++] = next;
         }
 
         /// <summary>start에서 goal까지 칸 번호 목록(양 끝 포함). 닿지 않으면 빈 목록.</summary>
@@ -102,7 +114,7 @@ namespace Code.Habitat
             for (int i = 0; i < WorkCellCount; i++)
             {
                 Vector2Int cell = WorkCell(origin, i);
-                if (!map.IsGround(cell.x, cell.y)) continue;
+                if (!map.IsWalkable(cell.x, cell.y)) continue;
 
                 int index = map.ToIndex(cell);
                 int distance = distances[index];
@@ -121,8 +133,8 @@ namespace Code.Habitat
         }
 
         /// <summary>
-        /// 시설을 origin에 놓을 수 있는가(목업 canPlace와 같다). 네 칸이 땅, 식물은 돌 위 불가, 다른 시설 · 입구 · 귀환 칸과 겹치지 않음,
-        /// 놓은 뒤에도 입구에서 귀환 칸과 모든 시설의 작업 자리로 걸어갈 수 있어야 한다. ignoreId는 옮기는 시설이다.
+        /// 시설을 origin에 놓을 수 있는가. 네 칸이 열린 노드의 땅이고 종류에 맞는 구역(버섯밭 = 이끼 · 수정 광맥 = 돌, R1)이며,
+        /// 다른 시설 · 사다리 · 입구 · 귀환 칸과 겹치지 않음. 놓은 뒤에도 입구에서 귀환 칸 · 열린 사다리 · 모든 시설의 작업 자리로 걸어갈 수 있어야 한다. ignoreId는 옮기는 시설이다.
         /// </summary>
         public static bool CanPlace(HabitatMap map, IReadOnlyList<HabitatFacility> facilities, HabitatFacilityKind kind, Vector2Int origin, int ignoreId = -1)
         {
@@ -132,9 +144,7 @@ namespace Code.Habitat
                 {
                     int x = origin.x + dx;
                     int y = origin.y + dy;
-                    HabitatTile tile = map.Get(x, y);
-                    if (tile == HabitatTile.None) return false;
-                    if (kind == HabitatFacilityKind.Plant && tile == HabitatTile.Stone) return false;
+                    if (!map.IsWalkable(x, y) || map.Get(x, y) != ZoneTile(kind) || map.IsLadder(x, y)) return false;
                     if (x == map.Entry.x && y == map.Entry.y) return false;
                     if (x == map.Exit.x && y == map.Exit.y) return false;
                 }
@@ -152,6 +162,7 @@ namespace Code.Habitat
             MarkFacility(map, blocked, origin);
             int[] distances = Distances(map, blocked, map.ToIndex(map.Entry));
             if (distances[map.ToIndex(map.Exit)] < 0) return false;
+            if (!LaddersReachable(map, distances)) return false;
             if (FindWorkCell(map, distances, origin) < 0) return false;
 
             for (int i = 0; i < facilities.Count; i++)
@@ -159,6 +170,23 @@ namespace Code.Habitat
                 HabitatFacility facility = facilities[i];
                 if (facility.Id == ignoreId) continue;
                 if (FindWorkCell(map, distances, facility.Cell) < 0) return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>시설 종류가 놓이는 구역 바닥(R1).</summary>
+        public static HabitatTile ZoneTile(HabitatFacilityKind kind) => kind == HabitatFacilityKind.Plant ? HabitatTile.Grass : HabitatTile.Stone;
+
+        // 열린 노드끼리 잇는 사다리는 시설로 막지 않는다.
+        private static bool LaddersReachable(HabitatMap map, int[] distances)
+        {
+            IReadOnlyList<HabitatLadderLink> links = map.Links;
+            for (int i = 0; i < links.Count; i++)
+            {
+                HabitatLadderLink link = links[i];
+                if (!map.IsNodeOpen(link.FromNode) || !map.IsNodeOpen(link.ToNode)) continue;
+                if (distances[map.ToIndex(link.From)] < 0 || distances[map.ToIndex(link.To)] < 0) return false;
             }
 
             return true;

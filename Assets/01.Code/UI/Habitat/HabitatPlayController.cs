@@ -7,8 +7,8 @@ using UnityEngine.InputSystem;
 namespace Code.UI.Habitat
 {
     /// <summary>
-    /// 채집 던전 화면의 판단(프레젠터). 필드 클릭을 시설 고르기 · 놓기 · 옮기기 · 일꾼 붙이기로 바꾸고, 창 버튼이 부를 조작을 모은다.
-    /// 왼쪽 창(영입 · 일꾼)은 하나만 열리고, 열려 있어도 시간은 흐른다(K2-1).
+    /// 채집 던전 화면의 판단(프레젠터). 필드 클릭을 노드 · 시설 고르기, 놓기 · 옮기기, 슬라임 들이기 · 옮기기로 바꾸고 창 버튼이 부를 조작을 모은다.
+    /// 노드를 누르면 설치 버튼 쪽지가, 야영지를 누르면 야영지 패널이 뜬다(R9). 오른쪽 창은 하나만 열리고 열려 있어도 시간은 흐른다(K2-1).
     /// 뷰는 여기 값을 그리고 공개 함수만 부른다. 조작 자체는 HabitatCommands가 검사 · 적용한다.
     /// </summary>
     public sealed class HabitatPlayController : MonoBehaviour
@@ -20,7 +20,8 @@ namespace Code.UI.Habitat
         private HabitatPlayMode _mode;
         private HabitatFacilityKind _placeKind;
         private int _selectedFacilityId = -1;
-        private int _assignWorkerId = -1;
+        private int _selectedNode = -1;
+        private int _movingWorkerId = -1;
         private HabitatSideWindow _window;
         private bool _settingsOpen;
         private bool _pressStartedOverUi;
@@ -34,10 +35,13 @@ namespace Code.UI.Habitat
         private HabitatFacilityKind _validatedKind;
         private bool _validatedResult;
         private int _validatedMovingId = -1;
+        private string _notice = string.Empty;
+        private int _noticeVersion;
 
         public HabitatDirector Director => director;
         public HabitatWorld World => director.World;
         public HabitatPlayMode Mode => _mode;
+        public Camera FieldCamera => fieldCamera;
 
         /// <summary>놓거나 옮기려는 시설 종류.</summary>
         public HabitatFacilityKind PlaceKind => _placeKind;
@@ -45,15 +49,32 @@ namespace Code.UI.Habitat
         public bool SettingsOpen => _settingsOpen;
         public HabitatSideWindow Window => _window;
 
-        /// <summary>붙일 시설을 고르는 중인 일꾼. 아니면 -1.</summary>
-        public int AssigningWorkerId => _mode == HabitatPlayMode.Assign ? _assignWorkerId : -1;
+        /// <summary>고른 노드(설치 쪽지 · 설치 패널 · 야영지 패널의 대상). 없으면 -1.</summary>
+        public int SelectedNode => _selectedNode;
 
-        /// <summary>놓기 · 옮기기처럼 칸 판정이 필요한 모드인가.</summary>
+        /// <summary>야영지 노드(입구가 있는 노드).</summary>
+        public int CampNode => World.Map.NodeOf(World.Map.Entry);
+
+        /// <summary>설치 쪽지를 띄울 노드. 모드 · 창 · 시설 고르기 중에는 -1이다.</summary>
+        public int PopupNode => _mode == HabitatPlayMode.None && _window == HabitatSideWindow.None && _selectedFacilityId < 0 && !_settingsOpen
+            && _selectedNode >= 0 && _selectedNode != CampNode ? _selectedNode : -1;
+
+        /// <summary>옮길 칸을 고르는 중인 일꾼. 아니면 -1.</summary>
+        public int MovingWorkerId => _mode == HabitatPlayMode.MoveWorker ? _movingWorkerId : -1;
+
+        /// <summary>칸 그리드를 그리는 모드인가(R9).</summary>
+        public bool ShowsGrid => _mode != HabitatPlayMode.None;
+
+        /// <summary>놓기 · 옮기기처럼 2×2 판정이 필요한 모드인가.</summary>
         public bool IsPlacing => _mode == HabitatPlayMode.Place || _mode == HabitatPlayMode.Move;
         public bool HasHover => _hasHover;
         public Vector2Int HoverCell => _hoverCell;
         public Vector2Int HoverOrigin => _hoverOrigin;
         public bool HoverValid => _hoverValid;
+
+        /// <summary>조작이 막혔을 때 한 줄 알림(R10, 2026-12-10 사용자 "아무것도 바뀌지 않고 한 줄 알림"). 알림 뷰가 판 번호로 새 글을 안다.</summary>
+        public string Notice => _notice;
+        public int NoticeVersion => _noticeVersion;
 
         /// <summary>고른 시설. 치워졌거나 고르지 않았으면 null.</summary>
         public HabitatFacility SelectedFacility => World.FindFacility(_selectedFacilityId);
@@ -63,6 +84,7 @@ namespace Code.UI.Habitat
 
         public bool CanAfford(int cost) => HabitatCommands.CanAfford(World, cost);
 
+        /// <summary>설치 패널에서 버섯밭 · 수정 광맥을 고른다. 칸 그리드가 그려진다.</summary>
         public void BeginPlace(HabitatFacilityKind kind)
         {
             if (_settingsOpen) return;
@@ -70,6 +92,16 @@ namespace Code.UI.Habitat
             _hasHover = false;
             _mode = HabitatPlayMode.Place;
             _placeKind = kind;
+            _selectedFacilityId = -1;
+        }
+
+        /// <summary>설치 패널에서 슬라임을 고른다. 노드 칸을 누르면 들이면서 가장 가까운 시설에 붙인다(R10).</summary>
+        public void BeginHireSlime()
+        {
+            if (_settingsOpen) return;
+            _window = HabitatSideWindow.None;
+            _hasHover = false;
+            _mode = HabitatPlayMode.HireSlime;
             _selectedFacilityId = -1;
         }
 
@@ -83,23 +115,51 @@ namespace Code.UI.Habitat
             _placeKind = facility.Kind;
         }
 
+        /// <summary>일꾼을 옮길 노드 칸을 필드에서 고르게 한다(시설 패널 · 야영지 일꾼 목록의 옮기기).</summary>
+        public void BeginMoveWorker(int workerId)
+        {
+            if (_settingsOpen || World.FindWorker(workerId) == null) return;
+            _window = HabitatSideWindow.None;
+            _selectedFacilityId = -1;
+            _hasHover = false;
+            _mode = HabitatPlayMode.MoveWorker;
+            _movingWorkerId = workerId;
+        }
+
         public void CancelMode()
         {
             _mode = HabitatPlayMode.None;
             _hasHover = false;
         }
 
-        public void ToggleWindow(HabitatSideWindow window)
+        /// <summary>고른 노드의 설치 패널을 연다.</summary>
+        public void OpenInstall()
         {
-            if (_settingsOpen) return;
+            if (_settingsOpen || _selectedNode < 0) return;
             CancelMode();
-            ClearSelection();
-            _window = _window == window ? HabitatSideWindow.None : window;
+            _selectedFacilityId = -1;
+            _window = HabitatSideWindow.Install;
         }
 
         public void CloseWindow() => _window = HabitatSideWindow.None;
 
-        public HabitatCommandResult Hire() => HabitatCommands.HireWorker(World);
+        /// <summary>쪽지 · 창을 모두 접고 노드 고르기를 푼다.</summary>
+        public void ClearNode()
+        {
+            _selectedNode = -1;
+            _window = HabitatSideWindow.None;
+        }
+
+        /// <summary>잠긴 노드를 마력으로 연다(R6).</summary>
+        public HabitatCommandResult OpenNode(int node)
+        {
+            HabitatCommandResult result = HabitatCommands.OpenNode(World, node);
+            if (result == HabitatCommandResult.NotEnoughMana) Tell("마력이 모자랍니다");
+            else if (result == HabitatCommandResult.NodeLocked) Tell("앞 노드를 먼저 여세요");
+            return result;
+        }
+
+        public int NodeOpenCost => HabitatCommands.NodeOpenCost(World.Settings, World.State.NodesOpened);
 
         public HabitatCommandResult CallGuests() => HabitatCommands.CallGuests(World);
 
@@ -107,25 +167,6 @@ namespace Code.UI.Habitat
 
         /// <summary>시설에서 뗀다. 무료이고 10초 쉰다(K1-4).</summary>
         public HabitatCommandResult Unassign(int workerId) => HabitatCommands.AssignWorker(World, workerId, -1);
-
-        /// <summary>일꾼을 붙일 시설을 필드에서 고르게 한다.</summary>
-        public void BeginAssign(int workerId)
-        {
-            if (_settingsOpen || World.FindWorker(workerId) == null) return;
-            _window = HabitatSideWindow.None;
-            _selectedFacilityId = -1;
-            _hasHover = false;
-            _mode = HabitatPlayMode.Assign;
-            _assignWorkerId = workerId;
-        }
-
-        /// <summary>지금 고른 일꾼을 붙일 수 있는 시설인가. 확정 명령의 검사는 별도로 유지한다.</summary>
-        public bool CanAssignTo(int facilityId)
-        {
-            HabitatWorker worker = World.FindWorker(AssigningWorkerId);
-            return worker != null && World.FindFacility(facilityId) != null && worker.FacilityId != facilityId
-                && HabitatWorkerRules.CountAssigned(World.State.Workers, facilityId) < World.Settings.WorkersPerFacility;
-        }
 
         public void ClearSelection()
         {
@@ -150,6 +191,9 @@ namespace Code.UI.Habitat
         }
 
         public void SetSpeed(int speed) => director.SetSpeed(speed);
+
+        /// <summary>배속 1 → 2 → 3 → 1(둥근 버튼 하나).</summary>
+        public void CycleSpeed() => director.SetSpeed(director.Speed % HabitatDirector.MaxSpeed + 1);
 
         /// <summary>설정 창을 열면 시간이 멈춘다(K2-1). 하던 놓기 · 옮기기는 접는다.</summary>
         public void OpenSettings()
@@ -185,6 +229,34 @@ namespace Code.UI.Habitat
             if (cameraController != null) cameraController.InputBlocked = false;
         }
 
+        /// <summary>칸 그리드에서 그 칸이 밝은가(지금 모드로 누를 수 있는가). 놓기 · 옮기기는 칸을 왼쪽 위로 삼은 2×2 판정이다.</summary>
+        public bool IsGridCellOpen(Vector2Int cell)
+        {
+            HabitatWorld world = World;
+            switch (_mode)
+            {
+                case HabitatPlayMode.Place:
+                case HabitatPlayMode.Move:
+                    return HabitatGridRules.CanPlace(world.Map, world.State.Facilities, _placeKind, cell, MovingFacilityId);
+                case HabitatPlayMode.HireSlime:
+                    return world.Map.IsWalkable(cell.x, cell.y) && HabitatWorkerRules.NearestOpenFacility(world, cell, -1) != null;
+                case HabitatPlayMode.MoveWorker:
+                    HabitatWorker worker = world.FindWorker(_movingWorkerId);
+                    return worker != null && world.Map.IsWalkable(cell.x, cell.y) && HabitatWorkerRules.NearestOpenFacility(world, cell, worker.FacilityId) != null;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>칸 그리드에서 그 노드가 지금 모드와 맞는 구역인가. 아니면 노드 통째로 어둡게 한다(R9).</summary>
+        public bool IsGridNodeRelevant(int node)
+        {
+            HabitatMap map = World.Map;
+            if (!map.IsNodeOpen(node)) return false;
+            if (IsPlacing) return map.NodeTile(node) == HabitatGridRules.ZoneTile(_placeKind);
+            return node != CampNode;
+        }
+
         private void Update()
         {
             if (HabitatTutorialRules.IsVisible(World.State)) HabitatTutorialRules.Advance(World);
@@ -202,7 +274,11 @@ namespace Code.UI.Habitat
             if (mouse.rightButton.wasPressedThisFrame)
             {
                 if (_mode != HabitatPlayMode.None) _mode = HabitatPlayMode.None;
-                else _selectedFacilityId = -1;
+                else
+                {
+                    _selectedFacilityId = -1;
+                    ClearNode();
+                }
             }
 
             if (mouse.leftButton.wasPressedThisFrame) _pressStartedOverUi = overUi;
@@ -250,29 +326,71 @@ namespace Code.UI.Habitat
             switch (_mode)
             {
                 case HabitatPlayMode.Place:
-                    if (HabitatCommands.PlaceFacility(World, _placeKind, _hoverOrigin) == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
+                    PlaceAt(_hoverOrigin);
                     break;
                 case HabitatPlayMode.Move:
                     if (HabitatCommands.MoveFacility(World, _selectedFacilityId, _hoverOrigin) == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
+                    else Tell("여기에는 옮길 수 없습니다");
                     break;
-                case HabitatPlayMode.Assign:
-                    AssignAt(_hoverCell);
+                case HabitatPlayMode.HireSlime:
+                    HireSlimeAt(_hoverCell);
+                    break;
+                case HabitatPlayMode.MoveWorker:
+                    MoveWorkerAt(_hoverCell);
                     break;
                 default:
-                    _selectedFacilityId = FacilityAt(_hoverCell);
+                    SelectAt(_hoverCell);
                     break;
             }
         }
 
-        // 시설이 아닌 곳을 누르면 그대로 기다린다. 붙이면 그 시설을 골라 창으로 결과를 보인다.
-        private void AssignAt(Vector2Int cell)
+        // 시설을 누르면 시설 패널, 열린 노드의 다른 칸을 누르면 그 노드(야영지면 야영지 패널), 바깥 · 잠긴 노드면 모두 접는다.
+        private void SelectAt(Vector2Int cell)
         {
-            int facilityId = FacilityAt(cell);
-            if (facilityId < 0) return;
-            if (HabitatCommands.AssignWorker(World, _assignWorkerId, facilityId) != HabitatCommandResult.Ok) return;
+            _selectedFacilityId = FacilityAt(cell);
+            int node = World.Map.NodeOf(cell);
+            if (_selectedFacilityId >= 0)
+            {
+                _selectedNode = node;
+                _window = HabitatSideWindow.None;
+                return;
+            }
 
-            _mode = HabitatPlayMode.None;
-            _selectedFacilityId = facilityId;
+            if (node < 0 || !World.Map.IsNodeOpen(node))
+            {
+                ClearNode();
+                return;
+            }
+
+            _selectedNode = node;
+            _window = node == CampNode ? HabitatSideWindow.Camp : HabitatSideWindow.None;
+        }
+
+        private void PlaceAt(Vector2Int origin)
+        {
+            HabitatCommandResult result = HabitatCommands.PlaceFacility(World, _placeKind, origin);
+            if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
+            else Tell(result == HabitatCommandResult.NotEnoughMana ? "마력이 모자랍니다" : "여기에는 놓을 수 없습니다");
+        }
+
+        private void HireSlimeAt(Vector2Int cell)
+        {
+            HabitatCommandResult result = HabitatCommands.HireWorkerAt(World, cell);
+            if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
+            else Tell(result == HabitatCommandResult.NotEnoughMana ? "마력이 모자랍니다" : "자리가 남은 시설이 있는 굴 안을 누르세요");
+        }
+
+        private void MoveWorkerAt(Vector2Int cell)
+        {
+            HabitatCommandResult result = HabitatCommands.MoveWorkerTo(World, _movingWorkerId, cell);
+            if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
+            else Tell("자리가 남은 시설이 있는 굴 안을 누르세요");
+        }
+
+        private void Tell(string notice)
+        {
+            _notice = notice;
+            _noticeVersion++;
         }
 
         private int FacilityAt(Vector2Int cell)

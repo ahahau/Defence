@@ -12,6 +12,8 @@ namespace Code.Habitat
         FacilityFull = 6,
         MaxLevel = 7,
         InvalidChoice = 8,
-        LastFacility = 9
+        LastFacility = 9,
+        NodeLocked = 10,
+        NoFacilityNearby = 11
     }
 }

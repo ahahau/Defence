@@ -11,8 +11,9 @@ namespace Code.Habitat
     public static class HabitatSave
     {
         public const string ScenePath = "Assets/00.Scenes/Habitat.unity";
-        private const int Version = 1;
-        private const string FileName = "defence-habitat-v1.json";
+        // 2: 노드 지도(R2 · R4). 예전 v1 파일은 지우지 않고 그대로 두고 새 판으로 시작한다.
+        private const int Version = 2;
+        private const string FileName = "defence-habitat-v2.json";
 
         [Serializable]
         private sealed class Snapshot
@@ -104,6 +105,8 @@ namespace Code.Habitat
             if (state.GradePoints < 0 || state.NextId < 1 || state.HiredCount < 0 || state.RerollsSinceHire < 0 || state.CandidateRound < 0) return false;
 
             HabitatMap map = HabitatDefaultMap.Create();
+            if (state.OpenNodes == null || state.NodesOpened < 0) return false;
+            foreach (int node in state.OpenNodes) if (node < 0 || node >= map.NodeCount) return false;
             foreach (HabitatFacility facility in state.Facilities)
             {
                 if (facility == null || facility.Id < 1 || facility.Id >= state.NextId || !map.Contains(facility.Cell.x, facility.Cell.y)) return false;

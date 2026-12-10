@@ -159,5 +159,15 @@ namespace Code.Habitat
 
         [field: SerializeField, Tooltip("손님 부르기 한 단계마다 늘어나는 동시 손님 상한.")]
         public int CallCapPerLevel { get; private set; } = 1;
+
+        [field: Header("노드")]
+        [field: SerializeField, Tooltip("처음 여는 노드 값(R6, 2026-12-09 사용자 “100부터 열 때마다 +100”).")]
+        public int NodeOpenBaseCost { get; private set; } = 100;
+
+        [field: SerializeField, Tooltip("노드를 하나 열 때마다 오르는 값(R6).")]
+        public int NodeOpenCostStep { get; private set; } = 100;
+
+        [field: SerializeField, Tooltip("사다리에서 이어진 사다리로 옮겨 가는 초(R7, 기술 기본값 약 1초).")]
+        public float LadderSeconds { get; private set; } = 1f;
     }
 }

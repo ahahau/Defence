@@ -14,7 +14,11 @@ namespace Code.UI.Habitat
         [field: SerializeField, Tooltip("이끼 바닥(규칙상 풀밭).")] public HabitatArtPiece[] MossFloor { get; private set; }
         [field: SerializeField, Tooltip("동굴 흙(규칙상 흙).")] public HabitatArtPiece[] DirtFloor { get; private set; }
         [field: SerializeField, Tooltip("던전 돌바닥(규칙상 돌).")] public HabitatArtPiece[] StoneFloor { get; private set; }
-        [field: SerializeField, Tooltip("장식 물(지하수).")] public HabitatArtPiece[] Water { get; private set; }
+        [field: SerializeField, Tooltip("지하수 9칸 판(행 우선, 가운데가 4). HabitatCaveLayout.WaterSlice 순서.")] public HabitatArtPiece[] Water { get; private set; }
+        [field: SerializeField, Tooltip("동굴 벽 16칸. 이웃 벽 방향 합(북 1 · 동 2 · 남 4 · 서 8)이 번호다.")] public HabitatArtPiece[] Walls { get; private set; }
+        [field: SerializeField, Tooltip("바닥 부스러기(이끼 · 흙 · 돌 순서). 드문드문 바닥 위에 얹는다.")] public HabitatArtPiece[] FloorDebris { get; private set; }
+        [field: SerializeField, Tooltip("벽 횃불 움직임 장면.")] public HabitatArtPiece[] Torch { get; private set; }
+        [field: SerializeField, Tooltip("입구 · 귀환 칸의 사다리 구덩이.")] public HabitatArtPiece Ladder { get; private set; }
         [field: SerializeField, Tooltip("바깥 어둠. 필드 전체에 반복해 깐다.")] public HabitatArtPiece Outer { get; private set; }
         [field: SerializeField, Tooltip("바닥 가까운 바깥 칸 장식(종유석 · 바위).")] public HabitatArtPiece[] OuterDecor { get; private set; }
         [field: SerializeField, Tooltip("수정 광맥 한 무리를 이루는 수정.")] public HabitatArtPiece[] Crystals { get; private set; }
@@ -27,6 +31,42 @@ namespace Code.UI.Habitat
         [field: SerializeField, Tooltip("영웅 색 수. 색마다 시트에서 오른쪽으로 HeroColorStride만큼 옮겨 간다.")] public int HeroColorCount { get; private set; } = 4;
         [field: SerializeField] public int HeroColorStride { get; private set; } = 64;
         [field: SerializeField, Tooltip("움직임 장면 넘김(초당 장).")] public float FramesPerSecond { get; private set; } = 6f;
+        [field: SerializeField, Tooltip("효과 조각(Particles.png, 8×8). 줄마다 크기 5단계, 줄 순서 흙덩이 · 베기 · 반짝임 · 주황 · 초록 · 빨강.")] public HabitatArtPiece[] Particles { get; private set; }
+        [field: SerializeField, Tooltip("마력을 버는 손님 머리 위에 떠오르는 마력 조각.")] public HabitatArtPiece ManaMote { get; private set; }
+        [field: SerializeField, Tooltip("갈색 동굴 벽 16칸(버섯 굴 · 야영지, R1). 번호는 Walls와 같다. 회색 Walls는 수정 동굴이다.")] public HabitatArtPiece[] WallsBrown { get; private set; }
+        [field: SerializeField, Tooltip("버섯 굴 벽가 장식: 거미줄, 버섯 셋.")] public HabitatArtPiece[] MushroomDecor { get; private set; }
+        [field: SerializeField, Tooltip("수정 동굴 벽가 장식: 수정 셋, 석순 둘.")] public HabitatArtPiece[] CrystalDecor { get; private set; }
+        [field: SerializeField, Tooltip("야영지 벽가 장식: 화로 셋, 상자, 나무 궤짝.")] public HabitatArtPiece[] CampDecor { get; private set; }
+        [field: SerializeField, Tooltip("입구 아래 벽의 굴 입구.")] public HabitatArtPiece EntryArch { get; private set; }
+        [field: SerializeField, Tooltip("귀환 칸의 계단.")] public HabitatArtPiece ExitStairs { get; private set; }
+
+        /// <summary>생성기에서만 부른다(노드 지도, R1 · R2).</summary>
+        public void FillNodes(HabitatArtPiece[] wallsBrown, HabitatArtPiece[] mushroomDecor, HabitatArtPiece[] crystalDecor, HabitatArtPiece[] campDecor,
+            HabitatArtPiece entryArch, HabitatArtPiece exitStairs)
+        {
+            WallsBrown = wallsBrown;
+            MushroomDecor = mushroomDecor;
+            CrystalDecor = crystalDecor;
+            CampDecor = campDecor;
+            EntryArch = entryArch;
+            ExitStairs = exitStairs;
+        }
+
+        /// <summary>생성기에서만 부른다.</summary>
+        public void FillFx(HabitatArtPiece[] particles, HabitatArtPiece manaMote)
+        {
+            Particles = particles;
+            ManaMote = manaMote;
+        }
+
+        /// <summary>생성기에서만 부른다.</summary>
+        public void FillCave(HabitatArtPiece[] walls, HabitatArtPiece[] floorDebris, HabitatArtPiece[] torch, HabitatArtPiece ladder)
+        {
+            Walls = walls;
+            FloorDebris = floorDebris;
+            Torch = torch;
+            Ladder = ladder;
+        }
 
         /// <summary>생성기에서만 부른다.</summary>
         public void Fill(HabitatArtPiece[] moss, HabitatArtPiece[] dirt, HabitatArtPiece[] stone, HabitatArtPiece[] water, HabitatArtPiece outer,

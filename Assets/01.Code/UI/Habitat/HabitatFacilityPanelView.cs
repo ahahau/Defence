@@ -7,7 +7,7 @@ namespace Code.UI.Habitat
 {
     /// <summary>
     /// 고른 시설 창: 종류, 남은 회분 / 최대, 상태(재생 · 쓰는 중 · 오는 중 · 빔), 강화(35, 단계) · 옮기기 · 치우기(돌려받는 마력),
-    /// 붙은 일꾼(최대 3, 재생 효과 합, 한 명씩 빼기).
+    /// 붙은 일꾼(최대 3, 재생 효과 합, 한 명씩 옮기기 · 빼기, 2026-12-10 사용자).
     /// 손님이 쓰는 중이면 세 버튼을 모두 끈다(T3). 창이 열려 있어도 시간은 흐른다(K2-1).
     /// </summary>
     public sealed class HabitatFacilityPanelView : MonoBehaviour, IEscapeClosable
@@ -15,6 +15,9 @@ namespace Code.UI.Habitat
         [SerializeField] private HabitatPlayController controller;
         [SerializeField] private GameObject root;
         [SerializeField] private TMP_Text title;
+        [SerializeField, Tooltip("제목 옆 종류 아이콘(돌벽 스킨). 비어 있으면 쓰지 않는다.")] private UnityEngine.UI.Image titleIcon;
+        [SerializeField] private Sprite oreIcon;
+        [SerializeField] private Sprite plantIcon;
         [SerializeField] private TMP_Text stock;
         [SerializeField] private TMP_Text status;
         [SerializeField] private UiFrameButton upgradeButton;
@@ -25,6 +28,7 @@ namespace Code.UI.Habitat
         [SerializeField] private TMP_Text workersHeader;
         [SerializeField] private TMP_Text[] workerNames;
         [SerializeField] private UiFrameButton[] unassignButtons;
+        [SerializeField, Tooltip("노드 칸을 눌러 다른 시설로 옮긴다. unassignButtons와 같은 순서.")] private UiFrameButton[] moveWorkerButtons;
 
         private int[] _slotWorkerIds;
         private int[] _shownSlotKeys;
@@ -58,6 +62,7 @@ namespace Code.UI.Habitat
             {
                 int slot = i;
                 unassignButtons[i].Button.onClick.AddListener(() => Unassign(slot));
+                moveWorkerButtons[i].Button.onClick.AddListener(() => MoveWorker(slot));
             }
         }
 
@@ -68,6 +73,14 @@ namespace Code.UI.Habitat
                 for (int i = 0; i < unassignButtons.Length; i++)
                 {
                     if (unassignButtons[i] != null) unassignButtons[i].Button.onClick.RemoveAllListeners();
+                }
+            }
+
+            if (moveWorkerButtons != null)
+            {
+                for (int i = 0; i < moveWorkerButtons.Length; i++)
+                {
+                    if (moveWorkerButtons[i] != null) moveWorkerButtons[i].Button.onClick.RemoveAllListeners();
                 }
             }
 
@@ -98,6 +111,7 @@ namespace Code.UI.Habitat
                 _shownStock = _shownMax = _shownStatus = _shownUpgrades = _shownRefundTenths = _shownButtons = _shownWorkersKey = int.MinValue;
                 for (int i = 0; i < _shownSlotKeys.Length; i++) _shownSlotKeys[i] = int.MinValue;
                 title.SetText(facility.Kind == HabitatFacilityKind.Ore ? "수정 광맥" : "버섯밭");
+                if (titleIcon != null) titleIcon.sprite = facility.Kind == HabitatFacilityKind.Ore ? oreIcon : plantIcon;
             }
 
             int max = HabitatFacilityRules.MaxStock(settings, facility);
@@ -191,6 +205,7 @@ namespace Code.UI.Habitat
 
                 _shownSlotKeys[i] = key;
                 unassignButtons[i].SetVisible(worker != null);
+                moveWorkerButtons[i].SetVisible(worker != null);
                 if (worker == null) workerNames[i].SetText("빈 자리");
                 else if (rest > 0) workerNames[i].SetText("일꾼 {0} · 레벨 {1} · 쉼 {2}초", worker.Number, worker.Level, rest);
                 else workerNames[i].SetText("일꾼 {0} · 레벨 {1}", (float)worker.Number, (float)worker.Level);
@@ -200,6 +215,11 @@ namespace Code.UI.Habitat
         private void Unassign(int slot)
         {
             if (_slotWorkerIds != null && _slotWorkerIds[slot] >= 0) controller.Unassign(_slotWorkerIds[slot]);
+        }
+
+        private void MoveWorker(int slot)
+        {
+            if (_slotWorkerIds != null && _slotWorkerIds[slot] >= 0) controller.BeginMoveWorker(_slotWorkerIds[slot]);
         }
 
         private void EnsureRuntimeState()

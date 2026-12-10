@@ -14,10 +14,12 @@ namespace Code.UI.Habitat
         [SerializeField] private Camera fieldCamera;
         [SerializeField] private HabitatDirector director;
         [SerializeField] private float minSize = 3f;
-        [SerializeField] private float maxSize = 14f;
+        [SerializeField, Tooltip("노드 일곱 개가 한 화면에 들어가는 크기까지 뺀다(R2).")] private float maxSize = 26f;
         [SerializeField] private float zoomStep = 1.2f;
         [SerializeField, Tooltip("이만큼 넘게 움직여야 끌기로 본다(픽셀).")] private float dragThresholdPixels = 6f;
         [SerializeField, Tooltip("맞춤 때 땅 둘레 여백(칸).")] private float fitMargin = 1.5f;
+        [SerializeField, Range(0f, 0.4f), Tooltip("맞춤 때 비워 두는 화면 왼쪽 몫(간판 · 값 판 자리).")] private float fitLeftReserve = 0.27f;
+        [SerializeField, Range(0f, 0.2f), Tooltip("맞춤 때 비워 두는 화면 오른쪽 몫(둥근 버튼 자리).")] private float fitRightReserve = 0.09f;
 
         private Rect _land;
         private bool _hasLand;
@@ -37,11 +39,17 @@ namespace Code.UI.Habitat
             if (fieldCamera == null) return;
             EnsureLand();
 
+            // 왼쪽 위 간판 · 값 판과 오른쪽 둥근 버튼이 덮지 않게 그 사이 화면에 땅을 맞추고 가운데에 둔다(목업 6).
             Vector2 center = _land.center;
-            fieldCamera.transform.position = new Vector3(center.x, center.y, fieldCamera.transform.position.z);
+            float aspect = Mathf.Max(0.1f, fieldCamera.aspect);
+            float usable = Mathf.Max(0.2f, 1f - fitLeftReserve - fitRightReserve);
             float halfHeight = _land.height / 2f + fitMargin;
-            float halfWidth = (_land.width / 2f + fitMargin) / Mathf.Max(0.1f, fieldCamera.aspect);
-            fieldCamera.orthographicSize = Mathf.Clamp(Mathf.Max(halfHeight, halfWidth), minSize, maxSize);
+            float halfWidth = (_land.width / 2f + fitMargin) / (aspect * usable);
+            float size = Mathf.Clamp(Mathf.Max(halfHeight, halfWidth), minSize, maxSize);
+            fieldCamera.orthographicSize = size;
+            float centerFraction = fitLeftReserve + usable / 2f;
+            float shift = (centerFraction - 0.5f) * 2f * size * aspect;
+            fieldCamera.transform.position = new Vector3(center.x - shift, center.y, fieldCamera.transform.position.z);
         }
 
         public void ZoomIn() => SetSize(fieldCamera.orthographicSize / zoomStep);

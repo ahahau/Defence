@@ -93,6 +93,83 @@ namespace Code.Habitat
             return HabitatCommandResult.Ok;
         }
 
+        /// <summary>노드를 하나 여는 값. 100부터 연 개수마다 +100(R6).</summary>
+        public static int NodeOpenCost(HabitatSettings settings, int nodesOpened) =>
+            settings.NodeOpenBaseCost + settings.NodeOpenCostStep * Mathf.Max(0, nodesOpened);
+
+        /// <summary>열린 노드와 사다리로 이어진 잠긴 노드를 마력으로 연다(R6).</summary>
+        public static HabitatCommandResult OpenNode(HabitatWorld world, int node)
+        {
+            HabitatMap map = world.Map;
+            if (node < 0 || node >= map.NodeCount) return HabitatCommandResult.NotFound;
+            if (!map.CanOpenNode(node)) return HabitatCommandResult.NodeLocked;
+
+            int cost = NodeOpenCost(world.Settings, world.State.NodesOpened);
+            if (!CanAfford(world, cost)) return HabitatCommandResult.NotEnoughMana;
+
+            world.State.Mana -= cost;
+            world.State.NodesOpened++;
+            world.State.OpenNodes.Add(node);
+            world.SyncOpenNodes();
+            PlaceStarterFacility(world, node);
+            world.RefreshGuestRoutes(-1);
+            return HabitatCommandResult.Ok;
+        }
+
+        // 연 노드에 역할 시설 하나를 무료로 놓는다. 처음 열린 굴의 시작 시설처럼 쓴 값 0이라 치워도 돌려받는 마력이 없다.
+        private static void PlaceStarterFacility(HabitatWorld world, int node)
+        {
+            HabitatMap map = world.Map;
+            if (!map.TryGetStarterCell(node, out Vector2Int cell)) return;
+
+            HabitatTile tile = map.NodeTile(node);
+            HabitatFacilityKind kind = tile == HabitatTile.Grass ? HabitatFacilityKind.Plant : HabitatFacilityKind.Ore;
+            if (HabitatGridRules.ZoneTile(kind) != tile) return;
+            if (!HabitatGridRules.CanPlace(map, world.State.Facilities, kind, cell)) return;
+
+            HabitatWorldState state = world.State;
+            state.Facilities.Add(new HabitatFacility
+            {
+                Id = state.NextId++,
+                Kind = kind,
+                Cell = cell,
+                Stock = world.Settings.FacilityBaseStock,
+                Spent = 0
+            });
+        }
+
+        /// <summary>
+        /// 슬라임을 노드 칸에 놓아 들이면서 그 노드에서 자리가 남은 가장 가까운 시설에 붙인다(R10, 2026-12-10 사용자:
+        /// 직선 거리 · 동률은 먼저 놓은 시설, 누를 때 결제, 첫 배정은 쉬지 않고 바로 일함).
+        /// </summary>
+        public static HabitatCommandResult HireWorkerAt(HabitatWorld world, Vector2Int cell)
+        {
+            if (!world.Map.IsWalkable(cell.x, cell.y)) return HabitatCommandResult.CannotPlaceHere;
+
+            HabitatFacility facility = HabitatWorkerRules.NearestOpenFacility(world, cell, -1);
+            if (facility == null) return HabitatCommandResult.NoFacilityNearby;
+
+            HabitatCommandResult result = HireWorker(world);
+            if (result != HabitatCommandResult.Ok) return result;
+
+            List<HabitatWorker> workers = world.State.Workers;
+            workers[workers.Count - 1].FacilityId = facility.Id;
+            return HabitatCommandResult.Ok;
+        }
+
+        /// <summary>일꾼을 노드 칸 쪽으로 옮긴다. 그 노드에서 자리가 남은 가장 가까운 시설에 붙고 10초 쉰다(2026-12-10 사용자 "시설 패널 · 야영지 일꾼 목록에서").</summary>
+        public static HabitatCommandResult MoveWorkerTo(HabitatWorld world, int workerId, Vector2Int cell)
+        {
+            HabitatWorker worker = world.FindWorker(workerId);
+            if (worker == null) return HabitatCommandResult.NotFound;
+            if (!world.Map.IsWalkable(cell.x, cell.y)) return HabitatCommandResult.CannotPlaceHere;
+
+            HabitatFacility facility = HabitatWorkerRules.NearestOpenFacility(world, cell, worker.FacilityId);
+            if (facility == null) return HabitatCommandResult.NoFacilityNearby;
+
+            return AssignWorker(world, workerId, facility.Id);
+        }
+
         /// <summary>레벨 1 일꾼을 단일 영입한다. 붙지 않은 채로 둔다(E7, 2026-12-09 단일 영입).</summary>
         public static HabitatCommandResult HireWorker(HabitatWorld world)
         {

@@ -21,6 +21,7 @@ namespace Code.Habitat
             Map = map;
             State = state;
             _parents = new int[map.CellCount];
+            SyncOpenNodes();
         }
 
         public HabitatSettings Settings { get; }
@@ -104,6 +105,19 @@ namespace Code.Habitat
         {
             HabitatGuest holder = FindGuest(facility.HolderGuestId);
             return holder != null && holder.Phase == HabitatGuestPhase.Using;
+        }
+
+        /// <summary>판 상태의 열린 노드를 지도에 맞춘다. 비어 있으면 지도의 시작 노드로 채운다(R5).</summary>
+        public void SyncOpenNodes()
+        {
+            if (State.OpenNodes == null) State.OpenNodes = new List<int>();
+            if (State.OpenNodes.Count == 0)
+            {
+                IReadOnlyList<int> start = Map.StartOpenNodes;
+                for (int i = 0; i < start.Count; i++) State.OpenNodes.Add(start[i]);
+            }
+
+            for (int node = 0; node < Map.NodeCount; node++) Map.SetNodeOpen(node, State.OpenNodes.Contains(node));
         }
 
         /// <summary>게임 시간을 dt(배속을 곱한 초)만큼 진행한다.</summary>
@@ -601,15 +615,30 @@ namespace Code.Habitat
                 return;
             }
 
-            guest.StepProgress += Settings.WalkTilesPerSecond * dt;
-            while (guest.StepProgress >= 1f && guest.PathStep < guest.Path.Count - 1)
+            // 사다리 한 걸음은 LadderSeconds가 걸린다(R7). 걸음마다 빠르기가 달라 남은 시간을 넘겨 가며 센다.
+            float time = dt;
+            while (time > 0f && guest.PathStep < guest.Path.Count - 1)
             {
-                guest.StepProgress -= 1f;
+                float rate = IsLadderStep(guest.Path[guest.PathStep], guest.Path[guest.PathStep + 1])
+                    ? 1f / System.Math.Max(0.01f, Settings.LadderSeconds)
+                    : Settings.WalkTilesPerSecond;
+                float need = (1f - guest.StepProgress) / rate;
+                if (time < need)
+                {
+                    guest.StepProgress += rate * time;
+                    break;
+                }
+
+                time -= need;
+                guest.StepProgress = 0f;
                 guest.PathStep++;
             }
 
             if (guest.IsAtPathEnd) guest.StepProgress = 0f;
         }
+
+        /// <summary>두 칸 사이가 사다리 순간 이동이면 true.</summary>
+        public bool IsLadderStep(int fromIndex, int toIndex) => Map.LadderPartner(fromIndex) == toIndex;
 
         private void RemoveGoneGuests()
         {

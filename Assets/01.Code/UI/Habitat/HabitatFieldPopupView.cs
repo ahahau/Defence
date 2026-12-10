@@ -25,6 +25,17 @@ namespace Code.UI.Habitat
         private int _seenVersion = -1;
         private int _next;
 
+        /// <summary>일꾼 레벨 올리기 글자(효과 뷰가 부른다). position은 필드 좌표.</summary>
+        public void ShowLevel(Vector3 position, int level)
+        {
+            if (_pool.Count == 0) return;
+
+            Popup popup = _pool[_next];
+            _next = (_next + 1) % _pool.Count;
+            popup.Text.SetText("레벨 {0}", level);
+            popup.Start(position, HudPalette.Text);
+        }
+
         private void Start()
         {
             for (int i = 0; i < PoolSize; i++) _pool.Add(CreatePopup(i));

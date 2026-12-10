@@ -4,14 +4,17 @@ using UnityEngine;
 
 namespace Code.UI.Habitat
 {
-    /// <summary>일꾼 목록의 한 줄: 이름 · 레벨 · 진화, 힘 · 재생 효과 · 경험치 · 승리, 있는 곳 · 쉼, 붙이기 · 레벨 올리기 버튼. 값이 바뀔 때만 다시 쓴다.</summary>
+    /// <summary>야영지 일꾼 목록의 한 줄: 이름 · 레벨 · 진화, 있는 곳(노드 · 시설) · 쉼, 힘 · 재생 · 경험치 · 승리, 옮기기 · 레벨 올리기 버튼. 값이 바뀔 때만 다시 쓴다.</summary>
     public sealed class HabitatWorkerRowView : MonoBehaviour
     {
         [SerializeField] private TMP_Text title;
+        [SerializeField, Tooltip("줄 왼쪽 슬라임 아이콘(돌벽 스킨). 진화하면 푸른 슬라임. 비어 있으면 쓰지 않는다.")] private UnityEngine.UI.Image icon;
+        [SerializeField] private Sprite normalIcon;
+        [SerializeField] private Sprite evolvedIcon;
         [SerializeField] private TMP_Text stats;
         [SerializeField] private TMP_Text status;
         [SerializeField] private TMP_Text progress;
-        [SerializeField] private UiFrameButton assignButton;
+        [SerializeField, Tooltip("노드 칸을 눌러 다른 시설로 옮긴다(2026-12-10 사용자).")] private UiFrameButton moveButton;
         [SerializeField] private UiFrameButton levelButton;
 
         private HabitatPlayController _controller;
@@ -26,7 +29,7 @@ namespace Code.UI.Habitat
         public void Initialize(HabitatPlayController controller)
         {
             _controller = controller;
-            assignButton.Button.onClick.AddListener(BeginAssign);
+            moveButton.Button.onClick.AddListener(BeginMove);
             levelButton.Button.onClick.AddListener(LevelUp);
         }
 
@@ -43,6 +46,7 @@ namespace Code.UI.Habitat
             if (key != _shownKey)
             {
                 _shownKey = key;
+                if (icon != null) icon.sprite = worker.Evolved ? evolvedIcon : normalIcon;
                 if (worker.Evolved) title.SetText("일꾼 {0} · 레벨 {1} · 진화", (float)worker.Number, (float)worker.Level);
                 else title.SetText("일꾼 {0} · 레벨 {1}", (float)worker.Number, (float)worker.Level);
                 int strength = HabitatWorkerRules.Strength(settings, worker);
@@ -53,22 +57,20 @@ namespace Code.UI.Habitat
                 else if (HabitatWorkerRules.CanLevelUp(settings, worker))
                     progress.SetText("경험 {0}/{1} · 진화까지 승리 {2}/{3}", worker.Experience, settings.ExperiencePerLevel, worker.Wins, settings.EvolveWins);
                 else progress.SetText("진화까지 승리 {0}/{1}", (float)worker.Wins, (float)settings.EvolveWins);
-                if (HabitatWorkerRules.CanLevelUp(settings, worker)) levelButton.Label.SetText("레벨 올리기 · {0}", HabitatWorkerRules.LevelUpCost(settings, worker));
-                else levelButton.Label.SetText("최고 레벨");
+                if (HabitatWorkerRules.CanLevelUp(settings, worker)) levelButton.Label.SetText("레벨 · {0}", HabitatWorkerRules.LevelUpCost(settings, worker));
+                else levelButton.Label.SetText("최고");
             }
 
             HabitatFacility facility = world.FindFacility(worker.FacilityId);
             int rest = HabitatWorkerRules.IsResting(worker) ? Mathf.CeilToInt(worker.RestRemaining) : 0;
-            int place = facility == null ? 0 : facility.Kind == HabitatFacilityKind.Ore ? 1 : 2;
-            int statusKey = place * 1000 + rest;
+            int statusKey = (facility == null ? 0 : facility.Id + 1) * 1000 + rest;
             if (statusKey != _shownStatusKey)
             {
                 _shownStatusKey = statusKey;
-                // 쉬는 동안은 붙어 있어도 일하지 않는다(K1-4).
-                string kind = place == 1 ? "수정 광맥" : "버섯밭";
-                if (place == 0) status.SetText(rest > 0 ? "시설 없음 · 쉼 {0}초" : "시설 없음 · 일하지 않음", rest);
-                else if (rest > 0) status.SetText(kind + "에 붙음 · 쉼 {0}초", rest);
-                else status.SetText(kind + "에서 일함");
+                // 쉬는 동안은 붙어 있어도 일하지 않는다(K1-4). 있는 곳은 "버섯 굴 버섯밭"처럼 노드 · 시설로 적는다(목업 6).
+                string place = facility == null ? "시설 없음" : HabitatNodeNames.Name(world.Map, world.Map.NodeOf(facility.Cell)) + " " + HabitatNodeNames.FacilityName(facility.Kind);
+                if (rest > 0) status.SetText(place + " · 쉼 {0}초", rest);
+                else status.SetText(facility == null ? place + " · 일하지 않음" : place);
             }
 
             bool canLevel = HabitatWorkerRules.CanLevelUp(settings, worker) && _controller.CanAfford(HabitatWorkerRules.LevelUpCost(settings, worker));
@@ -81,11 +83,11 @@ namespace Code.UI.Habitat
 
         private void OnDestroy()
         {
-            if (assignButton != null) assignButton.Button.onClick.RemoveListener(BeginAssign);
+            if (moveButton != null) moveButton.Button.onClick.RemoveListener(BeginMove);
             if (levelButton != null) levelButton.Button.onClick.RemoveListener(LevelUp);
         }
 
-        private void BeginAssign() => _controller.BeginAssign(_workerId);
+        private void BeginMove() => _controller.BeginMoveWorker(_workerId);
 
         private void LevelUp() => _controller.LevelUp(_workerId);
     }

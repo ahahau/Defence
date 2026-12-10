@@ -95,6 +95,24 @@ namespace Code.UI
         public static readonly Color HabitatGhostValid = new Color32(155, 230, 160, 150);
         public static readonly Color HabitatGhostInvalid = new Color32(230, 71, 41, 150);
 
+        // 채집 던전 간판 · 패널 스킨(목업 3 · 6, Demonic Dungeon 팔레트).
+        public static readonly Color HabitatInk = new Color32(0x16, 0x0d, 0x13, 255);
+        public static readonly Color HabitatStoneUi = new Color32(0x5f, 0x57, 0x5e, 255);
+        public static readonly Color HabitatMist = new Color32(0xa6, 0x99, 0x98, 255);
+        public static readonly Color HabitatCream = new Color32(0xf6, 0xf2, 0xc3, 255);
+        public static readonly Color HabitatMoss = new Color32(0x2f, 0x3d, 0x3a, 255);
+        public static readonly Color HabitatTeal = new Color32(0x4d, 0x66, 0x60, 255);
+        public static readonly Color HabitatMint = new Color32(0x8e, 0xb8, 0x9e, 255);
+        public static readonly Color HabitatNight = new Color32(0x31, 0x29, 0x3e, 255);
+        public static readonly Color HabitatPlum = new Color32(0x43, 0x21, 0x42, 255);
+        public static readonly Color HabitatRose = new Color32(0x9b, 0x4c, 0x63, 255);
+        public static readonly Color HabitatRed = new Color32(0xad, 0x40, 0x30, 255);
+        public static readonly Color HabitatPeach = new Color32(0xe7, 0x9b, 0x7c, 255);
+        public static readonly Color HabitatMaroon = new Color32(0x56, 0x21, 0x2a, 255);
+        public static readonly Color HabitatBrick = new Color32(0x90, 0x4b, 0x41, 255);
+        public static readonly Color HabitatSand = new Color32(0xd1, 0x93, 0x5f, 255);
+        public static readonly Color HabitatGold = new Color32(0xef, 0x9e, 0x4e, 255);
+
         // ── 버튼 테두리 상태(테두리 그림에 곱한다) ──
         public static readonly Color Frame = Color.white;
         public static readonly Color FrameHover = new Color32(255, 236, 190, 255);

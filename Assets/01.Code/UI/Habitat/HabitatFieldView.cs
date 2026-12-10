@@ -13,6 +13,15 @@ namespace Code.UI.Habitat
     {
         private const int TileOrder = 0;
         private const int OverlayOrder = 2;
+        private const int GridOrder = 3;
+        private const int OutlineOrder = 4;
+        private const float LockedShade = 0.62f;
+        private const float OtherRoleShade = 0.55f;
+        private const float BlockedShade = 0.78f;
+        private const float OpenTint = 0.16f;
+        private const float DashStep = 0.6f;
+        private const float DashLength = 0.35f;
+        private const float DashThickness = 0.12f;
         private const int FacilityOrder = 5;
         private const int GuestOrder = 10;
         private const int LabelOrder = 20;
@@ -43,6 +52,31 @@ namespace Code.UI.Habitat
         private HabitatArtSprites _sprites;
         private Sprite[][] _floorSprites;
         private Sprite[] _waterSprites;
+        private Sprite[] _wallSprites;
+        private Sprite[] _wallBrownSprites;
+        private Sprite[] _mushroomDecor;
+        private Sprite[] _crystalDecor;
+        private Sprite[] _campDecor;
+        private Sprite _archSprite;
+        private Sprite _stairsSprite;
+        // 노드에 딸린 그림(바닥 · 물 · 벽 · 장식). 잠긴 노드 · 칸 그리드에서 색을 바꾼다. 칸 번호는 바닥 · 물만 갖는다.
+        private readonly List<SpriteRenderer> _nodeArt = new List<SpriteRenderer>();
+        private readonly List<int> _nodeArtNode = new List<int>();
+        private readonly List<int> _nodeArtCell = new List<int>();
+        private readonly List<Color> _nodeArtBase = new List<Color>();
+        private readonly List<SpriteRenderer> _decor = new List<SpriteRenderer>();
+        private readonly List<Vector2Int> _decorCell = new List<Vector2Int>();
+        private GameObject[] _outlines;
+        private SpriteRenderer _grid;
+        private Sprite _gridSprite;
+        private Texture2D _gridTexture;
+        private int _tintKey = int.MinValue;
+        private int _decorStamp = int.MinValue;
+        private int _shownOutline = int.MinValue;
+        private Sprite[] _debrisSprites;
+        private Sprite[] _torchSprites;
+        private Sprite _ladderSprite;
+        private readonly List<SpriteRenderer> _torches = new List<SpriteRenderer>();
         private Sprite[] _decorSprites;
         private Sprite[] _crystalSprites;
         private Sprite[] _mushroomSprites;
@@ -57,11 +91,30 @@ namespace Code.UI.Habitat
         private Color[] _tileColors;
         private SpriteRenderer _ghost;
         private bool _built;
-        private int _overlayStamp;
-        private HabitatPlayMode _overlayMode;
-        private bool _overlayPlacing;
-        private HabitatFacilityKind _overlayKind;
-        private int _overlayMovingId;
+
+        /// <summary>효과 뷰가 시설 그림을 튀길 때 쓴다. 상태의 시설 번호(순서)와 같은 자리의 그림을 준다. 아직 없으면 false.</summary>
+        public bool TryGetFacilityParts(int index, out Transform root, out Transform cluster, out SpriteRenderer slime)
+        {
+            root = cluster = null;
+            slime = null;
+            if (index < 0 || index >= _facilities.Count) return false;
+
+            FacilityVisual visual = _facilities[index];
+            root = visual.Root.transform;
+            cluster = visual.Ore.activeSelf ? visual.Ore.transform : visual.Plant.transform;
+            slime = visual.Slime;
+            return true;
+        }
+
+        /// <summary>손님 그림의 발 위치(필드 좌표). 상태의 손님 순서와 같다.</summary>
+        public bool TryGetGuestPosition(int index, out Vector3 position)
+        {
+            position = default;
+            if (index < 0 || index >= _guests.Count || !_guests[index].Root.activeSelf) return false;
+
+            position = _guests[index].Root.transform.localPosition;
+            return true;
+        }
 
         private void Start()
         {
@@ -76,6 +129,7 @@ namespace Code.UI.Habitat
             SyncFacilities(world);
             SyncGuests(world);
             SyncPlacement(world);
+            AnimateTorches();
         }
 
         private void Build()
@@ -101,8 +155,11 @@ namespace Code.UI.Habitat
                     int index = map.ToIndex(x, y);
                     if (art != null)
                     {
+                        // 웅덩이는 동굴 그림(BuildCave)이 물 조각으로 그린다.
+                        if (tile == HabitatTile.Water) continue;
                         _tileColors[index] = Color.white;
-                        _tiles[index] = NewSprite($"Tile_{x}_{y}", tileRoot, HabitatFieldMath.CellCenter(x, y), Pick(_floorSprites[(int)tile - 1], x, y), TileOrder);
+                        _tiles[index] = NewSprite($"Tile_{x}_{y}", tileRoot, HabitatFieldMath.CellCenter(x, y), PickFloor(_floorSprites[(int)tile - 1], x, y), TileOrder);
+                        Track(_tiles[index], map.NodeOf(x, y), index);
                         continue;
                     }
 
@@ -111,6 +168,7 @@ namespace Code.UI.Habitat
                     color.a = 1f;
                     _tileColors[index] = color;
                     _tiles[index] = NewSquare($"Tile_{x}_{y}", tileRoot, HabitatFieldMath.CellCenter(x, y), Vector2.one, color, TileOrder);
+                    Track(_tiles[index], map.NodeOf(x, y), index);
                 }
             }
 
@@ -134,8 +192,21 @@ namespace Code.UI.Habitat
 
         private void FinishBuild(HabitatMap map)
         {
-            BuildPortal("Entry", "입구", map.Entry);
-            BuildPortal("Exit", "귀환", map.Exit);
+            // 그림이 있으면 굴 입구(벽) · 계단 · 사다리를 BuildCave가 그린다. 없으면 칸 표시만 둔다.
+            if (art == null)
+            {
+                BuildPortal("Entry", "입구", map.Entry);
+                BuildPortal("Exit", "귀환", map.Exit);
+                IReadOnlyList<HabitatLadderLink> links = map.Links;
+                for (int i = 0; i < links.Count; i++)
+                {
+                    Track(NewSquare("Ladder", transform, HabitatFieldMath.CellCenter(links[i].From), new Vector2(0.6f, 0.8f), HudPalette.HabitatPortal, OverlayOrder), links[i].FromNode, -1);
+                    Track(NewSquare("Ladder", transform, HabitatFieldMath.CellCenter(links[i].To), new Vector2(0.6f, 0.8f), HudPalette.HabitatPortal, OverlayOrder), links[i].ToNode, -1);
+                }
+            }
+
+            BuildGrid(map);
+            BuildOutlines(map);
             _ghost = NewSquare("PlacementGhost", transform, Vector3.zero, new Vector2(2f, 2f), HudPalette.HabitatGhostValid, OverlayOrder + 1);
             _ghost.enabled = false;
             _built = true;
@@ -149,6 +220,83 @@ namespace Code.UI.Habitat
             text.SetText(label);
         }
 
+        // 칸 그리드: 땅 칸마다 왼쪽 · 위 1픽셀 선을 그은 한 장. 놓기 · 들이기 중에만 켠다(R9).
+        private void BuildGrid(HabitatMap map)
+        {
+            const int cell = HabitatArtSO.PixelsPerUnit;
+            _gridTexture = new Texture2D(map.Width * cell, map.Height * cell, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.DontSave
+            };
+            Color[] pixels = new Color[_gridTexture.width * _gridTexture.height];
+            Color line = HudPalette.HabitatInk;
+            line.a = 0.55f;
+            for (int y = 0; y < map.Height; y++)
+            {
+                for (int x = 0; x < map.Width; x++)
+                {
+                    if (!map.IsGround(x, y)) continue;
+                    // 텍스처는 아래에서 위로 센다. 칸의 위 줄은 그 칸 블록의 맨 위 픽셀이다.
+                    int top = (map.Height - y) * cell - 1;
+                    for (int i = 0; i < cell; i++)
+                    {
+                        pixels[top * _gridTexture.width + x * cell + i] = line;
+                        pixels[(top - i) * _gridTexture.width + x * cell] = line;
+                    }
+                }
+            }
+
+            _gridTexture.SetPixels(pixels);
+            _gridTexture.Apply();
+            _gridSprite = Sprite.Create(_gridTexture, new Rect(0f, 0f, _gridTexture.width, _gridTexture.height), new Vector2(0.5f, 0.5f), cell, 0, SpriteMeshType.FullRect);
+            _gridSprite.hideFlags = HideFlags.DontSave;
+            _grid = NewSprite("Grid", transform, new Vector3(map.Width / 2f, -map.Height / 2f, 0f), _gridSprite, GridOrder);
+            _grid.enabled = false;
+        }
+
+        // 고른 노드 둘레 점선(목업 6). 노드마다 미리 만들어 두고 켜고 끈다.
+        private void BuildOutlines(HabitatMap map)
+        {
+            _outlines = new GameObject[map.NodeCount];
+            for (int node = 0; node < map.NodeCount; node++)
+            {
+                Rect bounds = HabitatFieldMath.NodeBounds(map, node);
+                GameObject root = NewChild($"Outline_{node}", transform);
+                DashLine(root.transform, new Vector2(bounds.xMin, bounds.yMax), new Vector2(bounds.xMax, bounds.yMax));
+                DashLine(root.transform, new Vector2(bounds.xMin, bounds.yMin), new Vector2(bounds.xMax, bounds.yMin));
+                DashLine(root.transform, new Vector2(bounds.xMin, bounds.yMin), new Vector2(bounds.xMin, bounds.yMax));
+                DashLine(root.transform, new Vector2(bounds.xMax, bounds.yMin), new Vector2(bounds.xMax, bounds.yMax));
+                root.SetActive(false);
+                _outlines[node] = root;
+            }
+        }
+
+        private void DashLine(Transform parent, Vector2 from, Vector2 to)
+        {
+            Vector2 delta = to - from;
+            float length = delta.magnitude;
+            Vector2 direction = delta / length;
+            bool horizontal = Mathf.Abs(direction.x) > 0.5f;
+            for (float t = 0f; t < length; t += DashStep)
+            {
+                float dash = Mathf.Min(DashLength, length - t);
+                Vector2 center = from + direction * (t + dash / 2f);
+                Vector2 size = horizontal ? new Vector2(dash, DashThickness) : new Vector2(DashThickness, dash);
+                NewSquare("Dash", parent, center, size, HudPalette.HabitatGold, OutlineOrder);
+            }
+        }
+
+        private void Track(SpriteRenderer renderer, int node, int cell)
+        {
+            if (renderer == null || node < 0) return;
+            _nodeArt.Add(renderer);
+            _nodeArtNode.Add(node);
+            _nodeArtCell.Add(cell);
+            _nodeArtBase.Add(renderer.color);
+        }
+
         private void PrepareArt()
         {
             _sprites = new HabitatArtSprites();
@@ -156,6 +304,16 @@ namespace Code.UI.Habitat
             Vector2 foot = new Vector2(0.5f, 0f);
             _floorSprites = new[] { _sprites.MakeAll(art.MossFloor, center), _sprites.MakeAll(art.DirtFloor, center), _sprites.MakeAll(art.StoneFloor, center) };
             _waterSprites = _sprites.MakeAll(art.Water, center);
+            _wallSprites = _sprites.MakeAll(art.Walls, center);
+            _wallBrownSprites = art.WallsBrown == null ? new Sprite[0] : _sprites.MakeAll(art.WallsBrown, center);
+            _mushroomDecor = art.MushroomDecor == null ? new Sprite[0] : _sprites.MakeAll(art.MushroomDecor, center);
+            _crystalDecor = art.CrystalDecor == null ? new Sprite[0] : _sprites.MakeAll(art.CrystalDecor, center);
+            _campDecor = art.CampDecor == null ? new Sprite[0] : _sprites.MakeAll(art.CampDecor, center);
+            _archSprite = art.EntryArch?.Sheet == null ? null : _sprites.Make(art.EntryArch, center);
+            _stairsSprite = art.ExitStairs?.Sheet == null ? null : _sprites.Make(art.ExitStairs, center);
+            _debrisSprites = _sprites.MakeAll(art.FloorDebris, center);
+            _torchSprites = _sprites.MakeAll(art.Torch, center);
+            _ladderSprite = _sprites.Make(art.Ladder, center);
             _decorSprites = _sprites.MakeAll(art.OuterDecor, foot);
             _crystalSprites = _sprites.MakeAll(art.Crystals, foot);
             _mushroomSprites = _sprites.MakeAll(art.Mushrooms, foot);
@@ -173,7 +331,7 @@ namespace Code.UI.Habitat
             }
         }
 
-        // 바깥은 어둠 한 장을 반복해 깔고, 장식 물과 바닥 가까운 바깥 칸의 종유석 · 바위를 놓는다.
+        // 바깥은 어둠 한 장을 반복해 깔고, 땅 · 지하수 둘레에 벽 줄을 이은 뒤 벽 바로 바깥에 바위 · 종유석을 드문드문 놓는다(목업 habitat-cave-walls-field).
         private void BuildCave(HabitatMap map, Transform tileRoot)
         {
             Sprite outer = _sprites.Make(art.Outer, new Vector2(0.5f, 0.5f));
@@ -182,43 +340,113 @@ namespace Code.UI.Habitat
             // 화면을 넓게 빼도 끝이 보이지 않게 지도보다 넉넉히 깐다.
             dark.size = new Vector2(map.Width + CaveMargin, map.Height + CaveMargin);
 
+            HabitatCaveLayout cave = new HabitatCaveLayout(map);
             Transform decorRoot = NewChild("CaveDecor", transform).transform;
-            for (int y = 0; y < map.Height; y++)
+            // 굴 입구는 입구 칸 바로 아래 벽에 낸다(목업 6).
+            Vector2Int arch = new Vector2Int(map.Entry.x, map.Entry.y + 1);
+            for (int y = cave.MinY; y < cave.MaxY; y++)
             {
-                for (int x = 0; x < map.Width; x++)
+                for (int x = cave.MinX; x < cave.MaxX; x++)
                 {
-                    if (map.IsGround(x, y)) continue;
-                    if (HabitatFieldMath.IsDecorativeWater(map, x, y))
+                    Vector3 cell = HabitatFieldMath.CellCenter(x, y);
+                    int roll = Variant(x, y);
+                    if (cave.IsGround(x, y))
                     {
-                        NewSprite($"Water_{x}_{y}", tileRoot, HabitatFieldMath.CellCenter(x, y), Pick(_waterSprites, x, y), TileOrder);
+                        int node = map.NodeOf(x, y);
+                        Sprite debris = _debrisSprites.Length == 0 ? null : _debrisSprites[((int)map.Get(x, y) - 1) % _debrisSprites.Length];
+                        if (debris != null && roll % 11 == 0) Track(NewSprite($"Debris_{x}_{y}", decorRoot, cell, debris, TileOrder + 1), node, -1);
+                        AddNodeDecor(map, cave, decorRoot, x, y, node);
                         continue;
                     }
 
-                    int near = NearestLandDistance(map, x, y);
-                    int roll = Variant(x, y);
-                    if (_decorSprites.Length == 0 || near > 3 || (near >= 2 ? roll % 3 != 0 : roll % 5 != 0)) continue;
-                    Vector3 cell = HabitatFieldMath.CellCenter(x, y);
-                    NewSprite($"Decor_{x}_{y}", decorRoot, cell + new Vector3(0f, -0.5f, 0f), Pick(_decorSprites, y, x), TileOrder + 1);
+                    if (cave.IsWater(x, y))
+                    {
+                        int slice = cave.WaterSlice(x, y);
+                        Sprite water = _waterSprites.Length == 9 ? _waterSprites[slice] : Pick(_waterSprites, x, y);
+                        Track(NewSprite($"Water_{x}_{y}", tileRoot, cell, water, TileOrder), map.NodeOf(x, y), map.Contains(x, y) ? map.ToIndex(x, y) : -1);
+                        continue;
+                    }
+
+                    if (cave.IsWall(x, y))
+                    {
+                        int wallNode = cave.WallNode(x, y);
+                        int mask = cave.WallMask(x, y);
+                        // 수정 동굴은 회색 벽, 버섯 굴 · 야영지는 갈색 벽(R1).
+                        Sprite[] walls = map.NodeTile(wallNode) == HabitatTile.Stone || _wallBrownSprites.Length != 16 ? _wallSprites : _wallBrownSprites;
+                        Sprite wall = x == arch.x && y == arch.y && _archSprite != null ? _archSprite : walls.Length == 16 ? walls[mask] : null;
+                        Track(NewSprite($"Wall_{x}_{y}", tileRoot, cell, wall, TileOrder), wallNode, -1);
+                        // 땅 바로 위 가로 벽에 드문드문 횃불을 건다.
+                        if ((mask & (HabitatCaveLayout.East | HabitatCaveLayout.West)) != 0 && cave.IsGround(x, y + 1) && roll % 6 == 0 && _torchSprites.Length > 0)
+                        {
+                            SpriteRenderer torch = NewSprite($"Torch_{x}_{y}", decorRoot, cell + new Vector3(0f, -0.25f, 0f), _torchSprites[0], TileOrder + 2);
+                            _torches.Add(torch);
+                            Track(torch, wallNode, -1);
+                        }
+                    }
                 }
             }
+
+            IReadOnlyList<HabitatLadderLink> links = map.Links;
+            for (int i = 0; i < links.Count; i++)
+            {
+                Track(NewSprite("Ladder", decorRoot, HabitatFieldMath.CellCenter(links[i].From), _ladderSprite, TileOrder + 1), links[i].FromNode, -1);
+                Track(NewSprite("Ladder", decorRoot, HabitatFieldMath.CellCenter(links[i].To), _ladderSprite, TileOrder + 1), links[i].ToNode, -1);
+            }
+
+            if (_stairsSprite != null) Track(NewSprite("ExitStairs", decorRoot, HabitatFieldMath.CellCenter(map.Exit), _stairsSprite, TileOrder + 1), map.NodeOf(map.Exit), -1);
         }
 
-        private static int NearestLandDistance(HabitatMap map, int x, int y)
+        // 벽에 붙은 땅 칸에 구역 장식(목업 6): 버섯 굴은 거미줄 · 버섯, 수정 동굴은 수정 · 석순, 야영지는 화로 · 상자 · 궤짝. 시설이 덮으면 숨긴다.
+        private void AddNodeDecor(HabitatMap map, HabitatCaveLayout cave, Transform root, int x, int y, int node)
         {
-            int best = int.MaxValue;
-            for (int dy = -3; dy <= 3; dy++)
+            if (map.IsLadder(x, y) || (x == map.Entry.x && y == map.Entry.y) || (x == map.Exit.x && y == map.Exit.y)) return;
+            bool north = cave.IsWall(x, y - 1);
+            bool side = cave.IsWall(x + 1, y) || cave.IsWall(x - 1, y);
+            if (!north && !side && !cave.IsWall(x, y + 1)) return;
+
+            int roll = Roll(x, y);
+            Sprite sprite = null;
+            switch (map.NodeTile(node))
             {
-                for (int dx = -3; dx <= 3; dx++)
-                {
-                    int cx = x + dx;
-                    int cy = y + dy;
-                    if (!map.Contains(cx, cy)) continue;
-                    if (!map.IsGround(cx, cy) && !HabitatFieldMath.IsDecorativeWater(map, cx, cy)) continue;
-                    best = Mathf.Min(best, Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)));
-                }
+                case HabitatTile.Grass:
+                    if (north && side && roll % 2 == 0) sprite = At(_mushroomDecor, 0);
+                    else if (roll % 5 == 1) sprite = At(_mushroomDecor, 1 + roll % 3);
+                    break;
+                case HabitatTile.Stone:
+                    if (roll % 5 == 1) sprite = At(_crystalDecor, roll % 3);
+                    else if (roll % 7 == 2) sprite = At(_crystalDecor, 3 + roll % 2);
+                    break;
+                default:
+                    if (north && roll % 4 == 0) sprite = At(_campDecor, roll % 3);
+                    else if (roll % 7 == 1) sprite = At(_campDecor, 3);
+                    else if (roll % 7 == 2) sprite = At(_campDecor, 4);
+                    break;
             }
 
-            return best;
+            if (sprite == null) return;
+            SpriteRenderer decor = NewSprite($"Decor_{x}_{y}", root, HabitatFieldMath.CellCenter(x, y), sprite, TileOrder + 1);
+            Track(decor, node, -1);
+            _decor.Add(decor);
+            _decorCell.Add(new Vector2Int(x, y));
+        }
+
+        private static Sprite At(Sprite[] sprites, int index) => sprites != null && index < sprites.Length ? sprites[index] : null;
+
+        private static int Roll(int x, int y) => (int)(((uint)(x + 100) * 73856093u ^ (uint)(y + 100) * 19349663u) % 97u);
+
+        private void AnimateTorches()
+        {
+            if (_torches.Count == 0) return;
+            for (int i = 0; i < _torches.Count; i++) _torches[i].sprite = Frame(_torchSprites, i);
+        }
+
+        // 대부분은 첫 무늬, 가끔 다른 무늬를 섞어 같은 바닥이 이어져도 덜 단조롭게 한다.
+        private static Sprite PickFloor(Sprite[] sprites, int x, int y)
+        {
+            if (sprites == null || sprites.Length == 0) return null;
+            int roll = (int)(((uint)(x + 100) * 73856093u ^ (uint)(y + 100) * 19349663u) % 100u);
+            int pick = roll < 70 ? 0 : roll < 85 ? 1 : 2;
+            return sprites[Mathf.Min(pick, sprites.Length - 1)];
         }
 
         private static int Variant(int x, int y) => (int)(((uint)x * 73856093u ^ (uint)y * 19349663u) % 17u);
@@ -256,6 +484,8 @@ namespace Code.UI.Habitat
             _sprites?.Release();
             ReleaseOwned(_terrainSprite);
             ReleaseOwned(_terrainTexture);
+            ReleaseOwned(_gridSprite);
+            ReleaseOwned(_gridTexture);
             ReleaseOwned(_square);
         }
 
@@ -289,14 +519,11 @@ namespace Code.UI.Habitat
                 if (visual.Ore.activeSelf != ore) visual.Ore.SetActive(ore);
                 if (visual.Plant.activeSelf == ore) visual.Plant.SetActive(!ore);
                 bool highlighted = selected != null && selected.Id == facility.Id;
-                bool assigning = controller.Mode == HabitatPlayMode.Assign;
-                visual.Frame.color = assigning
-                    ? controller.CanAssignTo(facility.Id) ? HudPalette.Gain : HudPalette.Loss
-                    : facility.Id == movingId ? HudPalette.Warn : highlighted ? HudPalette.BorderAccent : HudPalette.Deep;
+                visual.Frame.color = facility.Id == movingId ? HudPalette.Warn : highlighted ? HudPalette.BorderAccent : HudPalette.Deep;
                 if (art != null)
                 {
-                    // 그림 위에서는 고름 · 옮김 · 붙이기 때만 테두리 판을 깔아 바닥을 가리지 않는다.
-                    bool framed = assigning || highlighted || facility.Id == movingId;
+                    // 그림 위에서는 고름 · 옮김 때만 테두리 판을 깔아 바닥을 가리지 않는다.
+                    bool framed = highlighted || facility.Id == movingId;
                     if (visual.Frame.enabled != framed) visual.Frame.enabled = framed;
                     SyncFacilityArt(world, visual, facility, regenerating);
                 }
@@ -376,6 +603,15 @@ namespace Code.UI.Habitat
 
                 HabitatGuest guest = guests[i];
                 Vector3 position = GuestPosition(world.Map, guest);
+                // 사다리를 타는 동안(약 1초, R7)은 그림을 숨긴다.
+                bool climbing = guest.PathStep < guest.Path.Count - 1 && world.IsLadderStep(guest.Path[guest.PathStep], guest.Path[guest.PathStep + 1]);
+                if (visual.Body.enabled == climbing) visual.Body.enabled = !climbing;
+                if (climbing)
+                {
+                    SetLabelShown(visual.Label, false);
+                    continue;
+                }
+
                 if (art != null)
                 {
                     // 영웅은 발이 칸 아래쪽에 닿게 세우고, 왼쪽으로 걸으면 뒤집는다.
@@ -457,43 +693,98 @@ namespace Code.UI.Habitat
         {
             HabitatPlayMode mode = controller.Mode;
             bool placing = controller.IsPlacing;
-            bool showGhost = placing && controller.HasHover;
+            bool slime = mode == HabitatPlayMode.HireSlime || mode == HabitatPlayMode.MoveWorker;
+            bool showGhost = (placing || slime) && controller.HasHover;
             if (_ghost.enabled != showGhost) _ghost.enabled = showGhost;
             if (showGhost)
             {
-                _ghost.transform.localPosition = HabitatFieldMath.FacilityCenter(controller.HoverOrigin);
-                _ghost.color = controller.HoverValid ? HudPalette.HabitatGhostValid : HudPalette.HabitatGhostInvalid;
+                // 놓기는 2×2 미리보기, 슬라임은 누른 칸 한 칸이다.
+                _ghost.transform.localScale = placing ? new Vector3(2f, 2f, 1f) : Vector3.one;
+                _ghost.transform.localPosition = placing ? HabitatFieldMath.FacilityCenter(controller.HoverOrigin) : HabitatFieldMath.CellCenter(controller.HoverCell);
+                bool valid = placing ? controller.HoverValid : controller.IsGridCellOpen(controller.HoverCell);
+                _ghost.color = valid ? HudPalette.HabitatGhostValid : HudPalette.HabitatGhostInvalid;
+            }
+
+            bool grid = controller.ShowsGrid;
+            if (_grid.enabled != grid) _grid.enabled = grid;
+
+            int outline = grid || controller.Window == HabitatSideWindow.Install || controller.Window == HabitatSideWindow.Camp || controller.PopupNode >= 0 ? controller.SelectedNode : -1;
+            if (outline != _shownOutline)
+            {
+                _shownOutline = outline;
+                for (int i = 0; i < _outlines.Length; i++) _outlines[i].SetActive(i == outline);
             }
 
             int stamp = HabitatLayoutStamp.Compute(world.State.Facilities);
-            int movingId = controller.MovingFacilityId;
-            if (stamp == _overlayStamp && placing == _overlayPlacing && mode == _overlayMode && controller.PlaceKind == _overlayKind && movingId == _overlayMovingId) return;
+            if (stamp != _decorStamp)
+            {
+                _decorStamp = stamp;
+                HideCoveredDecor(world);
+            }
 
-            _overlayStamp = stamp;
-            _overlayMode = mode;
-            _overlayPlacing = placing;
-            _overlayKind = controller.PlaceKind;
-            _overlayMovingId = movingId;
-            PaintBlockedCells(world, placing, movingId);
+            int key = TintKey(world, stamp);
+            if (key == _tintKey) return;
+            _tintKey = key;
+            PaintNodes(world, grid);
         }
 
-        // 놓기 · 옮기기 중에는 왼쪽 위로 삼아 놓을 수 없는 칸을 붉게 칠한다. 이유 문장은 띄우지 않는다(K3).
-        private void PaintBlockedCells(HabitatWorld world, bool placing, int movingId)
+        // 노드 열림 · 모드 · 배치 · 붙은 일꾼이 바뀔 때만 색을 다시 칠한다.
+        private int TintKey(HabitatWorld world, int stamp)
+        {
+            unchecked
+            {
+                int key = 17;
+                List<int> open = world.State.OpenNodes;
+                for (int i = 0; i < open.Count; i++) key = key * 31 + open[i] + 1;
+                key = key * 31 + (int)controller.Mode;
+                if (controller.Mode == HabitatPlayMode.None) return key;
+                key = key * 31 + (int)controller.PlaceKind;
+                key = key * 31 + controller.MovingFacilityId;
+                key = key * 31 + controller.MovingWorkerId;
+                key = key * 31 + stamp;
+                List<HabitatWorker> workers = world.State.Workers;
+                for (int i = 0; i < workers.Count; i++) key = key * 31 + workers[i].FacilityId + 2;
+                return key;
+            }
+        }
+
+        // 잠긴 노드는 어둡게(R6), 칸 그리드에서는 다른 구역 노드를 어둡게 하고 누를 수 있는 칸은 밝게 · 없는 칸은 더 어둡게 한다(R9 · R10).
+        private void PaintNodes(HabitatWorld world, bool grid)
         {
             HabitatMap map = world.Map;
-            for (int index = 0; index < _tiles.Length; index++)
-            {
-                SpriteRenderer tile = _tiles[index];
-                if (tile == null) continue;
+            Color shade = HudPalette.HabitatInk;
+            int nodeCount = map.NodeCount;
+            bool[] relevant = new bool[nodeCount];
+            for (int node = 0; node < nodeCount; node++) relevant[node] = grid && controller.IsGridNodeRelevant(node);
 
-                Color color = _tileColors[index];
-                if (placing && !HabitatGridRules.CanPlace(map, world.State.Facilities, _overlayKind, map.ToCell(index), movingId))
+            for (int i = 0; i < _nodeArt.Count; i++)
+            {
+                int node = _nodeArtNode[i];
+                int cell = _nodeArtCell[i];
+                Color color = _nodeArtBase[i];
+                if (!map.IsNodeOpen(node)) color = Color.Lerp(color, shade, LockedShade);
+                else if (grid && !relevant[node]) color = Color.Lerp(color, shade, OtherRoleShade);
+                else if (grid && cell >= 0)
                 {
-                    Color blocked = HudPalette.HabitatBlocked;
-                    color = Color.Lerp(color, new Color(blocked.r, blocked.g, blocked.b, 1f), blocked.a);
+                    Vector2Int at = map.ToCell(cell);
+                    color = !map.IsWater(at.x, at.y) && controller.IsGridCellOpen(at)
+                        ? Color.Lerp(color, HudPalette.Gain, OpenTint)
+                        : Color.Lerp(color, shade, BlockedShade);
                 }
 
-                tile.color = color;
+                color.a = _nodeArtBase[i].a;
+                _nodeArt[i].color = color;
+            }
+        }
+
+        private void HideCoveredDecor(HabitatWorld world)
+        {
+            List<HabitatFacility> facilities = world.State.Facilities;
+            for (int i = 0; i < _decor.Count; i++)
+            {
+                bool covered = false;
+                for (int f = 0; f < facilities.Count && !covered; f++) covered = HabitatGridRules.Covers(facilities[f].Cell, _decorCell[i].x, _decorCell[i].y);
+                if (_decor[i].enabled == covered) _decor[i].enabled = !covered;
             }
         }
 
@@ -672,6 +963,8 @@ namespace Code.UI.Habitat
                     return HudPalette.HabitatGrass;
                 case HabitatTile.Stone:
                     return HudPalette.HabitatStone;
+                case HabitatTile.Water:
+                    return HudPalette.HabitatWaterShallow;
                 default:
                     return HudPalette.HabitatDirt;
             }

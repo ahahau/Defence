@@ -530,12 +530,12 @@ public static class UiKit
     /// 글자 말고 다른 내용(아이콘·둘째 줄 글자)이 든 버튼은 카드·목록 줄이라 패널 테두리를 그대로 둔다. 투명한 조용한 버튼도 그대로.
     /// 생성기와 <c>UiSkinRefresher</c>가 함께 쓴다. 바꾼 버튼 수를 돌려준다.
     /// </summary>
-    public static int ApplyButtonFaces(GameObject root)
+    public static int ApplyButtonFaces(GameObject root) =>
+        ApplyButtonFaces(root, ButtonFaceSprite("Black"), ButtonFaceSprite("Gold"), ButtonFaceSprite("Red"), ButtonFaceSprite("Green"), FaceText, false);
+
+    /// <summary>면 그림 · 글자 색을 정해 바꾼다(채집 던전 돌벽 스킨). <paramref name="allowIcon"/>이면 글자 옆 "Icon" 그림이 든 버튼도 바꾼다.</summary>
+    public static int ApplyButtonFaces(GameObject root, Sprite normal, Sprite primary, Sprite danger, Sprite highlight, Color faceText, bool allowIcon)
     {
-        var normal = ButtonFaceSprite("Black");
-        var primary = ButtonFaceSprite("Gold");
-        var danger = ButtonFaceSprite("Red");
-        var highlight = ButtonFaceSprite("Green");
         var count = 0;
         foreach (var frame in root.GetComponentsInChildren<UiFrameButton>(true))
         {
@@ -544,7 +544,7 @@ public static class UiKit
                 continue;
             if (frame.Button == null || frame.Button.targetGraphic is not UnityEngine.UI.Image face || face.color.a <= 0f)
                 continue;
-            if (!HoldsOnlyLabel(frame))
+            if (!HoldsOnlyLabel(frame, allowIcon))
                 continue;
 
             var role = SameColor(face.color, HudPalette.Primary) ? UiFrameButton.FaceRole.Primary
@@ -575,14 +575,14 @@ public static class UiKit
             so.FindProperty("primaryFace").objectReferenceValue = primary;
             so.FindProperty("dangerFace").objectReferenceValue = danger;
             so.FindProperty("highlightFace").objectReferenceValue = highlight;
-            so.FindProperty("faceText").colorValue = FaceText;
+            so.FindProperty("faceText").colorValue = faceText;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             if (frame.Label != null)
                 frame.SetLabelColor(frame.Label.color);
             var glyph = frame.transform.Find("Glyph");
             if (glyph != null && glyph.TryGetComponent<UnityEngine.UI.Image>(out var glyphImage))
-                glyphImage.color = FaceText;
+                glyphImage.color = faceText;
             count++;
         }
 
@@ -600,7 +600,7 @@ public static class UiKit
         return ((RectTransform)frame.transform).rect.height;
     }
 
-    private static bool HoldsOnlyLabel(UiFrameButton frame)
+    private static bool HoldsOnlyLabel(UiFrameButton frame, bool allowIcon)
     {
         foreach (var text in frame.GetComponentsInChildren<TMP_Text>(true))
         {
@@ -610,7 +610,7 @@ public static class UiKit
 
         foreach (var image in frame.GetComponentsInChildren<UnityEngine.UI.Image>(true))
         {
-            if (image.gameObject == frame.gameObject || image.name == "Outline" || image.name == "Glyph")
+            if (image.gameObject == frame.gameObject || image.name == "Outline" || image.name == "Glyph" || (allowIcon && image.name == "Icon"))
                 continue;
             return false;
         }
@@ -684,7 +684,7 @@ public static class UiKit
     private static float Luminance(Color32 c) => (0.299f * c.r + 0.587f * c.g + 0.114f * c.b) / 255f;
 
     /// <summary>픽셀 그림 가져오기: 점 필터(흐려지지 않게), 압축 없음, 9-slice 두께.</summary>
-    private static void ImportPixelSprite(string path, Vector4 border)
+    public static void ImportPixelSprite(string path, Vector4 border)
     {
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
         if (importer.textureType == TextureImporterType.Sprite && importer.spriteBorder == border && importer.filterMode == FilterMode.Point)
