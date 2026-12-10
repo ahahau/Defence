@@ -33,6 +33,11 @@ namespace Code.UI.Habitat
         [field: SerializeField, Tooltip("전투 손님(활) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroFight { get; private set; }
         [field: SerializeField, Tooltip("도전 모험가(검 · 흰 윤곽선) 장면. 생성기가 영웅 시트에서 구워 낸 18×18 그림.")] public HabitatArtPiece[] HeroChallenger { get; private set; }
         [field: SerializeField, Tooltip("도전 모험가를 일반 손님보다 키우는 배율(2026-12-10 사용자 C안 1.25배).")] public float ChallengerScale { get; private set; } = 1.25f;
+        [field: SerializeField, Tooltip("기다림 동작(지침). 채굴 · 채집 · 전투 순서로 2장면씩, 첫 색(2026-12-10 사용자 동작 ①~⑤).")] public HabitatArtPiece[] HeroWait { get; private set; }
+        [field: SerializeField, Tooltip("환호 동작(만족 · 대결 승리). 채굴 · 채집 · 전투 순서로 3장면씩, 첫 색.")] public HabitatArtPiece[] HeroCheer { get; private set; }
+        [field: SerializeField, Tooltip("전투 손님이 대결에 졌을 때의 다침 동작 2장면, 첫 색.")] public HabitatArtPiece[] HeroHurt { get; private set; }
+        [field: SerializeField, Tooltip("기다릴 때 머리 위에 뜨는 혼란 점 3장면.")] public HabitatArtPiece[] OverlayWait { get; private set; }
+        [field: SerializeField, Tooltip("대결에 졌을 때 머리 위에 뜨는 빨간 조각 3장면.")] public HabitatArtPiece[] OverlayHurt { get; private set; }
         [field: SerializeField, Tooltip("영웅 색 수. 색마다 시트에서 오른쪽으로 HeroColorStride만큼 옮겨 간다.")] public int HeroColorCount { get; private set; } = 4;
         [field: SerializeField] public int HeroColorStride { get; private set; } = 64;
         [field: SerializeField, Tooltip("움직임 장면 넘김(초당 장). 고전 게임처럼 느리게 4(2026-12-10 사용자).")] public float FramesPerSecond { get; private set; } = 4f;
@@ -55,6 +60,16 @@ namespace Code.UI.Habitat
             CampDecor = campDecor;
             EntryArch = entryArch;
             ExitStairs = exitStairs;
+        }
+
+        /// <summary>생성기에서만 부른다(영웅 상태 동작, 2026-12-10 사용자 ①~⑤).</summary>
+        public void FillHeroMotions(HabitatArtPiece[] wait, HabitatArtPiece[] cheer, HabitatArtPiece[] hurt, HabitatArtPiece[] overlayWait, HabitatArtPiece[] overlayHurt)
+        {
+            HeroWait = wait;
+            HeroCheer = cheer;
+            HeroHurt = hurt;
+            OverlayWait = overlayWait;
+            OverlayHurt = overlayHurt;
         }
 
         /// <summary>생성기에서만 부른다(시설 강화 · 빈 모습, 2026-12-10 사용자 A안).</summary>

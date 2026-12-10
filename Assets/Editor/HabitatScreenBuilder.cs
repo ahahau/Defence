@@ -124,6 +124,22 @@ public static class HabitatScreenBuilder
         // 시설 강화 · 빈 모습(2026-12-10 사용자 A안, 목업 habitat-facility-upgrade-look-20261210): 금빛 수정 · 앞줄 버섯 · 돌무더기 둘.
         Texture2D caveArt = Sheet("No-Background/Cave.png");
         art.FillUpgradeLook(Piece(caveArt, 64, 176), Piece(caveArt, 0, 192), new[] { Piece(caveArt, 80, 16), Piece(caveArt, 96, 16) });
+        // 영웅 상태 동작(2026-12-10 사용자 ①~⑤, 목업 habitat-hero-motion-20261210). 시트 줄: 묶음 위 +48 지침, +96 다침, +144 환호.
+        // 묶음 위치는 채굴(곡괭이) 480 · 채집(맨손) 0 · 전투(활) 720. 머리 위 조각은 시트 오른쪽(256부터)의 혼란 점 · 다침 조각.
+        Texture2D heroSheet = Sheet("No-Background/Heroes.png");
+        int[] heroBlocks = { 480, 0, 720 };
+        HabitatArtPiece[] heroWait = new HabitatArtPiece[heroBlocks.Length * 2];
+        HabitatArtPiece[] heroCheer = new HabitatArtPiece[heroBlocks.Length * 3];
+        for (int purpose = 0; purpose < heroBlocks.Length; purpose++)
+        {
+            for (int frame = 0; frame < 2; frame++) heroWait[purpose * 2 + frame] = Piece(heroSheet, frame * 16, heroBlocks[purpose] + 48);
+            for (int frame = 0; frame < 3; frame++) heroCheer[purpose * 3 + frame] = Piece(heroSheet, frame * 16, heroBlocks[purpose] + 144);
+        }
+
+        art.FillHeroMotions(heroWait, heroCheer,
+            new[] { Piece(heroSheet, 0, 720 + 96), Piece(heroSheet, 16, 720 + 96) },
+            new[] { Piece(heroSheet, 320, 32), Piece(heroSheet, 336, 32), Piece(heroSheet, 352, 32) },
+            new[] { Piece(heroSheet, 256, 96), Piece(heroSheet, 272, 96), Piece(heroSheet, 288, 96) });
         Texture2D challenger = BakeChallenger(Sheet("No-Background/Heroes.png"));
         art.FillChallenger(new[]
         {
