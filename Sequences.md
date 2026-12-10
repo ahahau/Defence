@@ -1,5 +1,11 @@
 # Sequences
 
+- 2026-12-10 · 사용자 "보상 낮추기" → "마력 보상 고정 4800". `HabitatChallengeRules.RewardMana(settings, stage, lap)`가 회차를 곱하지 않는다(값 2400×n · 등급 100×n점은 그대로). 도전 탭 · 알림 · 진행 글은 같은 함수를 써서 함께 바뀐다. 기획 `DungeonHabitatGoalChainDesign.md` 13장 표 · 13-1.
+  - 확인: 런타임 빌드 · Unity 재컴파일 오류 0. 회차 측정을 다시 돌림(씨앗 10개 · 8시간): 17회차 451분(전 447), 회차에서 받은 마력 8만 1천 6백(전 73만 4천 4백), 8시간 등급 134(전 152), 남은 마력 8시간 53,429, 회차 패배 1. 결과 파일 `Measurements/HabitatHeroLaps20261210.json`을 새 값으로 바꿈. 플레이 확인은 하지 않았다.
+
+- 2026-12-10 · 사용자 "다음작업" → "용사 회차 시간 시뮬레이션"(게임 코드 변경 없음). 새 측정 스크립트 `Docs/Design/Measurements/MeasureHabitatHeroLaps20261210.cs`(목표 사슬 측정의 맞춤 먼저 길 + 목표 8 뒤 센 팀 하나씩 더하기 + 도전자 길을 미리 따라가 앞 n곳이 셀 때만 회차 부르기), 결과 `HabitatHeroLaps20261210.json`. 씨앗 10개 · 8시간, 플레이 모드 없음(`unity cmd run_script`).
+  - 결과(중앙값): 목표 8 140분, 용사 1회차 130분, 2회차 133 · 5회차 182 · 10회차 290 · 17회차 447분. 8시간에 17회차, 패배 · 환급 0. 남은 마력 4시간 2만 6천 · 8시간 5만 3천, 회차에 낸 값 약 36만 5천 · 받은 보상 약 73만 4천. 기록은 `DungeonHabitatGoalChainDesign.md` 13-1.
+
 - 2026-12-10 · 사용자 "다음작업" → "용사 뒤 끝없는 도전" → 난이도 축 "이겨야 할 시설 수" · 순서 "부른 시설부터 가까운 순" · 값 "회차에 비례" · 패배 "지금 도전 패배와 같게" · 지난 회차 "다음 회차만". 기획 `DungeonHabitatGoalChainDesign.md` 13장.
   - 규칙: `HabitatWorldState.HeroLapsWon`, `HabitatChallenge.Lap` · `Cleared` · `Visited` · `HasNextFacility`, 새 `HabitatChallengeAvailability.NotEnoughFacilities` · `HabitatEventKind.ChallengeStepWon`. `HabitatChallengeRules.HeroLapsWon`(예전 저장에서 용사를 이겼으면 1) · `NextLap` · 회차 곱 `Cost` · `RewardMana` · `Points` · `CountWorkingFacilities`. `HabitatWorld.TryStartChallenge`가 회차를 받고, 시설을 이기면 회차가 남았을 때 일꾼 보상만 주고 결과 표시 뒤 `MoveToNextFacility`(길 거리 가장 가까운 · 활동 일꾼 있는 · 안 이긴 시설, 없으면 C5 환급)로 간다. 회차 끝에 마력 · 점수 n배와 기록, 공통 대기. 손님 재선택은 `RerouteGuestsFrom`으로 묶음.
   - 화면: 도전 탭 마지막 버튼 "n회차 · 값"(2회차부터, "용사 3회차"는 버튼에 세 줄로 넘쳐 줄임), 규칙 줄 "시설 n곳 차례로 · 지면 일꾼 하나 쉼"(처음 글이 잘려 줄임), 진행 글 "도전자 이동 중 · 용사 n회차 (k/n)" · "k/n곳 승리 · 다음 시설로 갑니다", 막힘 "일꾼 있는 시설 n곳 필요 · 지금 k곳". 머리 위 "용사 n회차 k/n · 힘 96". 알림 · 필드 글자("k곳째 승리") · 승리 효과가 중간 승리에도 나온다.

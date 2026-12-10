@@ -114,7 +114,8 @@ namespace Code.Habitat
 
         public static int Cost(HabitatSettings settings, int stage, int lap) => Cost(settings, stage) * Math.Max(1, lap);
 
-        public static int RewardMana(HabitatSettings settings, int stage, int lap) => RewardMana(settings, stage) * Math.Max(1, lap);
+        // 용사 회차의 마력 보상은 회차와 상관없이 같다(값만 회차에 비례, 2026-12-10 사용자 "마력 보상 고정 4800").
+        public static int RewardMana(HabitatSettings settings, int stage, int lap) => RewardMana(settings, stage);
 
         public static int Points(HabitatSettings settings, int stage, int lap) => Points(settings, stage) * Math.Max(1, lap);
 
