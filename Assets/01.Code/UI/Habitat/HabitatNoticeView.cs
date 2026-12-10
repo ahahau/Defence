@@ -117,8 +117,14 @@ namespace Code.UI.Habitat
                     }
                     case HabitatEventKind.ChallengeLost:
                     {
-                        string name = e.Value == HabitatChallengeRules.FinalStage ? HabitatNodeNames.ChallengeName(e.Value, world.State.Challenge.Lap) : $"도전 {e.Value}단계";
-                        Enqueue(world.State.Challenge.JudgedPower > 0 ? $"{name} 패배 · 가장 약한 일꾼이 쉽니다" : $"{name} 패배 · 활동 일꾼 없음");
+                        HabitatChallenge challenge = world.State.Challenge;
+                        string name = e.Value == HabitatChallengeRules.FinalStage ? HabitatNodeNames.ChallengeName(e.Value, challenge.Lap) : $"도전 {e.Value}단계";
+                        HabitatFacility lostAt = world.FindFacility(challenge.FacilityId);
+                        // 용사 2회차부터는 몇 곳째 어느 시설이 힘 얼마로 졌는지 한 줄에 쓴다(2026-12-10 사용자 "한 줄에 모두").
+                        if (challenge.Lap > 1 && challenge.JudgedPower > 0 && lostAt != null)
+                            Enqueue($"{name} 패배 · {challenge.Cleared + 1}곳째 {HabitatNodeNames.FacilityName(lostAt.Kind)} 힘 {challenge.JudgedPower} : {HabitatChallengeRules.Strength(settings, e.Value)} · 일꾼 하나 쉼");
+                        else
+                            Enqueue(challenge.JudgedPower > 0 ? $"{name} 패배 · 가장 약한 일꾼이 쉽니다" : $"{name} 패배 · 활동 일꾼 없음");
                         break;
                     }
                     case HabitatEventKind.ChallengeStepWon:

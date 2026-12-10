@@ -192,6 +192,7 @@ namespace Code.UI.Habitat
                     case HabitatChallengePhase.WaitingTurn:
                         return "손님이 이용을 마치면 대결합니다";
                     case HabitatChallengePhase.Showing:
+                        if (!challenge.WorkersWon && challenge.Lap > 1 && challenge.JudgedPower > 0) return $"패배 · {challenge.Cleared + 1}/{challenge.Lap}곳째 · 일꾼 하나 쉼";
                         if (!challenge.WorkersWon) return challenge.JudgedPower > 0 ? "패배 · 가장 약한 일꾼이 쉼" : "패배 · 활동 일꾼 없음";
                         if (challenge.HasNextFacility) return $"{challenge.Cleared}/{challenge.Lap}곳 승리 · 다음 시설로 갑니다";
                         return $"승리 · 마력 +{HabitatChallengeRules.RewardMana(world.Settings, challenge.Stage, challenge.Lap)} · 등급 +{HabitatChallengeRules.Points(world.Settings, challenge.Stage, challenge.Lap)}점";
