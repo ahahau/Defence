@@ -1,5 +1,10 @@
 # Sequences
 
+- 2026-12-10 · 사용자 "다음 작업해줘" → "등급 오름 HUD 효과" → 목업(`Docs/Design/Mockups/habitat-grade-up-hud-20261210.png`) C 간판 흔들림 → "이대로 진행".
+  - `HabitatHudView`: 표시 중인 등급보다 오르면(불러온 직후 첫 표시는 제외) 0.8초 효과. 간판(`sign`)이 위 가운데(사슬)를 축으로 4도에서 감쇠하며 흔들리고 초당 20번 끊어 움직인다. 0.4초까지 막대를 꽉 채워 크림 → 금빛 번쩍임(`gradeBarFlash`), 반짝이 5개(`sparkles`) 크림 큰 십자 → 금빛 작은 십자. 실제 시간(`unscaledDeltaTime`)으로 돈다. 끝나면 새 등급 채움으로 돌아간다.
+  - `HabitatSignSkin`: `Sparkle`(7×7 픽셀 십자) · `BarFlash`(막대 안쪽 흰 면), 스킨 그림 `Sparkle.png` · `White.png`. `HabitatScreenBuilder.BuildHud`가 반짝이를 root에 두고(간판과 함께 돌지 않게) 배선한다. 씬 · 프리팹 다시 만듦.
+  - 확인: 컴파일 오류 0. 플레이에서 점수를 등급 1 문턱 위로 올려 0.06 · 0.25 · 0.5 · 1.0초를 캡처(`Docs/Design/Mockups/habitat-grade-up-hud-applied-20261210.png`). 흔들림 · 번쩍임 · 반짝이 · 복귀 확인. 처음엔 등급 글자도 금빛으로 바꿨으나 나무 간판 위에서 대비가 낮아 사용자 "글자는 크림색 유지"로 뺐다. 저장은 백업과 해시로 대조해 되돌렸다.
+
 - 2026-12-10 · 사용자 "다음 작업 들어가자" → "영웅 동작 잇기" → 목업(`Docs/Design/Mockups/habitat-hero-motion-20261210.png`) ①~⑤ 모두 → "이대로 진행". 시트에 걷기 · 일하기 · 공격 줄이 없어 있는 줄(지침 · 다침 · 환호)과 머리 위 조각으로 상태를 보인다.
   - `HabitatArtSO`: `HeroWait`(종류 3 × 2장면) · `HeroCheer`(3 × 3) · `HeroHurt`(전투 2) · `OverlayWait`(혼란 점 3) · `OverlayHurt`(빨간 조각 3)와 `FillHeroMotions`. `HabitatScreenBuilder`가 `No-Background/Heroes.png` 묶음(채굴 480 · 채집 0 · 전투 720)의 +48 · +96 · +144 줄과 시트 오른쪽 조각을 채운다.
   - `HabitatFieldView`: `HeroFrame(guest, out overlay)`가 상태로 장면을 고른다. 걷기는 서 있기 + 걸음 박자마다 1픽셀 통통, 기다림은 지침 + 혼란 점, 만족(Staying)은 환호, 전투 손님 대결 표시 중 졌으면 다침 + 빨간 조각 · 이겼으면 환호, 나머지는 서 있기. 손님마다 `Overlay` 칸 하나(순서 +1)를 두고 사다리를 탈 때 숨긴다. 색 4가지는 기존처럼 옆으로 옮겨 쓴다. 도전자는 서 있기 그대로.

@@ -48,6 +48,21 @@ public static class HabitatSignSkin
         return image;
     }
 
+    /// <summary>등급 오름 반짝이: 7×7 픽셀 십자(흰색, 색은 Image.color로 바꾼다).</summary>
+    public static Image Sparkle(RectTransform rt)
+    {
+        Sprite cross = EnsureTexture("Sparkle", 7, 7, Vector4.zero, (x, y, w, h) =>
+            x == 3 || y == 3 ? Color.white : new Color(0f, 0f, 0f, 0f));
+        return UiKit.Image(rt, cross, Color.white, false);
+    }
+
+    /// <summary>막대 위 번쩍임 칸: 막대 채움과 같은 안쪽을 덮는 흰 면.</summary>
+    public static Image BarFlash(RectTransform bar)
+    {
+        Sprite white = EnsureTexture("White", 1, 1, Vector4.zero, (x, y, w, h) => Color.white);
+        return UiKit.Image(UiKit.Fill(UiKit.Rect("Flash", bar), 2f * Pixel), white, Color.white, false);
+    }
+
     /// <summary>값 판(마력 · 손님 · 등급 막대): 먹색 테 · 밤하늘 바탕 · 위 돌 줄.</summary>
     public static Image Plate(RectTransform rt, bool raycast) => Sliced(rt, EnsurePlate(), raycast);
 

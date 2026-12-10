@@ -311,7 +311,15 @@ public static class HabitatScreenBuilder
         HabitatCaveSkin.Icon(plate, HabitatCaveSkin.IconGuest, 184f, 14f);
         TextMeshProUGUI guests = Label(plate, "Guests", "0 / 3", 22f, HudPalette.HabitatCream, 224f, 10f, 200f, 40f, true);
         TextMeshProUGUI gradeNext = Label(plate, "GradeNext", "다음 등급까지 10점", 16f, HudPalette.HabitatPeach, 16f, 56f, 200f, 28f);
-        UnityEngine.UI.Image gradeBar = HabitatSignSkin.Bar(UiKit.TopLeft(UiKit.Rect("GradeBar", plate), 220f, 58f, 236f, 24f));
+        RectTransform gradeBarRect = UiKit.TopLeft(UiKit.Rect("GradeBar", plate), 220f, 58f, 236f, 24f);
+        UnityEngine.UI.Image gradeBar = HabitatSignSkin.Bar(gradeBarRect);
+        UnityEngine.UI.Image gradeBarFlash = HabitatSignSkin.BarFlash(gradeBarRect);
+
+        // 등급 오름 반짝이(2026-12-10 사용자 C안): 간판 네 귀퉁이와 위 가운데. 간판과 함께 돌지 않게 root에 둔다.
+        Vector2[] sparkleAt = { new Vector2(6f, 12f), new Vector2(497f, 20f), new Vector2(26f, 124f), new Vector2(480f, 124f), new Vector2(254f, 2f) };
+        UnityEngine.UI.Image[] sparkles = new UnityEngine.UI.Image[sparkleAt.Length];
+        for (int i = 0; i < sparkleAt.Length; i++)
+            sparkles[i] = HabitatSignSkin.Sparkle(UiKit.TopLeft(UiKit.Rect("GradeSparkle", root), sparkleAt[i].x, sparkleAt[i].y, 7f * P, 7f * P));
 
         UiFrameButton settingsButton = HabitatSignSkin.Round(UiKit.TopRight(UiKit.Rect("SettingsButton", root), 30f, 40f, 60f, 60f), "설정");
         UiFrameButton speed = HabitatSignSkin.Round(UiKit.TopRight(UiKit.Rect("SpeedButton", root), 104f, 40f, 60f, 60f), "1배");
@@ -324,6 +332,9 @@ public static class HabitatScreenBuilder
         UiKit.Wire(view, "grade", grade);
         UiKit.Wire(view, "gradeNext", gradeNext);
         UiKit.Wire(view, "gradeBar", gradeBar);
+        UiKit.Wire(view, "sign", sign);
+        UiKit.Wire(view, "gradeBarFlash", gradeBarFlash);
+        UiKit.WireArray(view, "sparkles", sparkles);
         UiKit.Wire(view, "guests", guests);
         UiKit.Wire(view, "speedButton", speed);
         UiKit.Wire(view, "settingsButton", settingsButton);
