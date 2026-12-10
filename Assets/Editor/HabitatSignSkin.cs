@@ -15,6 +15,8 @@ public static class HabitatSignSkin
     public const float Pixel = 3f;
     private const string SkinFolder = "Assets/09.UI/Skin/Sign";
     private const string OutlineMaterialPath = SkinFolder + "/TextOutline.mat";
+    private const float PixelFontStep = 12f;
+    private const float PixelFontMin = 24f;
 
     public enum CardTone
     {
@@ -107,12 +109,27 @@ public static class HabitatSignSkin
     {
         Material material = EnsureOutlineMaterial();
         if (material == null) return;
-        foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true)) text.fontSharedMaterial = material;
+        foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
+        {
+            text.fontSharedMaterial = material;
+            SnapToPixelGrid(text);
+        }
         foreach (Image image in root.GetComponentsInChildren<Image>(true))
         {
             // 버튼 면은 그림 픽셀 3배로 맞춘다(UiKit 기본 2배).
             if (image.sprite != null && image.sprite.name.StartsWith("Face", StringComparison.Ordinal)) image.pixelsPerUnitMultiplier = 1f / Pixel;
         }
+    }
+
+    /// <summary>
+    /// 픽셀 글꼴(10×12)이 흐려지지 않게 글자 크기를 12의 배수로 키우고(최소 24) 가짜 굵게를 끈다
+    /// (2026-12-10 사용자 "12배수로 키워"). 굵게는 픽셀을 번지게 한다.
+    /// </summary>
+    public static void SnapToPixelGrid(TMP_Text text)
+    {
+        text.fontSize = Mathf.Max(PixelFontMin, Mathf.Round(text.fontSize / PixelFontStep) * PixelFontStep);
+        text.fontStyle &= ~FontStyles.Bold;
+        text.enableAutoSizing = false;
     }
 
     private static UiFrameButton RoundButton(RectTransform rt, string label, Sprite sprite)
@@ -288,17 +305,20 @@ public static class HabitatSignSkin
 
     private static Material EnsureOutlineMaterial()
     {
-        Material material = AssetDatabase.LoadAssetAtPath<Material>(OutlineMaterialPath);
-        if (material != null) return material;
-
         TMP_FontAsset font = TMP_Settings.defaultFontAsset;
         if (font == null || font.material == null) return null;
+
+        // 기본 글꼴이 바뀌면 예전 글자 그림을 가리키는 재질을 새로 만든다.
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(OutlineMaterialPath);
+        if (material != null && material.mainTexture == font.material.mainTexture) return material;
+        if (material != null) AssetDatabase.DeleteAsset(OutlineMaterialPath);
+
         UiKit.EnsureFolder(SkinFolder);
         material = new Material(font.material) { name = "TextOutline" };
         material.EnableKeyword(ShaderUtilities.Keyword_Outline);
-        material.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.22f);
+        material.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.14f);
         material.SetColor(ShaderUtilities.ID_OutlineColor, HudPalette.HabitatInk);
-        material.SetFloat(ShaderUtilities.ID_FaceDilate, 0.1f);
+        material.SetFloat(ShaderUtilities.ID_FaceDilate, 0f);
         AssetDatabase.CreateAsset(material, OutlineMaterialPath);
         return material;
     }

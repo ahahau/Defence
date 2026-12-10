@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 80df9382ce46c8849a632242b11f3ae3
+guid: 8c5205f6169003a4ca85833d5a96b138
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,13 +9,14 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - The Jamsil
+  - x10y12pxDenkiChipHangul
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
   ascentCalculationMode: 1
   useLegacyBoundsCalculation: 0
   shouldRoundAdvanceValue: 1
+  subsetRecipes: []
   userData: 
   assetBundleName: 
   assetBundleVariant: 

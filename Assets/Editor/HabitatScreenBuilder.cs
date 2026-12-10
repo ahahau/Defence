@@ -29,13 +29,13 @@ public static class HabitatScreenBuilder
     // 돌벽 테두리(16)가 위아래를 차지해도 버튼(40)이 안쪽에 들도록 72.
     private const float BarHeight = 72f;
     private const float Pad = 20f;
-    private const float PanelWidth = 400f;
+    private const float PanelWidth = 440f;
     private const float PanelHeight = 520f;
     private const float WideWidth = 640f;
     // 오른쪽 창은 둥근 버튼 줄(오른쪽 끝 30 + 지름 60) 왼쪽에 두고, 위는 띠 제목이 걸칠 자리를 남긴다.
     private const float RightPad = 54f;
-    private const float RightTop = 330f;
-    private const float WorkerRowHeight = 100f;
+    private const float RightTop = 360f;
+    private const float WorkerRowHeight = 124f;
     private const int NodeSlots = 8;
     private const float P = HabitatSignSkin.Pixel;
 
@@ -204,8 +204,8 @@ public static class HabitatScreenBuilder
         TextMeshProUGUI mana = Label(plate, "Mana", "0", 26f, HudPalette.HabitatMint, 60f, 10f, 120f, 40f, true);
         HabitatCaveSkin.Icon(plate, HabitatCaveSkin.IconGuest, 184f, 14f);
         TextMeshProUGUI guests = Label(plate, "Guests", "0 / 3", 22f, HudPalette.HabitatCream, 224f, 10f, 200f, 40f, true);
-        TextMeshProUGUI gradeNext = Label(plate, "GradeNext", "다음 등급까지 10점", 16f, HudPalette.HabitatPeach, 16f, 56f, 164f, 28f);
-        UnityEngine.UI.Image gradeBar = HabitatSignSkin.Bar(UiKit.TopLeft(UiKit.Rect("GradeBar", plate), 180f, 58f, 276f, 24f));
+        TextMeshProUGUI gradeNext = Label(plate, "GradeNext", "다음 등급까지 10점", 16f, HudPalette.HabitatPeach, 16f, 56f, 200f, 28f);
+        UnityEngine.UI.Image gradeBar = HabitatSignSkin.Bar(UiKit.TopLeft(UiKit.Rect("GradeBar", plate), 220f, 58f, 236f, 24f));
 
         UiFrameButton settingsButton = HabitatSignSkin.Round(UiKit.TopRight(UiKit.Rect("SettingsButton", root), 30f, 40f, 60f, 60f), "설정");
         UiFrameButton speed = HabitatSignSkin.Round(UiKit.TopRight(UiKit.Rect("SpeedButton", root), 104f, 40f, 60f, 60f), "1배");
@@ -399,7 +399,7 @@ public static class HabitatScreenBuilder
     private static void BuildCampPanel(GameObject rootObject, RectTransform root)
     {
         const float height = 640f;
-        RectTransform panel = UiKit.TopRight(UiKit.Rect("CampPanel", root), RightPad, 300f, WideWidth, height);
+        RectTransform panel = UiKit.TopRight(UiKit.Rect("CampPanel", root), RightPad, RightTop, WideWidth, height);
         HabitatSignSkin.Dialog(panel, true);
         HabitatSignSkin.Banner(panel, "야영지", 200f);
         UiFrameButton close = HabitatSignSkin.CloseButton(panel);
@@ -445,8 +445,8 @@ public static class HabitatScreenBuilder
         UnityEngine.UI.Image icon = HabitatCaveSkin.Icon(row, HabitatCaveSkin.IconSlime, 14f, 22f, 52f);
         TextMeshProUGUI title = Label(row, "Title", "일꾼 1 · 레벨 1", 19f, HudPalette.HabitatCream, 80f, 10f, width - 300f, 28f, true);
         TextMeshProUGUI status = Label(row, "Status", "버섯 굴 버섯밭", 15f, HudPalette.HabitatPeach, 80f, 40f, width - 300f, 24f, true);
-        TextMeshProUGUI stats = Label(row, "Stats", "힘 10 · 재생 +10%", 13f, HudPalette.HabitatMist, 80f, 66f, 150f, 22f);
-        TextMeshProUGUI progress = Label(row, "Progress", "경험 0/30 · 진화까지 승리 0/5", 13f, HudPalette.HabitatMist, 232f, 66f, width - 452f, 22f);
+        TextMeshProUGUI stats = Label(row, "Stats", "힘 10 · 재생 +10%", 13f, HudPalette.HabitatMist, 80f, 66f, width - 300f, 26f);
+        TextMeshProUGUI progress = Label(row, "Progress", "경험 0/30 · 진화까지 승리 0/5", 13f, HudPalette.HabitatMist, 80f, 94f, width - 104f, 26f);
         UiFrameButton move = UiKit.Button(UiKit.TopRight(UiKit.Rect("MoveButton", row), 152f, 24f, 96f, 52f), "옮기기", UiKit.ButtonKind.Secondary, 16f);
         UiFrameButton level = UiKit.Button(UiKit.TopRight(UiKit.Rect("LevelButton", row), 14f, 24f, 130f, 52f), "레벨 · 25", UiKit.ButtonKind.Primary, 18f);
 
@@ -492,16 +492,16 @@ public static class HabitatScreenBuilder
         UiKit.Wire(view, "text", text);
     }
 
-    // 왼쪽 아래 안내 카드. 높이는 설명 세 줄 기준으로 고정한다.
+    // 왼쪽 아래 안내 카드. 높이는 설명 세 줄(24 글자) 기준으로 고정한다.
     private static void BuildTutorialCard(GameObject rootObject, RectTransform root)
     {
-        const float width = 440f;
-        RectTransform card = UiKit.Place(UiKit.Rect("TutorialCard", root), Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(30f, 30f), new Vector2(width, 170f));
+        const float width = 560f;
+        RectTransform card = UiKit.Place(UiKit.Rect("TutorialCard", root), Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(30f, 30f), new Vector2(width, 176f));
         HabitatSignSkin.Dialog(card, true);
         TextMeshProUGUI title = Label(card, "Title", "안내 1/9 · 시설 놓기", 18f, HudPalette.HabitatGold, 30f, 24f, width - 150f, 28f, true);
         TextMeshProUGUI body = UiKit.Text("Body", card, "노드를 누르고 설치에서 수정 광맥이나 버섯밭을 놓으세요.", 15f, HudPalette.HabitatCream, TextAlignmentOptions.TopLeft);
-        UiKit.TopLeft(body.rectTransform, 30f, 58f, width - 60f, 90f);
-        UiFrameButton close = UiKit.Button(UiKit.TopRight(UiKit.Rect("CloseButton", card), 26f, 22f, 88f, 34f), "닫기", UiKit.ButtonKind.Secondary, 14f);
+        UiKit.TopLeft(body.rectTransform, 30f, 62f, width - 60f, 84f);
+        UiFrameButton close = UiKit.Button(UiKit.TopRight(UiKit.Rect("CloseButton", card), 26f, 20f, 88f, 40f), "닫기", UiKit.ButtonKind.Secondary, 14f);
 
         HabitatTutorialView view = rootObject.AddComponent<HabitatTutorialView>();
         UiKit.Wire(view, "root", card.gameObject);
@@ -522,7 +522,7 @@ public static class HabitatScreenBuilder
             "계속하기", UiKit.ButtonKind.Primary, 19f);
         UiFrameButton toTitle = UiKit.Button(UiKit.Place(UiKit.Rect("TitleButton", card), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 100f), new Vector2(220f, 48f)),
             "타이틀로", UiKit.ButtonKind.Secondary, 18f);
-        Label(card, "SaveNote", "저장한 뒤 타이틀로 갑니다", 14f, HudPalette.HabitatMist, 40f, 286f, 380f, 22f);
+        Label(card, "SaveNote", "저장한 뒤 타이틀로 갑니다", 14f, HudPalette.HabitatMist, 40f, 284f, 380f, 28f);
         // 안내 다시 보기 · 전체 화면(2026-12-09 사용자, 목업 habitat-settings-window "이대로 구현").
         UiFrameButton tutorial = UiKit.Button(UiKit.Place(UiKit.Rect("TutorialButton", card), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(280f, 48f)),
             "안내 다시 보기", UiKit.ButtonKind.Secondary, 18f);
