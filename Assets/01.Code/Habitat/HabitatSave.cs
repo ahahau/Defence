@@ -12,8 +12,11 @@ namespace Code.Habitat
     {
         public const string ScenePath = "Assets/00.Scenes/Habitat.unity";
         // 2: 노드 지도(R2 · R4). 예전 v1 파일은 지우지 않고 그대로 두고 새 판으로 시작한다.
-        private const int Version = 2;
-        private const string FileName = "defence-habitat-v2.json";
+        // 3: 노드 4개를 더한 지도(2026-12-11). v3 파일이 없으면 v2 파일을 옮겨 읽어 이어 하고, v2 파일은 그대로 둔다.
+        private const int Version = 3;
+        private const string FileName = "defence-habitat-v3.json";
+        private const int LegacyVersion = 2;
+        private const string LegacyFileName = "defence-habitat-v2.json";
 
         [Serializable]
         private sealed class Snapshot
@@ -25,7 +28,7 @@ namespace Code.Habitat
         }
 
         /// <summary>이어 할 판이 있는가. 새 게임 표시만 있는 파일도 이어 할 수 있다(들어가면 새 판이 된다).</summary>
-        public static bool CanContinue() => Read(FilePath) != null || HasBackup;
+        public static bool CanContinue() => Read(FilePath) != null || HasBackup || (!File.Exists(FilePath) && ReadLegacy() != null);
 
         /// <summary>사용자가 선택해 복구할 수 있는 정상 백업이 있는가.</summary>
         public static bool HasBackup => Read(FilePath + ".bak") != null;
@@ -64,7 +67,19 @@ namespace Code.Habitat
             if (!File.Exists(path))
             {
                 blocked = HasBackup;
-                return false;
+                if (blocked) return false;
+
+                // v3 파일이 아직 없으면 v2 판을 옮겨 v3로 쓴 뒤 이어 한다. 쓰지 못하면 v2 파일만 남고 새로 시작하지 않는다.
+                Snapshot legacy = ReadLegacy();
+                if (legacy == null) return false;
+                if (!Write(legacy, false))
+                {
+                    blocked = true;
+                    return false;
+                }
+
+                state = legacy.Fresh ? null : legacy.State;
+                return true;
             }
 
             Snapshot snapshot = Read(path);
@@ -89,6 +104,27 @@ namespace Code.Habitat
                 Snapshot value = JsonUtility.FromJson<Snapshot>(File.ReadAllText(path));
                 if (value == null || value.Version != Version) return null;
                 if (value.Fresh) return value;
+                return IsValid(value.State) ? value : null;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        // v2 파일을 읽어 v3 지도에 맞게 옮긴다. 원본 파일은 건드리지 않는다.
+        private static Snapshot ReadLegacy()
+        {
+            string path = Path.Combine(Application.persistentDataPath, LegacyFileName);
+            if (!File.Exists(path)) return null;
+            try
+            {
+                Snapshot value = JsonUtility.FromJson<Snapshot>(File.ReadAllText(path));
+                if (value == null || value.Version != LegacyVersion) return null;
+                value.Version = Version;
+                if (value.Fresh) return value;
+                if (value.State == null) return null;
+                HabitatSaveMigration.FromV2(value.State, HabitatDefaultMap.Create());
                 return IsValid(value.State) ? value : null;
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)

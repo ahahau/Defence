@@ -419,7 +419,7 @@ MonoBehaviour:
   fieldCamera: {fileID: 1184381341}
   director: {fileID: 1516423600}
   minSize: 3
-  maxSize: 26
+  maxSize: 30
   zoomStep: 1.2
   dragThresholdPixels: 6
   fitMargin: 1.5

@@ -14,7 +14,7 @@ namespace Code.UI.Habitat
         [SerializeField] private Camera fieldCamera;
         [SerializeField] private HabitatDirector director;
         [SerializeField] private float minSize = 3f;
-        [SerializeField, Tooltip("노드 일곱 개가 한 화면에 들어가는 크기까지 뺀다(R2).")] private float maxSize = 26f;
+        [SerializeField, Tooltip("노드 열한 개가 한 화면에 들어가는 크기까지 뺀다(R2, 2026-12-11 노드 4개 추가로 26 → 30).")] private float maxSize = 30f;
         [SerializeField] private float zoomStep = 1.2f;
         [SerializeField, Tooltip("이만큼 넘게 움직여야 끌기로 본다(픽셀).")] private float dragThresholdPixels = 6f;
         [SerializeField, Tooltip("맞춤 때 땅 둘레 여백(칸).")] private float fitMargin = 1.5f;
