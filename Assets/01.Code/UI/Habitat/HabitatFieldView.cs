@@ -42,6 +42,10 @@ namespace Code.UI.Habitat
         private const float ArtLabelY = -0.22f;
         // 용사 회차 길 미리 보기 글자(카드 바로 위 바닥, 2026-12-10 사용자 "가장 약한 곳 + 지도 번호").
         private const float RouteLabelY = 1.2f;
+        // 길 미리 보기 글자는 화면에서 늘 같은 크기다: "맞춤" 카메라(1920×1080에서 잰 크기)일 때 바닥 글자의 3배(2026-12-11 사용자 "화면에서 늘 ×3 맞춤 크기").
+        private const float RouteLabelFitOrtho = 21.5f;
+        private const float RouteLabelScale = 3f;
+        private const float RouteLabelLift = 0.6f;
         private static readonly Vector2[] ClusterOffsets = { new Vector2(-0.5f, -0.05f), new Vector2(0f, 0.12f), new Vector2(0.5f, -0.05f) };
         // 강화 단계별 무리(2026-12-10 사용자 A안): 0은 둘, 1은 셋, 2는 셋 + 앞줄 하나. 다 캐면 무리 대신 돌무더기 둘.
         private static readonly Vector2[] PairOffsets = { new Vector2(-0.31f, 0f), new Vector2(0.31f, 0f) };
@@ -635,6 +639,8 @@ namespace Code.UI.Habitat
             int movingId = controller.MovingFacilityId;
             IReadOnlyList<HabitatFacility> route = controller.RoutePreview;
             int heroStrength = HabitatChallengeRules.Strength(world.Settings, HabitatChallengeRules.FinalStage);
+            Camera fieldCamera = controller.FieldCamera;
+            float routeZoom = fieldCamera != null ? fieldCamera.orthographicSize / RouteLabelFitOrtho : 1f;
             for (int i = 0; i < _facilities.Count; i++)
             {
                 FacilityVisual visual = _facilities[i];
@@ -642,7 +648,7 @@ namespace Code.UI.Habitat
                 if (visual.Root.activeSelf != active) visual.Root.SetActive(active);
                 if (!active) continue;
 
-                SyncRouteLabel(world, visual, facilities[i], route, heroStrength);
+                SyncRouteLabel(world, visual, facilities[i], route, heroStrength, routeZoom);
                 HabitatFacility facility = facilities[i];
                 visual.Root.transform.localPosition = HabitatFieldMath.FacilityCenter(facility.Cell);
                 bool regenerating = HabitatFacilityRules.IsRegenerating(facility);
@@ -694,7 +700,7 @@ namespace Code.UI.Habitat
         }
 
         // 길 위 시설 머리에 "순서 · 힘"을 띄운다. 용사보다 세면 민트, 같으면 금색, 약하면 빨강.
-        private void SyncRouteLabel(HabitatWorld world, FacilityVisual visual, HabitatFacility facility, IReadOnlyList<HabitatFacility> route, int heroStrength)
+        private void SyncRouteLabel(HabitatWorld world, FacilityVisual visual, HabitatFacility facility, IReadOnlyList<HabitatFacility> route, int heroStrength, float zoom)
         {
             int order = 0;
             for (int i = 0; i < route.Count; i++)
@@ -706,15 +712,24 @@ namespace Code.UI.Habitat
 
             int power = order > 0 ? HabitatDuelRules.FacilityPower(world.Settings, world.State.Workers, facility) : 0;
             int key = order * 1024 + power;
-            if (key == visual.ShownRouteKey) return;
+            if (key != visual.ShownRouteKey)
+            {
+                visual.ShownRouteKey = key;
+                if (visual.RouteLabel == null) visual.RouteLabel = CreateRouteLabel(visual.Root.transform);
+                visual.RouteLabel.enabled = order > 0;
+                if (order > 0)
+                {
+                    visual.RouteLabel.SetText("{0} · 힘 {1}", (float)order, (float)power);
+                    visual.RouteLabel.color = power > heroStrength ? HudPalette.HabitatMint : power == heroStrength ? HudPalette.HabitatGold : HudPalette.Loss;
+                }
+            }
 
-            visual.ShownRouteKey = key;
-            if (visual.RouteLabel == null) visual.RouteLabel = CreateRouteLabel(visual.Root.transform);
-            visual.RouteLabel.enabled = order > 0;
-            if (order == 0) return;
+            // 카메라를 당기거나 밀면 바닥 기준 크기 · 높이를 같은 비율로 바꿔 화면에서 같은 크기로 보이게 한다.
+            if (order == 0 || visual.RouteLabel == null || Mathf.Approximately(visual.ShownRouteZoom, zoom)) return;
 
-            visual.RouteLabel.SetText("{0} · 힘 {1}", (float)order, (float)power);
-            visual.RouteLabel.color = power > heroStrength ? HudPalette.HabitatMint : power == heroStrength ? HudPalette.HabitatGold : HudPalette.Loss;
+            visual.ShownRouteZoom = zoom;
+            visual.RouteLabel.fontSize = facilityLabelSize * RouteLabelScale * zoom;
+            visual.RouteLabel.transform.localPosition = new Vector3(0f, RouteLabelY + RouteLabelLift * zoom, 0f);
         }
 
         private TextMeshPro CreateRouteLabel(Transform root)
@@ -1369,6 +1384,7 @@ namespace Code.UI.Habitat
             public int ShownPower { get; set; } = -1;
             public TextMeshPro RouteLabel { get; set; }
             public int ShownRouteKey { get; set; }
+            public float ShownRouteZoom { get; set; }
             public int ShownStock { get; set; } = -1;
             public int ShownMax { get; set; } = -1;
             public int ShownRegen { get; set; } = -1;
