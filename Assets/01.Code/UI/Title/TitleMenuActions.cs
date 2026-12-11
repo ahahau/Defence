@@ -30,6 +30,9 @@ namespace Code.UI
         // 채집 던전이 빌드에 있으면 새 게임 · 이어하기는 그쪽으로 간다(2026-12-09 사용자). FTL 시연 씬 · 저장은 남긴다.
         private static int HabitatSceneIndex => SceneUtility.GetBuildIndexByScenePath(HabitatSave.ScenePath);
 
+        /// <summary>새 게임 · 이어하기가 채집 던전 씬으로 가는지(빌드에 Habitat 씬이 있음).</summary>
+        public static bool GoesToHabitat => HabitatSceneIndex >= 0;
+
         [SerializeField, Tooltip("저장이 없으면 잠글 버튼.")]
         private Button continueButton;
 
@@ -54,7 +57,13 @@ namespace Code.UI
         private void Start()
         {
             // 채집 던전 튜토리얼은 아직 없다. 자리는 두고 잠근다(2026-12-09 사용자).
-            if (tutorialButton != null && HabitatSceneIndex >= 0) tutorialButton.interactable = false;
+            if (tutorialButton != null && HabitatSceneIndex >= 0)
+            {
+                tutorialButton.interactable = false;
+                // 잠긴 이어하기처럼 글자를 흐리게 해 잠긴 줄 알게 한다(2026-12-11 사용자).
+                TMP_Text tutorialLabel = tutorialButton.GetComponentInChildren<TMP_Text>(true);
+                if (tutorialLabel != null) tutorialLabel.color = HudPalette.TextMuted;
+            }
             RefreshContinue();
             RefreshClearRecord();
         }

@@ -67,7 +67,10 @@ namespace Code.UI
                 root.SetActive(false);
             restartButton.SetVisible(allowRunRestart);
             // 타이틀에서는 "타이틀로"가 뜻이 없다.
-            titleButton.SetVisible(SceneManager.GetActiveScene().name != TitleMenuActions.TitleSceneName);
+            bool onTitle = SceneManager.GetActiveScene().name == TitleMenuActions.TitleSceneName;
+            titleButton.SetVisible(!onTitle);
+            // 타이틀이 채집 던전으로 가면 FTL 시연 안내만 지우는 이 버튼은 뜻이 없어 숨긴다(2026-12-11 사용자). 자리는 비워 둔다.
+            if (coachResetButton != null && onTitle && TitleMenuActions.GoesToHabitat) coachResetButton.SetVisible(false);
         }
 
         private void Update()
