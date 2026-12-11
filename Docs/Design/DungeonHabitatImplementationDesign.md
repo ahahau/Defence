@@ -400,7 +400,7 @@ HUD 포함 [실제 플레이 화면](Mockups/habitat-live-field-20261209.png)도
 
 | 영역 | 현재 코드와 연결 |
 |---|---|
-| 지도·해금 | `HabitatDefaultMap`·`HabitatMap`·`HabitatLadderLink`: 목업 6의 곧은 벽 노드 7개(48~136칸), 사다리 6쌍, 처음 3개 개방. `OpenNodes`·`NodesOpened` 저장, 해금 100·200·300·400, 새 노드에 역할 시설 1개 무료 배치 |
+| 지도·해금 | `HabitatDefaultMap`·`HabitatMap`·`HabitatLadderLink`: 목업 6의 곧은 벽 노드 7개(48~136칸), 사다리 6쌍, 처음 3개 개방. `OpenNodes`·`NodesOpened` 저장, 해금 100·200·300·400, 새 노드에 역할 시설 1개 무료 배치. 2026-12-11 위 15줄에 노드 4개(68~77칸) · 사다리 4쌍을 더해 11개, 해금 500~800, 저장 v3(`HabitatSaveMigration`이 v2를 옮겨 읽음). 열기 버튼 · 잠김 글자 칸은 12개(`HabitatScreenBuilder.NodeSlots`) |
 | 영입·패널 | `HabitatCommands.HireWorkerAt`·`MoveWorkerTo`, `HabitatPlayController`: R9 패널과 R10 노드 칸 영입. 같은 노드의 가장 가까운 빈 시설, 직선 거리 동률은 먼저 놓은 시설. 첫 배정은 즉시 일하며 재배정은 10초 쉼 |
 | 목표·도전 | `HabitatChallengeRules`·`HabitatChallenge`·`HabitatWorld`·`CallChallenge`: 목표 5개, 도전 4단계, 최종 호출에서만 결제. 일반 손님과 별도 상태로 상한·체류 마력·일반 승리 3점 제외. 이동→차례 대기→한 번 판정→결과 표시→귀환 |
 | 저장 | `HabitatSave` 버전 2·`defence-habitat-v2.json`. v1은 읽거나 변환하지 않고 보존. `HabitatWorldState`에 노드·목표·도전 단계와 남은 시간 저장. 백업은 타이틀에서 선택 복원하며 손상 원본·정상 백업 보존 |

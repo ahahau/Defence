@@ -39,7 +39,7 @@ public static class HabitatScreenBuilder
     private const float RightPad = 54f;
     private const float RightTop = 360f;
     private const float WorkerRowHeight = 124f;
-    private const int NodeSlots = 8;
+    private const int NodeSlots = 12;
     private const float P = HabitatSignSkin.Pixel;
 
     [MenuItem("Tools/Dungeon Keeper/Build Habitat Scene")]
