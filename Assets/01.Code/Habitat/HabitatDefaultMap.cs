@@ -17,12 +17,12 @@ namespace Code.Habitat
             "....................................................|" +
             "....................................................|" +
             "....................................................|" +
-            "...sssss........ggggggggg...............gggg..gggg..|" +
-            "...sssss........ggggggggg...ssss.ssss...gggg..gggg..|" +
-            "...sssss........ggggggggg...ssss.ssss...gggg..gggg..|" +
-            "...sssss........ggg..gggg...ssss.ssss...gggg..gggg..|" +
-            "...ssssssssss...ggg..gggg...ssss.ssss...gggg..gggg..|" +
-            "...ssssssssss...ggggggggg...sssssssss...gggg..gggg..|" +
+            "...sssss........ggggggggg...............gggg...ggg..|" +
+            "...sssss........ggggggggg...ssss.ssss...gggg...ggg..|" +
+            "...sssss........ggggggggg...ssss.ssss...gggg...ggg..|" +
+            "...sssss........ggg..gggg...ssss.ssss...gggg...ggg..|" +
+            "...ssssssssss...ggg..gggg...ssss.ssss...gggg...ggg..|" +
+            "...ssssssssss...ggggggggg...sssssssss...gggg...ggg..|" +
             "...ssssssssss...ggggggggg...sssssssss...gggggggggg..|" +
             "...ssssssssss...ggggggggg...sssssssss...gggggggggg..|" +
             "...ssssssssss...ggggggggg...sssssssss...gggggggggg..|" +
