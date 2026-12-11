@@ -78,6 +78,55 @@ namespace Code.UI.Habitat
 
         private void CollectNotices(HabitatWorld world)
         {
+            // 같은 틀의 사건(용사 승리 등)을 그 결과인 등급 · 부르기 변화보다 먼저 알린다(2026-12-10 사용자 "알림 순서 바로잡기").
+            if (world.EventsVersion != _seenVersion)
+            {
+                _seenVersion = world.EventsVersion;
+                IReadOnlyList<HabitatEvent> events = world.Events;
+                for (int i = 0; i < events.Count; i++)
+                {
+                    HabitatEvent e = events[i];
+                    HabitatSettings settings = world.Settings;
+                    switch (e.Kind)
+                    {
+                        case HabitatEventKind.Evolved:
+                            Enqueue($"일꾼 {e.Value} 진화 · 힘이 크게 오릅니다");
+                            break;
+                        case HabitatEventKind.ChallengeWon:
+                        {
+                            int lap = world.State.Challenge.Lap;
+                            string name = e.Value == HabitatChallengeRules.FinalStage ? HabitatNodeNames.ChallengeName(e.Value, lap) : $"도전 {e.Value}단계";
+                            Enqueue($"{name} 승리 · 마력 +{HabitatChallengeRules.RewardMana(settings, e.Value, lap)} · 등급 +{HabitatChallengeRules.Points(settings, e.Value, lap)}점");
+                            break;
+                        }
+                        case HabitatEventKind.ChallengeLost:
+                        {
+                            HabitatChallenge challenge = world.State.Challenge;
+                            string name = e.Value == HabitatChallengeRules.FinalStage ? HabitatNodeNames.ChallengeName(e.Value, challenge.Lap) : $"도전 {e.Value}단계";
+                            HabitatFacility lostAt = world.FindFacility(challenge.FacilityId);
+                            // 용사 2회차부터는 몇 곳째 어느 시설이 힘 얼마로 졌는지 한 줄에 쓴다(2026-12-10 사용자 "한 줄에 모두").
+                            // 대결 없이 진 회차(다음 시설로 갈 수 없음)는 결과 표시 없이 바로 귀환하므로 단계가 Showing이 아니다.
+                            if (challenge.Lap > 1 && challenge.Cleared > 0 && challenge.Phase != HabitatChallengePhase.Showing)
+                                Enqueue($"{name} 패배 · {challenge.Cleared}곳 이긴 뒤 다음 시설로 갈 수 없음");
+                            else if (challenge.Lap > 1 && challenge.JudgedPower > 0 && lostAt != null)
+                                Enqueue($"{name} 패배 · {challenge.Cleared + 1}곳째 {HabitatNodeNames.FacilityName(lostAt.Kind)} {challenge.JudgedPower} : {HabitatChallengeRules.Strength(settings, e.Value)} · 일꾼 하나 쉼");
+                            else
+                                Enqueue(challenge.JudgedPower > 0 ? $"{name} 패배 · 가장 약한 일꾼이 쉽니다" : $"{name} 패배 · 활동 일꾼 없음");
+                            break;
+                        }
+                        case HabitatEventKind.ChallengeStepWon:
+                        {
+                            int lap = world.State.Challenge.Lap;
+                            Enqueue($"{HabitatNodeNames.ChallengeName(HabitatChallengeRules.FinalStage, lap)} · {e.Value}/{lap}곳 승리 · 다음 시설로");
+                            break;
+                        }
+                        case HabitatEventKind.ChallengeAborted:
+                            Enqueue($"도전을 진행할 수 없어 마력 {e.Value}을 돌려받았습니다");
+                            break;
+                    }
+                }
+            }
+
             // 처음 본 등급은 알리지 않는다(이어하기로 들어온 판).
             int grade = world.Grade;
             if (_knownGrade < 0) _knownGrade = grade;
@@ -93,50 +142,6 @@ namespace Code.UI.Habitat
             {
                 _knownCallLevel = callLevel;
                 Enqueue($"손님 부르기 {callLevel}단계 · 손님 최대 {world.GuestCap}명 · 빠르기 +{Mathf.RoundToInt(world.Settings.CallSpeedPerLevel * callLevel * 100f)}%");
-            }
-
-            if (world.EventsVersion == _seenVersion) return;
-
-            _seenVersion = world.EventsVersion;
-            IReadOnlyList<HabitatEvent> events = world.Events;
-            for (int i = 0; i < events.Count; i++)
-            {
-                HabitatEvent e = events[i];
-                HabitatSettings settings = world.Settings;
-                switch (e.Kind)
-                {
-                    case HabitatEventKind.Evolved:
-                        Enqueue($"일꾼 {e.Value} 진화 · 힘이 크게 오릅니다");
-                        break;
-                    case HabitatEventKind.ChallengeWon:
-                    {
-                        int lap = world.State.Challenge.Lap;
-                        string name = e.Value == HabitatChallengeRules.FinalStage ? HabitatNodeNames.ChallengeName(e.Value, lap) : $"도전 {e.Value}단계";
-                        Enqueue($"{name} 승리 · 마력 +{HabitatChallengeRules.RewardMana(settings, e.Value, lap)} · 등급 +{HabitatChallengeRules.Points(settings, e.Value, lap)}점");
-                        break;
-                    }
-                    case HabitatEventKind.ChallengeLost:
-                    {
-                        HabitatChallenge challenge = world.State.Challenge;
-                        string name = e.Value == HabitatChallengeRules.FinalStage ? HabitatNodeNames.ChallengeName(e.Value, challenge.Lap) : $"도전 {e.Value}단계";
-                        HabitatFacility lostAt = world.FindFacility(challenge.FacilityId);
-                        // 용사 2회차부터는 몇 곳째 어느 시설이 힘 얼마로 졌는지 한 줄에 쓴다(2026-12-10 사용자 "한 줄에 모두").
-                        if (challenge.Lap > 1 && challenge.JudgedPower > 0 && lostAt != null)
-                            Enqueue($"{name} 패배 · {challenge.Cleared + 1}곳째 {HabitatNodeNames.FacilityName(lostAt.Kind)} 힘 {challenge.JudgedPower} : {HabitatChallengeRules.Strength(settings, e.Value)} · 일꾼 하나 쉼");
-                        else
-                            Enqueue(challenge.JudgedPower > 0 ? $"{name} 패배 · 가장 약한 일꾼이 쉽니다" : $"{name} 패배 · 활동 일꾼 없음");
-                        break;
-                    }
-                    case HabitatEventKind.ChallengeStepWon:
-                    {
-                        int lap = world.State.Challenge.Lap;
-                        Enqueue($"{HabitatNodeNames.ChallengeName(HabitatChallengeRules.FinalStage, lap)} · {e.Value}/{lap}곳 승리 · 다음 시설로");
-                        break;
-                    }
-                    case HabitatEventKind.ChallengeAborted:
-                        Enqueue($"도전을 진행할 수 없어 마력 {e.Value}을 돌려받았습니다");
-                        break;
-                }
             }
         }
 

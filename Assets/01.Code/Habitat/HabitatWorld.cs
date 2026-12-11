@@ -14,6 +14,9 @@ namespace Code.Habitat
 
         private readonly int[] _parents;
         private readonly List<HabitatEvent> _events = new List<HabitatEvent>();
+        // 틱 밖(조작 중)에 생긴 사건. 다음 틱 사건 목록 앞에 넣어 화면이 보게 한다(2026-12-10, 예전에는 다음 틱 시작에 지워졌다).
+        private readonly List<HabitatEvent> _pendingEvents = new List<HabitatEvent>();
+        private bool _ticking;
 
         public HabitatWorld(HabitatSettings settings, HabitatMap map, HabitatWorldState state)
         {
@@ -219,15 +222,31 @@ namespace Code.Habitat
         public void Tick(float deltaSeconds)
         {
             _events.Clear();
+            _events.AddRange(_pendingEvents);
+            _pendingEvents.Clear();
             EventsVersion++;
-            UpdateWorkerUnlocks();
-            float remaining = deltaSeconds;
-            while (remaining > 0f)
+            _ticking = true;
+            try
             {
-                float step = remaining > MaxStepSeconds ? MaxStepSeconds : remaining;
-                Step(step);
-                remaining -= step;
+                UpdateWorkerUnlocks();
+                float remaining = deltaSeconds;
+                while (remaining > 0f)
+                {
+                    float step = remaining > MaxStepSeconds ? MaxStepSeconds : remaining;
+                    Step(step);
+                    remaining -= step;
+                }
             }
+            finally
+            {
+                _ticking = false;
+            }
+        }
+
+        private void AddEvent(HabitatEvent item)
+        {
+            if (_ticking) _events.Add(item);
+            else _pendingEvents.Add(item);
         }
 
         /// <summary>
@@ -378,7 +397,7 @@ namespace Code.Habitat
                 // 용사 회차 중간 승리는 일꾼 보상만 주고 다음 시설로 간다. 정산 · 대기는 회차 끝에 한 번이다.
                 if (challenge.Cleared < challenge.Lap)
                 {
-                    _events.Add(new HabitatEvent(HabitatEventKind.ChallengeStepWon, facility.Cell, challenge.Cleared));
+                    AddEvent(new HabitatEvent(HabitatEventKind.ChallengeStepWon, facility.Cell, challenge.Cleared));
                     challenge.Phase = HabitatChallengePhase.Showing;
                     challenge.ShowRemaining = Settings.DuelShowSeconds;
                     challenger.Phase = HabitatGuestPhase.Dueling;
@@ -389,13 +408,13 @@ namespace Code.Habitat
                 State.GradePoints += HabitatChallengeRules.Points(Settings, challenge.Stage, challenge.Lap);
                 State.ChallengeWinMask |= 1 << (challenge.Stage - 1);
                 if (challenge.Stage == HabitatChallengeRules.FinalStage) State.HeroLapsWon = System.Math.Max(HabitatChallengeRules.HeroLapsWon(State), challenge.Lap);
-                _events.Add(new HabitatEvent(HabitatEventKind.ChallengeWon, facility.Cell, challenge.Stage));
+                AddEvent(new HabitatEvent(HabitatEventKind.ChallengeWon, facility.Cell, challenge.Stage));
             }
             else
             {
                 HabitatWorker weakest = power > 0 ? HabitatDuelRules.Weakest(Settings, State.Workers, facility) : null;
                 if (weakest != null && weakest.RestRemaining < Settings.LoseRestSeconds) weakest.RestRemaining = Settings.LoseRestSeconds;
-                _events.Add(new HabitatEvent(HabitatEventKind.ChallengeLost, facility.Cell, challenge.Stage));
+                AddEvent(new HabitatEvent(HabitatEventKind.ChallengeLost, facility.Cell, challenge.Stage));
             }
 
             State.NextChallengeAt = State.Time + Settings.ChallengeCooldownSeconds;
@@ -408,10 +427,35 @@ namespace Code.Habitat
         private void AbortChallenge()
         {
             HabitatChallenge challenge = State.Challenge;
+            // 용사 회차에서 한 곳이라도 이긴 뒤 멈추면 환급 없이 패배다. 일꾼 보상만 받고 환급받는 것을 막는다(2026-12-10 사용자 "가: 환급 없이 패배").
+            if (challenge.Cleared > 0)
+            {
+                FailLap(challenge);
+                return;
+            }
+
             HabitatFacility facility = FindFacility(challenge.FacilityId);
             State.Mana += challenge.Paid;
-            _events.Add(new HabitatEvent(HabitatEventKind.ChallengeAborted, facility != null ? facility.Cell : Map.Entry, challenge.Paid));
+            AddEvent(new HabitatEvent(HabitatEventKind.ChallengeAborted, facility != null ? facility.Cell : Map.Entry, challenge.Paid));
             EndChallenge();
+        }
+
+        // 회차 중간에 다음 시설로 갈 수 없을 때: 값은 돌려주지 않고 공통 대기를 시작한 뒤 바로 귀환한다. 쉬는 일꾼은 없다(싸운 시설이 없다).
+        private void FailLap(HabitatChallenge challenge)
+        {
+            HabitatGuest challenger = challenge.Guest;
+            HabitatFacility facility = FindFacility(challenge.FacilityId);
+            challenge.WorkersWon = false;
+            challenge.JudgedPower = 0;
+            challenger.LastDuelPower = 0;
+            challenger.LastDuelWorkersWon = false;
+            State.NextChallengeAt = State.Time + Settings.ChallengeCooldownSeconds;
+            UnityEngine.Vector2Int cell = facility != null ? facility.Cell : challenger.CurrentCellIndex >= 0 ? Map.ToCell(challenger.CurrentCellIndex) : Map.Entry;
+            AddEvent(new HabitatEvent(HabitatEventKind.ChallengeLost, cell, challenge.Stage));
+            challenge.Phase = HabitatChallengePhase.Returning;
+            challenger.Phase = HabitatGuestPhase.Leaving;
+            RouteToExit(challenger);
+            if (challenger.Phase == HabitatGuestPhase.Gone) EndChallenge();
         }
 
         private void EndChallenge()
@@ -604,7 +648,7 @@ namespace Code.Habitat
 
             // 만족하면 점수를 받고 자리를 비운 채 근처에서 더 머문다(K7-1 · K10 · P12).
             State.GradePoints += Settings.SatisfiedPoints;
-            _events.Add(new HabitatEvent(HabitatEventKind.Satisfied, facility.Cell, Settings.SatisfiedPoints));
+            AddEvent(new HabitatEvent(HabitatEventKind.Satisfied, facility.Cell, Settings.SatisfiedPoints));
             guest.Phase = HabitatGuestPhase.Staying;
             guest.StayRemaining = Settings.SatisfiedStaySeconds;
         }
@@ -804,7 +848,7 @@ namespace Code.Habitat
             {
                 RewardWorkers(facility);
                 State.GradePoints += Settings.DuelWinPoints;
-                _events.Add(new HabitatEvent(HabitatEventKind.DuelWon, facility.Cell, Settings.DuelWinPoints));
+                AddEvent(new HabitatEvent(HabitatEventKind.DuelWon, facility.Cell, Settings.DuelWinPoints));
                 guest.LeaveAfterDuel = true;
             }
             else
@@ -814,7 +858,7 @@ namespace Code.Habitat
                 if (guest.Health < 0) guest.Health = 0;
                 guest.LeaveAfterDuel = guest.Health <= HabitatDuelRules.LeaveHealth(Settings, guest.MaxHealth);
                 if (weakest != null && weakest.RestRemaining < Settings.LoseRestSeconds) weakest.RestRemaining = Settings.LoseRestSeconds;
-                _events.Add(new HabitatEvent(HabitatEventKind.DuelLost, facility.Cell, 0));
+                AddEvent(new HabitatEvent(HabitatEventKind.DuelLost, facility.Cell, 0));
             }
 
             guest.Phase = HabitatGuestPhase.Dueling;
@@ -834,7 +878,7 @@ namespace Code.Habitat
                 if (worker.Evolved || worker.Wins < Settings.EvolveWins) continue;
 
                 worker.Evolved = true;
-                _events.Add(new HabitatEvent(HabitatEventKind.Evolved, facility.Cell, worker.Number));
+                AddEvent(new HabitatEvent(HabitatEventKind.Evolved, facility.Cell, worker.Number));
             }
         }
 

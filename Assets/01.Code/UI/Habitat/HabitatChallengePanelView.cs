@@ -222,7 +222,7 @@ namespace Code.UI.Habitat
                     return world.State.GoalsDone == 0 ? "첫 목표를 마치면 도전이 열립니다"
                         : $"목표 {_stage}{HabitatNodeNames.ObjectParticle(_stage)} 마치면 {HabitatNodeNames.ChallengeName(_stage)}{(_stage == HabitatChallengeRules.FinalStage ? " 도전이" : "가")} 열립니다";
                 case HabitatChallengeAvailability.Cooldown:
-                    return "결과 뒤 공통 대기 · 어느 시설이든 같습니다";
+                    return "결과 뒤 공통 대기 · 모든 시설 같음";
                 case HabitatChallengeAvailability.NoWorkers:
                     return "활동 중인 일꾼이 필요합니다";
                 case HabitatChallengeAvailability.NotEnoughFacilities:
