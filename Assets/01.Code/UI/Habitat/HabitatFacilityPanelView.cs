@@ -173,7 +173,8 @@ namespace Code.UI.Habitat
             upgradeButton.SetInteractable(!inUse && canUpgrade && affordable);
             moveButton.SetInteractable(!inUse && !locked);
             removeButton.SetInteractable(!inUse && !last && !locked);
-            if (note != null) note.SetText(locked ? "도전 중 잠김 · 결과가 나오면 풀립니다" : last ? "마지막 시설은 치울 수 없습니다" : "손님이 쓰는 동안은 바꿀 수 없습니다");
+            // 도전 중 그 시설 일꾼을 빼면 거의 늘 진다(2026-12-11 시뮬레이션 104/104). 빼기는 막지 않고 알린다(2026-12-11 사용자).
+            if (note != null) note.SetText(locked ? "도전 중 잠김 · 일꾼을 빼면 질 수 있음" :last ? "마지막 시설은 치울 수 없습니다" : "손님이 쓰는 동안은 바꿀 수 없습니다");
         }
 
         // 붙은 일꾼을 들인 순서로 세 칸에 둔다. 칸마다 이름 · 레벨 · 쉼이 바뀔 때만 다시 쓴다.
