@@ -20,6 +20,14 @@ namespace Code.Habitat
         public static bool[] BuildBlocked(HabitatMap map, IReadOnlyList<HabitatFacility> facilities, IReadOnlyList<HabitatDecoration> decorations, int ignoreId = -1)
         {
             bool[] blocked = new bool[map.CellCount];
+            FillBlocked(map, facilities, decorations, blocked, ignoreId);
+            return blocked;
+        }
+
+        /// <summary>BuildBlocked와 같지만 받은 칸 배열(길이 map.CellCount)을 비우고 채운다. 판 진행이 길을 정할 때마다 새 배열을 만들지 않게 한다.</summary>
+        public static void FillBlocked(HabitatMap map, IReadOnlyList<HabitatFacility> facilities, IReadOnlyList<HabitatDecoration> decorations, bool[] blocked, int ignoreId = -1)
+        {
+            System.Array.Clear(blocked, 0, blocked.Length);
             for (int i = 0; i < facilities.Count; i++)
             {
                 HabitatFacility facility = facilities[i];
@@ -27,14 +35,12 @@ namespace Code.Habitat
                 MarkFacility(map, blocked, facility.Cell);
             }
 
-            if (decorations == null) return blocked;
+            if (decorations == null) return;
             for (int i = 0; i < decorations.Count; i++)
             {
                 Vector2Int cell = decorations[i].Cell;
                 if (map.Contains(cell.x, cell.y)) blocked[map.ToIndex(cell)] = true;
             }
-
-            return blocked;
         }
 
         /// <summary>
@@ -69,15 +75,21 @@ namespace Code.Habitat
         public static int[] Distances(HabitatMap map, bool[] blocked, int startIndex, int[] parents = null)
         {
             int[] distances = new int[map.CellCount];
+            FillDistances(map, blocked, startIndex, distances, new int[map.CellCount], parents);
+            return distances;
+        }
+
+        /// <summary>Distances와 같지만 받은 거리 · 큐 배열(길이 map.CellCount)에 채운다. 판 진행이 길을 정할 때마다 새 배열을 만들지 않게 한다.</summary>
+        public static void FillDistances(HabitatMap map, bool[] blocked, int startIndex, int[] distances, int[] queue, int[] parents = null)
+        {
             for (int i = 0; i < distances.Length; i++) distances[i] = -1;
             if (parents != null)
             {
                 for (int i = 0; i < parents.Length; i++) parents[i] = -1;
             }
 
-            if (startIndex < 0 || startIndex >= distances.Length) return distances;
+            if (startIndex < 0 || startIndex >= distances.Length) return;
 
-            int[] queue = new int[map.CellCount];
             int head = 0;
             int tail = 0;
             queue[tail++] = startIndex;
@@ -104,8 +116,6 @@ namespace Code.Habitat
                     if (map.IsWalkable(other.x, other.y)) Visit(blocked, distances, parents, queue, ref tail, current, partner);
                 }
             }
-
-            return distances;
         }
 
         private static void Visit(bool[] blocked, int[] distances, int[] parents, int[] queue, ref int tail, int current, int next)

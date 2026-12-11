@@ -13,6 +13,10 @@ namespace Code.Habitat
         private const float MaxStepSeconds = 0.1f;
 
         private readonly int[] _parents;
+        // 길을 정할 때마다 새 배열을 만들지 않게 다시 쓴다(2026-12-11 할당 측정). 계산한 자리에서만 쓰고 밖으로 넘기지 않는다.
+        private readonly bool[] _blocked;
+        private readonly int[] _distances;
+        private readonly int[] _queue;
         private readonly List<HabitatEvent> _events = new List<HabitatEvent>();
         // 틱 밖(조작 중)에 생긴 사건. 다음 틱 사건 목록 앞에 넣어 화면이 보게 한다(2026-12-10, 예전에는 다음 틱 시작에 지워졌다).
         private readonly List<HabitatEvent> _pendingEvents = new List<HabitatEvent>();
@@ -24,6 +28,9 @@ namespace Code.Habitat
             Map = map;
             State = state;
             _parents = new int[map.CellCount];
+            _blocked = new bool[map.CellCount];
+            _distances = new int[map.CellCount];
+            _queue = new int[map.CellCount];
             SyncOpenNodes();
         }
 
@@ -181,8 +188,7 @@ namespace Code.Habitat
         {
             HabitatGuest challenger = challenge.Guest;
             int start = challenger.CurrentCellIndex >= 0 ? challenger.CurrentCellIndex : Map.ToIndex(Map.Entry);
-            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities, State.Decorations);
-            int[] distances = HabitatGridRules.Distances(Map, blocked, start, _parents);
+            int[] distances = FindDistances(start);
             HabitatFacility next = HabitatChallengeRules.NextFacility(this, distances, challenge.Visited, out int bestCell);
             if (next == null)
             {
@@ -306,8 +312,7 @@ namespace Code.Habitat
         private List<int> PathToFacility(int start, HabitatFacility facility)
         {
             if (start < 0) start = Map.ToIndex(Map.Entry);
-            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities, State.Decorations);
-            int[] distances = HabitatGridRules.Distances(Map, blocked, start, _parents);
+            int[] distances = FindDistances(start);
             int cell = HabitatGridRules.FindWorkCell(Map, distances, facility.Cell);
             if (cell < 0) return null;
             return HabitatGridRules.BuildPath(_parents, start, cell);
@@ -725,8 +730,7 @@ namespace Code.Habitat
             if (previous != null && previous.HolderGuestId == guest.Id) previous.HolderGuestId = -1;
 
             int start = guest.CurrentCellIndex >= 0 ? guest.CurrentCellIndex : Map.ToIndex(Map.Entry);
-            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities, State.Decorations);
-            int[] distances = HabitatGridRules.Distances(Map, blocked, start, _parents);
+            int[] distances = FindDistances(start);
             if (guest.Purpose == HabitatGuestPurpose.Fight)
             {
                 ChooseDuelTarget(guest, start, distances);
@@ -904,8 +908,7 @@ namespace Code.Habitat
         private void RouteToExit(HabitatGuest guest)
         {
             int start = guest.CurrentCellIndex >= 0 ? guest.CurrentCellIndex : Map.ToIndex(Map.Entry);
-            bool[] blocked = HabitatGridRules.BuildBlocked(Map, State.Facilities, State.Decorations);
-            HabitatGridRules.Distances(Map, blocked, start, _parents);
+            FindDistances(start);
             List<int> path = HabitatGridRules.BuildPath(_parents, start, Map.ToIndex(Map.Exit));
 
             // 시설에 막혀 귀환 칸으로 갈 길이 없으면 그 자리에서 떠난다(기술 기본값).
@@ -916,6 +919,14 @@ namespace Code.Habitat
             }
 
             SetPath(guest, path);
+        }
+
+        // 시설 · 장식을 막힌 칸으로 두고 start에서의 거리와 _parents를 채운다. 돌려준 배열은 다음 길 계산에서 덮인다.
+        private int[] FindDistances(int start)
+        {
+            HabitatGridRules.FillBlocked(Map, State.Facilities, State.Decorations, _blocked);
+            HabitatGridRules.FillDistances(Map, _blocked, start, _distances, _queue, _parents);
+            return _distances;
         }
 
         private static void SetPath(HabitatGuest guest, List<int> path)
