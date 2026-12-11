@@ -18,6 +18,8 @@ namespace Code.UI.Habitat
         private const float StackSeconds = 0.5f;
         private const float StackRadius = 0.35f;
         private const float LineHeight = 0.7f;
+        // 한 자리에 쌓는 줄 수. 넘치면 가장 오래된 글자를 끄고 그 줄에 띄운다(2026-12-11 사용자 "가").
+        private const int MaxLines = 3;
 
         [SerializeField] private HabitatPlayController controller;
         [SerializeField, Tooltip("비우면 TMP 기본 글꼴.")] private TMP_FontAsset font;
@@ -29,6 +31,7 @@ namespace Code.UI.Habitat
         private readonly List<Popup> _pool = new List<Popup>(PoolSize);
         private int _seenVersion = -1;
         private int _next;
+        private int _started;
 
         /// <summary>일꾼 레벨 올리기 글자(효과 뷰가 부른다). position은 필드 좌표.</summary>
         public void ShowLevel(Vector3 position, int level)
@@ -99,20 +102,29 @@ namespace Code.UI.Habitat
                     popup.Start(FreeOrigin(origin + new Vector3(0f, LineHeight, 0f)), HudPalette.Accent);
                     break;
             }
+
+            popup.Started = ++_started;
         }
 
-        // 막 뜬 글자가 차지한 자리면 빈 자리가 나올 때까지 한 줄씩 올린다.
+        // 막 뜬 글자가 차지한 자리면 빈 줄이 나올 때까지 한 줄씩 올린다. 세 줄이 다 차면 그중 가장 오래된 글자를 끄고 그 줄을 쓴다.
         private Vector3 FreeOrigin(Vector3 origin)
         {
-            for (int guard = 0; guard < _pool.Count; guard++)
+            Popup oldest = null;
+            for (int line = 0; line < MaxLines; line++)
             {
-                bool taken = false;
-                for (int i = 0; i < _pool.Count && !taken; i++) taken = _pool[i].Occupies(origin, StackSeconds, StackRadius);
-                if (!taken) return origin;
+                Popup taken = null;
+                for (int i = 0; i < _pool.Count && taken == null; i++)
+                {
+                    if (_pool[i].Occupies(origin, StackSeconds, StackRadius)) taken = _pool[i];
+                }
+
+                if (taken == null) return origin;
+                if (oldest == null || taken.Started < oldest.Started) oldest = taken;
                 origin.y += LineHeight;
             }
 
-            return origin;
+            oldest.Hide();
+            return oldest.Origin;
         }
 
         private Popup CreatePopup(int index)
@@ -143,6 +155,13 @@ namespace Code.UI.Habitat
             public Popup(TextMeshPro text) => Text = text;
 
             public TextMeshPro Text { get; }
+
+            // 띄운 차례. 같은 프레임에 뜬 글자도 먼저 뜬 쪽을 오래된 것으로 본다.
+            public int Started { get; set; }
+
+            public Vector3 Origin => _origin;
+
+            public void Hide() => Text.gameObject.SetActive(false);
 
             public bool Occupies(Vector3 origin, float seconds, float radius) =>
                 Text.gameObject.activeSelf && _age < seconds && (_origin - origin).sqrMagnitude < radius * radius;
