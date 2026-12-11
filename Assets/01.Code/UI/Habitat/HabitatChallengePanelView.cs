@@ -156,9 +156,11 @@ namespace Code.UI.Habitat
             // 용사 n회차를 부르기 전에는 우리 힘이 길 위 가장 약한 시설 힘이다(2026-12-10 사용자 "가장 약한 곳 + 지도 번호").
             IReadOnlyList<HabitatFacility> route = controller.RoutePreview;
             int weakestAt = 0;
+            bool allSame = route.Count > 1;
             for (int i = 0; i < route.Count; i++)
             {
                 int routePower = HabitatDuelRules.FacilityPower(settings, state.Workers, route[i]);
+                if (i > 0 && routePower != power) allSame = false;
                 if (weakestAt != 0 && routePower >= power) continue;
                 power = routePower;
                 weakestAt = i + 1;
@@ -168,7 +170,7 @@ namespace Code.UI.Habitat
             int cooldown = Mathf.CeilToInt(HabitatChallengeRules.CooldownLeft(state));
             HabitatChallengeAvailability availability = HabitatChallengeRules.Check(world, facility, _stage);
             int manaKey = availability == HabitatChallengeAvailability.NotEnoughMana ? mana : -1;
-            int key = ((((((int)availability * 8 + (int)challenge.Phase) * 8 + _stage) * 512 + power) * 4096 + cooldown) ^ (manaKey * 7919)) + (lap * 31 + challenge.Cleared) * 104729 + (weakestAt * 64 + route.Count) * 7;
+            int key = ((((((int)availability * 8 + (int)challenge.Phase) * 8 + _stage) * 512 + power) * 4096 + cooldown) ^ (manaKey * 7919)) + (lap * 31 + challenge.Cleared) * 104729 + ((weakestAt * 64 + route.Count) * 2 + (allSame ? 1 : 0)) * 7;
             if (key == _shownKey) return;
 
             _shownKey = key;
@@ -177,6 +179,8 @@ namespace Code.UI.Habitat
             enemyPower.color = enemy > power ? HudPalette.Loss : enemy == power ? HudPalette.HabitatGold : HudPalette.HabitatMint;
             // 용사 n회차는 이 시설부터 가까운 시설 n곳을 차례로 이겨야 한다.
             if (lap > 1 && route.Count > 0 && route.Count < lap) rule.SetText($"{lap}곳 중 {route.Count}곳만 갈 수 있음");
+            // 길 위 시설 힘이 모두 같으면 가장 약한 곳이 따로 없다(2026-12-11 사용자 "힘이 모두 같을 때 규칙 줄").
+            else if (lap > 1 && allSame) rule.SetText($"{lap}곳 차례로 · 모두 힘 {power}");
             else if (lap > 1 && weakestAt > 0) rule.SetText($"{lap}곳 차례로 · 가장 약한 곳은 {weakestAt}곳째");
             else if (lap > 1) rule.SetText($"시설 {lap}곳 차례로 · 지면 일꾼 하나 쉼");
             else rule.SetText(enemy == power ? "힘이 같아 반반 · 지면 일꾼 하나 쉼" : "같으면 반반 · 지면 일꾼 하나 쉼");
