@@ -82,7 +82,7 @@ namespace Code.UI.Habitat
                 case HabitatPlayMode.HireSlime:
                     icon.sprite = WorkerIcon(controller.HireKind);
                     title.SetText(HabitatNodeNames.WorkerName(controller.HireKind) + " 들이기 · {0}", hireCost);
-                    hint.SetText("굴 안 밝은 칸을 누르면 가장 가까운 시설에 붙습니다 · 오른쪽 클릭 / ESC 취소");
+                    hint.SetText("밝은 칸을 누르면 가까운 시설에 붙습니다 · ESC 취소");
                     break;
                 case HabitatPlayMode.PlaceDecoration:
                     int index = (int)controller.DecorationKind;
@@ -99,7 +99,7 @@ namespace Code.UI.Habitat
                     HabitatWorker moving = world.FindWorker(worker);
                     icon.sprite = WorkerIcon(moving == null ? HabitatWorkerKind.Slime : moving.Kind);
                     title.SetText("일꾼 {0} 옮기기", moving == null ? 0 : moving.Number);
-                    hint.SetText("굴 안 밝은 칸을 누르면 가장 가까운 시설로 옮깁니다(10초 쉼) · ESC 취소");
+                    hint.SetText("밝은 칸을 누르면 가까운 시설로 옮김(10초 쉼) · ESC 취소");
                     break;
             }
         }
