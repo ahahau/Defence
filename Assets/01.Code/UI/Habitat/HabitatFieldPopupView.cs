@@ -14,6 +14,10 @@ namespace Code.UI.Habitat
         private const int PoolSize = 16;
         private const int SortingOrder = 30;
         private const float FadeSteps = 3f;
+        // 같은 자리에서 이만큼 안에 뜬 글자가 있으면 한 줄 위에서 시작한다(2026-12-11 사용자).
+        private const float StackSeconds = 0.5f;
+        private const float StackRadius = 0.35f;
+        private const float LineHeight = 0.7f;
 
         [SerializeField] private HabitatPlayController controller;
         [SerializeField, Tooltip("비우면 TMP 기본 글꼴.")] private TMP_FontAsset font;
@@ -67,34 +71,48 @@ namespace Code.UI.Habitat
             {
                 case HabitatEventKind.Satisfied:
                     popup.Text.SetText("+{0}점", e.Value);
-                    popup.Start(origin, HudPalette.Grade);
+                    popup.Start(FreeOrigin(origin), HudPalette.Grade);
                     break;
                 case HabitatEventKind.DuelWon:
                     popup.Text.SetText("승리 +{0}점", e.Value);
-                    popup.Start(origin, HudPalette.Gain);
+                    popup.Start(FreeOrigin(origin), HudPalette.Gain);
                     break;
                 case HabitatEventKind.DuelLost:
                     popup.Text.SetText("패배 · 일꾼 휴식");
-                    popup.Start(origin, HudPalette.Loss);
+                    popup.Start(FreeOrigin(origin), HudPalette.Loss);
                     break;
                 case HabitatEventKind.ChallengeWon:
                     popup.Text.SetText("도전 {0}단계 승리", e.Value);
-                    popup.Start(origin, HudPalette.Gain);
+                    popup.Start(FreeOrigin(origin), HudPalette.Gain);
                     break;
                 case HabitatEventKind.ChallengeStepWon:
                     popup.Text.SetText("{0}곳째 승리", e.Value);
-                    popup.Start(origin, HudPalette.Gain);
+                    popup.Start(FreeOrigin(origin), HudPalette.Gain);
                     break;
                 case HabitatEventKind.ChallengeLost:
                     popup.Text.SetText("도전 패배");
-                    popup.Start(origin, HudPalette.Loss);
+                    popup.Start(FreeOrigin(origin), HudPalette.Loss);
                     break;
                 case HabitatEventKind.Evolved:
                     popup.Text.SetText("일꾼 {0} 진화", e.Value);
                     // 같은 대결의 승리 글자와 겹치지 않게 한 줄 위에서 시작한다.
-                    popup.Start(origin + new Vector3(0f, 0.7f, 0f), HudPalette.Accent);
+                    popup.Start(FreeOrigin(origin + new Vector3(0f, LineHeight, 0f)), HudPalette.Accent);
                     break;
             }
+        }
+
+        // 막 뜬 글자가 차지한 자리면 빈 자리가 나올 때까지 한 줄씩 올린다.
+        private Vector3 FreeOrigin(Vector3 origin)
+        {
+            for (int guard = 0; guard < _pool.Count; guard++)
+            {
+                bool taken = false;
+                for (int i = 0; i < _pool.Count && !taken; i++) taken = _pool[i].Occupies(origin, StackSeconds, StackRadius);
+                if (!taken) return origin;
+                origin.y += LineHeight;
+            }
+
+            return origin;
         }
 
         private Popup CreatePopup(int index)
@@ -125,6 +143,9 @@ namespace Code.UI.Habitat
             public Popup(TextMeshPro text) => Text = text;
 
             public TextMeshPro Text { get; }
+
+            public bool Occupies(Vector3 origin, float seconds, float radius) =>
+                Text.gameObject.activeSelf && _age < seconds && (_origin - origin).sqrMagnitude < radius * radius;
 
             public void Start(Vector3 origin, Color color)
             {
