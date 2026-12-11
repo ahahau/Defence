@@ -34,6 +34,8 @@ namespace Code.UI.Habitat
         private readonly List<Particle> _pool = new List<Particle>(PoolSize);
         private readonly Dictionary<int, int> _facilityUpgrades = new Dictionary<int, int>();
         private readonly Dictionary<int, int> _workerLevels = new Dictionary<int, int>();
+        // 이번 검사에서 레벨이 오른 시설별 가장 높은 레벨. 함께 오른 일꾼이 여럿이어도 글자는 한 줄만 띄운다.
+        private readonly Dictionary<int, int> _levelUps = new Dictionary<int, int>();
         private readonly List<float> _manaTimers = new List<float>();
         private HabitatArtSprites _sprites;
         private Sprite[] _particleSprites;
@@ -159,8 +161,21 @@ namespace Code.UI.Habitat
                 Vector3 slime = SlimeCenter(world.State.Facilities.IndexOf(facility), center);
                 Emit(Sparkle, slime + new Vector3(-0.2f, 0f, 0f), 0f, 0f, 0.7f, 0f, 0f, 0f, 0.8f, 0, 4, true, false);
                 Emit(Sparkle, slime + new Vector3(0.2f, 0f, 0f), 0f, 0f, 0.7f, 0f, 0f, 0.2f, 0.8f, 0, 4, true, false);
-                if (popups != null) popups.ShowLevel(slime + new Vector3(0f, 0.9f, 0f), worker.Level);
+                _levelUps.TryGetValue(facility.Id, out int best);
+                if (worker.Level > best) _levelUps[facility.Id] = worker.Level;
             }
+
+            if (_levelUps.Count == 0) return;
+            if (popups != null)
+            {
+                foreach (KeyValuePair<int, int> levelUp in _levelUps)
+                {
+                    HabitatFacility facility = world.FindFacility(levelUp.Key);
+                    if (facility != null) popups.ShowLevel(facility.Cell, levelUp.Value);
+                }
+            }
+
+            _levelUps.Clear();
         }
 
         private void PlayPlaced(int index)

@@ -33,15 +33,17 @@ namespace Code.UI.Habitat
         private int _next;
         private int _started;
 
-        /// <summary>일꾼 레벨 올리기 글자(효과 뷰가 부른다). position은 필드 좌표.</summary>
-        public void ShowLevel(Vector3 position, int level)
+        /// <summary>일꾼 레벨 올리기 글자(효과 뷰가 부른다). 다른 시설 글자와 같은 자리에서 세 줄 규칙으로 쌓는다(2026-12-11 사용자 "가").</summary>
+        public void ShowLevel(Vector2Int facilityCell, int level)
         {
             if (_pool.Count == 0) return;
 
             Popup popup = _pool[_next];
             _next = (_next + 1) % _pool.Count;
+            Vector3 origin = HabitatFieldMath.FacilityCenter(facilityCell) + new Vector3(0f, startHeight, 0f);
             popup.Text.SetText("레벨 {0}", level);
-            popup.Start(position, HudPalette.Text);
+            popup.Start(FreeOrigin(origin), HudPalette.Text);
+            popup.Started = ++_started;
         }
 
         private void Start()
