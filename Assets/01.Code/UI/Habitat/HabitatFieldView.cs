@@ -992,8 +992,8 @@ namespace Code.UI.Habitat
 
             if (guest.Phase == HabitatGuestPhase.Leaving) visual.Label.SetText("귀환 · 힘 {0} · 체력 {1}", (float)guest.Strength, (float)guest.Health);
             else if (!dueling) visual.Label.SetText("힘 {0} · 체력 {1}", (float)guest.Strength, (float)guest.Health);
-            else if (guest.LastDuelWorkersWon) visual.Label.SetText("일꾼 승리 {0} 대 {1}\n힘 {1} · 체력 {2}", (float)guest.LastDuelPower, (float)guest.Strength, (float)guest.Health);
-            else visual.Label.SetText("모험가 승리 {0} 대 {1}\n힘 {0} · 체력 {2}", (float)guest.Strength, (float)guest.LastDuelPower, (float)guest.Health);
+            // 결투 결과는 시설 위 떠오르는 글자가 보여 주므로, 시설 글자를 덮지 않게 머리 글자를 비운다(2026-12-11 사용자).
+            else visual.Label.SetText(string.Empty);
         }
 
         private void SyncPlacement(HabitatWorld world)
