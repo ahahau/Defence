@@ -47,6 +47,13 @@ namespace Code.Habitat
             return value < 1 ? 1 : value;
         }
 
+        /// <summary>그 종류를 최고 레벨로 진화시켜 시설 하나를 채웠을 때 힘 합(궁합 반영). 용사 안내 글에 쓴다.</summary>
+        public static int FullTeamPower(HabitatSettings settings, HabitatWorkerKind kind, HabitatFacilityKind facilityKind)
+        {
+            HabitatWorker top = new HabitatWorker { Kind = kind, Level = MaxLevel(settings), Evolved = true };
+            return Strength(settings, top, facilityKind) * settings.WorkersPerFacility;
+        }
+
         /// <summary>그 시설에서의 재생 효과(궁합 반영).</summary>
         public static float RegenEffect(HabitatSettings settings, HabitatWorker worker, HabitatFacilityKind facilityKind) =>
             RegenEffect(settings, worker) * Affinity(settings, worker.Kind, facilityKind);

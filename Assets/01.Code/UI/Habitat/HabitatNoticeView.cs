@@ -62,6 +62,8 @@ namespace Code.UI.Habitat
                 Enqueue(goal >= HabitatChallengeRules.GoalCount ? $"목표 {goal} 완료 · 용사를 물리쳤습니다 · 계속 운영할 수 있습니다"
                     : goal == HabitatChallengeRules.FinalStage ? $"목표 {goal} 완료 · 최종 도전 용사 열림"
                     : $"목표 {goal} 완료 · 도전 {goal}단계 열림");
+                // 용사가 열릴 때 이길 조합을 한 줄 더 알린다. 맞는 종류는 설치 카드 글이 알린다(2026-12-14 사용자 "궁합 알리기" · "짧은 글").
+                if (goal == HabitatChallengeRules.FinalStage) Enqueue(HeroHint(world.Settings));
             }
 
             if (_left <= 0f && _queue.Count > 0)
@@ -143,6 +145,14 @@ namespace Code.UI.Habitat
                 _knownCallLevel = callLevel;
                 Enqueue($"손님 부르기 {callLevel}단계 · 손님 최대 {world.GuestCap}명 · 빠르기 +{Mathf.RoundToInt(world.Settings.CallSpeedPerLevel * callLevel * 100f)}%");
             }
+        }
+
+        // "용사 힘 96 · 맞는 종류 진화 일꾼 3명이면 99".
+        private static string HeroHint(HabitatSettings settings)
+        {
+            int hero = HabitatChallengeRules.Strength(settings, HabitatChallengeRules.FinalStage);
+            int full = HabitatWorkerRules.FullTeamPower(settings, HabitatWorkerKind.Golem, HabitatFacilityKind.Ore);
+            return $"{HabitatNodeNames.ChallengeName(HabitatChallengeRules.FinalStage)} 힘 {hero} · 맞는 종류 진화 일꾼 {settings.WorkersPerFacility}명이면 {full}";
         }
 
         private void Enqueue(string notice)
