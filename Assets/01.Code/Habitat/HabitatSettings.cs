@@ -173,6 +173,9 @@ namespace Code.Habitat
         [field: SerializeField, Tooltip("노드를 하나 열 때마다 오르는 값(R6).")]
         public int NodeOpenCostStep { get; private set; } = 100;
 
+        [field: SerializeField, Tooltip("시작 뒤 연 노드 하나마다 손님이 오는 빠르기가 이만큼 늘어난다. 간격을 (1 + 이 값 × 연 노드 수)로 한 번 더 나눈다(2026-12-13 사용자 \"3%로 넣어 줘\", 기획 DungeonHabitatIdeaCheck20261213).")]
+        public float NodeSpeedPerOpen { get; private set; } = 0.03f;
+
         [field: SerializeField, Tooltip("사다리에서 이어진 사다리로 옮겨 가는 초(R7, 기술 기본값 약 1초).")]
         public float LadderSeconds { get; private set; } = 1f;
 

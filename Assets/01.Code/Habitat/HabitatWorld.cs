@@ -989,7 +989,7 @@ namespace Code.Habitat
 
             if (State.NextGuestAt < 0d)
             {
-                State.NextGuestAt = State.Time + HabitatGradeRules.GuestInterval(Settings, Grade, State.CallLevel);
+                State.NextGuestAt = State.Time + HabitatGradeRules.GuestInterval(Settings, Grade, State.CallLevel, State.NodesOpened);
                 return;
             }
 
@@ -1013,7 +1013,7 @@ namespace Code.Habitat
             State.Guests.Add(guest);
             ChooseTarget(guest);
 
-            State.NextGuestAt = State.Guests.Count < cap ? State.Time + HabitatGradeRules.GuestInterval(Settings, Grade, State.CallLevel) : -1d;
+            State.NextGuestAt = State.Guests.Count < cap ? State.Time + HabitatGradeRules.GuestInterval(Settings, Grade, State.CallLevel, State.NodesOpened) : -1d;
         }
 
         /// <summary>

@@ -30,10 +30,11 @@ namespace Code.Habitat
 
         /// <summary>
         /// 빈자리가 있을 때 다음 손님까지 초. 등급이 오를수록 짧아진다(2026-12-09 사용자 "등급마다 더 자주 오게").
-        /// 손님 부르기 단계로 한 번 더 나눈다(등급 몫과 곱해진다).
+        /// 손님 부르기 단계로 한 번 더 나눈다(등급 몫과 곱해진다). 시작 뒤 연 노드 수로도 한 번 더 나눈다(2026-12-13 노드마다 +3%).
         /// </summary>
-        public static float GuestInterval(HabitatSettings settings, int grade, int callLevel = 0) =>
-            settings.GuestIntervalSeconds / (1f + settings.GuestRatePerGrade * grade) / (1f + settings.CallSpeedPerLevel * callLevel);
+        public static float GuestInterval(HabitatSettings settings, int grade, int callLevel = 0, int nodesOpened = 0) =>
+            settings.GuestIntervalSeconds / (1f + settings.GuestRatePerGrade * grade) / (1f + settings.CallSpeedPerLevel * callLevel)
+            / (1f + settings.NodeSpeedPerOpen * nodesOpened);
 
         /// <summary>손님 부르기 다음 단계 값: 첫 값 + 오름 × 단계(300 · 600 · 900 …). 정수를 넘으면 int 최대값으로 묶는다.</summary>
         public static int CallCost(HabitatSettings settings, int callLevel)
