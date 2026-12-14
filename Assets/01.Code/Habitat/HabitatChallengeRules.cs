@@ -118,6 +118,9 @@ namespace Code.Habitat
         /// <summary>이 단계를 부르면 몇 회차인가. 용사는 최고 회차 + 1(상한까지), 다른 단계는 1.</summary>
         public static int NextLap(HabitatWorldState state, int stage) => stage == FinalStage ? Math.Min(HeroLapsWon(state) + 1, MaxHeroLap) : 1;
 
+        /// <summary>용사 상한 회차를 이겼는가. 그러면 다음에도 상한 회차를 다시 부른다.</summary>
+        public static bool IsHeroLapCapped(HabitatWorldState state) => HeroLapsWon(state) >= MaxHeroLap;
+
         public static int Cost(HabitatSettings settings, int stage, int lap) => Cost(settings, stage) * Math.Max(1, lap);
 
         // 용사 회차의 마력 보상은 회차와 상관없이 같다(값만 회차에 비례, 2026-12-10 사용자 "마력 보상 고정 4800").

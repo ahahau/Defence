@@ -929,7 +929,7 @@ namespace Code.UI.Habitat
                 bool hovered = controller.HasHover && HabitatFieldMath.WorldToCell(visual.Root.transform.position) == controller.HoverCell;
                 // 단골은 들어온 뒤 몇 초 금빛 인사를 띄우고, 그 뒤에는 다른 손님처럼 숨기되 이름을 앞에 붙인다(2026-12-14 사용자 "나: 들어올 때 한 번 + 소식판").
                 bool regular = !string.IsNullOrEmpty(guest.RegularName);
-                bool greeting = regular && world.State.Time - guest.ArrivedAt < world.Settings.RegularGreetSeconds;
+                bool greeting = HabitatRegularRules.IsGreeting(world.Settings, world.State, guest);
                 SetLabelShown(visual.Label, greeting || guest.Phase == HabitatGuestPhase.Waiting || hovered);
                 SetBackShown(visual.GreetBack, greeting);
 

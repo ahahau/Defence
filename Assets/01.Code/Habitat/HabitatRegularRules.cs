@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Code.Habitat
@@ -18,11 +19,21 @@ namespace Code.Habitat
         /// <summary>만족하고 떠나는 손님을 가끔 명부에 올린다. 이미 단골이거나 전투 손님이면 그대로다.</summary>
         public static void TryJoin(HabitatSettings settings, HabitatWorldState state, HabitatGuest guest)
         {
-            if (guest.Purpose == HabitatGuestPurpose.Fight || !guest.Satisfied || !string.IsNullOrEmpty(guest.RegularName)) return;
+            int cap = Cap(settings);
+            if (cap <= 0 || guest.Purpose == HabitatGuestPurpose.Fight || !guest.Satisfied || !string.IsNullOrEmpty(guest.RegularName)) return;
             if (HabitatRandom.Value(state.Seed, HabitatRandomStream.RegularJoin, guest.Id) >= settings.RegularJoinChance) return;
 
+            // 상한을 낮췄으면 상한까지 가장 오래 안 온 사람부터 지운다.
             List<HabitatRegular> regulars = Roster(state);
-            if (regulars.Count >= settings.RegularCap) RemoveOldest(regulars);
+            while (regulars.Count > cap) regulars.RemoveAt(Oldest(regulars));
+
+            // 찼으면 오래 안 온 사람 자리만 내준다. 아무도 없으면 지금 단골을 지키고 오르지 않는다(케주얼 전환 17장 "명부 지우기").
+            if (regulars.Count >= cap)
+            {
+                int oldest = Oldest(regulars);
+                if (state.Time - regulars[oldest].LastVisit < settings.RegularForgetSeconds) return;
+                regulars.RemoveAt(oldest);
+            }
 
             List<string> free = new List<string>();
             for (int i = 0; i < Names.Count; i++)
@@ -45,7 +56,8 @@ namespace Code.Habitat
         /// <summary>새 손님 자리에 올 단골을 고른다. 같은 목적이고 지금 던전에 없으며 쉬는 시간이 지난 사람 중에서만. 없으면 null.</summary>
         public static HabitatRegular PickVisitor(HabitatSettings settings, HabitatWorldState state, int guestId, HabitatGuestPurpose purpose)
         {
-            if (purpose == HabitatGuestPurpose.Fight) return null;
+            // 상한 0은 단골 끄기다. 저장된 명부는 지우지 않고 부르지만 않는다.
+            if (purpose == HabitatGuestPurpose.Fight || Cap(settings) <= 0) return null;
             List<HabitatRegular> regulars = Roster(state);
             if (regulars.Count == 0) return null;
             if (HabitatRandom.Value(state.Seed, HabitatRandomStream.RegularVisit, guestId) >= settings.RegularVisitChance) return null;
@@ -72,20 +84,27 @@ namespace Code.Habitat
             guest.LookId = regular.LookId;
         }
 
+        /// <summary>단골이 들어온 뒤 금빛 인사 글자를 띄우는 동안인가(사용자 "4초").</summary>
+        public static bool IsGreeting(HabitatSettings settings, HabitatWorldState state, HabitatGuest guest) =>
+            !string.IsNullOrEmpty(guest.RegularName) && state.Time - guest.ArrivedAt < settings.RegularGreetSeconds;
+
+        // 명부 상한. 명부 안 이름이 겹치지 않아야 해서 이름 수를 넘지 않는다. 0 이하면 단골을 쓰지 않는다.
+        private static int Cap(HabitatSettings settings) => Math.Min(settings.RegularCap, Names.Count);
+
         private static List<HabitatRegular> Roster(HabitatWorldState state)
         {
             if (state.Regulars == null) state.Regulars = new List<HabitatRegular>();
             return state.Regulars;
         }
 
-        private static void RemoveOldest(List<HabitatRegular> regulars)
+        private static int Oldest(List<HabitatRegular> regulars)
         {
             int oldest = 0;
             for (int i = 1; i < regulars.Count; i++)
             {
                 if (regulars[i].LastVisit < regulars[oldest].LastVisit) oldest = i;
             }
-            regulars.RemoveAt(oldest);
+            return oldest;
         }
 
         private static HabitatRegular Find(List<HabitatRegular> regulars, string name)

@@ -138,7 +138,7 @@ namespace Code.UI.Habitat
                 _shownStageKeys[i] = key;
                 string sub = won ? "승리" : unlocked ? HabitatChallengeRules.Cost(world.Settings, stage, lap).ToString() : $"목표 {stage}";
                 // 단계 버튼은 좁아서 용사 2회차부터 "n회차"만 적는다(마지막 버튼이 용사다).
-                // 세 자리 회차는 "100회차"가 단추 칸을 넘어 "회"만 쓴다(2026-12-14 사용자). 실제 판은 시설 수 한도로 37회차쯤에서 멈춘다.
+                // 세 자리 회차는 "100회차"가 단추 칸을 넘어 "회"만 쓴다(2026-12-14 사용자). 회차 상한(MaxHeroLap 30) 때문에 지금은 나오지 않고, 상한을 100 이상으로 올리면 다시 쓰인다.
                 string name = stage == HabitatChallengeRules.FinalStage && lap > 1 ? (lap >= 100 ? $"{lap}회" : $"{lap}회차") : HabitatNodeNames.ChallengeName(stage);
                 stageButtons[i].SetLabel($"{name}\n{sub}");
                 stageButtons[i].SetSelected(stage == _stage);

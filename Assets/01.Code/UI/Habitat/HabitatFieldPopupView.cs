@@ -70,7 +70,6 @@ namespace Code.UI.Habitat
         private void Show(HabitatEvent e)
         {
             Popup popup = _pool[_next];
-            _next = (_next + 1) % _pool.Count;
             Vector3 origin = HabitatFieldMath.FacilityCenter(e.FacilityCell) + new Vector3(0f, startHeight, 0f);
             switch (e.Kind)
             {
@@ -103,8 +102,12 @@ namespace Code.UI.Habitat
                     // 같은 대결의 승리 글자와 겹치지 않게 한 줄 위에서 시작한다.
                     popup.Start(FreeOrigin(origin + new Vector3(0f, LineHeight, 0f)), HudPalette.Accent);
                     break;
+                default:
+                    // 지도에 글자를 띄우지 않는 사건(단골 도착 · 도전 중단)은 글자 칸을 쓰지 않는다.
+                    return;
             }
 
+            _next = (_next + 1) % _pool.Count;
             popup.Started = ++_started;
         }
 

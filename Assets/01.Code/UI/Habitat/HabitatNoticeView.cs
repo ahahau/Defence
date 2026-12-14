@@ -187,6 +187,12 @@ namespace Code.UI.Habitat
 
         // 한 줄 알림으로 띄우고 소식 일지에도 남긴다. 소식판 글 칸(420)에 안 드는 알림은 앞부분만 남긴다
         // (2026-12-14 사용자 "560 폭 + 일지용 짧은 글", 목업 habitat-news-log-fit-ingame-20261214).
+        private void Announce(string notice, string news = null)
+        {
+            Enqueue(notice);
+            controller.AddNews(news ?? notice);
+        }
+
         private static HabitatGuest FindGuest(HabitatWorld world, int id)
         {
             List<HabitatGuest> guests = world.State.Guests;
@@ -195,12 +201,6 @@ namespace Code.UI.Habitat
                 if (guests[i].Id == id) return guests[i];
             }
             return null;
-        }
-
-        private void Announce(string notice, string news = null)
-        {
-            Enqueue(notice);
-            controller.AddNews(news ?? notice);
         }
 
         // 글은 일지가 바뀔 때만 다시 쓴다. 위가 새 줄이다.
