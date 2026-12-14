@@ -128,6 +128,9 @@ namespace Code.UI.Habitat
         private const int ChallengerVisualIndex = 999;
         private const float FinalChallengerBoost = 1.3f;
         private const float GuestLabelY = 0.85f;
+        // 단골 인사 뒤 어두운 띠(2026-12-15 사용자 "④ 어두운 띠" · "단골 인사에만"). 글자 둘레 여백과 먹색 투명도.
+        private static readonly Vector2 GreetBackPadding = new Vector2(0.3f, 0.12f);
+        private const float GreetBackAlpha = 0.8f;
         private const float FinalChallengerLabelY = 1.3f;
         private GuestVisual _challenger;
         private Sprite _square;
@@ -878,6 +881,7 @@ namespace Code.UI.Habitat
                 {
                     if (visual.Overlay != null) visual.Overlay.enabled = false;
                     SetLabelShown(visual.Label, false);
+                    SetBackShown(visual.GreetBack, false);
                     return;
                 }
 
@@ -916,6 +920,7 @@ namespace Code.UI.Habitat
                 if (guest.Purpose == HabitatGuestPurpose.Fight)
                 {
                     SetLabelShown(visual.Label, true);
+                    SetBackShown(visual.GreetBack, false);
                     SyncFightLabel(visual, guest, challengeStage, challengeStage > 0 ? world.State.Challenge : null);
                     return;
                 }
@@ -926,6 +931,7 @@ namespace Code.UI.Habitat
                 bool regular = !string.IsNullOrEmpty(guest.RegularName);
                 bool greeting = regular && world.State.Time - guest.ArrivedAt < world.Settings.RegularGreetSeconds;
                 SetLabelShown(visual.Label, greeting || guest.Phase == HabitatGuestPhase.Waiting || hovered);
+                SetBackShown(visual.GreetBack, greeting);
 
                 visual.Label.color = greeting ? HudPalette.HabitatGold : HudPalette.Text;
                 int shown = greeting ? -2 : guest.Phase == HabitatGuestPhase.Waiting ? Mathf.CeilToInt(guest.WaitRemaining) : 0;
@@ -939,6 +945,7 @@ namespace Code.UI.Habitat
                 if (greeting)
                 {
                     visual.Label.SetText(guest.RegularName + " 또 왔어요 · {0}번째", guest.RegularVisits);
+                    FitGreetBack(visual);
                     return;
                 }
 
@@ -957,6 +964,21 @@ namespace Code.UI.Habitat
         private static void SetLabelShown(TextMeshPro label, bool shown)
         {
             if (label.enabled != shown) label.enabled = shown;
+        }
+
+        private static void SetBackShown(SpriteRenderer back, bool shown)
+        {
+            if (back.enabled != shown) back.enabled = shown;
+        }
+
+        // 인사 글이 바뀔 때만 띠를 글자 크기에 맞춘다.
+        private static void FitGreetBack(GuestVisual visual)
+        {
+            visual.Label.ForceMeshUpdate();
+            Bounds bounds = visual.Label.textBounds;
+            Transform back = visual.GreetBack.transform;
+            back.localPosition = new Vector3(bounds.center.x, bounds.center.y, 0f);
+            back.localScale = new Vector3(bounds.size.x + GreetBackPadding.x, bounds.size.y + GreetBackPadding.y, 1f);
         }
 
         // 전투 모험가는 힘 · 체력을 늘 보이고(K8-16), 대결 중에는 결과와 두 힘을 보인다.
@@ -1231,7 +1253,7 @@ namespace Code.UI.Habitat
             {
                 SpriteRenderer hero = NewSprite("Body", root.transform, new Vector3(0f, HeroBodyY, 0f), null, GuestOrder);
                 TextMeshPro heroLabel = NewLabel("Label", root.transform, new Vector3(0f, GuestLabelY, 0f), guestLabelSize, HudPalette.Text);
-                GuestVisual heroVisual = new GuestVisual(root, hero, heroLabel, null, null, null);
+                GuestVisual heroVisual = new GuestVisual(root, hero, heroLabel, null, null, null, CreateGreetBack(heroLabel));
                 heroVisual.Overlay = NewSprite("Overlay", root.transform, new Vector3(0f, HeroBodyY, 0f), null, GuestOrder + 1);
                 heroVisual.Overlay.enabled = false;
                 return heroVisual;
@@ -1243,7 +1265,16 @@ namespace Code.UI.Habitat
             GameObject gather = CreateTool(root.transform, HabitatGuestPurpose.Gather);
             GameObject fight = CreateTool(root.transform, HabitatGuestPurpose.Fight);
             TextMeshPro label = NewLabel("Label", root.transform, new Vector3(0f, GuestLabelY, 0f), guestLabelSize, HudPalette.Text);
-            return new GuestVisual(root, body, label, mine, gather, fight);
+            return new GuestVisual(root, body, label, mine, gather, fight, CreateGreetBack(label));
+        }
+
+        private SpriteRenderer CreateGreetBack(TextMeshPro label)
+        {
+            Color color = HudPalette.HabitatInk;
+            color.a = GreetBackAlpha;
+            SpriteRenderer back = NewSquare("GreetBack", label.transform, Vector3.zero, Vector2.one, color, LabelOrder - 1);
+            back.enabled = false;
+            return back;
         }
 
         private GameObject CreateFacilityArt(Transform parent, bool ore)
@@ -1401,8 +1432,9 @@ namespace Code.UI.Habitat
 
         private sealed class GuestVisual
         {
-            public GuestVisual(GameObject root, SpriteRenderer body, TextMeshPro label, GameObject mine, GameObject gather, GameObject fight)
+            public GuestVisual(GameObject root, SpriteRenderer body, TextMeshPro label, GameObject mine, GameObject gather, GameObject fight, SpriteRenderer greetBack)
             {
+                GreetBack = greetBack;
                 Root = root;
                 Body = body;
                 Label = label;
@@ -1414,6 +1446,7 @@ namespace Code.UI.Habitat
             public GameObject Root { get; }
             public SpriteRenderer Body { get; }
             public TextMeshPro Label { get; }
+            public SpriteRenderer GreetBack { get; }
             public GameObject MineTool { get; }
             public GameObject GatherTool { get; }
             public GameObject FightTool { get; }
