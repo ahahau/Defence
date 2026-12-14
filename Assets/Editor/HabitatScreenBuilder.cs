@@ -789,17 +789,19 @@ public static class HabitatScreenBuilder
         UiKit.Fill(text.rectTransform);
 
         // 소식판: 목표 카드 아래 최근 4줄(2026-12-14 사용자 "가: 왼쪽 소식판", 목업 habitat-news-log-20261214). 클릭을 막지 않는다.
-        RectTransform board = UiKit.TopLeft(UiKit.Rect("News", root), 30f, 340f, 470f, 150f);
+        // 긴 줄이 잘려 560 폭으로 넓히고 일지에는 짧은 글을 남긴다(사용자 "560 폭 + 일지용 짧은 글", 목업 habitat-news-log-fit-ingame-20261214).
+        // 글자는 픽셀 글꼴 규칙(12의 배수, 최소 24)대로 24다. 시간 칸 108은 "123시간 전"(104)까지, 글 칸 420은 가장 긴 짧은 글(용사 조합 안내 418)까지 든다.
+        RectTransform board = UiKit.TopLeft(UiKit.Rect("News", root), 30f, 340f, 560f, 150f);
         HabitatSignSkin.Plate(board, false);
         TextMeshProUGUI[] newsTimes = new TextMeshProUGUI[HabitatNewsRules.Kept];
         TextMeshProUGUI[] newsLines = new TextMeshProUGUI[HabitatNewsRules.Kept];
         for (int i = 0; i < newsLines.Length; i++)
         {
             float top = 14f + i * 31f;
-            newsTimes[i] = UiKit.Text($"Time{i}", board, "1:12", 20f, HudPalette.HabitatMist, TextAlignmentOptions.MidlineLeft);
-            UiKit.TopLeft(newsTimes[i].rectTransform, 16f, top, 64f, 30f);
-            newsLines[i] = UiKit.Text($"Line{i}", board, "일꾼 3 진화 · 힘이 크게 오릅니다", 20f, HudPalette.HabitatCream, TextAlignmentOptions.MidlineLeft);
-            UiKit.TopLeft(newsLines[i].rectTransform, 84f, top, 372f, 30f);
+            newsTimes[i] = UiKit.Text($"Time{i}", board, "8분 전", 24f, HudPalette.HabitatMist, TextAlignmentOptions.MidlineLeft);
+            UiKit.TopLeft(newsTimes[i].rectTransform, 16f, top, 108f, 30f);
+            newsLines[i] = UiKit.Text($"Line{i}", board, "일꾼 3 진화 · 힘이 크게 오릅니다", 24f, HudPalette.HabitatCream, TextAlignmentOptions.MidlineLeft);
+            UiKit.TopLeft(newsLines[i].rectTransform, 128f, top, 420f, 30f);
             newsLines[i].textWrappingMode = TextWrappingModes.NoWrap;
             newsLines[i].overflowMode = TextOverflowModes.Ellipsis;
         }

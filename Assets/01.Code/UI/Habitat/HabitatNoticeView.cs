@@ -34,6 +34,7 @@ namespace Code.UI.Habitat
         private int _seenControllerNotice;
         private bool _shownLoadFailure;
         private int _shownNews = -1;
+        private readonly int[] _shownAges = { -1, -1, -1, -1 };
 
         private void Start()
         {
@@ -66,9 +67,10 @@ namespace Code.UI.Habitat
             // 목표를 마치면 한 번만 알린다. 알렸다는 표시는 판에 저장된다(F1 · 목표 사슬 6-3).
             while (HabitatChallengeRules.TakeGoalNotice(world.State, out int goal))
             {
-                Announce(goal >= HabitatChallengeRules.GoalCount ? $"목표 {goal} 완료 · 용사를 물리쳤습니다 · 계속 운영할 수 있습니다"
-                    : goal == HabitatChallengeRules.FinalStage ? $"목표 {goal} 완료 · 최종 도전 용사 열림"
-                    : $"목표 {goal} 완료 · 도전 {goal}단계 열림");
+                if (goal >= HabitatChallengeRules.GoalCount)
+                    Announce($"목표 {goal} 완료 · 용사를 물리쳤습니다 · 계속 운영할 수 있습니다", $"목표 {goal} 완료 · 용사를 물리쳤습니다");
+                else
+                    Announce(goal == HabitatChallengeRules.FinalStage ? $"목표 {goal} 완료 · 최종 도전 용사 열림" : $"목표 {goal} 완료 · 도전 {goal}단계 열림");
                 // 용사가 열릴 때 이길 조합을 한 줄 더 알린다. 맞는 종류는 설치 카드 글이 알린다(2026-12-14 사용자 "궁합 알리기" · "짧은 글").
                 if (goal == HabitatChallengeRules.FinalStage) Announce(HeroHint(world.Settings));
             }
@@ -107,7 +109,8 @@ namespace Code.UI.Habitat
                         {
                             int lap = world.State.Challenge.Lap;
                             string name = e.Value == HabitatChallengeRules.FinalStage ? HabitatNodeNames.ChallengeName(e.Value, lap) : $"도전 {e.Value}단계";
-                            Announce($"{name} 승리 · 마력 +{HabitatChallengeRules.RewardMana(settings, e.Value, lap)} · 등급 +{HabitatChallengeRules.Points(settings, e.Value, lap)}점");
+                            int reward = HabitatChallengeRules.RewardMana(settings, e.Value, lap);
+                            Announce($"{name} 승리 · 마력 +{reward} · 등급 +{HabitatChallengeRules.Points(settings, e.Value, lap)}점", $"{name} 승리 · 마력 +{reward}");
                             break;
                         }
                         case HabitatEventKind.ChallengeLost:
@@ -118,9 +121,12 @@ namespace Code.UI.Habitat
                             // 용사 2회차부터는 몇 곳째 어느 시설이 힘 얼마로 졌는지 한 줄에 쓴다(2026-12-10 사용자 "한 줄에 모두").
                             // 대결 없이 진 회차(다음 시설로 갈 수 없음)는 결과 표시 없이 바로 귀환하므로 단계가 Showing이 아니다.
                             if (challenge.Lap > 1 && challenge.Cleared > 0 && challenge.Phase != HabitatChallengePhase.Showing)
-                                Announce($"{name} 패배 · {challenge.Cleared}곳 이긴 뒤 다음 시설로 갈 수 없음");
+                                Announce($"{name} 패배 · {challenge.Cleared}곳 이긴 뒤 다음 시설로 갈 수 없음", $"{name} 패배 · {challenge.Cleared}곳 이긴 뒤 멈춤");
                             else if (challenge.Lap > 1 && challenge.JudgedPower > 0 && lostAt != null)
-                                Announce($"{name} 패배 · {challenge.Cleared + 1}곳째 {HabitatNodeNames.FacilityName(lostAt.Kind)} {challenge.JudgedPower} : {HabitatChallengeRules.Strength(settings, e.Value)} · 일꾼 하나 쉼");
+                                {
+                                string place = $"{name} 패배 · {challenge.Cleared + 1}곳째 {HabitatNodeNames.FacilityName(lostAt.Kind)}";
+                                Announce($"{place} {challenge.JudgedPower} : {HabitatChallengeRules.Strength(settings, e.Value)} · 일꾼 하나 쉼", place);
+                            }
                             else
                                 Announce(challenge.JudgedPower > 0 ? $"{name} 패배 · 가장 약한 일꾼이 쉽니다" : $"{name} 패배 · 활동 일꾼 없음");
                             break;
@@ -145,7 +151,7 @@ namespace Code.UI.Habitat
             {
                 int previous = _knownGrade;
                 _knownGrade = grade;
-                Announce($"등급 {grade} · {HabitatGradeRules.Label(grade)} · 손님 최대 {world.GuestCap}명");
+                Announce($"등급 {grade} · {HabitatGradeRules.Label(grade)} · 손님 최대 {world.GuestCap}명", $"등급 {grade} · {HabitatGradeRules.Label(grade)}");
                 // 그 사이 문턱을 넘은 장식 세트를 알린다(2026-12-14 사용자 "어디서 사는지까지", 케주얼 전환 14-1).
                 for (int set = 1; set < HabitatDecorationRules.SetCount; set++)
                 {
@@ -159,7 +165,7 @@ namespace Code.UI.Habitat
             if (callLevel > _knownCallLevel)
             {
                 _knownCallLevel = callLevel;
-                Announce($"손님 부르기 {callLevel}단계 · 손님 최대 {world.GuestCap}명 · 빠르기 +{Mathf.RoundToInt(world.Settings.CallSpeedPerLevel * callLevel * 100f)}%");
+                Announce($"손님 부르기 {callLevel}단계 · 손님 최대 {world.GuestCap}명 · 빠르기 +{Mathf.RoundToInt(world.Settings.CallSpeedPerLevel * callLevel * 100f)}%", $"손님 부르기 {callLevel}단계");
             }
         }
 
@@ -171,32 +177,56 @@ namespace Code.UI.Habitat
             return $"{HabitatNodeNames.ChallengeName(HabitatChallengeRules.FinalStage)} 힘 {hero} · 맞는 종류 진화 일꾼 {settings.WorkersPerFacility}명이면 {full}";
         }
 
-        // 한 줄 알림으로 띄우고 소식 일지에도 남긴다.
-        private void Announce(string notice)
+        // 한 줄 알림으로 띄우고 소식 일지에도 남긴다. 소식판 글 칸(420)에 안 드는 알림은 앞부분만 남긴다
+        // (2026-12-14 사용자 "560 폭 + 일지용 짧은 글", 목업 habitat-news-log-fit-ingame-20261214).
+        private void Announce(string notice, string news = null)
         {
             Enqueue(notice);
-            controller.AddNews(notice);
+            controller.AddNews(news ?? notice);
         }
 
-        // 일지가 바뀔 때만 다시 쓴다. 위가 새 줄이다.
+        // 글은 일지가 바뀔 때만 다시 쓴다. 위가 새 줄이다.
+        // 시간은 지난 판 시간("방금" · "n분 전" · "n시간 전", 2026-12-14 사용자 "지난 시간")이라 단위가 바뀔 때마다 고친다.
         private void SyncNews(HabitatWorldState state)
         {
-            if (newsRoot == null || state.NewsAdded == _shownNews) return;
-            _shownNews = state.NewsAdded;
+            if (newsRoot == null) return;
             List<HabitatNewsLine> news = state.News;
             int count = news != null ? news.Count : 0;
-            if (newsRoot.activeSelf != count > 0) newsRoot.SetActive(count > 0);
-            for (int row = 0; row < newsLines.Length; row++)
+            if (state.NewsAdded != _shownNews)
             {
-                bool filled = row < count;
-                HabitatNewsLine line = filled ? news[count - 1 - row] : null;
-                float alpha = filled && row < newsAlphas.Length ? newsAlphas[row] : 1f;
-                int minutes = filled ? (int)(line.Time / 60d) : 0;
-                newsTimes[row].SetText(filled ? $"{minutes / 60}:{minutes % 60:00}" : string.Empty);
-                newsLines[row].SetText(filled ? line.Text : string.Empty);
-                newsTimes[row].alpha = alpha;
-                newsLines[row].alpha = alpha;
+                _shownNews = state.NewsAdded;
+                if (newsRoot.activeSelf != count > 0) newsRoot.SetActive(count > 0);
+                for (int row = 0; row < newsLines.Length; row++)
+                {
+                    bool filled = row < count;
+                    float alpha = filled && row < newsAlphas.Length ? newsAlphas[row] : 1f;
+                    newsLines[row].SetText(filled ? news[count - 1 - row].Text : string.Empty);
+                    newsTimes[row].alpha = alpha;
+                    newsLines[row].alpha = alpha;
+                    if (row < _shownAges.Length) _shownAges[row] = -1;
+                }
             }
+
+            for (int row = 0; row < newsTimes.Length && row < _shownAges.Length; row++)
+            {
+                int age = row < count ? AgeBucket(state.Time - news[count - 1 - row].Time) : -2;
+                if (age == _shownAges[row]) continue;
+                _shownAges[row] = age;
+                if (age == -2) newsTimes[row].SetText(string.Empty);
+                else if (age == 0) newsTimes[row].SetText("방금");
+                else if (age < HourBucket) newsTimes[row].SetText("{0}분 전", age);
+                else newsTimes[row].SetText("{0}시간 전", age - HourBucket);
+            }
+        }
+
+        private const int HourBucket = 1000;
+
+        // 0은 1분 안, 1 ~ 59는 분, HourBucket + n은 n시간.
+        private static int AgeBucket(double seconds)
+        {
+            if (seconds < 60d) return 0;
+            if (seconds < 3600d) return (int)(seconds / 60d);
+            return HourBucket + (int)(seconds / 3600d);
         }
 
         private void Enqueue(string notice)

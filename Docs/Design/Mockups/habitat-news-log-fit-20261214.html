@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>채집 던전 · 소식판 긴 줄 · 시간 목업 (2026-12-14)</title>
+<style>
+  /* 실제 크기(1920 기준 px)로 그린다. 글 폭은 에디터에서 프리팹 글 상자로 잰 값(2026-12-14)과 같은 글꼴이다. */
+  @font-face { font-family: px; src: url("../../../Assets/08.Fonts/x10y12pxDenkiChipHangul.otf"); }
+  :root { --mist:#a69998; --cream:#f6f2c3; --gold:#ef9e4e; }
+  body { margin:0; background:#160d13; font-family:px, monospace; color:var(--cream); padding:24px; }
+  .row { display:flex; gap:40px; align-items:flex-start; }
+  h2 { font-size:22px; color:var(--gold); margin:0 0 6px; font-weight:normal; }
+  p { font-size:15px; color:var(--mist); margin:0 0 12px; width:560px; line-height:1.5; }
+  .goal { width:470px; height:76px; background:#2c2240; border:4px solid #4b3a55; box-sizing:border-box; margin-bottom:16px; font-size:24px; line-height:30px; padding:6px 44px; }
+  .board { background:#2c2240; border:4px solid #4b3a55; box-sizing:border-box; padding:10px 12px; position:relative; }
+  .line { display:flex; white-space:nowrap; }
+  .t { color:var(--mist); flex:none; }
+  .x { overflow:hidden; text-overflow:ellipsis; }
+  .two .x { white-space:normal; line-height:24px; height:48px; overflow:hidden; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div>
+    <h2>지금 · 470 폭 · 글자 20 · 시:분</h2>
+    <p>글 칸 372. 손님 부르기 · 용사 패배 · 목표 8 줄이 잘린다. 판 시작 1분 안 소식은 모두 0:00.</p>
+    <div class="goal">목표 3/8 · 도전 3단계 승리<br>진화 일꾼 (1/1)</div>
+    <div class="board" id="now" style="width:470px;height:150px"></div>
+  </div>
+  <div>
+    <h2>가 · 560 폭 · 글자 18 · 지난 시간(추천)</h2>
+    <p>판을 안내 카드와 같은 560으로 넓히고 글자를 18로. 시간 칸 96, 글 칸 432. 잰 줄 모두 들어간다(가장 긴 목표 8 줄 423).</p>
+    <div class="goal">목표 3/8 · 도전 3단계 승리<br>진화 일꾼 (1/1)</div>
+    <div class="board" id="a" style="width:560px;height:150px"></div>
+  </div>
+  <div>
+    <h2>나 · 470 폭 · 글자 18 · 한 소식 두 줄</h2>
+    <p>폭은 그대로, 긴 소식은 두 줄로 접는다. 판 높이 150 → 236.</p>
+    <div class="goal">목표 3/8 · 도전 3단계 승리<br>진화 일꾼 (1/1)</div>
+    <div class="board two" id="b" style="width:470px;height:236px"></div>
+  </div>
+</div>
+<script>
+  const news = [
+    ["1:12", "방금", "용사 3회차 패배 · 2곳째 수정 광맥 88 : 120 · 일꾼 하나 쉼"],
+    ["1:10", "2분 전", "손님 부르기 12단계 · 손님 최대 45명 · 빠르기 +120%"],
+    ["1:04", "8분 전", "목표 8 완료 · 용사를 물리쳤습니다 · 계속 운영할 수 있습니다"],
+    ["0:00", "1시간 전", "등급 10 · 악명 · 손님 최대 12명"],
+  ];
+  const alphas = [1, 0.85, 0.65, 0.45];
+  function fill(id, size, timeWidth, textWidth, rel, rowHeight) {
+    const box = document.getElementById(id);
+    news.forEach((n, i) => {
+      const d = document.createElement("div"); d.className = "line"; d.style.opacity = alphas[i]; d.style.fontSize = size + "px"; d.style.height = rowHeight + "px"; d.style.lineHeight = (id === "b" ? 24 : rowHeight) + "px";
+      d.innerHTML = `<span class="t" style="width:${timeWidth}px">${rel ? n[1] : n[0]}</span><span class="x" style="width:${textWidth}px">${n[2]}</span>`;
+      box.appendChild(d);
+    });
+  }
+  fill("now", 20, 68, 372, false, 31);
+  fill("a", 18, 96, 432, true, 31);
+  fill("b", 18, 80, 356, true, 52);
+</script>
+</body>
+</html>
