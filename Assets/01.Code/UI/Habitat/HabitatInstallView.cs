@@ -145,7 +145,8 @@ namespace Code.UI.Habitat
             costs[FlowerCard].SetText("{0}", hireCost);
             notes[PlantCard].SetText(plant ? "이 굴에 놓기" : "버섯 굴에만");
             notes[OreCard].SetText(ore ? "이 굴에 놓기" : "수정 동굴에만");
-            string seat = slime ? "시설 옆에 붙음" : "자리 남은 시설 없음";
+            // 카드 글 칸(176)에 들게 짧게 쓴다(2026-12-14 사용자 "수정 광맥 힘 ×1.5", 목업 habitat-affinity-note-fit-20261214).
+            string seat = slime ? "시설 옆에 붙음" : "빈 자리 없음";
             notes[SlimeCard].SetText(seat);
             // 골렘 · 꽃눈은 맞는 시설이 생기면 열린다(2026-12-10 사용자). 열리기 전에는 여는 법을 적는다.
             // 자리가 있으면 궁합을 적는다(2026-12-14 사용자 "궁합 알리기"). 궁합 배율을 알리는 곳이 여기 말고는 없다.
@@ -199,12 +200,12 @@ namespace Code.UI.Habitat
             }
         }
 
-        // "수정 광맥에서 힘 ×1.5". 배율은 설정에서 읽는다.
+        // "수정 광맥 힘 ×1.5". 배율은 설정에서 읽는다.
         private static string AffinityNote(HabitatSettings settings, HabitatWorkerKind kind)
         {
             HabitatFacilityKind good = HabitatWorkerRules.GoodFacility(kind);
             float multiplier = HabitatWorkerRules.Affinity(settings, kind, good);
-            return $"{HabitatNodeNames.FacilityName(good)}에서 힘 ×{multiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}";
+            return $"{HabitatNodeNames.FacilityName(good)} 힘 ×{multiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}";
         }
 
         private void SetCard(int index, bool enabled)
