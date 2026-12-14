@@ -42,7 +42,7 @@ namespace Code.Habitat
             });
         }
 
-        /// <summary>새 손님 자리에 올 단골을 고른다. 같은 목적이고 지금 던전에 없는 사람 중에서만. 없으면 null.</summary>
+        /// <summary>새 손님 자리에 올 단골을 고른다. 같은 목적이고 지금 던전에 없으며 쉬는 시간이 지난 사람 중에서만. 없으면 null.</summary>
         public static HabitatRegular PickVisitor(HabitatSettings settings, HabitatWorldState state, int guestId, HabitatGuestPurpose purpose)
         {
             if (purpose == HabitatGuestPurpose.Fight) return null;
@@ -54,6 +54,8 @@ namespace Code.Habitat
             for (int i = 0; i < regulars.Count; i++)
             {
                 HabitatRegular regular = regulars[i];
+                // 막 다녀간 단골은 쉬는 시간 동안 오지 않는다(2026-12-14 사용자 "다녀간 뒤 쉬는 시간" · "20분").
+                if (state.Time - regular.LastVisit < settings.RegularRestSeconds) continue;
                 if (regular.Purpose == purpose && !IsPresent(state, regular.Name)) candidates.Add(regular);
             }
             if (candidates.Count == 0) return null;

@@ -215,6 +215,9 @@ namespace Code.Habitat
         [field: SerializeField, Tooltip("명부 최대 인원. 차면 가장 오래 안 온 사람을 지운다.")]
         public int RegularCap { get; private set; } = 12;
 
+        [field: SerializeField, Tooltip("단골이 들어온 뒤 다시 올 수 있기까지 게임 초(2026-12-14 사용자 \"다녀간 뒤 쉬는 시간\" · \"20분\").")]
+        public float RegularRestSeconds { get; private set; } = 1200f;
+
         [field: SerializeField, Tooltip("단골이 들어올 때 금빛 인사 글자를 띄우는 게임 초(사용자 \"4초\").")]
         public float RegularGreetSeconds { get; private set; } = 4f;
     }
