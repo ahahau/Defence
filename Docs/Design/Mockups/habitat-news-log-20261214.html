@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>채집 던전 · 소식 일지 배치 목업 (2026-12-14)</title>
+<style>
+  /* 1920 × 1080 좌표로 그리고 0.5배로 줄여 보인다. 바탕은 플레이 화면 캡처(habitat-news-log-base-20261214.png). 색은 HudPalette Habitat 값. */
+  @font-face { font-family: px; src: url("../../../Assets/08.Fonts/x10y12pxDenkiChipHangul.otf"); }
+  :root { --ink:#160d13; --mist:#a69998; --cream:#f6f2c3; --mint:#8eb89e; --plum:#432142; --peach:#e79b7c; --gold:#ef9e4e; }
+  body { margin:0; background:#0f0a0e; font-family:px, monospace; color:var(--cream); }
+  .wrap { display:flex; flex-wrap:wrap; gap:28px; padding:24px; }
+  .col h2 { font-size:22px; color:var(--gold); margin:0 0 6px; font-weight:normal; }
+  .col p { font-size:15px; color:var(--mist); margin:0 0 10px; width:960px; line-height:1.5; }
+  .frame { width:960px; height:540px; overflow:hidden; position:relative; }
+  .screen { width:1920px; height:1080px; position:absolute; left:0; top:0; transform:scale(0.5); transform-origin:0 0;
+    background:url("habitat-news-log-base-20261214.png") 0 0 / 1920px 1080px no-repeat; image-rendering:pixelated; }
+  .abs { position:absolute; box-sizing:border-box; }
+  .board { background:#2a1f33; border:4px solid #4b3a55; box-shadow: inset 0 0 0 3px #1a1220; }
+  .line { font-size:20px; height:30px; line-height:30px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .t { color:var(--mist); display:inline-block; width:92px; }
+  .round { width:60px; height:60px; border-radius:50%; background:#3a3346; border:4px solid #c9c3cf; text-align:center; line-height:52px; font-size:18px; }
+  .round.new::after { content:""; position:absolute; right:-2px; top:-2px; width:16px; height:16px; border-radius:50%; background:var(--gold); border:3px solid var(--ink); }
+  .dialog { background:#4a1f25; border:4px solid #b4663e; box-shadow: inset 0 0 0 4px #2a1016; }
+  .banner { left:50%; top:-20px; transform:translateX(-50%); width:200px; height:40px; background:#5a1d22; border:3px solid #c8854a; text-align:center; line-height:34px; font-size:22px; }
+  .x { right:-20px; top:-20px; width:44px; height:44px; border-radius:50%; background:#b8343a; border:3px solid #f0c9a0; text-align:center; line-height:38px; font-size:22px; }
+  .hide { background:#4a1f25; }
+  .note { font-size:14px; color:var(--mist); padding:0 24px 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <h2>가 · 왼쪽 늘 보이는 소식판(추천)</h2>
+    <p>목표 카드 아래(왼쪽 30, 위 340, 470 × 150)에 최근 소식 4줄. 새 줄이 위에 들고 오래된 줄일수록 흐리다. 누르는 것 없음. 가운데 한 줄 알림은 그대로 둔다.</p>
+    <div class="frame"><div class="screen" id="a"></div></div>
+  </div>
+  <div class="col">
+    <h2>나 · 오른쪽 "소식" 버튼 + 창</h2>
+    <p>1배 · 설정 왼쪽 둥근 "소식" 버튼(새 소식이 있으면 금빛 점). 누르면 오른쪽 창(640 × 640)에 최근 15줄. 화면은 비지만 한 번 눌러야 본다.</p>
+    <div class="frame"><div class="screen" id="b"></div></div>
+  </div>
+</div>
+<div class="note">글은 지금 한 줄 알림과 같은 문장이고 앞에 판 안 시간(시:분)을 붙였다. 숫자는 예시다. 바탕 캡처의 "버섯 굴" 쪽지는 캡처 때 열려 있던 것이다.</div>
+<script>
+  const lines = [
+    ["1:12", "일꾼 3 진화 · 힘이 크게 오릅니다"],
+    ["1:10", "도전 3단계 승리 · 마력 +600 · 등급 +4점"],
+    ["1:04", "얼음 장식 열림 · 설치 창 장식 탭"],
+    ["1:04", "등급 10 · 명소 · 손님 최대 13명"],
+    ["0:58", "목표 3 완료 · 도전 3단계 열림"],
+    ["0:51", "손님 부르기 2단계 · 손님 최대 15명 · 빠르기 +20%"],
+    ["0:44", "도전 2단계 패배 · 가장 약한 일꾼이 쉽니다"],
+    ["0:40", "일꾼 1 진화 · 힘이 크게 오릅니다"],
+  ];
+  const el = (p, cls, css, html) => { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, css); if (html !== undefined) d.innerHTML = html; p.appendChild(d); return d; };
+  const row = (p, l, op) => el(p, "line", { opacity: op }, `<span class="t">${l[0]}</span>${l[1]}`);
+  // 가
+  const a = document.getElementById("a");
+  const board = el(a, "abs board", { left:"30px", top:"340px", width:"470px", height:"150px", padding:"12px 14px" });
+  lines.slice(0, 4).forEach((l, i) => row(board, l, [1, 0.85, 0.65, 0.45][i]));
+  // 나
+  const b = document.getElementById("b");
+  el(b, "abs round new", { right:"178px", top:"40px" }, "소식");
+  el(b, "abs hide", { left:"1000px", top:"560px", width:"300px", height:"200px", background:"transparent" });
+  const dlg = el(b, "abs dialog", { right:"54px", top:"360px", width:"640px", height:"640px", padding:"44px 34px" });
+  el(dlg, "abs banner", {}, "소식");
+  el(dlg, "abs x", {}, "×");
+  const list = el(dlg, "", { height:"520px", overflow:"hidden" });
+  for (let k = 0; k < 2; k++) lines.forEach(l => row(list, l, 1));
+</script>
+</body>
+</html>

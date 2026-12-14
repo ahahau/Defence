@@ -285,6 +285,9 @@ namespace Code.UI.Habitat
         /// <summary>안내 카드를 닫는다. 그 판에서는 다시 보이지 않는다.</summary>
         public void CloseTutorial() => HabitatTutorialRules.Close(World.State);
 
+        /// <summary>소식 일지에 한 줄 남긴다(2026-12-14 사용자, 케주얼 전환 15장).</summary>
+        public void AddNews(string text) => HabitatNewsRules.Add(World.State, text);
+
         /// <summary>설정 창에서 닫아 둔 안내를 다시 켜고 설정 창을 닫는다.</summary>
         public void ReopenTutorial()
         {

@@ -332,3 +332,19 @@ F3는 최종 기획 점검에서 찾은 수입 단절을 막는다. 시작 시�
 구현: 규칙 `HabitatDecorationRules`(세트 · 등급 잠금, 잠긴 세트 장식은 명령이 `DecorationLocked`로 막는다), 값 · 문턱은 `HabitatSettings.DecorationCosts` · `DecorationSetGrades`, 그림은 `HabitatArtSO.DecorThemes`(테마 팩 시트 Cavern · Cave-Magma · Temple), 탭은 `HabitatInstallView`의 세트 줄이다. 세트가 열리면 등급 알림 다음에 "{세트} 장식 열림 · 설치 창 장식 탭"을 한 줄 띄운다(2026-12-14 사용자 "어디서 사는지까지"). 2026-12-14 플레이 확인: 탭 `Mockups/habitat-theme-decor-tab-play-20261214.png`, 필드 `Mockups/habitat-theme-decor-field-play-20261214.png`.
 
 미정: 세트 줄의 "기본" 이름, 약한 그림 셋(고드름 · 증기 구멍 · 해골)을 그대로 둘지. 종류 enum은 끝에만 더한다(저장 호환).
+
+## 15. 소식 일지(2026-12-14 사용자 결정 · 같은 날 구현)
+
+사용자 "다음작업" → "소식 일지 기획"(아이디어 확인 T7)에서 정했다. 목업 `Mockups/habitat-news-log-20261214.html` · `.png`(바탕 `habitat-news-log-base-20261214.png`은 플레이 캡처).
+
+| 항목 | 결정 |
+|---|---|
+| 자리 | 가: 왼쪽 늘 보이는 소식판. 목표 카드 아래(왼쪽 30, 위 340, 470 × 150)에 최근 4줄. 새 줄이 위, 오래된 줄일수록 흐리다. 누르는 것 없음. 가운데 한 줄 알림은 그대로 둔다 |
+| 글 | 한 줄 알림과 같은 문장 앞에 판 안 시간(시:분) |
+| 남길 것 | 큰 일만: 등급 · 일꾼 진화 · 도전 승패(용사 회차 중간 승리 포함) · 목표 완료 · 손님 부르기 · 장식 세트 열림. 저장 실패 · 막힌 조작 알림은 남기지 않는다 |
+| 저장 | 판 저장에 넣는다(이어하기 뒤에도 보임). 예전 저장은 빈 일지로 읽는다 |
+
+| 빈 일지 | 판을 숨긴다(사용자 "빌 때는 숨김"). 첫 소식이 생기면 나타난다 |
+| 용사 조합 안내 | 남긴다(사용자 "남긴다") |
+
+기술 기본값: 저장하는 줄 수는 보이는 줄 수(4)와 같다. 긴 줄은 말줄임(…)으로 자른다. 구현: `HabitatNewsRules`(4줄 유지), 상태 `HabitatWorldState.News` · `NewsAdded`, 기록은 `HabitatNoticeView.Announce` → `HabitatPlayController.AddNews`, 판은 같은 뷰의 `SyncNews`. 적용 모습 `Mockups/habitat-news-log-applied-20261214.png`(에디터 미리보기).

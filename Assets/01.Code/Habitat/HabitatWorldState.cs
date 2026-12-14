@@ -92,5 +92,11 @@ namespace Code.Habitat
 
         /// <summary>놓인 장식(2026-12-10 사용자 "꾸미기 장식"). 예전 저장은 빈 목록으로 읽는다.</summary>
         [field: SerializeField] public List<HabitatDecoration> Decorations { get; set; } = new List<HabitatDecoration>();
+
+        /// <summary>소식 일지 최근 줄(2026-12-14 사용자 "저장한다"). 오래된 줄이 앞이다. 예전 저장은 빈 일지로 읽는다.</summary>
+        [field: SerializeField] public List<HabitatNewsLine> News { get; set; } = new List<HabitatNewsLine>();
+
+        /// <summary>지금까지 더한 소식 줄 수. 소식판이 바뀐 것을 알아보는 데 쓴다.</summary>
+        [field: SerializeField] public int NewsAdded { get; set; }
     }
 }

@@ -777,7 +777,7 @@ public static class HabitatScreenBuilder
         UiKit.Wire(view, "text", text);
     }
 
-    // 위 가운데(안내 막대 아래) 한 줄 알림. 클릭을 막지 않는다.
+    // 위 가운데(안내 막대 아래) 한 줄 알림과 왼쪽 소식판. 클릭을 막지 않는다.
     private static void BuildNotice(GameObject rootObject, RectTransform root)
     {
         RectTransform card = UiKit.Place(UiKit.Rect("Notice", root), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -136f), new Vector2(560f, 48f));
@@ -788,9 +788,29 @@ public static class HabitatScreenBuilder
         TextMeshProUGUI text = UiKit.Text("Text", card, "등급 1 · 손님 최대 4명", 18f, HudPalette.HabitatGold, TextAlignmentOptions.Center, true, true);
         UiKit.Fill(text.rectTransform);
 
+        // 소식판: 목표 카드 아래 최근 4줄(2026-12-14 사용자 "가: 왼쪽 소식판", 목업 habitat-news-log-20261214). 클릭을 막지 않는다.
+        RectTransform board = UiKit.TopLeft(UiKit.Rect("News", root), 30f, 340f, 470f, 150f);
+        HabitatSignSkin.Plate(board, false);
+        TextMeshProUGUI[] newsTimes = new TextMeshProUGUI[HabitatNewsRules.Kept];
+        TextMeshProUGUI[] newsLines = new TextMeshProUGUI[HabitatNewsRules.Kept];
+        for (int i = 0; i < newsLines.Length; i++)
+        {
+            float top = 14f + i * 31f;
+            newsTimes[i] = UiKit.Text($"Time{i}", board, "1:12", 20f, HudPalette.HabitatMist, TextAlignmentOptions.MidlineLeft);
+            UiKit.TopLeft(newsTimes[i].rectTransform, 16f, top, 64f, 30f);
+            newsLines[i] = UiKit.Text($"Line{i}", board, "일꾼 3 진화 · 힘이 크게 오릅니다", 20f, HudPalette.HabitatCream, TextAlignmentOptions.MidlineLeft);
+            UiKit.TopLeft(newsLines[i].rectTransform, 84f, top, 372f, 30f);
+            newsLines[i].textWrappingMode = TextWrappingModes.NoWrap;
+            newsLines[i].overflowMode = TextOverflowModes.Ellipsis;
+        }
+
         HabitatNoticeView view = rootObject.AddComponent<HabitatNoticeView>();
         UiKit.Wire(view, "group", group);
         UiKit.Wire(view, "text", text);
+        UiKit.Wire(view, "newsRoot", board.gameObject);
+        UiKit.WireArray(view, "newsTimes", newsTimes);
+        UiKit.WireArray(view, "newsLines", newsLines);
+        board.gameObject.SetActive(false);
     }
 
     // 왼쪽 아래 안내 카드. 높이는 설명 세 줄(24 글자) 기준으로 고정한다.

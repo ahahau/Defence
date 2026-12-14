@@ -8,6 +8,8 @@ namespace Code.UI.Habitat
     /// <summary>
     /// 위 막대 아래 가운데에 몇 초 떴다 사라지는 한 줄 알림: 등급 오름 · 일꾼 진화(2026-12-09 사용자 "조용하게").
     /// 한꺼번에 둘이 오면 차례로 보인다.
+    /// 큰 일(등급 · 진화 · 도전 승패 · 목표 · 손님 부르기 · 장식 세트 열림)은 소식 일지에도 남기고, 목표 카드 아래 소식판에 최근 4줄을 보인다
+    /// (2026-12-14 사용자 "가: 왼쪽 소식판" · "큰 일만" · "빌 때는 숨김", 케주얼 전환 15장).
     /// </summary>
     public sealed class HabitatNoticeView : MonoBehaviour
     {
@@ -18,6 +20,10 @@ namespace Code.UI.Habitat
         [SerializeField] private TMP_Text text;
         [SerializeField] private float showSeconds = 3f;
         [SerializeField] private float fadeSeconds = 0.5f;
+        [SerializeField, Tooltip("소식판. 일지가 비면 숨긴다.")] private GameObject newsRoot;
+        [SerializeField, Tooltip("소식판 시간 글자. 위가 새 줄.")] private TMP_Text[] newsTimes;
+        [SerializeField, Tooltip("소식판 글. newsTimes와 같은 순서.")] private TMP_Text[] newsLines;
+        [SerializeField, Tooltip("위에서부터 줄 진하기. 오래된 줄일수록 흐리다.")] private float[] newsAlphas = { 1f, 0.85f, 0.65f, 0.45f };
 
         private readonly Queue<string> _queue = new Queue<string>(MaxQueued);
         private int _seenVersion = -1;
@@ -27,6 +33,7 @@ namespace Code.UI.Habitat
         private int _seenSaveFailure;
         private int _seenControllerNotice;
         private bool _shownLoadFailure;
+        private int _shownNews = -1;
 
         private void Start()
         {
@@ -59,12 +66,14 @@ namespace Code.UI.Habitat
             // 목표를 마치면 한 번만 알린다. 알렸다는 표시는 판에 저장된다(F1 · 목표 사슬 6-3).
             while (HabitatChallengeRules.TakeGoalNotice(world.State, out int goal))
             {
-                Enqueue(goal >= HabitatChallengeRules.GoalCount ? $"목표 {goal} 완료 · 용사를 물리쳤습니다 · 계속 운영할 수 있습니다"
+                Announce(goal >= HabitatChallengeRules.GoalCount ? $"목표 {goal} 완료 · 용사를 물리쳤습니다 · 계속 운영할 수 있습니다"
                     : goal == HabitatChallengeRules.FinalStage ? $"목표 {goal} 완료 · 최종 도전 용사 열림"
                     : $"목표 {goal} 완료 · 도전 {goal}단계 열림");
                 // 용사가 열릴 때 이길 조합을 한 줄 더 알린다. 맞는 종류는 설치 카드 글이 알린다(2026-12-14 사용자 "궁합 알리기" · "짧은 글").
-                if (goal == HabitatChallengeRules.FinalStage) Enqueue(HeroHint(world.Settings));
+                if (goal == HabitatChallengeRules.FinalStage) Announce(HeroHint(world.Settings));
             }
+
+            SyncNews(world.State);
 
             if (_left <= 0f && _queue.Count > 0)
             {
@@ -92,13 +101,13 @@ namespace Code.UI.Habitat
                     switch (e.Kind)
                     {
                         case HabitatEventKind.Evolved:
-                            Enqueue($"일꾼 {e.Value} 진화 · 힘이 크게 오릅니다");
+                            Announce($"일꾼 {e.Value} 진화 · 힘이 크게 오릅니다");
                             break;
                         case HabitatEventKind.ChallengeWon:
                         {
                             int lap = world.State.Challenge.Lap;
                             string name = e.Value == HabitatChallengeRules.FinalStage ? HabitatNodeNames.ChallengeName(e.Value, lap) : $"도전 {e.Value}단계";
-                            Enqueue($"{name} 승리 · 마력 +{HabitatChallengeRules.RewardMana(settings, e.Value, lap)} · 등급 +{HabitatChallengeRules.Points(settings, e.Value, lap)}점");
+                            Announce($"{name} 승리 · 마력 +{HabitatChallengeRules.RewardMana(settings, e.Value, lap)} · 등급 +{HabitatChallengeRules.Points(settings, e.Value, lap)}점");
                             break;
                         }
                         case HabitatEventKind.ChallengeLost:
@@ -109,17 +118,17 @@ namespace Code.UI.Habitat
                             // 용사 2회차부터는 몇 곳째 어느 시설이 힘 얼마로 졌는지 한 줄에 쓴다(2026-12-10 사용자 "한 줄에 모두").
                             // 대결 없이 진 회차(다음 시설로 갈 수 없음)는 결과 표시 없이 바로 귀환하므로 단계가 Showing이 아니다.
                             if (challenge.Lap > 1 && challenge.Cleared > 0 && challenge.Phase != HabitatChallengePhase.Showing)
-                                Enqueue($"{name} 패배 · {challenge.Cleared}곳 이긴 뒤 다음 시설로 갈 수 없음");
+                                Announce($"{name} 패배 · {challenge.Cleared}곳 이긴 뒤 다음 시설로 갈 수 없음");
                             else if (challenge.Lap > 1 && challenge.JudgedPower > 0 && lostAt != null)
-                                Enqueue($"{name} 패배 · {challenge.Cleared + 1}곳째 {HabitatNodeNames.FacilityName(lostAt.Kind)} {challenge.JudgedPower} : {HabitatChallengeRules.Strength(settings, e.Value)} · 일꾼 하나 쉼");
+                                Announce($"{name} 패배 · {challenge.Cleared + 1}곳째 {HabitatNodeNames.FacilityName(lostAt.Kind)} {challenge.JudgedPower} : {HabitatChallengeRules.Strength(settings, e.Value)} · 일꾼 하나 쉼");
                             else
-                                Enqueue(challenge.JudgedPower > 0 ? $"{name} 패배 · 가장 약한 일꾼이 쉽니다" : $"{name} 패배 · 활동 일꾼 없음");
+                                Announce(challenge.JudgedPower > 0 ? $"{name} 패배 · 가장 약한 일꾼이 쉽니다" : $"{name} 패배 · 활동 일꾼 없음");
                             break;
                         }
                         case HabitatEventKind.ChallengeStepWon:
                         {
                             int lap = world.State.Challenge.Lap;
-                            Enqueue($"{HabitatNodeNames.ChallengeName(HabitatChallengeRules.FinalStage, lap)} · {e.Value}/{lap}곳 승리 · 다음 시설로");
+                            Announce($"{HabitatNodeNames.ChallengeName(HabitatChallengeRules.FinalStage, lap)} · {e.Value}/{lap}곳 승리 · 다음 시설로");
                             break;
                         }
                         case HabitatEventKind.ChallengeAborted:
@@ -136,12 +145,12 @@ namespace Code.UI.Habitat
             {
                 int previous = _knownGrade;
                 _knownGrade = grade;
-                Enqueue($"등급 {grade} · {HabitatGradeRules.Label(grade)} · 손님 최대 {world.GuestCap}명");
+                Announce($"등급 {grade} · {HabitatGradeRules.Label(grade)} · 손님 최대 {world.GuestCap}명");
                 // 그 사이 문턱을 넘은 장식 세트를 알린다(2026-12-14 사용자 "어디서 사는지까지", 케주얼 전환 14-1).
                 for (int set = 1; set < HabitatDecorationRules.SetCount; set++)
                 {
                     int setGrade = HabitatDecorationRules.SetGrade(world.Settings, set);
-                    if (setGrade > previous && setGrade <= grade) Enqueue($"{HabitatNodeNames.DecorationSetName(set)} 장식 열림 · 설치 창 장식 탭");
+                    if (setGrade > previous && setGrade <= grade) Announce($"{HabitatNodeNames.DecorationSetName(set)} 장식 열림 · 설치 창 장식 탭");
                 }
             }
 
@@ -150,7 +159,7 @@ namespace Code.UI.Habitat
             if (callLevel > _knownCallLevel)
             {
                 _knownCallLevel = callLevel;
-                Enqueue($"손님 부르기 {callLevel}단계 · 손님 최대 {world.GuestCap}명 · 빠르기 +{Mathf.RoundToInt(world.Settings.CallSpeedPerLevel * callLevel * 100f)}%");
+                Announce($"손님 부르기 {callLevel}단계 · 손님 최대 {world.GuestCap}명 · 빠르기 +{Mathf.RoundToInt(world.Settings.CallSpeedPerLevel * callLevel * 100f)}%");
             }
         }
 
@@ -160,6 +169,34 @@ namespace Code.UI.Habitat
             int hero = HabitatChallengeRules.Strength(settings, HabitatChallengeRules.FinalStage);
             int full = HabitatWorkerRules.FullTeamPower(settings, HabitatWorkerKind.Golem, HabitatFacilityKind.Ore);
             return $"{HabitatNodeNames.ChallengeName(HabitatChallengeRules.FinalStage)} 힘 {hero} · 맞는 종류 진화 일꾼 {settings.WorkersPerFacility}명이면 {full}";
+        }
+
+        // 한 줄 알림으로 띄우고 소식 일지에도 남긴다.
+        private void Announce(string notice)
+        {
+            Enqueue(notice);
+            controller.AddNews(notice);
+        }
+
+        // 일지가 바뀔 때만 다시 쓴다. 위가 새 줄이다.
+        private void SyncNews(HabitatWorldState state)
+        {
+            if (newsRoot == null || state.NewsAdded == _shownNews) return;
+            _shownNews = state.NewsAdded;
+            List<HabitatNewsLine> news = state.News;
+            int count = news != null ? news.Count : 0;
+            if (newsRoot.activeSelf != count > 0) newsRoot.SetActive(count > 0);
+            for (int row = 0; row < newsLines.Length; row++)
+            {
+                bool filled = row < count;
+                HabitatNewsLine line = filled ? news[count - 1 - row] : null;
+                float alpha = filled && row < newsAlphas.Length ? newsAlphas[row] : 1f;
+                int minutes = filled ? (int)(line.Time / 60d) : 0;
+                newsTimes[row].SetText(filled ? $"{minutes / 60}:{minutes % 60:00}" : string.Empty);
+                newsLines[row].SetText(filled ? line.Text : string.Empty);
+                newsTimes[row].alpha = alpha;
+                newsLines[row].alpha = alpha;
+            }
         }
 
         private void Enqueue(string notice)
