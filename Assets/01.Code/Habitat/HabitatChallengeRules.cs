@@ -109,8 +109,14 @@ namespace Code.Habitat
         /// <summary>이긴 용사 최고 회차. 회차가 생기기 전 저장에서 용사를 이겼으면 1이다.</summary>
         public static int HeroLapsWon(HabitatWorldState state) => Math.Max(state.HeroLapsWon, HasWon(state, FinalStage) ? 1 : 0);
 
-        /// <summary>이 단계를 부르면 몇 회차인가. 용사는 최고 회차 + 1, 다른 단계는 1.</summary>
-        public static int NextLap(HabitatWorldState state, int stage) => stage == FinalStage ? HeroLapsWon(state) + 1 : 1;
+        /// <summary>
+        /// 용사 회차 상한(2026-12-15 사용자 "30회차", 케주얼 전환 18장). 시설을 빈틈없이 놓아도 36곳이라 끝없는 회차는 닿지 않는다.
+        /// 상한을 이긴 뒤에는 상한 회차를 같은 값 · 보상으로 다시 부른다(사용자 "상한 회차를 계속 다시 부르기").
+        /// </summary>
+        public const int MaxHeroLap = 30;
+
+        /// <summary>이 단계를 부르면 몇 회차인가. 용사는 최고 회차 + 1(상한까지), 다른 단계는 1.</summary>
+        public static int NextLap(HabitatWorldState state, int stage) => stage == FinalStage ? Math.Min(HeroLapsWon(state) + 1, MaxHeroLap) : 1;
 
         public static int Cost(HabitatSettings settings, int stage, int lap) => Cost(settings, stage) * Math.Max(1, lap);
 

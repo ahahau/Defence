@@ -85,14 +85,16 @@ namespace Code.UI.Habitat
         private void ShowLaps(HabitatWorld world)
         {
             int won = HabitatChallengeRules.HeroLapsWon(world.State);
-            int next = won + 1;
+            int next = HabitatChallengeRules.NextLap(world.State, HabitatChallengeRules.FinalStage);
             int working = HabitatChallengeRules.CountWorkingFacilities(world);
             int key = -1 - (won * 1024 + Mathf.Min(working, next));
             if (key == _shownKey) return;
 
             _shownKey = key;
             int goals = HabitatChallengeRules.GoalCount;
-            text.SetText($"<color=#{Hex(HudPalette.HabitatGold)}>목표 {goals}/{goals} 완료</color> · 용사 {won}회차 승리\n다음 {next}회차 · 일꾼 시설 {Count(Mathf.Min(working, next), next)}");
+            // 상한에 닿으면 같은 회차를 다시 부른다(2026-12-15 사용자 "② 횟수 없이", 목업 habitat-hero-lap-cap-goal-20261215).
+            string nextPart = won >= next ? $"{next}회차(최고) 다시" : $"다음 {next}회차";
+            text.SetText($"<color=#{Hex(HudPalette.HabitatGold)}>목표 {goals}/{goals} 완료</color> · 용사 {won}회차 승리\n{nextPart} · 일꾼 시설 {Count(Mathf.Min(working, next), next)}");
         }
 
         // 다 채운 조건은 숫자를 민트색으로 칠한다(글꼴에 체크 표시가 있는지 확인하지 않았다).
