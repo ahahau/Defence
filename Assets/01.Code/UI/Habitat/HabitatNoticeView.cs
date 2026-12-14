@@ -47,7 +47,8 @@ namespace Code.UI.Habitat
             if (controller.Director.SaveBlocked && !_shownLoadFailure)
             {
                 _shownLoadFailure = true;
-                Enqueue("저장을 읽지 못했습니다. 설정에서 타이틀로 돌아가 복구하세요");
+                // 알림 칸(560)에 들게 짧게 쓴다(2026-12-14 사용자 "문장 줄이기", 목업 habitat-text-fit-audit-20261214).
+                Enqueue("저장을 읽지 못했습니다 · 설정에서 타이틀로 가 복구하세요");
             }
             if (controller.Director.SaveFailureVersion != _seenSaveFailure)
             {
@@ -68,7 +69,7 @@ namespace Code.UI.Habitat
             while (HabitatChallengeRules.TakeGoalNotice(world.State, out int goal))
             {
                 if (goal >= HabitatChallengeRules.GoalCount)
-                    Announce($"목표 {goal} 완료 · 용사를 물리쳤습니다 · 계속 운영할 수 있습니다", $"목표 {goal} 완료 · 용사를 물리쳤습니다");
+                    Announce($"목표 {goal} 완료 · 용사를 물리쳤습니다 · 계속 운영합니다", $"목표 {goal} 완료 · 용사를 물리쳤습니다");
                 else
                     Announce(goal == HabitatChallengeRules.FinalStage ? $"목표 {goal} 완료 · 최종 도전 용사 열림" : $"목표 {goal} 완료 · 도전 {goal}단계 열림");
                 // 용사가 열릴 때 이길 조합을 한 줄 더 알린다. 맞는 종류는 설치 카드 글이 알린다(2026-12-14 사용자 "궁합 알리기" · "짧은 글").

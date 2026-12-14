@@ -210,7 +210,8 @@ namespace Code.UI.Habitat
                 unassignButtons[i].SetVisible(worker != null);
                 moveWorkerButtons[i].SetVisible(worker != null);
                 if (worker == null) workerNames[i].SetText("빈 자리");
-                else if (rest > 0) workerNames[i].SetText(HabitatNodeNames.WorkerName(worker.Kind) + " {0} · 레벨 {1} · 쉼 {2}초", worker.Number, worker.Level, rest);
+                // 쉼은 아랫줄에 쓴다. 한 줄이면 글 칸(188)을 넘는다(2026-12-14 사용자 "쉼을 아랫줄로").
+                else if (rest > 0) workerNames[i].SetText(HabitatNodeNames.WorkerName(worker.Kind) + " {0} · 레벨 {1}\n쉼 {2}초", worker.Number, worker.Level, rest);
                 else workerNames[i].SetText(HabitatNodeNames.WorkerName(worker.Kind) + " {0} · 레벨 {1}", (float)worker.Number, (float)worker.Level);
             }
         }

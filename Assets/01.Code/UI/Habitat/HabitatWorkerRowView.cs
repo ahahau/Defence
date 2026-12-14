@@ -51,15 +51,15 @@ namespace Code.UI.Habitat
                 _shownKey = key;
                 if (icon != null) icon.sprite = KindIcon(worker);
                 string name = HabitatNodeNames.WorkerName(worker.Kind);
-                if (worker.Evolved) title.SetText(name + " {0} · 레벨 {1} · 진화", (float)worker.Number, (float)worker.Level);
-                else title.SetText(name + " {0} · 레벨 {1}", (float)worker.Number, (float)worker.Level);
+                // 진화 표시는 아랫줄(승리 수 앞)에 쓴다. 이름 줄에 붙이면 옮기기 단추 밑으로 넘친다(2026-12-14 사용자 "진화 아래로").
+                title.SetText(name + " {0} · 레벨 {1}", (float)worker.Number, (float)worker.Level);
                 // 붙은 시설의 궁합을 반영한 값(2026-12-10 사용자). 시설이 없으면 기본값.
                 int strength = facility == null ? HabitatWorkerRules.Strength(settings, worker) : HabitatWorkerRules.Strength(settings, worker, facility.Kind);
                 float regen = facility == null ? HabitatWorkerRules.RegenEffect(settings, worker) : HabitatWorkerRules.RegenEffect(settings, worker, facility.Kind);
                 int percent = Mathf.RoundToInt(regen * 100f);
                 // 경험치는 다음 레벨까지의 진척(E12), 승리는 진화까지 센다. 레벨 5면 경험치는 적지 않는다(E8).
                 stats.SetText("힘 {0} · 재생 +{1}%", (float)strength, (float)percent);
-                if (worker.Evolved) progress.SetText("승리 {0}", worker.Wins);
+                if (worker.Evolved) progress.SetText("진화 · 승리 {0}", worker.Wins);
                 else if (HabitatWorkerRules.CanLevelUp(settings, worker))
                     progress.SetText("경험 {0}/{1} · 진화까지 승리 {2}/{3}", worker.Experience, settings.ExperiencePerLevel, worker.Wins, settings.EvolveWins);
                 else progress.SetText("진화까지 승리 {0}/{1}", (float)worker.Wins, (float)settings.EvolveWins);
@@ -72,8 +72,9 @@ namespace Code.UI.Habitat
             if (statusKey != _shownStatusKey)
             {
                 _shownStatusKey = statusKey;
-                // 쉬는 동안은 붙어 있어도 일하지 않는다(K1-4). 있는 곳은 "버섯 굴 버섯밭"처럼 노드 · 시설로 적는다(목업 6).
-                string place = facility == null ? "시설 없음" : HabitatNodeNames.Name(world.Map, world.Map.NodeOf(facility.Cell)) + " " + HabitatNodeNames.FacilityName(facility.Kind);
+                // 쉬는 동안은 붙어 있어도 일하지 않는다(K1-4). 있는 곳은 시설 이름만 적는다. 굴 이름은 시설 종류와 겹치고
+                // 쉼이 붙으면 글 칸을 넘었다(2026-12-14 사용자 "굴 이름 빼기", 목업 6의 "버섯 굴 버섯밭"에서 바꿈).
+                string place = facility == null ? "시설 없음" : HabitatNodeNames.FacilityName(facility.Kind);
                 if (rest > 0) status.SetText(place + " · 쉼 {0}초", rest);
                 else status.SetText(facility == null ? place + " · 일하지 않음" : place);
             }

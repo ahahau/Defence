@@ -740,9 +740,11 @@ public static class HabitatScreenBuilder
         element.minHeight = WorkerRowHeight;
         HabitatSignSkin.Card(row, HabitatSignSkin.CardTone.Plum, false);
         UnityEngine.UI.Image icon = HabitatCaveSkin.Icon(row, HabitatCaveSkin.IconSlime, 14f, 22f, 52f);
-        TextMeshProUGUI title = Label(row, "Title", "일꾼 1 · 레벨 1", 19f, HudPalette.HabitatCream, 80f, 10f, width - 300f, 28f, true);
-        TextMeshProUGUI status = Label(row, "Status", "버섯 굴 버섯밭", 15f, HudPalette.HabitatPeach, 80f, 40f, width - 300f, 24f, true);
-        TextMeshProUGUI stats = Label(row, "Stats", "힘 10 · 재생 +10%", 13f, HudPalette.HabitatMist, 80f, 66f, width - 300f, 26f);
+        // 위 세 줄은 옮기기 단추(오른쪽에서 152 + 96) 앞에서 끝난다. 248이면 단추가 오른쪽 28을 덮었다(2026-12-14 글 잘림 점검).
+        // 218은 가장 긴 "시설 없음 · 일하지 않음"(218)까지 든다.
+        TextMeshProUGUI title = Label(row, "Title", "일꾼 1 · 레벨 1", 19f, HudPalette.HabitatCream, 80f, 10f, width - 330f, 28f, true);
+        TextMeshProUGUI status = Label(row, "Status", "버섯밭", 15f, HudPalette.HabitatPeach, 80f, 40f, width - 330f, 24f, true);
+        TextMeshProUGUI stats = Label(row, "Stats", "힘 10 · 재생 +10%", 13f, HudPalette.HabitatMist, 80f, 66f, width - 330f, 26f);
         TextMeshProUGUI progress = Label(row, "Progress", "경험 0/30 · 진화까지 승리 0/5", 13f, HudPalette.HabitatMist, 80f, 94f, width - 104f, 26f);
         UiFrameButton move = UiKit.Button(UiKit.TopRight(UiKit.Rect("MoveButton", row), 152f, 24f, 96f, 52f), "옮기기", UiKit.ButtonKind.Secondary, 16f);
         UiFrameButton level = UiKit.Button(UiKit.TopRight(UiKit.Rect("LevelButton", row), 14f, 24f, 130f, 52f), "레벨 · 25", UiKit.ButtonKind.Primary, 18f);
