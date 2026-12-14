@@ -1,0 +1,2414 @@
+{
+  "Kind": "New Unity editor model runs (no Play Mode, no saves)",
+  "Script": "Docs/Design/Measurements/MeasureHabitatPlanning20261215.cs",
+  "Entries": {
+    "Early": "MeasureHabitatPlanning.Start",
+    "Late": "MeasureHabitatPlanning.StartLate",
+    "Facilities": "MeasureHabitatPlanning.StartFacilities",
+    "Roster": "MeasureHabitatPlanning.StartRoster"
+  },
+  "Units": "game minutes unless noted; Checkpoints.TickMs is model compute time summed over the checkpoint span",
+  "Settings": "Assets/07.SO/Habitat/HabitatSettings.asset as of 2026-12-15",
+  "Early": [
+    {
+      "Group": "MatchedFirst/1s/4h",
+      "N": 10,
+      "GoalsMedian": [
+        31.37,
+        49.58,
+        64.04,
+        77.71,
+        91.65,
+        106.98,
+        120.76,
+        136.58
+      ],
+      "GoalSpanMedian": [
+        31.36,
+        19.22,
+        13.74,
+        13.47,
+        14.17,
+        14.55,
+        14.3,
+        15.92
+      ],
+      "GradeOnlyWaitMedian": [
+        23.18,
+        18.25,
+        11.6,
+        11.09,
+        12.62,
+        12.9,
+        12.67,
+        13.22
+      ],
+      "GoalsWhereGradeWasLast": 80,
+      "GoalsDone": 80,
+      "GradeOnlyShareRange": [
+        0.8,
+        0.87
+      ],
+      "Milestones": {
+        "FirstHire": 0.67,
+        "FirstLevelUp": 0.9,
+        "FirstEvolved": 7.43,
+        "FirstNode": 10.06,
+        "FirstDuel": 2.08,
+        "FirstChallenge": 32.68,
+        "FirstRegular": 21.87,
+        "AllNodes": 30.26,
+        "Power96": 12.72
+      },
+      "PerMinute": {
+        "Satisfied": {
+          "0-30": 2.9,
+          "30-60": 7.3,
+          "60-120": 10.82,
+          "120-180": 11,
+          "180-240": 11.07
+        },
+        "Duels": {
+          "0-30": 0.6,
+          "30-60": 1.2,
+          "60-120": 3.62,
+          "120-180": 7.09,
+          "180-240": 10.4
+        },
+        "Evolutions": {
+          "0-30": 0.1,
+          "30-60": 0.1,
+          "60-120": 0,
+          "120-180": 0,
+          "180-240": 0
+        },
+        "ChallengeResults": {
+          "0-30": 0,
+          "30-60": 0.3,
+          "60-120": 0.3,
+          "120-180": 0.05,
+          "180-240": 0
+        },
+        "GradeUps": {
+          "0-30": 0.13,
+          "30-60": 0.2,
+          "60-120": 0.21,
+          "120-180": 0.13,
+          "180-240": 0.12
+        },
+        "Commands": {
+          "0-30": 0.83,
+          "30-60": 1.38,
+          "60-120": 0.55,
+          "120-180": 0.19,
+          "180-240": 0.15
+        }
+      },
+      "DuelsTotal": 13222,
+      "DuelLossesTotal": 0,
+      "ChallengeLossesPerRun": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "RegularArrivalsPerRun": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        0,
+        2,
+        1,
+        1,
+        3
+      ],
+      "LongestHighlightGapAfter30Median": 9.88,
+      "LongestCommandGapMedian": 6.98,
+      "CommandGapsOver5MinMedian": 107.86,
+      "CommandsAfterGoal8PerRun": [
+        14,
+        14,
+        15,
+        15,
+        15,
+        14,
+        14,
+        15,
+        15,
+        14
+      ],
+      "Checkpoints": [
+        {
+          "Minute": 30,
+          "Grade": 4,
+          "Mana": 586,
+          "Guests": 5,
+          "Workers": 3,
+          "Facilities": 9,
+          "CallLevel": 0,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 29.96
+        },
+        {
+          "Minute": 60,
+          "Grade": 11,
+          "Mana": 2323,
+          "Guests": 11.5,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 8,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 79.19
+        },
+        {
+          "Minute": 90,
+          "Grade": 17,
+          "Mana": 4188,
+          "Guests": 19,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 15,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 156.61
+        },
+        {
+          "Minute": 120,
+          "Grade": 23,
+          "Mana": 5351,
+          "Guests": 24,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 22,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 253.76
+        },
+        {
+          "Minute": 150,
+          "Grade": 28,
+          "Mana": 7328,
+          "Guests": 29,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 27,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 344.88
+        },
+        {
+          "Minute": 180,
+          "Grade": 31,
+          "Mana": 9748,
+          "Guests": 34.5,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 31.5,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 424.4
+        },
+        {
+          "Minute": 210,
+          "Grade": 35,
+          "Mana": 7332,
+          "Guests": 39,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 36,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 489.86
+        },
+        {
+          "Minute": 240,
+          "Grade": 38,
+          "Mana": 11373,
+          "Guests": 42.5,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 40,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 578.07
+        }
+      ],
+      "MaxGuestsMedian": 51,
+      "MaxGuestsMax": 53
+    },
+    {
+      "Group": "SlimesFirst/1s/4h",
+      "N": 10,
+      "GoalsMedian": [
+        31.08,
+        49.52,
+        63.22,
+        75.8,
+        88.59,
+        101.75,
+        114.86,
+        133.73
+      ],
+      "GoalSpanMedian": [
+        31.07,
+        18.96,
+        13.25,
+        12.49,
+        12.96,
+        13.07,
+        13.36,
+        18.76
+      ],
+      "GradeOnlyWaitMedian": [
+        23.8,
+        17.86,
+        11,
+        10.21,
+        10.63,
+        10.64,
+        11.54,
+        16.78
+      ],
+      "GoalsWhereGradeWasLast": 80,
+      "GoalsDone": 80,
+      "GradeOnlyShareRange": [
+        0.78,
+        0.92
+      ],
+      "Milestones": {
+        "FirstHire": 0.67,
+        "FirstLevelUp": 0.9,
+        "FirstEvolved": 6.94,
+        "FirstNode": 9.96,
+        "FirstDuel": 2.08,
+        "FirstChallenge": 32.52,
+        "FirstRegular": 21.87,
+        "AllNodes": 30.03,
+        "Power96": 41.85
+      },
+      "PerMinute": {
+        "Satisfied": {
+          "0-30": 2.9,
+          "30-60": 6.6,
+          "60-120": 10.82,
+          "120-180": 10.98,
+          "180-240": 11.01
+        },
+        "Duels": {
+          "0-30": 0.57,
+          "30-60": 1.55,
+          "60-120": 5.15,
+          "120-180": 8.92,
+          "180-240": 10.49
+        },
+        "Evolutions": {
+          "0-30": 0.1,
+          "30-60": 0.2,
+          "60-120": 0,
+          "120-180": 0,
+          "180-240": 0
+        },
+        "ChallengeResults": {
+          "0-30": 0,
+          "30-60": 0.3,
+          "60-120": 0.3,
+          "120-180": 0.24,
+          "180-240": 0.27
+        },
+        "GradeUps": {
+          "0-30": 0.13,
+          "30-60": 0.23,
+          "60-120": 0.23,
+          "120-180": 0.13,
+          "180-240": 0.12
+        },
+        "Commands": {
+          "0-30": 0.83,
+          "30-60": 1.93,
+          "60-120": 0.55,
+          "120-180": 0.24,
+          "180-240": 0.27
+        }
+      },
+      "DuelsTotal": 15334,
+      "DuelLossesTotal": 0,
+      "ChallengeLossesPerRun": [
+        30,
+        30,
+        30,
+        31,
+        31,
+        31,
+        30,
+        31,
+        31,
+        30
+      ],
+      "RegularArrivalsPerRun": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        0,
+        3,
+        1,
+        1,
+        3
+      ],
+      "LongestHighlightGapAfter30Median": 4.17,
+      "LongestCommandGapMedian": 4.57,
+      "CommandGapsOver5MinMedian": 0,
+      "CommandsAfterGoal8PerRun": [
+        26,
+        26,
+        25,
+        26,
+        25,
+        26,
+        26,
+        28,
+        26,
+        25
+      ],
+      "Checkpoints": [
+        {
+          "Minute": 30,
+          "Grade": 4,
+          "Mana": 440,
+          "Guests": 4.5,
+          "Workers": 3,
+          "Facilities": 9.5,
+          "CallLevel": 0,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 28.77
+        },
+        {
+          "Minute": 60,
+          "Grade": 11,
+          "Mana": 2094,
+          "Guests": 11,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 7,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 72.61
+        },
+        {
+          "Minute": 90,
+          "Grade": 18,
+          "Mana": 3344,
+          "Guests": 17,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 15,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 155.96
+        },
+        {
+          "Minute": 120,
+          "Grade": 25,
+          "Mana": 3894,
+          "Guests": 25,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 22,
+          "HeroLaps": 1,
+          "TickMsPerGameHourOrHalf": 257.66
+        },
+        {
+          "Minute": 150,
+          "Grade": 28.5,
+          "Mana": 2616,
+          "Guests": 27,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 22,
+          "HeroLaps": 1,
+          "TickMsPerGameHourOrHalf": 331.93
+        },
+        {
+          "Minute": 180,
+          "Grade": 32,
+          "Mana": 2066,
+          "Guests": 28.5,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 22,
+          "HeroLaps": 1,
+          "TickMsPerGameHourOrHalf": 361.67
+        },
+        {
+          "Minute": 210,
+          "Grade": 36,
+          "Mana": 2779,
+          "Guests": 31,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 22,
+          "HeroLaps": 1,
+          "TickMsPerGameHourOrHalf": 404.1
+        },
+        {
+          "Minute": 240,
+          "Grade": 39,
+          "Mana": 1970,
+          "Guests": 33,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 22,
+          "HeroLaps": 1,
+          "TickMsPerGameHourOrHalf": 428.46
+        }
+      ],
+      "MaxGuestsMedian": 38,
+      "MaxGuestsMax": 40
+    },
+    {
+      "Group": "MatchedFirst/300s/4h",
+      "N": 10,
+      "GoalsMedian": [
+        33.74,
+        57,
+        73.39,
+        90.25,
+        106.29,
+        124.71,
+        140.35,
+        157.09
+      ],
+      "GoalSpanMedian": [
+        33.74,
+        23.48,
+        15.92,
+        16.62,
+        16.23,
+        18.14,
+        16.57,
+        16.13
+      ],
+      "GradeOnlyWaitMedian": [
+        22.38,
+        21.43,
+        12.77,
+        14.82,
+        12.18,
+        14.5,
+        15,
+        11.17
+      ],
+      "GoalsWhereGradeWasLast": 80,
+      "GoalsDone": 80,
+      "GradeOnlyShareRange": [
+        0.74,
+        0.81
+      ],
+      "Milestones": {
+        "FirstHire": 5,
+        "FirstLevelUp": 5,
+        "FirstEvolved": 10.64,
+        "FirstNode": 15,
+        "FirstDuel": 6.31,
+        "FirstChallenge": 35,
+        "FirstRegular": 23.17,
+        "AllNodes": 35,
+        "Power96": 14.63
+      },
+      "PerMinute": {
+        "Satisfied": {
+          "0-30": 2.4,
+          "30-60": 6.15,
+          "60-120": 10.41,
+          "120-180": 10.88,
+          "180-240": 11.03
+        },
+        "Duels": {
+          "0-30": 0.6,
+          "30-60": 0.8,
+          "60-120": 2.85,
+          "120-180": 5.94,
+          "180-240": 9.18
+        },
+        "Evolutions": {
+          "0-30": 0.1,
+          "30-60": 0.1,
+          "60-120": 0,
+          "120-180": 0,
+          "180-240": 0
+        },
+        "ChallengeResults": {
+          "0-30": 0,
+          "30-60": 0.17,
+          "60-120": 0.2,
+          "120-180": 0.12,
+          "180-240": 0
+        },
+        "GradeUps": {
+          "0-30": 0.13,
+          "30-60": 0.17,
+          "60-120": 0.18,
+          "120-180": 0.15,
+          "180-240": 0.12
+        },
+        "Commands": {
+          "0-30": 0.75,
+          "30-60": 1.2,
+          "60-120": 0.41,
+          "120-180": 0.3,
+          "180-240": 0.17
+        }
+      },
+      "DuelsTotal": 11215,
+      "DuelLossesTotal": 0,
+      "ChallengeLossesPerRun": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "RegularArrivalsPerRun": [
+        1,
+        1,
+        0,
+        3,
+        1,
+        0,
+        2,
+        1,
+        1,
+        1
+      ],
+      "LongestHighlightGapAfter30Median": 10,
+      "LongestCommandGapMedian": 10,
+      "CommandGapsOver5MinMedian": 240,
+      "CommandsAfterGoal8PerRun": [
+        13,
+        13,
+        10,
+        13,
+        13,
+        13,
+        12,
+        13,
+        12,
+        13
+      ],
+      "Checkpoints": [
+        {
+          "Minute": 30,
+          "Grade": 4,
+          "Mana": 1084,
+          "Guests": 4,
+          "Workers": 3,
+          "Facilities": 8,
+          "CallLevel": 0,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 24.09
+        },
+        {
+          "Minute": 60,
+          "Grade": 9,
+          "Mana": 3743,
+          "Guests": 9,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 5,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 61.68
+        },
+        {
+          "Minute": 90,
+          "Grade": 14,
+          "Mana": 8979,
+          "Guests": 15.5,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 11,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 124.31
+        },
+        {
+          "Minute": 120,
+          "Grade": 20,
+          "Mana": 10940,
+          "Guests": 21.5,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 17.5,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 194.55
+        },
+        {
+          "Minute": 150,
+          "Grade": 25,
+          "Mana": 17430,
+          "Guests": 26.5,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 23,
+          "HeroLaps": 1,
+          "TickMsPerGameHourOrHalf": 278.14
+        },
+        {
+          "Minute": 180,
+          "Grade": 29,
+          "Mana": 15175,
+          "Guests": 30,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 28,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 363.66
+        },
+        {
+          "Minute": 210,
+          "Grade": 32,
+          "Mana": 12462,
+          "Guests": 35.5,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 33,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 435.4
+        },
+        {
+          "Minute": 240,
+          "Grade": 36,
+          "Mana": 16866,
+          "Guests": 43,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 37,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 530.22
+        }
+      ],
+      "MaxGuestsMedian": 48.5,
+      "MaxGuestsMax": 51
+    },
+    {
+      "Group": "SlimesFirst/300s/4h",
+      "N": 10,
+      "GoalsMedian": [
+        33.84,
+        56.6,
+        72.43,
+        86.93,
+        102.54,
+        117.38,
+        133.23,
+        152.48
+      ],
+      "GoalSpanMedian": [
+        33.84,
+        23.49,
+        15.38,
+        14.75,
+        15.31,
+        15.24,
+        15.42,
+        19.16
+      ],
+      "GradeOnlyWaitMedian": [
+        22.64,
+        21.04,
+        11.58,
+        11.43,
+        11.78,
+        11.61,
+        12.17,
+        16.24
+      ],
+      "GoalsWhereGradeWasLast": 80,
+      "GoalsDone": 80,
+      "GradeOnlyShareRange": [
+        0.7,
+        0.82
+      ],
+      "Milestones": {
+        "FirstHire": 5,
+        "FirstLevelUp": 5,
+        "FirstEvolved": 10.64,
+        "FirstNode": 15,
+        "FirstDuel": 6.31,
+        "FirstChallenge": 35,
+        "FirstRegular": 23.21,
+        "AllNodes": 37.5,
+        "Power96": 49.88
+      },
+      "PerMinute": {
+        "Satisfied": {
+          "0-30": 2.37,
+          "30-60": 5.68,
+          "60-120": 10.33,
+          "120-180": 11.12,
+          "180-240": 11.05
+        },
+        "Duels": {
+          "0-30": 0.6,
+          "30-60": 1.03,
+          "60-120": 4.03,
+          "120-180": 8.18,
+          "180-240": 10.45
+        },
+        "Evolutions": {
+          "0-30": 0.1,
+          "30-60": 0.1,
+          "60-120": 0.05,
+          "120-180": 0,
+          "180-240": 0
+        },
+        "ChallengeResults": {
+          "0-30": 0,
+          "30-60": 0.17,
+          "60-120": 0.2,
+          "120-180": 0.2,
+          "180-240": 0.2
+        },
+        "GradeUps": {
+          "0-30": 0.13,
+          "30-60": 0.17,
+          "60-120": 0.2,
+          "120-180": 0.15,
+          "180-240": 0.13
+        },
+        "Commands": {
+          "0-30": 0.75,
+          "30-60": 1.77,
+          "60-120": 0.42,
+          "120-180": 0.3,
+          "180-240": 0.25
+        }
+      },
+      "DuelsTotal": 14007,
+      "DuelLossesTotal": 5,
+      "ChallengeLossesPerRun": [
+        20,
+        20,
+        19,
+        20,
+        20,
+        20,
+        19,
+        20,
+        19,
+        20
+      ],
+      "RegularArrivalsPerRun": [
+        1,
+        1,
+        0,
+        3,
+        1,
+        0,
+        2,
+        1,
+        1,
+        1
+      ],
+      "LongestHighlightGapAfter30Median": 5.06,
+      "LongestCommandGapMedian": 5,
+      "CommandGapsOver5MinMedian": 240,
+      "CommandsAfterGoal8PerRun": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        21,
+        20,
+        20,
+        20
+      ],
+      "Checkpoints": [
+        {
+          "Minute": 30,
+          "Grade": 4,
+          "Mana": 1083,
+          "Guests": 4,
+          "Workers": 3,
+          "Facilities": 8,
+          "CallLevel": 0,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 24.41
+        },
+        {
+          "Minute": 60,
+          "Grade": 9,
+          "Mana": 3600,
+          "Guests": 8,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 4,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 58.39
+        },
+        {
+          "Minute": 90,
+          "Grade": 15,
+          "Mana": 7011,
+          "Guests": 14,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 11,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 119
+        },
+        {
+          "Minute": 120,
+          "Grade": 21,
+          "Mana": 12219,
+          "Guests": 20.5,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 17,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 196.66
+        },
+        {
+          "Minute": 150,
+          "Grade": 26,
+          "Mana": 10501,
+          "Guests": 24,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 22,
+          "HeroLaps": 1,
+          "TickMsPerGameHourOrHalf": 282.62
+        },
+        {
+          "Minute": 180,
+          "Grade": 30,
+          "Mana": 8949,
+          "Guests": 27,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 23,
+          "HeroLaps": 1,
+          "TickMsPerGameHourOrHalf": 336.57
+        },
+        {
+          "Minute": 210,
+          "Grade": 34,
+          "Mana": 9731,
+          "Guests": 32,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 24,
+          "HeroLaps": 1,
+          "TickMsPerGameHourOrHalf": 371.2
+        },
+        {
+          "Minute": 240,
+          "Grade": 37.5,
+          "Mana": 13050,
+          "Guests": 35,
+          "Workers": 9,
+          "Facilities": 12,
+          "CallLevel": 25,
+          "HeroLaps": 1,
+          "TickMsPerGameHourOrHalf": 415.94
+        }
+      ],
+      "MaxGuestsMedian": 40,
+      "MaxGuestsMax": 42
+    },
+    {
+      "Group": "MatchedFirst/1s/8h",
+      "N": 2,
+      "GoalsMedian": [
+        31.49,
+        50.45,
+        64.64,
+        77.83,
+        92.57,
+        106.99,
+        121.5,
+        137.15
+      ],
+      "GoalSpanMedian": [
+        31.48,
+        18.96,
+        14.19,
+        13.19,
+        14.74,
+        14.42,
+        14.5,
+        15.66
+      ],
+      "GradeOnlyWaitMedian": [
+        23.92,
+        17.36,
+        12.18,
+        10.81,
+        12.51,
+        12.4,
+        12.36,
+        13.53
+      ],
+      "GoalsWhereGradeWasLast": 16,
+      "GoalsDone": 16,
+      "GradeOnlyShareRange": [
+        0.84,
+        0.84
+      ],
+      "Milestones": {
+        "FirstHire": 0.67,
+        "FirstLevelUp": 0.88,
+        "FirstEvolved": 7.56,
+        "FirstNode": 10.23,
+        "FirstDuel": 3.19,
+        "FirstChallenge": 32.87,
+        "FirstRegular": 23.42,
+        "AllNodes": 30,
+        "Power96": 12.72
+      },
+      "PerMinute": {
+        "Satisfied": {
+          "0-30": 3.03,
+          "30-60": 7.22,
+          "60-120": 10.73,
+          "120-180": 11,
+          "180-240": 11.05
+        },
+        "Duels": {
+          "0-30": 0.55,
+          "30-60": 1.2,
+          "60-120": 3.6,
+          "120-180": 7.16,
+          "180-240": 10.27
+        },
+        "Evolutions": {
+          "0-30": 0.1,
+          "30-60": 0.1,
+          "60-120": 0,
+          "120-180": 0,
+          "180-240": 0
+        },
+        "ChallengeResults": {
+          "0-30": 0,
+          "30-60": 0.3,
+          "60-120": 0.3,
+          "120-180": 0.05,
+          "180-240": 0
+        },
+        "GradeUps": {
+          "0-30": 0.13,
+          "30-60": 0.23,
+          "60-120": 0.2,
+          "120-180": 0.13,
+          "180-240": 0.12
+        },
+        "Commands": {
+          "0-30": 0.83,
+          "30-60": 1.37,
+          "60-120": 0.54,
+          "120-180": 0.2,
+          "180-240": 0.14
+        }
+      },
+      "DuelsTotal": 12855,
+      "DuelLossesTotal": 0,
+      "ChallengeLossesPerRun": [
+        0,
+        0
+      ],
+      "RegularArrivalsPerRun": [
+        1,
+        1
+      ],
+      "LongestHighlightGapAfter30Median": 9.65,
+      "LongestCommandGapMedian": 7.02,
+      "CommandGapsOver5MinMedian": 346,
+      "CommandsAfterGoal8PerRun": [
+        53,
+        53
+      ],
+      "Checkpoints": [
+        {
+          "Minute": 60,
+          "Grade": 11,
+          "Mana": 1961,
+          "Guests": 11,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 8,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 104.47
+        },
+        {
+          "Minute": 120,
+          "Grade": 23,
+          "Mana": 5605,
+          "Guests": 22.5,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 22,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 410.1
+        },
+        {
+          "Minute": 180,
+          "Grade": 31,
+          "Mana": 7722,
+          "Guests": 34,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 31.5,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 751.87
+        },
+        {
+          "Minute": 240,
+          "Grade": 38,
+          "Mana": 13532,
+          "Guests": 43,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 40,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 1079.61
+        },
+        {
+          "Minute": 300,
+          "Grade": 46,
+          "Mana": 10725,
+          "Guests": 63,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 49.5,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 1460.96
+        },
+        {
+          "Minute": 360,
+          "Grade": 54,
+          "Mana": 9596,
+          "Guests": 66,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 59,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 1846.95
+        },
+        {
+          "Minute": 420,
+          "Grade": 62,
+          "Mana": 7972,
+          "Guests": 87.5,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 69,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 2368.61
+        },
+        {
+          "Minute": 480,
+          "Grade": 71,
+          "Mana": 22388,
+          "Guests": 110.5,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 79,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 3026.93
+        }
+      ],
+      "MaxGuestsMedian": 123.5,
+      "MaxGuestsMax": 124
+    }
+  ],
+  "Facilities": [
+    {
+      "Group": "MatchedFirst/1s/4h/facilities24",
+      "N": 10,
+      "GoalsMedian": [
+        31.39,
+        51.93,
+        65.3,
+        78.02,
+        91.03,
+        103.96,
+        116.88,
+        131.25
+      ],
+      "GoalSpanMedian": [
+        31.38,
+        20.15,
+        13.67,
+        12.82,
+        12.8,
+        12.87,
+        13.3,
+        14.45
+      ],
+      "GradeOnlyWaitMedian": [
+        23.24,
+        19.28,
+        10.9,
+        10.32,
+        10.06,
+        9.75,
+        10.32,
+        11.3
+      ],
+      "GoalsWhereGradeWasLast": 80,
+      "GoalsDone": 80,
+      "GradeOnlyShareRange": [
+        0.76,
+        0.9
+      ],
+      "Milestones": {
+        "FirstHire": 0.67,
+        "FirstLevelUp": 0.9,
+        "FirstEvolved": 7.43,
+        "FirstNode": 10.06,
+        "FirstDuel": 2.08,
+        "FirstChallenge": 32.68,
+        "FirstRegular": 21.87,
+        "AllNodes": 30.26,
+        "Power96": 12.72
+      },
+      "PerMinute": {
+        "Satisfied": {
+          "0-30": 2.9,
+          "30-60": 7.93,
+          "60-120": 19.13,
+          "120-180": 22.18,
+          "180-240": 22.38
+        },
+        "Duels": {
+          "0-30": 0.6,
+          "30-60": 0.75,
+          "60-120": 2.13,
+          "120-180": 4.18,
+          "180-240": 6.22
+        },
+        "Evolutions": {
+          "0-30": 0.1,
+          "30-60": 0.1,
+          "60-120": 0,
+          "120-180": 0,
+          "180-240": 0
+        },
+        "ChallengeResults": {
+          "0-30": 0,
+          "30-60": 0.3,
+          "60-120": 0.3,
+          "120-180": 0.03,
+          "180-240": 0
+        },
+        "GradeUps": {
+          "0-30": 0.13,
+          "30-60": 0.2,
+          "60-120": 0.23,
+          "120-180": 0.13,
+          "180-240": 0.12
+        },
+        "Commands": {
+          "0-30": 0.83,
+          "30-60": 1.78,
+          "60-120": 0.58,
+          "120-180": 0.22,
+          "180-240": 0.17
+        }
+      },
+      "DuelsTotal": 7989,
+      "DuelLossesTotal": 0,
+      "ChallengeLossesPerRun": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "RegularArrivalsPerRun": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        0,
+        2,
+        1,
+        1,
+        3
+      ],
+      "LongestHighlightGapAfter30Median": 9.71,
+      "LongestCommandGapMedian": 5.91,
+      "CommandGapsOver5MinMedian": 111.13,
+      "CommandsAfterGoal8PerRun": [
+        17,
+        17,
+        18,
+        20,
+        18,
+        17,
+        18,
+        20,
+        19,
+        18
+      ],
+      "Checkpoints": [
+        {
+          "Minute": 30,
+          "Grade": 4,
+          "Mana": 586,
+          "Guests": 5,
+          "Workers": 3,
+          "Facilities": 9,
+          "CallLevel": 0,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 28.26
+        },
+        {
+          "Minute": 60,
+          "Grade": 10,
+          "Mana": 1612,
+          "Guests": 12,
+          "Workers": 6,
+          "Facilities": 24,
+          "CallLevel": 8,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 73.94
+        },
+        {
+          "Minute": 90,
+          "Grade": 17,
+          "Mana": 3372,
+          "Guests": 26,
+          "Workers": 6,
+          "Facilities": 24,
+          "CallLevel": 16,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 159.2
+        },
+        {
+          "Minute": 120,
+          "Grade": 24,
+          "Mana": 6172,
+          "Guests": 34.5,
+          "Workers": 6,
+          "Facilities": 24,
+          "CallLevel": 24,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 275.15
+        },
+        {
+          "Minute": 150,
+          "Grade": 29,
+          "Mana": 8715,
+          "Guests": 43,
+          "Workers": 6,
+          "Facilities": 24,
+          "CallLevel": 30,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 387.71
+        },
+        {
+          "Minute": 180,
+          "Grade": 32,
+          "Mana": 5814,
+          "Guests": 46.5,
+          "Workers": 6,
+          "Facilities": 24,
+          "CallLevel": 36,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 473.01
+        },
+        {
+          "Minute": 210,
+          "Grade": 36,
+          "Mana": 9960,
+          "Guests": 51,
+          "Workers": 6,
+          "Facilities": 24,
+          "CallLevel": 41,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 562.74
+        },
+        {
+          "Minute": 240,
+          "Grade": 39,
+          "Mana": 10571,
+          "Guests": 57.5,
+          "Workers": 6,
+          "Facilities": 24,
+          "CallLevel": 46,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 660.57
+        }
+      ],
+      "MaxGuestsMedian": 66,
+      "MaxGuestsMax": 68
+    },
+    {
+      "Group": "MatchedFirst/1s/4h/facilitiesMax",
+      "N": 10,
+      "GoalsMedian": [
+        31.39,
+        54.21,
+        68.85,
+        83.6,
+        96.73,
+        108.79,
+        120.08,
+        130.97
+      ],
+      "GoalSpanMedian": [
+        31.38,
+        22.69,
+        14.94,
+        14.66,
+        13.16,
+        12.1,
+        11.59,
+        10.63
+      ],
+      "GradeOnlyWaitMedian": [
+        23.24,
+        21.46,
+        13.04,
+        11.95,
+        11.52,
+        10.65,
+        9.65,
+        7.53
+      ],
+      "GoalsWhereGradeWasLast": 80,
+      "GoalsDone": 80,
+      "GradeOnlyShareRange": [
+        0.81,
+        0.87
+      ],
+      "Milestones": {
+        "FirstHire": 0.67,
+        "FirstLevelUp": 0.9,
+        "FirstEvolved": 7.43,
+        "FirstNode": 10.06,
+        "FirstDuel": 2.08,
+        "FirstChallenge": 32.68,
+        "FirstRegular": 21.87,
+        "AllNodes": 30.26,
+        "Power96": 12.72
+      },
+      "PerMinute": {
+        "Satisfied": {
+          "0-30": 2.9,
+          "30-60": 7.15,
+          "60-120": 22.9,
+          "120-180": 55.23,
+          "180-240": 80.14
+        },
+        "Duels": {
+          "0-30": 0.6,
+          "30-60": 0.17,
+          "60-120": 0.44,
+          "120-180": 1.09,
+          "180-240": 1.63
+        },
+        "Evolutions": {
+          "0-30": 0.1,
+          "30-60": 0.1,
+          "60-120": 0,
+          "120-180": 0,
+          "180-240": 0
+        },
+        "ChallengeResults": {
+          "0-30": 0,
+          "30-60": 0.3,
+          "60-120": 0.32,
+          "120-180": 0.03,
+          "180-240": 0
+        },
+        "GradeUps": {
+          "0-30": 0.13,
+          "30-60": 0.18,
+          "60-120": 0.23,
+          "120-180": 0.22,
+          "180-240": 0.2
+        },
+        "Commands": {
+          "0-30": 0.83,
+          "30-60": 4.22,
+          "60-120": 0.6,
+          "120-180": 0.3,
+          "180-240": 0.27
+        }
+      },
+      "DuelsTotal": 2122,
+      "DuelLossesTotal": 1,
+      "ChallengeLossesPerRun": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "RegularArrivalsPerRun": [
+        1,
+        1,
+        1,
+        1,
+        3,
+        0,
+        2,
+        1,
+        1,
+        3
+      ],
+      "LongestHighlightGapAfter30Median": 5.68,
+      "LongestCommandGapMedian": 4.06,
+      "CommandGapsOver5MinMedian": 0,
+      "CommandsAfterGoal8PerRun": [
+        26,
+        26,
+        27,
+        29,
+        27,
+        26,
+        26,
+        29,
+        29,
+        26
+      ],
+      "Checkpoints": [
+        {
+          "Minute": 30,
+          "Grade": 4,
+          "Mana": 586,
+          "Guests": 5,
+          "Workers": 3,
+          "Facilities": 9,
+          "CallLevel": 0,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 28.4
+        },
+        {
+          "Minute": 60,
+          "Grade": 10,
+          "Mana": 1294,
+          "Guests": 9,
+          "Workers": 6,
+          "Facilities": 99,
+          "CallLevel": 6,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 68.31
+        },
+        {
+          "Minute": 90,
+          "Grade": 16,
+          "Mana": 2950,
+          "Guests": 18.5,
+          "Workers": 6,
+          "Facilities": 99,
+          "CallLevel": 14,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 142.82
+        },
+        {
+          "Minute": 120,
+          "Grade": 23.5,
+          "Mana": 5233,
+          "Guests": 33.5,
+          "Workers": 6,
+          "Facilities": 99,
+          "CallLevel": 23,
+          "HeroLaps": 0,
+          "TickMsPerGameHourOrHalf": 256.23
+        },
+        {
+          "Minute": 150,
+          "Grade": 30,
+          "Mana": 8632,
+          "Guests": 53,
+          "Workers": 6,
+          "Facilities": 99,
+          "CallLevel": 30,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 404.46
+        },
+        {
+          "Minute": 180,
+          "Grade": 36,
+          "Mana": 7976,
+          "Guests": 71.5,
+          "Workers": 6,
+          "Facilities": 99,
+          "CallLevel": 39,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 528.78
+        },
+        {
+          "Minute": 210,
+          "Grade": 42,
+          "Mana": 8885,
+          "Guests": 85,
+          "Workers": 6,
+          "Facilities": 99,
+          "CallLevel": 47,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 629.5
+        },
+        {
+          "Minute": 240,
+          "Grade": 48,
+          "Mana": 11997,
+          "Guests": 99.5,
+          "Workers": 6,
+          "Facilities": 99,
+          "CallLevel": 54,
+          "HeroLaps": 2,
+          "TickMsPerGameHourOrHalf": 710.85
+        }
+      ],
+      "MaxGuestsMedian": 100,
+      "MaxGuestsMax": 101
+    }
+  ],
+  "Late": [
+    {
+      "Seed": 101,
+      "Goal8": 136.43,
+      "Teams": 25,
+      "HeroLaps": 24,
+      "LapAt": [
+        123.92,
+        127.81,
+        153.93,
+        174.94,
+        196.82,
+        218.14,
+        222.97,
+        231.4,
+        252.78,
+        274.42,
+        296.57,
+        319.45,
+        341.55,
+        364.57,
+        387.21,
+        409.5,
+        432.3,
+        455.61,
+        480.16,
+        503.13,
+        528.11,
+        551.76,
+        576.02,
+        599.94
+      ],
+      "DuelsAfterGoal8": 35187,
+      "DuelLosses": 3,
+      "ChallengeLosses": 0,
+      "RegularArrivals": 1,
+      "MaxGuests": 135,
+      "Checkpoints": [
+        {
+          "Minute": 60,
+          "Grade": 11,
+          "Mana": 1789,
+          "Guests": 11,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 8,
+          "HeroLaps": 0,
+          "TickMs": 116
+        },
+        {
+          "Minute": 120,
+          "Grade": 23,
+          "Mana": 7011,
+          "Guests": 24,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 22,
+          "HeroLaps": 0,
+          "TickMs": 474
+        },
+        {
+          "Minute": 180,
+          "Grade": 37,
+          "Mana": 67365,
+          "Guests": 34,
+          "Workers": 15,
+          "Facilities": 12,
+          "CallLevel": 25,
+          "HeroLaps": 4,
+          "TickMs": 912
+        },
+        {
+          "Minute": 240,
+          "Grade": 56,
+          "Mana": 25090,
+          "Guests": 46,
+          "Workers": 27,
+          "Facilities": 12,
+          "CallLevel": 36,
+          "HeroLaps": 8,
+          "TickMs": 1135
+        },
+        {
+          "Minute": 300,
+          "Grade": 77,
+          "Mana": 100699,
+          "Guests": 47,
+          "Workers": 36,
+          "Facilities": 12,
+          "CallLevel": 36,
+          "HeroLaps": 11,
+          "TickMs": 1834
+        },
+        {
+          "Minute": 360,
+          "Grade": 97,
+          "Mana": 209747,
+          "Guests": 65,
+          "Workers": 42,
+          "Facilities": 14,
+          "CallLevel": 36,
+          "HeroLaps": 13,
+          "TickMs": 2337
+        },
+        {
+          "Minute": 420,
+          "Grade": 117,
+          "Mana": 296012,
+          "Guests": 80,
+          "Workers": 51,
+          "Facilities": 17,
+          "CallLevel": 36,
+          "HeroLaps": 16,
+          "TickMs": 2687
+        },
+        {
+          "Minute": 480,
+          "Grade": 135,
+          "Mana": 380423,
+          "Guests": 95,
+          "Workers": 57,
+          "Facilities": 19,
+          "CallLevel": 36,
+          "HeroLaps": 18,
+          "TickMs": 3082
+        },
+        {
+          "Minute": 540,
+          "Grade": 155,
+          "Mana": 537561,
+          "Guests": 111,
+          "Workers": 66,
+          "Facilities": 22,
+          "CallLevel": 36,
+          "HeroLaps": 21,
+          "TickMs": 3763
+        },
+        {
+          "Minute": 600,
+          "Grade": 174,
+          "Mana": 634634,
+          "Guests": 105,
+          "Workers": 73,
+          "Facilities": 25,
+          "CallLevel": 36,
+          "HeroLaps": 24,
+          "TickMs": 3849
+        }
+      ]
+    },
+    {
+      "Seed": 202,
+      "Goal8": 137.88,
+      "Teams": 24,
+      "HeroLaps": 23,
+      "LapAt": [
+        123.33,
+        128.79,
+        155.39,
+        176.31,
+        198.43,
+        219.65,
+        224.44,
+        232.22,
+        253.56,
+        275.18,
+        297.26,
+        320.46,
+        342.58,
+        365.51,
+        388.02,
+        410.63,
+        433.36,
+        456.21,
+        480.03,
+        503.08,
+        527.53,
+        551.33,
+        575.94
+      ],
+      "DuelsAfterGoal8": 34836,
+      "DuelLosses": 3,
+      "ChallengeLosses": 0,
+      "RegularArrivals": 1,
+      "MaxGuests": 139,
+      "Checkpoints": [
+        {
+          "Minute": 60,
+          "Grade": 11,
+          "Mana": 2133,
+          "Guests": 11,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 8,
+          "HeroLaps": 0,
+          "TickMs": 105
+        },
+        {
+          "Minute": 120,
+          "Grade": 23,
+          "Mana": 4199,
+          "Guests": 21,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 22,
+          "HeroLaps": 0,
+          "TickMs": 388
+        },
+        {
+          "Minute": 180,
+          "Grade": 37,
+          "Mana": 66124,
+          "Guests": 31,
+          "Workers": 15,
+          "Facilities": 12,
+          "CallLevel": 25,
+          "HeroLaps": 4,
+          "TickMs": 737
+        },
+        {
+          "Minute": 240,
+          "Grade": 55,
+          "Mana": 23627,
+          "Guests": 49,
+          "Workers": 27,
+          "Facilities": 12,
+          "CallLevel": 36,
+          "HeroLaps": 8,
+          "TickMs": 1124
+        },
+        {
+          "Minute": 300,
+          "Grade": 76,
+          "Mana": 97600,
+          "Guests": 46,
+          "Workers": 36,
+          "Facilities": 12,
+          "CallLevel": 36,
+          "HeroLaps": 11,
+          "TickMs": 1755
+        },
+        {
+          "Minute": 360,
+          "Grade": 96,
+          "Mana": 207418,
+          "Guests": 68,
+          "Workers": 42,
+          "Facilities": 14,
+          "CallLevel": 36,
+          "HeroLaps": 13,
+          "TickMs": 2219
+        },
+        {
+          "Minute": 420,
+          "Grade": 116,
+          "Mana": 290858,
+          "Guests": 69,
+          "Workers": 51,
+          "Facilities": 17,
+          "CallLevel": 36,
+          "HeroLaps": 16,
+          "TickMs": 2591
+        },
+        {
+          "Minute": 480,
+          "Grade": 134,
+          "Mana": 375025,
+          "Guests": 97,
+          "Workers": 57,
+          "Facilities": 19,
+          "CallLevel": 36,
+          "HeroLaps": 18,
+          "TickMs": 2907
+        },
+        {
+          "Minute": 540,
+          "Grade": 155,
+          "Mana": 533079,
+          "Guests": 99,
+          "Workers": 66,
+          "Facilities": 22,
+          "CallLevel": 36,
+          "HeroLaps": 21,
+          "TickMs": 3631
+        },
+        {
+          "Minute": 600,
+          "Grade": 172,
+          "Mana": 627384,
+          "Guests": 106,
+          "Workers": 72,
+          "Facilities": 24,
+          "CallLevel": 36,
+          "HeroLaps": 23,
+          "TickMs": 3740
+        }
+      ]
+    },
+    {
+      "Seed": 303,
+      "Goal8": 139.7,
+      "Teams": 24,
+      "HeroLaps": 23,
+      "LapAt": [
+        126.45,
+        129.99,
+        157.13,
+        178.15,
+        200.03,
+        221.38,
+        226.07,
+        233.42,
+        254.78,
+        276.22,
+        298.1,
+        320.65,
+        343.5,
+        366.96,
+        389.18,
+        411.58,
+        434.53,
+        456.89,
+        480.8,
+        504.17,
+        528.68,
+        552.23,
+        576.75
+      ],
+      "DuelsAfterGoal8": 34437,
+      "DuelLosses": 3,
+      "ChallengeLosses": 0,
+      "RegularArrivals": 1,
+      "MaxGuests": 136,
+      "Checkpoints": [
+        {
+          "Minute": 60,
+          "Grade": 10,
+          "Mana": 2512,
+          "Guests": 10,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 7,
+          "HeroLaps": 0,
+          "TickMs": 99
+        },
+        {
+          "Minute": 120,
+          "Grade": 23,
+          "Mana": 1624,
+          "Guests": 24,
+          "Workers": 6,
+          "Facilities": 12,
+          "CallLevel": 22,
+          "HeroLaps": 0,
+          "TickMs": 414
+        },
+        {
+          "Minute": 180,
+          "Grade": 36,
+          "Mana": 63635,
+          "Guests": 34,
+          "Workers": 15,
+          "Facilities": 12,
+          "CallLevel": 25,
+          "HeroLaps": 4,
+          "TickMs": 791
+        },
+        {
+          "Minute": 240,
+          "Grade": 55,
+          "Mana": 21354,
+          "Guests": 42,
+          "Workers": 27,
+          "Facilities": 12,
+          "CallLevel": 36,
+          "HeroLaps": 8,
+          "TickMs": 1123
+        },
+        {
+          "Minute": 300,
+          "Grade": 75,
+          "Mana": 96344,
+          "Guests": 51,
+          "Workers": 36,
+          "Facilities": 12,
+          "CallLevel": 36,
+          "HeroLaps": 11,
+          "TickMs": 1769
+        },
+        {
+          "Minute": 360,
+          "Grade": 95,
+          "Mana": 202930,
+          "Guests": 65,
+          "Workers": 42,
+          "Facilities": 14,
+          "CallLevel": 36,
+          "HeroLaps": 13,
+          "TickMs": 2195
+        },
+        {
+          "Minute": 420,
+          "Grade": 115,
+          "Mana": 287236,
+          "Guests": 75,
+          "Workers": 51,
+          "Facilities": 17,
+          "CallLevel": 36,
+          "HeroLaps": 16,
+          "TickMs": 2721
+        },
+        {
+          "Minute": 480,
+          "Grade": 133,
+          "Mana": 369006,
+          "Guests": 98,
+          "Workers": 57,
+          "Facilities": 19,
+          "CallLevel": 36,
+          "HeroLaps": 18,
+          "TickMs": 2876
+        },
+        {
+          "Minute": 540,
+          "Grade": 154,
+          "Mana": 526907,
+          "Guests": 97,
+          "Workers": 66,
+          "Facilities": 22,
+          "CallLevel": 36,
+          "HeroLaps": 21,
+          "TickMs": 3677
+        },
+        {
+          "Minute": 600,
+          "Grade": 171,
+          "Mana": 620663,
+          "Guests": 96,
+          "Workers": 72,
+          "Facilities": 24,
+          "CallLevel": 36,
+          "HeroLaps": 23,
+          "TickMs": 3764
+        }
+      ]
+    }
+  ],
+  "Roster": {
+    "Note": "Per run counts by minute window. A name evicted and re-picked in the same tick is not seen (about 1 in 13 joins), so joins and evictions are slight undercounts.",
+    "Runs": [
+      {
+        "Policy": "MatchedFirst",
+        "Seed": 101,
+        "Joins": {
+          "0-30": 9,
+          "30-60": 43,
+          "60-120": 133,
+          "120-240": 240
+        },
+        "Evictions": {
+          "0-30": 0,
+          "30-60": 40,
+          "60-120": 133,
+          "120-240": 240
+        },
+        "EvictedBeforeRestEnded": {
+          "0-30": 0,
+          "30-60": 40,
+          "60-120": 133,
+          "120-240": 240
+        },
+        "RegularArrivals": {
+          "0-30": 1,
+          "30-60": 0,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "Satisfied": {
+          "0-30": 91,
+          "30-60": 206,
+          "60-120": 648,
+          "120-240": 1323
+        },
+        "GradeAt240": 38,
+        "GuestsAt240": 42,
+        "GoalsDone": 8
+      },
+      {
+        "Policy": "MatchedFirst",
+        "Seed": 202,
+        "Joins": {
+          "0-30": 21,
+          "30-60": 43,
+          "60-120": 133,
+          "120-240": 244
+        },
+        "Evictions": {
+          "0-30": 9,
+          "30-60": 43,
+          "60-120": 133,
+          "120-240": 244
+        },
+        "EvictedBeforeRestEnded": {
+          "0-30": 9,
+          "30-60": 43,
+          "60-120": 133,
+          "120-240": 244
+        },
+        "RegularArrivals": {
+          "0-30": 1,
+          "30-60": 0,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "Satisfied": {
+          "0-30": 91,
+          "30-60": 227,
+          "60-120": 639,
+          "120-240": 1324
+        },
+        "GradeAt240": 38,
+        "GuestsAt240": 44,
+        "GoalsDone": 8
+      },
+      {
+        "Policy": "MatchedFirst",
+        "Seed": 303,
+        "Joins": {
+          "0-30": 13,
+          "30-60": 29,
+          "60-120": 108,
+          "120-240": 253
+        },
+        "Evictions": {
+          "0-30": 1,
+          "30-60": 29,
+          "60-120": 108,
+          "120-240": 253
+        },
+        "EvictedBeforeRestEnded": {
+          "0-30": 1,
+          "30-60": 29,
+          "60-120": 108,
+          "120-240": 253
+        },
+        "RegularArrivals": {
+          "0-30": 1,
+          "30-60": 0,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "Satisfied": {
+          "0-30": 77,
+          "30-60": 201,
+          "60-120": 650,
+          "120-240": 1320
+        },
+        "GradeAt240": 38,
+        "GuestsAt240": 42,
+        "GoalsDone": 8
+      },
+      {
+        "Policy": "Passive",
+        "Seed": 101,
+        "Joins": {
+          "0-30": 2,
+          "30-60": 10,
+          "60-120": 20,
+          "120-240": 32
+        },
+        "Evictions": {
+          "0-30": 0,
+          "30-60": 0,
+          "60-120": 20,
+          "120-240": 32
+        },
+        "EvictedBeforeRestEnded": {
+          "0-30": 0,
+          "30-60": 0,
+          "60-120": 9,
+          "120-240": 14
+        },
+        "RegularArrivals": {
+          "0-30": 1,
+          "30-60": 4,
+          "60-120": 15,
+          "120-240": 37
+        },
+        "Satisfied": {
+          "0-30": 41,
+          "30-60": 39,
+          "60-120": 114,
+          "120-240": 161
+        },
+        "GradeAt240": 7,
+        "GuestsAt240": 4,
+        "GoalsDone": 0
+      },
+      {
+        "Policy": "Passive",
+        "Seed": 202,
+        "Joins": {
+          "0-30": 10,
+          "30-60": 7,
+          "60-120": 19,
+          "120-240": 20
+        },
+        "Evictions": {
+          "0-30": 0,
+          "30-60": 5,
+          "60-120": 19,
+          "120-240": 20
+        },
+        "EvictedBeforeRestEnded": {
+          "0-30": 0,
+          "30-60": 4,
+          "60-120": 15,
+          "120-240": 7
+        },
+        "RegularArrivals": {
+          "0-30": 3,
+          "30-60": 11,
+          "60-120": 15,
+          "120-240": 49
+        },
+        "Satisfied": {
+          "0-30": 40,
+          "30-60": 41,
+          "60-120": 114,
+          "120-240": 155
+        },
+        "GradeAt240": 7,
+        "GuestsAt240": 3,
+        "GoalsDone": 0
+      },
+      {
+        "Policy": "Passive",
+        "Seed": 303,
+        "Joins": {
+          "0-30": 5,
+          "30-60": 6,
+          "60-120": 20,
+          "120-240": 21
+        },
+        "Evictions": {
+          "0-30": 0,
+          "30-60": 0,
+          "60-120": 19,
+          "120-240": 21
+        },
+        "EvictedBeforeRestEnded": {
+          "0-30": 0,
+          "30-60": 0,
+          "60-120": 13,
+          "120-240": 11
+        },
+        "RegularArrivals": {
+          "0-30": 1,
+          "30-60": 7,
+          "60-120": 15,
+          "120-240": 46
+        },
+        "Satisfied": {
+          "0-30": 36,
+          "30-60": 39,
+          "60-120": 112,
+          "120-240": 162
+        },
+        "GradeAt240": 7,
+        "GuestsAt240": 3,
+        "GoalsDone": 0
+      }
+    ]
+  },
+  "FacilityPack": {
+    "Script": "Docs/Design/Measurements/MeasureHabitatFacilityPack20261215.cs",
+    "Seed": 101,
+    "NodesOpen": "11/11",
+    "Facilities": 116,
+    "NewlyPlaced": 106,
+    "ReachableWorkCell": 116,
+    "Note": "Each cell tries ore then plant. Casual design section 18 and the MaxHeroLap comment say 36."
+  },
+  "RosterForget40": {
+    "Note": "Same StartRoster runs after W1 (2026-12-15): a full roster only drops someone whose last visit is over RegularForgetSeconds 2400.",
+    "Runs": [
+      {
+        "Policy": "MatchedFirst",
+        "Seed": 101,
+        "Joins": {
+          "0-30": 9,
+          "30-60": 3,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "Evictions": {
+          "0-30": 0,
+          "30-60": 0,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "RegularArrivals": {
+          "0-30": 1,
+          "30-60": 13,
+          "60-120": 36,
+          "120-240": 72
+        },
+        "Goal8": 136.4
+      },
+      {
+        "Policy": "MatchedFirst",
+        "Seed": 202,
+        "Joins": {
+          "0-30": 12,
+          "30-60": 0,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "Evictions": {
+          "0-30": 0,
+          "30-60": 0,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "RegularArrivals": {
+          "0-30": 4,
+          "30-60": 18,
+          "60-120": 35,
+          "120-240": 71
+        },
+        "Goal8": 137.9
+      },
+      {
+        "Policy": "MatchedFirst",
+        "Seed": 303,
+        "Joins": {
+          "0-30": 12,
+          "30-60": 0,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "Evictions": {
+          "0-30": 0,
+          "30-60": 0,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "RegularArrivals": {
+          "0-30": 1,
+          "30-60": 16,
+          "60-120": 34,
+          "120-240": 72
+        },
+        "Goal8": 139.7
+      },
+      {
+        "Policy": "Passive",
+        "Seed": 101,
+        "Joins": {
+          "0-30": 2,
+          "30-60": 10,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "Evictions": {
+          "0-30": 0,
+          "30-60": 0,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "RegularArrivals": {
+          "0-30": 1,
+          "30-60": 4,
+          "60-120": 33,
+          "120-240": 60
+        },
+        "Goal8": null
+      },
+      {
+        "Policy": "Passive",
+        "Seed": 202,
+        "Joins": {
+          "0-30": 10,
+          "30-60": 2,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "Evictions": {
+          "0-30": 0,
+          "30-60": 0,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "RegularArrivals": {
+          "0-30": 3,
+          "30-60": 14,
+          "60-120": 32,
+          "120-240": 65
+        },
+        "Goal8": null
+      },
+      {
+        "Policy": "Passive",
+        "Seed": 303,
+        "Joins": {
+          "0-30": 5,
+          "30-60": 6,
+          "60-120": 1,
+          "120-240": 0
+        },
+        "Evictions": {
+          "0-30": 0,
+          "30-60": 0,
+          "60-120": 0,
+          "120-240": 0
+        },
+        "RegularArrivals": {
+          "0-30": 1,
+          "30-60": 7,
+          "60-120": 30,
+          "120-240": 67
+        },
+        "Goal8": null
+      }
+    ]
+  }
+}
