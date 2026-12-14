@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>채집 던전 · 단골 손님 보여 주기 목업 (2026-12-14)</title>
+<style>
+  /* 바탕은 플레이 모드 캡처(1280 × 720, 버섯 굴을 당겨 봄)이고 이름표는 게임 글꼴로 손님 머리 위 글 칸에 넣어 찍었다. 코드는 바꾸지 않았다. */
+  @font-face { font-family: px; src: url("../../../Assets/08.Fonts/x10y12pxDenkiChipHangul.otf"); }
+  :root { --mist:#a69998; --cream:#f6f2c3; --gold:#ef9e4e; }
+  body { margin:0; background:#160d13; font-family:px, monospace; color:var(--cream); padding:24px; width:1340px; }
+  .row { display:flex; gap:28px; }
+  .col { width:640px; }
+  h2 { font-size:22px; color:var(--gold); margin:0 0 6px; font-weight:normal; }
+  p { font-size:16px; color:var(--mist); margin:0 0 10px; line-height:1.5; }
+  img { width:640px; height:360px; image-rendering:pixelated; display:block; border:2px solid #4b3a55; }
+  .note { margin-top:18px; font-size:16px; color:var(--mist); line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="col">
+    <h2>가 · 단골은 머리 위 이름이 늘 보임</h2>
+    <p>단골만 "보리 · 3번째"를 머리 위에 계속 띄운다. 다른 손님 글자는 지금처럼 기다릴 때 · 마우스를 올릴 때만 보인다(12-09 결정). 단골이 많으면 굴이 글자로 덮일 수 있다.</p>
+    <img src="habitat-regular-guest-a-20261214.png" alt="">
+  </div>
+  <div class="col">
+    <h2>나 · 들어올 때 한 번 + 소식판 (추천)</h2>
+    <p>들어올 때 몇 초만 금빛 "보리 또 왔어요 · 3번째"를 띄우고, 소식판에 "단골 보리 · 3번째 방문"을 남긴다. 그 뒤로는 다른 손님처럼 마우스를 올릴 때 이름이 보인다.</p>
+    <img src="habitat-regular-guest-b-20261214.png" alt="">
+  </div>
+</div>
+<div class="note">다 · 소식판만: 오른쪽 그림의 왼쪽 위 줄 "단골 보리 · 3번째 방문"만 남기고 머리 위에는 아무것도 띄우지 않는다. 그림을 더 만들지 않아도 지금 화면에 들어간다.</div>
+</body>
+</html>

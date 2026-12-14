@@ -103,6 +103,7 @@
 
 > **2026-12-13 결정:** 1번은 사용자 "3%로 넣어 줘"로 정해 구현했다(`HabitatSettings.NodeSpeedPerOpen` 0.03, `HabitatGradeRules.GuestInterval`). 열기 버튼 글에 효과를 적는 일은 하지 않았다.
 > **2026-12-14 결정:** 2번은 사용자 "궁합 알리기" → "짧은 글"로 구현했다. 설치 창 카드 글(`HabitatInstallView.AffinityNote`)과 용사 열림 뒤 알림(`HabitatNoticeView.HeroHint`, 힘 합은 `HabitatWorkerRules.FullTeamPower`). 6단계 '첫 승리' 순간 대신 한 번만 뜨게 저장되는 용사 열림 알림에 붙였다(새 저장 값 없음).
+> **2026-12-14 결정:** 4위 T3 단골 손님은 사용자 "단골 손님 기획"으로 정했다(들어올 때 한 번 + 소식판 · 5명 중 1명 · 효과 없음 · 짧은 한글 이름). 기록은 [케주얼 전환 17장](DungeonHabitatCasualDesign.md), 구현 전.
 
 1. 노드 빠르기 값: 3% · 2% · 넣지 않음.
 2. 궁합 글: 설치 창 카드 글만 · 카드 글 + 6단계 뒤 알림 · 넣지 않음.
