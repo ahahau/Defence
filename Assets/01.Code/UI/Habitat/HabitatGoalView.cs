@@ -50,9 +50,9 @@ namespace Code.UI.Habitat
                 return;
             }
 
-            // 목표 6 · 7은 조건 하나와 도전 승리를 한 줄에 담는다.
+            // 목표 6 · 7은 조건 하나와 도전 승리를 한 줄에 담는다. 칸에 여유를 두려고 "도전"을 뺀다(2026-12-14 사용자 "둘 다 줄이기").
             int stageWin = HabitatChallengeRules.GoalStageWin(goal);
-            string stagePart = $"도전 {stageWin}단계 {Count(HabitatChallengeRules.HasWon(state, stageWin) ? 1 : 0, 1)}";
+            string stagePart = $"{stageWin}단계 {Count(HabitatChallengeRules.HasWon(state, stageWin) ? 1 : 0, 1)}";
             if (HabitatChallengeRules.GoalNeedsEvolvedKinds(goal))
             {
                 text.SetText($"{first}\n진화 골렘·꽃눈 {Count(kinds, 2)} · {stagePart}");
@@ -92,7 +92,7 @@ namespace Code.UI.Habitat
 
             _shownKey = key;
             int goals = HabitatChallengeRules.GoalCount;
-            text.SetText($"<color=#{Hex(HudPalette.HabitatGold)}>목표 {goals}/{goals} 완료</color> · 용사 {won}회차 승리\n다음 {next}회차 · 일꾼 있는 시설 {Count(Mathf.Min(working, next), next)}");
+            text.SetText($"<color=#{Hex(HudPalette.HabitatGold)}>목표 {goals}/{goals} 완료</color> · 용사 {won}회차 승리\n다음 {next}회차 · 일꾼 시설 {Count(Mathf.Min(working, next), next)}");
         }
 
         // 다 채운 조건은 숫자를 민트색으로 칠한다(글꼴에 체크 표시가 있는지 확인하지 않았다).

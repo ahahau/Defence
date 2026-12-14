@@ -181,8 +181,8 @@ namespace Code.UI.Habitat
             if (lap > 1 && route.Count > 0 && route.Count < lap) rule.SetText($"{lap}곳 중 {route.Count}곳만 갈 수 있음");
             // 길 위 시설 힘이 모두 같으면 가장 약한 곳이 따로 없다(2026-12-11 사용자 "힘이 모두 같을 때 규칙 줄").
             else if (lap > 1 && allSame) rule.SetText($"{lap}곳 차례로 · 모두 힘 {power}");
-            else if (lap > 1 && weakestAt > 0) rule.SetText($"{lap}곳 차례로 · 가장 약한 곳은 {weakestAt}곳째");
-            else if (lap > 1) rule.SetText($"시설 {lap}곳 차례로 · 지면 일꾼 하나 쉼");
+            else if (lap > 1 && weakestAt > 0) rule.SetText($"{lap}곳 차례로 · 가장 약한 곳 {weakestAt}곳째");
+            else if (lap > 1) rule.SetText($"{lap}곳 차례로 · 지면 일꾼 하나 쉼");
             else rule.SetText(enemy == power ? "힘이 같아 반반 · 지면 일꾼 하나 쉼" : "같으면 반반 · 지면 일꾼 하나 쉼");
             reward.SetText($"이기면 <color=#{Hex(HudPalette.HabitatMint)}>마력 {HabitatChallengeRules.RewardMana(settings, _stage, lap)}</color> · <color=#{Hex(HudPalette.HabitatGold)}>등급 +{HabitatChallengeRules.Points(settings, _stage, lap)}점</color>\n<color=#{Hex(HudPalette.HabitatPeach)}>일꾼 경험 +{settings.ExperiencePerWin} · 승리 +1</color>");
 
