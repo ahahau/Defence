@@ -329,6 +329,6 @@ F3는 최종 기획 점검에서 찾은 수입 단절을 막는다. 시작 시�
 | 열림 | 등급 문턱마다(사용자 "등급 문턱마다"). 고른 안의 예시 값 얼음 등급 10 · 용암 20 · 무덤 30. 잠긴 세트 버튼은 이름 대신 흐리게 "등급 n" |
 | 값 | 세트마다 2000 · 2500 · 3000 · 3500(세 세트 같음) |
 
-구현: 규칙 `HabitatDecorationRules`(세트 · 등급 잠금, 잠긴 세트 장식은 명령이 `DecorationLocked`로 막는다), 값 · 문턱은 `HabitatSettings.DecorationCosts` · `DecorationSetGrades`, 그림은 `HabitatArtSO.DecorThemes`(테마 팩 시트 Cavern · Cave-Magma · Temple), 탭은 `HabitatInstallView`의 세트 줄이다. 세트가 열려도 알림은 아직 없다. 2026-12-14 플레이 확인: 탭 `Mockups/habitat-theme-decor-tab-play-20261214.png`, 필드 `Mockups/habitat-theme-decor-field-play-20261214.png`.
+구현: 규칙 `HabitatDecorationRules`(세트 · 등급 잠금, 잠긴 세트 장식은 명령이 `DecorationLocked`로 막는다), 값 · 문턱은 `HabitatSettings.DecorationCosts` · `DecorationSetGrades`, 그림은 `HabitatArtSO.DecorThemes`(테마 팩 시트 Cavern · Cave-Magma · Temple), 탭은 `HabitatInstallView`의 세트 줄이다. 세트가 열리면 등급 알림 다음에 "{세트} 장식 열림 · 설치 창 장식 탭"을 한 줄 띄운다(2026-12-14 사용자 "어디서 사는지까지"). 2026-12-14 플레이 확인: 탭 `Mockups/habitat-theme-decor-tab-play-20261214.png`, 필드 `Mockups/habitat-theme-decor-field-play-20261214.png`.
 
-미정: 세트 줄의 "기본" 이름, 세트가 열릴 때 알림 문구, 약한 그림 셋(고드름 · 증기 구멍 · 해골)을 그대로 둘지. 종류 enum은 끝에만 더한다(저장 호환).
+미정: 세트 줄의 "기본" 이름, 약한 그림 셋(고드름 · 증기 구멍 · 해골)을 그대로 둘지. 종류 enum은 끝에만 더한다(저장 호환).

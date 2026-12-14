@@ -134,8 +134,15 @@ namespace Code.UI.Habitat
             if (_knownGrade < 0) _knownGrade = grade;
             if (grade > _knownGrade)
             {
+                int previous = _knownGrade;
                 _knownGrade = grade;
                 Enqueue($"등급 {grade} · {HabitatGradeRules.Label(grade)} · 손님 최대 {world.GuestCap}명");
+                // 그 사이 문턱을 넘은 장식 세트를 알린다(2026-12-14 사용자 "어디서 사는지까지", 케주얼 전환 14-1).
+                for (int set = 1; set < HabitatDecorationRules.SetCount; set++)
+                {
+                    int setGrade = HabitatDecorationRules.SetGrade(world.Settings, set);
+                    if (setGrade > previous && setGrade <= grade) Enqueue($"{HabitatNodeNames.DecorationSetName(set)} 장식 열림 · 설치 창 장식 탭");
+                }
             }
 
             int callLevel = world.State.CallLevel;
