@@ -39,6 +39,7 @@ namespace Code.Habitat
             HabitatWorldState state = world.State;
             int cost = DecorationCost(world.Settings, kind);
             if (cost <= 0) return HabitatCommandResult.InvalidChoice;
+            if (!HabitatDecorationRules.IsOpen(world.Settings, world.Grade, kind)) return HabitatCommandResult.DecorationLocked;
             if (!CanAfford(world, cost)) return HabitatCommandResult.NotEnoughMana;
             if (!HabitatGridRules.CanPlaceDecoration(world.Map, state.Facilities, state.Decorations, cell) || IsGuestStanding(world, cell)) return HabitatCommandResult.CannotPlaceHere;
 

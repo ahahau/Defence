@@ -52,6 +52,14 @@ public static class HabitatCaveSkin
     public const string IconChest = "DecorChest";
     public const string IconClear = "DecorClear";
 
+    // 테마 장식 세트 시트(2026-12-14 사용자, 케주얼 전환 14-1). 모두 Demonic Dungeon 테마 팩이다.
+    public const string FrozenSheet = "Assets/04.Sprites/Demonic-Dungeon-Frozen-Cavern-16x16/No-Background/Cavern.png";
+    public const string MagmaSheet = "Assets/04.Sprites/Demonic-Dungeon-Magma-Maze-16x16/No-Background/Cave-Magma.png";
+    public const string HauntedSheet = "Assets/04.Sprites/Demonic-Dungeon-Haunted-Temple-16x16/No-Background/Temple.png";
+
+    /// <summary>장식 종류의 아이콘 이름("Decor" + 종류). 기본 5종은 IconCandle ~ IconChest와 같다.</summary>
+    public static string DecorationIcon(Code.Habitat.HabitatDecorationKind kind) => "Decor" + kind;
+
     /// <summary>창 · 막대: 동굴 벽 테두리 + 먹색 바탕. 벽 칸(16)은 1배로 그려 높이 72 막대에도 버튼이 안쪽에 든다.</summary>
     public static Image Panel(RectTransform rt, bool raycast)
     {
@@ -209,6 +217,7 @@ public static class HabitatCaveSkin
 
     private static void EnsureIcons()
     {
+        EnsureThemeIcons();
         // 마지막에 더한 아이콘이 있으면 모두 있다(2026-12-10 장식 추가로 다시 만든다).
         if (System.IO.File.Exists($"{IconFolder}/{IconClear}.png")) return;
 
@@ -242,6 +251,51 @@ public static class HabitatCaveSkin
         UnityEngine.Object.DestroyImmediate(items);
         UnityEngine.Object.DestroyImmediate(cave);
         UnityEngine.Object.DestroyImmediate(monsters);
+    }
+
+    // 테마 장식 아이콘(2026-12-14): 소품 크기가 제각각이라 정사각 칸 아래 가운데에 놓는다. 조각 칸은 생성기의 FillThemeDecorations와 같다.
+    private static void EnsureThemeIcons()
+    {
+        if (System.IO.File.Exists($"{IconFolder}/{DecorationIcon(Code.Habitat.HabitatDecorationKind.Skull)}.png")) return;
+
+        UiKit.EnsureFolder(IconFolder);
+        Texture2D frozen = LoadSheetAt(FrozenSheet);
+        Texture2D magma = LoadSheetAt(MagmaSheet);
+        Texture2D haunted = LoadSheetAt(HauntedSheet);
+        SaveIconRect(frozen, new RectInt(95, 16, 18, 16), Code.Habitat.HabitatDecorationKind.IceRock);
+        SaveIconRect(frozen, new RectInt(97, 191, 7, 15), Code.Habitat.HabitatDecorationKind.Icicle);
+        SaveIconRect(frozen, new RectInt(2, 400, 11, 15), Code.Habitat.HabitatDecorationKind.StoneUrns);
+        SaveIconRect(frozen, new RectInt(1, 416, 14, 17), Code.Habitat.HabitatDecorationKind.IceBarrel);
+        SaveIconRect(magma, new RectInt(95, 16, 18, 16), Code.Habitat.HabitatDecorationKind.RedRock);
+        SaveIconRect(magma, new RectInt(128, 175, 16, 19), Code.Habitat.HabitatDecorationKind.Stalagmite);
+        SaveIconRect(magma, new RectInt(0, 367, 16, 16), Code.Habitat.HabitatDecorationKind.OrePile);
+        SaveIconRect(magma, new RectInt(0, 465, 16, 15), Code.Habitat.HabitatDecorationKind.SteamVent);
+        SaveIconRect(haunted, new RectInt(1, 273, 14, 14), Code.Habitat.HabitatDecorationKind.Pumpkin);
+        SaveIconRect(haunted, new RectInt(1, 319, 14, 17), Code.Habitat.HabitatDecorationKind.Tombstone);
+        SaveIconRect(haunted, new RectInt(2, 335, 12, 18), Code.Habitat.HabitatDecorationKind.GraveCross);
+        SaveIconRect(haunted, new RectInt(0, 352, 10, 9), Code.Habitat.HabitatDecorationKind.Skull);
+        UnityEngine.Object.DestroyImmediate(frozen);
+        UnityEngine.Object.DestroyImmediate(magma);
+        UnityEngine.Object.DestroyImmediate(haunted);
+    }
+
+    // rect는 위 왼쪽 기준이다.
+    private static void SaveIconRect(Texture2D sheet, RectInt rect, Code.Habitat.HabitatDecorationKind kind)
+    {
+        int side = Mathf.Max(16, Mathf.Max(rect.width, rect.height));
+        Texture2D texture = new Texture2D(side, side, TextureFormat.RGBA32, false);
+        texture.SetPixels32(new Color32[side * side]);
+        texture.SetPixels((side - rect.width) / 2, 0, rect.width, rect.height, sheet.GetPixels(rect.x, sheet.height - rect.y - rect.height, rect.width, rect.height));
+        string path = $"{IconFolder}/{DecorationIcon(kind)}.png";
+        Save(texture, path);
+        UiKit.ImportPixelSprite(path, Vector4.zero);
+    }
+
+    private static Texture2D LoadSheetAt(string path)
+    {
+        Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        texture.LoadImage(System.IO.File.ReadAllBytes(path));
+        return texture;
     }
 
     private static void SaveIcon(Texture2D sheet, int x, int yTop, string name)

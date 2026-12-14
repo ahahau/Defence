@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using Code.Habitat;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Code.UI.Habitat
 {
@@ -8,7 +10,8 @@ namespace Code.UI.Habitat
     /// 설치 패널(R9 · R10, 목업 habitat-mockup6-install-panel): 위 줄 버섯밭 · 수정 광맥, 아래 줄 슬라임 · 골렘 · 꽃눈(2026-12-10 사용자 "두 줄").
     /// 이 노드에 못 두거나 아직 열리지 않은 카드는 어둡게 잠근다.
     /// 카드를 고르면 패널을 닫고 칸 그리드 모드로 들어간다.
-    /// 장식 탭(2026-12-10 사용자 "설치 창에 '장식' 탭"): 위 줄 촛불 · 항아리 · 책장, 아래 줄 모닥불 · 보물상자 · 치우기.
+    /// 장식 탭(2026-12-10 사용자 "설치 창에 '장식' 탭"): 세트 줄(기본 · 얼음 · 용암 · 무덤, 2026-12-14 "가: 세트 줄") 아래 2줄 × 3칸.
+    /// 고른 세트의 장식이 앞 칸부터 들고 마지막 칸은 치우기다. 등급 문턱에 못 닿은 세트 버튼은 "등급 n"으로 잠근다.
     /// </summary>
     public sealed class HabitatInstallView : MonoBehaviour, IEscapeClosable
     {
@@ -29,13 +32,20 @@ namespace Code.UI.Habitat
         [SerializeField] private GameObject decorationTab;
         [SerializeField] private UiFrameButton facilityTabButton;
         [SerializeField] private UiFrameButton decorationTabButton;
-        [SerializeField, Tooltip("촛불 · 항아리 · 책장 · 모닥불 · 보물상자(HabitatDecorationKind) · 치우기 순서.")] private UiFrameButton[] decorationCards;
+        [SerializeField, Tooltip("장식 카드 칸 6개. 고른 세트의 장식이 앞부터 들고 마지막은 치우기.")] private UiFrameButton[] decorationCards;
         [SerializeField, Tooltip("장식 카드 값 글자. decorationCards와 같은 순서.")] private TMP_Text[] decorationCosts;
+        [SerializeField, Tooltip("장식 카드 이름 글자. decorationCards와 같은 순서.")] private TMP_Text[] decorationLabels;
+        [SerializeField, Tooltip("장식 카드 아이콘. decorationCards와 같은 순서.")] private Image[] decorationCardIcons;
+        [SerializeField, Tooltip("세트 버튼. 기본 · 얼음 · 용암 · 무덤 순서.")] private UiFrameButton[] decorationSetButtons;
+        [SerializeField, Tooltip("장식 아이콘. HabitatDecorationKind 번호 순서.")] private Sprite[] decorationIcons;
         [SerializeField] private UiFrameButton closeButton;
         [SerializeField] private UiFrameButton bottomCloseButton;
 
         private int _shownKey = int.MinValue;
         private bool _showDecorations;
+        private int _decorationSet;
+        private int _shownDecorationKey = int.MinValue;
+        private readonly List<UnityEngine.Events.UnityAction> _setActions = new List<UnityEngine.Events.UnityAction>();
 
         public bool IsOpen => controller != null && controller.Window == HabitatSideWindow.Install;
 
@@ -57,6 +67,15 @@ namespace Code.UI.Habitat
                 int index = i;
                 decorationCards[i].Button.onClick.AddListener(() => PickDecoration(index));
             }
+
+            _setActions.Clear();
+            for (int i = 0; decorationSetButtons != null && i < decorationSetButtons.Length; i++)
+            {
+                int set = i;
+                UnityEngine.Events.UnityAction action = () => _decorationSet = set;
+                _setActions.Add(action);
+                decorationSetButtons[i].Button.onClick.AddListener(action);
+            }
         }
 
         private void OnDisable()
@@ -74,6 +93,12 @@ namespace Code.UI.Habitat
             if (bottomCloseButton != null) bottomCloseButton.Button.onClick.RemoveListener(Close);
             if (facilityTabButton != null) facilityTabButton.Button.onClick.RemoveListener(ShowFacilities);
             if (decorationTabButton != null) decorationTabButton.Button.onClick.RemoveListener(ShowDecorations);
+            for (int i = 0; decorationSetButtons != null && i < decorationSetButtons.Length && i < _setActions.Count; i++)
+            {
+                if (decorationSetButtons[i] != null) decorationSetButtons[i].Button.onClick.RemoveListener(_setActions[i]);
+            }
+
+            _setActions.Clear();
             if (decorationCards == null) return;
             for (int i = 0; i < decorationCards.Length; i++)
             {
@@ -88,10 +113,12 @@ namespace Code.UI.Habitat
             if (!open)
             {
                 _shownKey = int.MinValue;
+                _shownDecorationKey = int.MinValue;
                 return;
             }
 
             HabitatWorld world = controller.World;
+            if (_showDecorations) SyncDecorationTab(world);
             int node = controller.SelectedNode;
             HabitatTile zone = world.Map.NodeTile(node);
             int facilityCost = world.Settings.FacilityCost;
@@ -111,8 +138,6 @@ namespace Code.UI.Habitat
             decorationTab.SetActive(_showDecorations);
             facilityTabButton.SetSelected(!_showDecorations);
             decorationTabButton.SetSelected(_showDecorations);
-            int kinds = decorationCards.Length - 1;
-            for (int i = 0; i < kinds && i < decorationCosts.Length; i++) decorationCosts[i].SetText("{0}", HabitatCommands.DecorationCost(world.Settings, (HabitatDecorationKind)i));
             costs[PlantCard].SetText("{0}", facilityCost);
             costs[OreCard].SetText("{0}", facilityCost);
             costs[SlimeCard].SetText("{0}", hireCost);
@@ -131,6 +156,47 @@ namespace Code.UI.Habitat
             SetCard(SlimeCard, slime);
             SetCard(GolemCard, slime && golemOpen);
             SetCard(FlowerCard, slime && flowerOpen);
+        }
+
+        // 세트 버튼 잠금과 고른 세트의 카드. 열린 세트 · 고른 세트가 바뀔 때만 다시 쓴다.
+        private void SyncDecorationTab(HabitatWorld world)
+        {
+            int grade = world.Grade;
+            int openMask = 0;
+            for (int set = 0; set < HabitatDecorationRules.SetCount; set++)
+            {
+                if (HabitatDecorationRules.IsSetOpen(world.Settings, grade, set)) openMask |= 1 << set;
+            }
+
+            if ((openMask & (1 << _decorationSet)) == 0) _decorationSet = 0;
+            int key = openMask * HabitatDecorationRules.SetCount + _decorationSet;
+            if (key == _shownDecorationKey) return;
+            _shownDecorationKey = key;
+
+            for (int set = 0; set < decorationSetButtons.Length; set++)
+            {
+                bool setOpen = (openMask & (1 << set)) != 0;
+                UiFrameButton button = decorationSetButtons[set];
+                button.SetInteractable(setOpen);
+                button.SetSelected(set == _decorationSet);
+                button.SetLabel(setOpen ? HabitatNodeNames.DecorationSetName(set) : $"등급 {HabitatDecorationRules.SetGrade(world.Settings, set)}");
+            }
+
+            IReadOnlyList<HabitatDecorationKind> kinds = HabitatDecorationRules.Kinds(_decorationSet);
+            int clearSlot = decorationCards.Length - 1;
+            for (int slot = 0; slot < clearSlot; slot++)
+            {
+                bool filled = slot < kinds.Count;
+                GameObject card = decorationCards[slot].gameObject;
+                if (card.activeSelf != filled) card.SetActive(filled);
+                if (!filled) continue;
+
+                HabitatDecorationKind kind = kinds[slot];
+                int index = (int)kind;
+                decorationLabels[slot].SetText(HabitatNodeNames.DecorationName(kind));
+                decorationCosts[slot].SetText("{0}", HabitatCommands.DecorationCost(world.Settings, kind));
+                if (decorationIcons != null && index < decorationIcons.Length) decorationCardIcons[slot].sprite = decorationIcons[index];
+            }
         }
 
         // "수정 광맥에서 힘 ×1.5". 배율은 설정에서 읽는다.
@@ -162,11 +228,17 @@ namespace Code.UI.Habitat
         private void ShowFacilities() => _showDecorations = false;
         private void ShowDecorations() => _showDecorations = true;
 
-        // 마지막 카드는 치우기다.
-        private void PickDecoration(int index)
+        // 마지막 카드는 치우기다. 나머지는 고른 세트의 같은 칸 장식이다.
+        private void PickDecoration(int slot)
         {
-            if (index >= decorationCards.Length - 1) controller.BeginClearDecoration();
-            else controller.BeginPlaceDecoration((HabitatDecorationKind)index);
+            if (slot >= decorationCards.Length - 1)
+            {
+                controller.BeginClearDecoration();
+                return;
+            }
+
+            IReadOnlyList<HabitatDecorationKind> kinds = HabitatDecorationRules.Kinds(_decorationSet);
+            if (slot < kinds.Count) controller.BeginPlaceDecoration(kinds[slot]);
         }
 
         private void PickPlant() => controller.BeginPlace(HabitatFacilityKind.Plant);

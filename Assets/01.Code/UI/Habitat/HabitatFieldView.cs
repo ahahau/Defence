@@ -395,14 +395,11 @@ namespace Code.UI.Habitat
             _overlayWait = _sprites.MakeAll(art.OverlayWait, foot);
             _overlayHurt = _sprites.MakeAll(art.OverlayHurt, foot);
 
-            _placedDecorSprites = new[]
-            {
-                _sprites.MakeAll(art.DecorationFrames(HabitatDecorationKind.Candle), center),
-                _sprites.MakeAll(art.DecorationFrames(HabitatDecorationKind.Pot), center),
-                _sprites.MakeAll(art.DecorationFrames(HabitatDecorationKind.Bookshelf), center),
-                _sprites.MakeAll(art.DecorationFrames(HabitatDecorationKind.Campfire), center),
-                _sprites.MakeAll(art.DecorationFrames(HabitatDecorationKind.Chest), center),
-            };
+            // 종류 번호 순서. 테마 세트(2026-12-14)까지 모두 만든다.
+            System.Array decorationKinds = System.Enum.GetValues(typeof(HabitatDecorationKind));
+            _placedDecorSprites = new Sprite[decorationKinds.Length][];
+            for (int i = 0; i < _placedDecorSprites.Length; i++)
+                _placedDecorSprites[i] = _sprites.MakeAll(art.DecorationFrames((HabitatDecorationKind)i), center);
 
             // 구운 도전자 그림은 둘레에 윤곽선 1픽셀이 있어 발끝이 아래에서 한 칸 위다(18칸 중 1칸).
             _challengerSprites = _sprites.MakeAll(art.HeroChallenger, new Vector2(0.5f, 1f / 18f));

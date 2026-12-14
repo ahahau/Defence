@@ -23,6 +23,9 @@ namespace Code.Habitat
         ChallengeUnavailable = 13,
 
         /// <summary>입구에서 대상 시설까지 길이 없다.</summary>
-        NoPath = 14
+        NoPath = 14,
+
+        /// <summary>그 장식 세트가 아직 등급 문턱에 닿지 않았다(2026-12-14 사용자, 케주얼 전환 14-1).</summary>
+        DecorationLocked = 15
     }
 }

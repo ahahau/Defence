@@ -38,6 +38,7 @@ namespace Code.UI.Habitat
         [field: SerializeField, Tooltip("장식 책장.")] public HabitatArtPiece[] DecorBookshelf { get; private set; }
         [field: SerializeField, Tooltip("장식 모닥불(타오름) 장면.")] public HabitatArtPiece[] DecorCampfire { get; private set; }
         [field: SerializeField, Tooltip("장식 보물상자.")] public HabitatArtPiece[] DecorChest { get; private set; }
+        [field: SerializeField, Tooltip("테마 세트 장식 한 장면씩. 순서는 HabitatDecorationKind.IceRock부터(2026-12-14 사용자, 케주얼 전환 14-1).")] public HabitatArtPiece[] DecorThemes { get; private set; }
         [field: SerializeField, Tooltip("채굴 손님(곡괭이) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroMine { get; private set; }
         [field: SerializeField, Tooltip("채집 손님(맨손) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroGather { get; private set; }
         [field: SerializeField, Tooltip("전투 손님(활) 첫 색의 움직임 장면.")] public HabitatArtPiece[] HeroFight { get; private set; }
@@ -80,8 +81,18 @@ namespace Code.UI.Habitat
             HabitatDecorationKind.Bookshelf => DecorBookshelf,
             HabitatDecorationKind.Campfire => DecorCampfire,
             HabitatDecorationKind.Chest => DecorChest,
-            _ => null
+            _ => ThemeFrame(kind)
         };
+
+        // 테마 장식은 한 장면이다. 없으면 null.
+        private HabitatArtPiece[] ThemeFrame(HabitatDecorationKind kind)
+        {
+            int index = (int)kind - (int)HabitatDecorationKind.IceRock;
+            return DecorThemes != null && index >= 0 && index < DecorThemes.Length && DecorThemes[index] != null ? new[] { DecorThemes[index] } : null;
+        }
+
+        /// <summary>생성기에서만 부른다(테마 장식 세트, 2026-12-14 사용자).</summary>
+        public void FillThemeDecorations(HabitatArtPiece[] pieces) => DecorThemes = pieces;
 
         /// <summary>생성기에서만 부른다(장식, 2026-12-10 사용자).</summary>
         public void FillDecorations(HabitatArtPiece[] candle, HabitatArtPiece[] pot, HabitatArtPiece[] bookshelf, HabitatArtPiece[] campfire, HabitatArtPiece[] chest)

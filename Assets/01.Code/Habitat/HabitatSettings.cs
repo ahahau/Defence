@@ -198,7 +198,10 @@ namespace Code.Habitat
 
         // 장식(2026-12-10 사용자 "꾸미기 장식"): 효과 없음 · 종류별 고정값 · 개수 제한 없음 · 치우면 환불 없음.
         [field: Header("장식")]
-        [field: SerializeField, Tooltip("장식 값. 순서는 HabitatDecorationKind(촛불 · 항아리 · 책장 · 모닥불 · 보물상자).")]
-        public int[] DecorationCosts { get; private set; } = { 100, 200, 400, 800, 1500 };
+        [field: SerializeField, Tooltip("장식 값. 순서는 HabitatDecorationKind(촛불 · 항아리 · 책장 · 모닥불 · 보물상자, 그 뒤 얼음 · 용암 · 무덤 세트 4종씩). 세트 장식은 2000 · 2500 · 3000 · 3500(2026-12-14 사용자 \"세트마다 2000~3500\").")]
+        public int[] DecorationCosts { get; private set; } = { 100, 200, 400, 800, 1500, 2000, 2500, 3000, 3500, 2000, 2500, 3000, 3500, 2000, 2500, 3000, 3500 };
+
+        [field: SerializeField, Tooltip("장식 세트가 열리는 등급. 순서는 기본 · 얼음 · 용암 · 무덤(2026-12-14 사용자 \"등급 문턱마다\", 예시 값 10 · 20 · 30).")]
+        public int[] DecorationSetGrades { get; private set; } = { 0, 10, 20, 30 };
     }
 }

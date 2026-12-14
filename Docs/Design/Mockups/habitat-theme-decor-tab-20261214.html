@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>채집 던전 · 장식 탭 세트 배치 목업 (2026-12-14)</title>
+<style>
+  /* 지금 장식 탭(HabitatScreenBuilder.BuildInstallPanel)의 크기: 창 640 × 640, 카드 176 × 180, 칸 간격 190, 위 여백 42. 색은 HudPalette Habitat 값. */
+  @font-face { font-family: px; src: url("../../../Assets/08.Fonts/x10y12pxDenkiChipHangul.otf"); }
+  :root { --ink:#160d13; --mist:#a69998; --cream:#f6f2c3; --mint:#8eb89e; --plum:#432142; --peach:#e79b7c; --gold:#ef9e4e; --wood:#7a2e2a; }
+  body { margin:0; background:#0f0a0e; font-family:px, monospace; color:var(--cream); }
+  .row { display:flex; gap:48px; padding:32px; }
+  .col h2 { font-size:22px; color:var(--gold); margin:0 0 6px; font-weight:normal; }
+  .col p { font-size:15px; color:var(--mist); margin:0 0 14px; width:640px; line-height:1.5; }
+  .panel { position:relative; width:640px; height:640px; background:#4a1f25; border:4px solid #b4663e; box-sizing:border-box; box-shadow: inset 0 0 0 4px #2a1016; }
+  .banner { position:absolute; left:50%; top:-18px; transform:translateX(-50%); width:300px; height:34px; background:#5a1d22; border:3px solid #c8854a; text-align:center; line-height:30px; font-size:20px; }
+  .x { position:absolute; right:-18px; top:-18px; width:40px; height:40px; border-radius:50%; background:#b8343a; border:3px solid #f0c9a0; text-align:center; line-height:36px; font-size:20px; }
+  .abs { position:absolute; box-sizing:border-box; }
+  .tab { height:48px; top:44px; width:271px; text-align:center; line-height:44px; font-size:22px; background:#2c2240; border:3px solid #1b1428; }
+  .tab.on { background:var(--peach); color:#5a2a24; border-color:#f3c3a0; }
+  .set { height:40px; text-align:center; line-height:36px; font-size:18px; background:#2c2240; border:3px solid #1b1428; }
+  .set.on { background:var(--gold); color:#4a2418; border-color:#f6c98a; }
+  .set.lock { color:#6f6470; }
+  .card { width:176px; background:var(--plum); border:3px solid #23122a; text-align:center; }
+  .card .ic { width:60px; height:60px; margin:10px auto 0; background-image:url("habitat-theme-decor-icons-20261214.png"); background-size:1020px 60px; image-rendering:pixelated; }
+  .card .nm { font-size:22px; color:var(--cream); margin-top:4px; }
+  .card .cs { font-size:20px; color:var(--mint); }
+  .card .nt { font-size:15px; color:var(--peach); margin-top:6px; }
+  .card.empty { background:transparent; border:3px dashed #5e3045; }
+  .help { left:0; width:640px; text-align:center; font-size:18px; }
+  .help small { display:block; font-size:16px; color:var(--mist); }
+  .close { left:56px; width:528px; height:44px; background:#2c2240; border:3px solid #1b1428; text-align:center; line-height:40px; font-size:20px; }
+  .pager { left:42px; width:556px; height:44px; display:flex; justify-content:space-between; align-items:center; }
+  .pager b { width:60px; height:44px; background:#2c2240; border:3px solid #1b1428; text-align:center; line-height:38px; font-size:24px; font-weight:normal; box-sizing:border-box; }
+  .pager span { font-size:20px; color:var(--gold); }
+  .note { font-size:14px; color:var(--mist); padding:0 32px 32px; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="col">
+    <h2>가 · 세트 줄(추천)</h2>
+    <p>탭 아래에 세트 버튼 넷. 고른 세트의 장식 4종 + 치우기가 카드 칸에 나온다. 아직 안 열린 세트는 이름 대신 흐리게 "등급 n". 카드 높이를 180 → 164로 줄여 자리를 만든다.</p>
+    <div class="panel" id="a"></div>
+  </div>
+  <div class="col">
+    <h2>나 · 쪽 넘기기</h2>
+    <p>카드 칸은 그대로 두고, 아래 안내 줄 자리에 "‹ 얼음 2/4 ›"를 둔다. 안내는 한 줄로 줄인다. 세트가 몇 개인지는 넘겨 봐야 안다.</p>
+    <div class="panel" id="b"></div>
+  </div>
+</div>
+<div class="note">아이콘은 실제 그림 시트에서 뽑았다(habitat-theme-decor-icons-20261214.png, 지금 장식 5 + 얼음 4 + 용암 4 + 무덤 4). 카드의 값 2000 · 2500 · 3000 · 3500은 자리를 보이기 위한 예시이며 정해지지 않았다. 치우기 아이콘은 지금 게임의 망치 대신 "×" 글자로 그렸다.</div>
+<script>
+  // 아이콘 칸 번호: 0~4 지금 장식, 5~8 얼음, 9~12 용암, 13~16 무덤.
+  const sets = [
+    { name:"기본", items:[["촛불",100,0],["항아리",200,1],["책장",400,2],["모닥불",800,3],["보물상자",1500,4]] },
+    { name:"얼음", items:[["청록 바위",2000,5],["고드름",2500,6],["돌 항아리",3000,7],["얼음 통",3500,8]] },
+    { name:"용암", items:[["붉은 바위",2000,9],["종유석",2500,10],["광석 더미",3000,11],["증기 구멍",3500,12]] },
+    { name:"무덤", items:[["호박",2000,13],["비석",2500,14],["십자 비석",3000,15],["해골",3500,16]] },
+  ];
+  const el = (p, cls, css, html) => { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, css); if (html !== undefined) d.innerHTML = html; p.appendChild(d); return d; };
+  function frame(p) {
+    el(p, "banner", {}, "설치 · 버섯 굴");
+    el(p, "x", {}, "×");
+    el(p, "abs tab", { left:"42px" }, "시설·일꾼");
+    el(p, "abs tab on", { left:"325px" }, "장식");
+  }
+  function cards(p, set, top, height, step) {
+    const list = set.items.map(i => i).slice(0, 5);
+    const slots = [];
+    for (let i = 0; i < 6; i++) {
+      const left = 42 + (i % 3) * 190, y = top + Math.floor(i / 3) * step;
+      if (i === 5 || (i === list.length && list.length < 5)) {
+        const last = i === 5;
+        if (!last) { el(p, "abs card empty", { left:left+"px", top:y+"px", height:height+"px" }); continue; }
+        const c = el(p, "abs card", { left:left+"px", top:y+"px", height:height+"px" });
+        c.innerHTML = `<div class="ic" style="background:none;font-size:46px;line-height:60px;color:#d8cfc0">×</div><div class="nm">치우기</div><div class="cs">환불 없음</div><div class="nt">장식을 누름</div>`;
+        continue;
+      }
+      const [nm, cs, ic] = list[i];
+      const c = el(p, "abs card", { left:left+"px", top:y+"px", height:height+"px" });
+      c.innerHTML = `<div class="ic" style="background-position:${-ic*60}px 0"></div><div class="nm">${nm}</div><div class="cs">${cs}</div><div class="nt">빈 바닥 한 칸</div>`;
+    }
+  }
+  // 가: 세트 줄
+  const a = document.getElementById("a"); frame(a);
+  const locks = { 3:"등급 20" };
+  sets.forEach((s, i) => el(a, "abs set" + (i === 1 ? " on" : "") + (locks[i] ? " lock" : ""), { left:(42 + i*140)+"px", top:"104px", width:"132px" }, locks[i] ? locks[i] : s.name));
+  cards(a, sets[1], 156, 164, 176);
+  el(a, "abs help", { top:"512px" }, "고른 뒤 굴의 밝은 칸을 누르세요<small>놓을 수 없는 칸은 어둡게 보입니다</small>");
+  el(a, "abs close", { top:"572px" }, "닫기");
+  // 나: 쪽 넘기기
+  const b = document.getElementById("b"); frame(b);
+  cards(b, sets[1], 108, 180, 192);
+  const pg = el(b, "abs pager", { top:"490px" }); pg.innerHTML = "<b>‹</b><span>얼음 2/4</span><b>›</b>";
+  el(b, "abs help", { top:"542px" }, "<small>고른 뒤 굴의 밝은 칸을 누르세요</small>");
+  el(b, "abs close", { top:"574px" }, "닫기");
+</script>
+</body>
+</html>

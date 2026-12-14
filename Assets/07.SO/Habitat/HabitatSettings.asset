@@ -70,10 +70,12 @@ MonoBehaviour:
     <CallCapPerLevel>k__BackingField: 1
     <NodeOpenBaseCost>k__BackingField: 100
     <NodeOpenCostStep>k__BackingField: 100
+    <NodeSpeedPerOpen>k__BackingField: 0.03
     <LadderSeconds>k__BackingField: 1
     <ChallengeStrengths>k__BackingField: 28000000320000003a00000042000000480000005400000060000000i
     <ChallengeCosts>k__BackingField: 2c0100005802000084030000b0040000dc0500000807000060090000i
     <ChallengeRewardMana>k__BackingField: 58020000b00400000807000060090000b80b0000100e0000c0120000i
     <ChallengePoints>k__BackingField: 140000001e00000028000000320000003c0000004600000064000000i
     <ChallengeCooldownSeconds>k__BackingField: 180
-    <DecorationCosts>k__BackingField: 64000000c80000009001000020030000dc050000i
+    <DecorationCosts>k__BackingField: 64000000c80000009001000020030000dc050000d0070000c4090000b80b0000ac0d0000d0070000c4090000b80b0000ac0d0000d0070000c4090000b80b0000ac0d0000i
+    <DecorationSetGrades>k__BackingField: 000000000a000000140000001e000000i

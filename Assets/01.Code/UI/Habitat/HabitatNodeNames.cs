@@ -32,6 +32,28 @@ namespace Code.UI.Habitat
             HabitatDecorationKind.Bookshelf => "책장",
             HabitatDecorationKind.Campfire => "모닥불",
             HabitatDecorationKind.Chest => "보물상자",
+            HabitatDecorationKind.IceRock => "청록 바위",
+            HabitatDecorationKind.Icicle => "고드름",
+            HabitatDecorationKind.StoneUrns => "돌 항아리",
+            HabitatDecorationKind.IceBarrel => "얼음 통",
+            HabitatDecorationKind.RedRock => "붉은 바위",
+            HabitatDecorationKind.Stalagmite => "종유석",
+            HabitatDecorationKind.OrePile => "광석 더미",
+            HabitatDecorationKind.SteamVent => "증기 구멍",
+            HabitatDecorationKind.Pumpkin => "호박",
+            HabitatDecorationKind.Tombstone => "비석",
+            HabitatDecorationKind.GraveCross => "십자 비석",
+            HabitatDecorationKind.Skull => "해골",
+            _ => "장식"
+        };
+
+        /// <summary>장식 세트 이름(2026-12-14 사용자, 목업 habitat-theme-decor-tab-20261214).</summary>
+        public static string DecorationSetName(int set) => set switch
+        {
+            0 => "기본",
+            1 => "얼음",
+            2 => "용암",
+            3 => "무덤",
             _ => "장식"
         };
 
