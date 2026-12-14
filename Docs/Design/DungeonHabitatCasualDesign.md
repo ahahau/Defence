@@ -347,4 +347,4 @@ F3는 최종 기획 점검에서 찾은 수입 단절을 막는다. 시작 시�
 | 빈 일지 | 판을 숨긴다(사용자 "빌 때는 숨김"). 첫 소식이 생기면 나타난다 |
 | 용사 조합 안내 | 남긴다(사용자 "남긴다") |
 
-기술 기본값: 저장하는 줄 수는 보이는 줄 수(4)와 같다. 긴 줄은 말줄임(…)으로 자른다. 구현: `HabitatNewsRules`(4줄 유지), 상태 `HabitatWorldState.News` · `NewsAdded`, 기록은 `HabitatNoticeView.Announce` → `HabitatPlayController.AddNews`, 판은 같은 뷰의 `SyncNews`. 적용 모습 `Mockups/habitat-news-log-applied-20261214.png`(에디터 미리보기).
+기술 기본값: 저장하는 줄 수는 보이는 줄 수(4)와 같다. 긴 줄은 말줄임(…)으로 자른다. 구현: `HabitatNewsRules`(4줄 유지), 상태 `HabitatWorldState.News` · `NewsAdded`, 기록은 `HabitatNoticeView.Announce` → `HabitatPlayController.AddNews`, 판은 같은 뷰의 `SyncNews`. 적용 모습 `Mockups/habitat-news-log-applied-20261214.png`(에디터 미리보기). 2026-12-14 플레이 확인: 쌓임 `Mockups/habitat-news-log-play-20261214.png`, 다시 켠 뒤 `Mockups/habitat-news-log-reload-20261214.png`.
