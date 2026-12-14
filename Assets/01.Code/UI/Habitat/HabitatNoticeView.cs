@@ -138,6 +138,13 @@ namespace Code.UI.Habitat
                             Announce($"{HabitatNodeNames.ChallengeName(HabitatChallengeRules.FinalStage, lap)} · {e.Value}/{lap}곳 승리 · 다음 시설로");
                             break;
                         }
+                        case HabitatEventKind.RegularArrived:
+                        {
+                            // 단골은 가운데 알림 없이 소식판에만 남긴다(2026-12-14 사용자 "나: 들어올 때 한 번 + 소식판").
+                            HabitatGuest regular = FindGuest(world, e.Value);
+                            if (regular != null) controller.AddNews($"단골 {regular.RegularName} · {regular.RegularVisits}번째 방문");
+                            break;
+                        }
                         case HabitatEventKind.ChallengeAborted:
                             Enqueue($"도전을 진행할 수 없어 마력 {e.Value}을 돌려받았습니다");
                             break;
@@ -180,6 +187,16 @@ namespace Code.UI.Habitat
 
         // 한 줄 알림으로 띄우고 소식 일지에도 남긴다. 소식판 글 칸(420)에 안 드는 알림은 앞부분만 남긴다
         // (2026-12-14 사용자 "560 폭 + 일지용 짧은 글", 목업 habitat-news-log-fit-ingame-20261214).
+        private static HabitatGuest FindGuest(HabitatWorld world, int id)
+        {
+            List<HabitatGuest> guests = world.State.Guests;
+            for (int i = 0; i < guests.Count; i++)
+            {
+                if (guests[i].Id == id) return guests[i];
+            }
+            return null;
+        }
+
         private void Announce(string notice, string news = null)
         {
             Enqueue(notice);

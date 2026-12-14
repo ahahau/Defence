@@ -685,6 +685,7 @@ namespace Code.Habitat
 
         private void StartLeaving(HabitatGuest guest)
         {
+            HabitatRegularRules.TryJoin(Settings, State, guest);
             HabitatFacility facility = FindFacility(guest.TargetFacilityId);
             if (facility != null && facility.HolderGuestId == guest.Id) facility.HolderGuestId = -1;
 
@@ -1000,8 +1001,16 @@ namespace Code.Habitat
             {
                 Id = State.NextId++,
                 Purpose = purpose,
-                Phase = HabitatGuestPhase.Walking
+                Phase = HabitatGuestPhase.Walking,
+                ArrivedAt = State.Time
             };
+            // 목적을 먼저 뽑고 같은 목적의 단골이 대신 온다. 손님 목적 비율은 그대로다(케주얼 전환 17장).
+            HabitatRegular regular = HabitatRegularRules.PickVisitor(Settings, State, guest.Id, purpose);
+            if (regular != null)
+            {
+                HabitatRegularRules.Arrive(State, regular, guest);
+                AddEvent(new HabitatEvent(HabitatEventKind.RegularArrived, Map.Entry, guest.Id));
+            }
             if (purpose == HabitatGuestPurpose.Fight)
             {
                 // 세기는 들어올 때 등급으로 정하고 바꾸지 않는다(K8-7).

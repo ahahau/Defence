@@ -555,7 +555,9 @@ namespace Code.UI.Habitat
         {
             overlay = null;
             int purpose = guest.Purpose == HabitatGuestPurpose.Mine ? 0 : guest.Purpose == HabitatGuestPurpose.Gather ? 1 : 2;
-            int color = guest.Id % _heroSprites[purpose].Length;
+            // 단골은 처음 왔을 때의 옷 색을 이어받는다(2026-12-14 사용자 "목적 · 옷 색 모두").
+            int look = guest.LookId > 0 ? guest.LookId - 1 : guest.Id;
+            int color = look % _heroSprites[purpose].Length;
             Sprite[] frames = _heroSprites[purpose][color];
             switch (guest.Phase)
             {
@@ -920,11 +922,13 @@ namespace Code.UI.Habitat
 
                 // 채굴 · 채집 손님 글자는 기다림과 마우스를 올린 칸에서만 보인다(2026-12-09 사용자 "채집 손님 글자 숨기기" · 목업 "이대로 구현").
                 bool hovered = controller.HasHover && HabitatFieldMath.WorldToCell(visual.Root.transform.position) == controller.HoverCell;
-                SetLabelShown(visual.Label, guest.Phase == HabitatGuestPhase.Waiting || hovered);
+                // 단골은 들어온 뒤 몇 초 금빛 인사를 띄우고, 그 뒤에는 다른 손님처럼 숨기되 이름을 앞에 붙인다(2026-12-14 사용자 "나: 들어올 때 한 번 + 소식판").
+                bool regular = !string.IsNullOrEmpty(guest.RegularName);
+                bool greeting = regular && world.State.Time - guest.ArrivedAt < world.Settings.RegularGreetSeconds;
+                SetLabelShown(visual.Label, greeting || guest.Phase == HabitatGuestPhase.Waiting || hovered);
 
-
-                visual.Label.color = HudPalette.Text;
-                int shown = guest.Phase == HabitatGuestPhase.Waiting ? Mathf.CeilToInt(guest.WaitRemaining) : 0;
+                visual.Label.color = greeting ? HudPalette.HabitatGold : HudPalette.Text;
+                int shown = greeting ? -2 : guest.Phase == HabitatGuestPhase.Waiting ? Mathf.CeilToInt(guest.WaitRemaining) : 0;
                 if (visual.ShownState == shown && visual.ShownGuestId == guest.Id
                     && visual.ShownPhase == guest.Phase && visual.ShownPurpose == guest.Purpose) return;
 
@@ -932,13 +936,20 @@ namespace Code.UI.Habitat
                 visual.ShownGuestId = guest.Id;
                 visual.ShownPhase = guest.Phase;
                 visual.ShownPurpose = guest.Purpose;
+                if (greeting)
+                {
+                    visual.Label.SetText(guest.RegularName + " 또 왔어요 · {0}번째", guest.RegularVisits);
+                    return;
+                }
+
+                string head = regular ? guest.RegularName + " · " : string.Empty;
                 switch (guest.Phase)
                 {
-                    case HabitatGuestPhase.Waiting: visual.Label.SetText("기다림 {0}", shown); break;
-                    case HabitatGuestPhase.Using: visual.Label.SetText(guest.Purpose == HabitatGuestPurpose.Mine ? "채굴 중" : "채집 중"); break;
-                    case HabitatGuestPhase.Staying: visual.Label.SetText("만족"); break;
-                    case HabitatGuestPhase.Leaving: visual.Label.SetText("귀환"); break;
-                    default: visual.Label.SetText(string.Empty); break;
+                    case HabitatGuestPhase.Waiting: visual.Label.SetText(head + "기다림 {0}", shown); break;
+                    case HabitatGuestPhase.Using: visual.Label.SetText(head + (guest.Purpose == HabitatGuestPurpose.Mine ? "채굴 중" : "채집 중")); break;
+                    case HabitatGuestPhase.Staying: visual.Label.SetText(head + "만족"); break;
+                    case HabitatGuestPhase.Leaving: visual.Label.SetText(head + "귀환"); break;
+                    default: visual.Label.SetText(regular ? guest.RegularName : string.Empty); break;
                 }
             }
         }

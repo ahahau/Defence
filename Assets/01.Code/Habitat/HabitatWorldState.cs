@@ -98,5 +98,8 @@ namespace Code.Habitat
 
         /// <summary>지금까지 더한 소식 줄 수. 소식판이 바뀐 것을 알아보는 데 쓴다.</summary>
         [field: SerializeField] public int NewsAdded { get; set; }
+
+        /// <summary>단골 명부(2026-12-14 사용자 "단골 손님", 최대 12명). 예전 저장은 빈 명부로 읽는다.</summary>
+        [field: SerializeField] public List<HabitatRegular> Regulars { get; set; } = new List<HabitatRegular>();
     }
 }

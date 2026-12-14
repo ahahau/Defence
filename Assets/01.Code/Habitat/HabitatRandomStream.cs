@@ -5,6 +5,10 @@ namespace Code.Habitat
     {
         GuestPurpose = 1,
         HireCandidate = 2,
-        DuelCoin = 3
+        DuelCoin = 3,
+        RegularJoin = 4,
+        RegularName = 5,
+        RegularVisit = 6,
+        RegularPick = 7
     }
 }

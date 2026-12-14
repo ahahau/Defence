@@ -18,6 +18,9 @@ namespace Code.Habitat
         ChallengeAborted,
 
         /// <summary>용사 회차 중간에 한 시설이 이겼다. 회차는 이어진다. 값은 이번 회차에서 이긴 시설 수.</summary>
-        ChallengeStepWon
+        ChallengeStepWon,
+
+        /// <summary>단골 손님이 다시 들어왔다(2026-12-14 사용자 "단골 손님"). 값은 손님 번호.</summary>
+        RegularArrived
     }
 }

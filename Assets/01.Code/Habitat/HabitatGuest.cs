@@ -64,6 +64,18 @@ namespace Code.Habitat
         /// <summary>대결을 보인 뒤 떠나는가(아니면 다음 시설로 간다).</summary>
         [field: SerializeField] public bool LeaveAfterDuel { get; set; }
 
+        /// <summary>들어온 판 시간(초). 단골 인사 글자를 띄우는 시간을 센다.</summary>
+        [field: SerializeField] public double ArrivedAt { get; set; }
+
+        /// <summary>단골이면 이름, 아니면 비어 있다(2026-12-14 사용자 "단골 손님").</summary>
+        [field: SerializeField] public string RegularName { get; set; }
+
+        /// <summary>단골이면 이번이 몇 번째 방문인지.</summary>
+        [field: SerializeField] public int RegularVisits { get; set; }
+
+        /// <summary>옷 색을 고르는 값 + 1. 0이면 손님 번호로 고른다. 단골은 처음 왔을 때 색을 이어받는다.</summary>
+        [field: SerializeField] public int LookId { get; set; }
+
         public bool IsAtPathEnd => Path.Count == 0 || PathStep >= Path.Count - 1;
 
         /// <summary>지금 서 있는 칸 번호. 경로가 없으면 -1.</summary>

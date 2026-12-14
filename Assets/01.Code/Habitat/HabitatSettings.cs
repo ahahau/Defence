@@ -203,5 +203,19 @@ namespace Code.Habitat
 
         [field: SerializeField, Tooltip("장식 세트가 열리는 등급. 순서는 기본 · 얼음 · 용암 · 무덤(2026-12-14 사용자 \"등급 문턱마다\", 예시 값 10 · 20 · 30).")]
         public int[] DecorationSetGrades { get; private set; } = { 0, 10, 20, 30 };
+
+        // 단골 손님(2026-12-14 사용자 결정, 케주얼 전환 17장): 효과 없음 · 구경만.
+        [field: Header("단골")]
+        [field: SerializeField, Tooltip("만족하고 떠난 채굴 · 채집 손님이 명부에 오를 확률(사용자 \"가끔: 5명 중 1명\").")]
+        public float RegularJoinChance { get; private set; } = 0.2f;
+
+        [field: SerializeField, Tooltip("새 채굴 · 채집 손님 자리에 같은 목적의 단골이 올 확률(새 손님 4명 중 1명꼴).")]
+        public float RegularVisitChance { get; private set; } = 0.25f;
+
+        [field: SerializeField, Tooltip("명부 최대 인원. 차면 가장 오래 안 온 사람을 지운다.")]
+        public int RegularCap { get; private set; } = 12;
+
+        [field: SerializeField, Tooltip("단골이 들어올 때 금빛 인사 글자를 띄우는 게임 초(사용자 \"4초\").")]
+        public float RegularGreetSeconds { get; private set; } = 4f;
     }
 }
