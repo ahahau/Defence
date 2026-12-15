@@ -103,7 +103,17 @@
 | 목표 완료 | `GoalDone`(새) | Success10 |
 | 진화 | `Evolve`(새) | Success7a |
 | 도전 이김 / 짐 | `ChallengeWon` / `ChallengeLost`(새) | Stinger-Victory[Amigatrack] / Stinger-GameOver[Amigatrack] |
+| 일꾼 옮기기 · 떼기(작게) | `WorkerMove`(새, 우선 2) | Popup1 |
+| 일꾼 레벨 올리기 | `WorkerLevelUp`(새, 우선 2) | Success5 |
+| 장식 놓기(작게) | `DecorationPlace`(새, 우선 2) | Popup3 |
+| 장식 치우기(작게) | `DecorationRemove`(새, 우선 2) | LittleSwoosh1a |
+| 시설 옮기기 | `FacilityMove`(새, 우선 3) | SwooshSlide1a |
+| 시설 철거 | `FacilityRemove`(새, 우선 3) | Minimize1 |
+| 용사 회차 중간 승리 | `ChallengeStepWon`(새, 우선 2) | Success2 |
+| 단골 다시 옴 | `RegularArrived`(새, 우선 2) | GenericNotification3 |
+| 도전 멈춤 · 환급 | `UiFail`(우선 3) | Error1 |
 
+- 아직 없는 것: 손님 만족 · 전투 대결(자주 나서 묶음 규칙 미정), 배속 · 멈춤 전용 소리, 끝맺음 짧은 곡, 바탕 소리, 음량 조절.
 - 버튼 · 창 소리는 원래 있던 `UiSfxInstaller`가 모든 버튼 · 창에 붙인다. 행동 소리는 `HabitatPlayController`의 명령 자리에서, 판 사건 · 등급 · 목표 · 용사 음악은 `HabitatSoundCues`가 낸다. 막힌 명령(마력 부족 · 놓을 수 없음 · 앞 노드 잠김)은 막힘 소리.
 - 음악 큐 하나에 곡을 여럿 둘 수 있다(`Alternates`). 둘 이상이면 한 곡이 끝날 때마다 다음 곡으로 넘어간다.
 - 가져오기 설정: 쓰는 곡은 스트리밍 · Vorbis 0.6, 쓰는 소리는 메모리에 풀어 둠 · ADPCM. 쓰지 않는 파일은 그대로다.
