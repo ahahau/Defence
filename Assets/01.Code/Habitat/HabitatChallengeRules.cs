@@ -43,6 +43,58 @@ namespace Code.Habitat
         /// <summary>목표 n이 요구하는 최대 강화 시설 수. 없으면 0(목표 8은 2).</summary>
         public static int GoalMaxUpgraded(int goal) => goal == 8 ? 2 : 0;
 
+        /// <summary>목표 n에 더한 행동 조건(케주얼 전환 22장 "안 1"). 목표 1 · 8은 없다.</summary>
+        public static HabitatGoalAction GoalAction(int goal) => goal switch
+        {
+            2 => HabitatGoalAction.DecorationKinds,
+            3 => HabitatGoalAction.CallLevel,
+            4 => HabitatGoalAction.Upgrades,
+            5 => HabitatGoalAction.RegularReturns,
+            6 => HabitatGoalAction.DecorationKinds,
+            7 => HabitatGoalAction.CallLevel,
+            _ => HabitatGoalAction.None
+        };
+
+        /// <summary>
+        /// 목표 n의 행동 조건 수(2026-12-15 사용자 "안 A"). 장식 5종(기본 전부) · 부르기 5단계 · 강화 12번 · 단골 재방문 3번 · 장식 9종(기본 + 얼음) · 부르기 16단계(19에서 낮춤, 같은 날 사용자 "16으로").
+        /// 장식 종류 값 합은 등급만 기다리는 동안 들어오는 마력(측정 약 4,000 · 16,000)에 가깝고, 부르기 단계는 봇이 그 목표에 닿는 단계다.
+        /// </summary>
+        public static int GoalActionNeed(int goal) => goal switch
+        {
+            2 => 5,
+            3 => 5,
+            4 => 12,
+            5 => 3,
+            6 => 9,
+            7 => 16,
+            _ => 0
+        };
+
+        /// <summary>행동 조건을 지금 상태로 센다.</summary>
+        public static int CountGoalAction(HabitatWorld world, HabitatGoalAction action)
+        {
+            HabitatWorldState state = world.State;
+            int count = 0;
+            switch (action)
+            {
+                case HabitatGoalAction.DecorationKinds:
+                    int kinds = 0;
+                    for (int i = 0; i < state.Decorations.Count; i++) kinds |= 1 << (int)state.Decorations[i].Kind;
+                    for (; kinds != 0; kinds &= kinds - 1) count++;
+                    return count;
+                case HabitatGoalAction.CallLevel:
+                    return state.CallLevel;
+                case HabitatGoalAction.Upgrades:
+                    for (int i = 0; i < state.Facilities.Count; i++) count += state.Facilities[i].Upgrades;
+                    return count;
+                case HabitatGoalAction.RegularReturns:
+                    for (int i = 0; i < state.Regulars.Count; i++) count += Math.Max(0, state.Regulars[i].Visits - 1);
+                    return count;
+                default:
+                    return 0;
+            }
+        }
+
         /// <summary>목표 n이 요구하는 도전 단계 승리. 없으면 0.</summary>
         public static int GoalStageWin(int goal) => goal >= 2 ? goal - 1 : 0;
 
@@ -88,6 +140,7 @@ namespace Code.Habitat
             if (GoalNeedsEvolvedKinds(goal) && CountEvolvedKinds(world.State) < 2) return false;
             if (GoalNeedsAllNodes(goal) && CountOpenNodes(world) < world.Map.NodeCount) return false;
             if (CountMaxUpgraded(world) < GoalMaxUpgraded(goal)) return false;
+            if (CountGoalAction(world, GoalAction(goal)) < GoalActionNeed(goal)) return false;
             int stage = GoalStageWin(goal);
             return stage == 0 || HasWon(world.State, stage);
         }

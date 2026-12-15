@@ -18,6 +18,7 @@ namespace Code.UI.Habitat
 
         private int _shownKey = int.MinValue;
         private int _shownWait = int.MinValue;
+        private int _shownAction = int.MinValue;
         private HabitatGradePace _pace;
 
         private void Update()
@@ -30,6 +31,7 @@ namespace Code.UI.Habitat
             int kinds = HabitatChallengeRules.CountEvolvedKinds(state);
             int nodes = HabitatChallengeRules.CountOpenNodes(world);
             int upgraded = HabitatChallengeRules.CountMaxUpgraded(world);
+            int action = goal <= HabitatChallengeRules.GoalCount ? HabitatChallengeRules.CountGoalAction(world, HabitatChallengeRules.GoalAction(goal)) : 0;
             _pace ??= new HabitatGradePace();
             _pace.Record(state.Time, state.GradePoints);
             // 목표를 다 마친 뒤에는 용사 회차와 일꾼 있는 시설 수만 본다(음수 열쇠로 앞 목표와 겹치지 않게).
@@ -43,10 +45,11 @@ namespace Code.UI.Habitat
             key = key * 128 + state.ChallengeWinMask;
             int needGrade = HabitatChallengeRules.GoalGrade(goal);
             int wait = WaitMinutes(world, grade, needGrade);
-            if (key == _shownKey && wait == _shownWait) return;
+            if (key == _shownKey && wait == _shownWait && action == _shownAction) return;
 
             _shownKey = key;
             _shownWait = wait;
+            _shownAction = action;
             string head = $"<color=#{Hex(HudPalette.HabitatGold)}>목표 {goal}/{HabitatChallengeRules.GoalCount}";
             string waitPart = wait < 0 ? string.Empty : wait > MaxWaitMinutes ? $" · 약 {MaxWaitMinutes}분+" : $" · 약 {wait}분";
             string first = $"{head}</color> · 등급 {needGrade} {Count(Mathf.Min(grade, needGrade), needGrade)}{waitPart}";
@@ -60,35 +63,31 @@ namespace Code.UI.Habitat
                 return;
             }
 
-            // 목표 6 · 7은 조건 하나와 도전 승리를 한 줄에 담는다. 칸에 여유를 두려고 "도전"을 뺀다(2026-12-14 사용자 "둘 다 줄이기").
+            // 목표 2 ~ 7은 행동 조건이 하나 더 붙는다(케주얼 전환 22장). 셋이 한 줄(폭 414)에 들도록 짧은 이름을 쓰고(2026-12-15 사용자 "짧은 이름으로 한 줄"),
+            // 조건이 셋인 줄은 괄호 앞 띄어쓰기도 뺀다("부름 (19/19)"까지 넣으면 422로 넘친다).
             int stageWin = HabitatChallengeRules.GoalStageWin(goal);
-            string stagePart = $"{stageWin}단계 {Count(HabitatChallengeRules.HasWon(state, stageWin) ? 1 : 0, 1)}";
-            if (HabitatChallengeRules.GoalNeedsEvolvedKinds(goal))
-            {
-                text.SetText($"{first}\n진화 골렘·꽃눈 {Count(kinds, 2)} · {stagePart}");
-                return;
-            }
-
-            if (HabitatChallengeRules.GoalNeedsAllNodes(goal))
+            int needAction = HabitatChallengeRules.GoalActionNeed(goal);
+            int needEvolved = HabitatChallengeRules.GoalEvolved(goal);
+            bool three = needAction > 0 && (needEvolved > 0 || HabitatChallengeRules.GoalNeedsEvolvedKinds(goal) || HabitatChallengeRules.GoalNeedsAllNodes(goal));
+            string gap = three ? string.Empty : " ";
+            string stagePart = $"{stageWin}단계{gap}{Count(HabitatChallengeRules.HasWon(state, stageWin) ? 1 : 0, 1)}";
+            string actionPart = needAction > 0 ? $" · {ActionName(HabitatChallengeRules.GoalAction(goal))}{gap}{Count(Mathf.Min(action, needAction), needAction)}" : string.Empty;
+            string second;
+            if (HabitatChallengeRules.GoalNeedsEvolvedKinds(goal)) second = $"진화종{gap}{Count(kinds, 2)} · {stagePart}";
+            else if (HabitatChallengeRules.GoalNeedsAllNodes(goal))
             {
                 int allNodes = world.Map.NodeCount;
-                text.SetText($"{first}\n노드 {Count(Mathf.Min(nodes, allNodes), allNodes)} · {stagePart}");
-                return;
+                second = $"노드{gap}{Count(Mathf.Min(nodes, allNodes), allNodes)} · {stagePart}";
             }
-
-            string second = "";
-            int needEvolved = HabitatChallengeRules.GoalEvolved(goal);
-            if (needEvolved > 0) second = $"진화 일꾼 {Count(Mathf.Min(evolved, needEvolved), needEvolved)}";
-            int stage = HabitatChallengeRules.GoalStageWin(goal);
-            if (stage > 0)
+            else
             {
-                bool won = HabitatChallengeRules.HasWon(state, stage);
-                string part = $"도전 {stage}단계 승리 {Count(won ? 1 : 0, 1)}";
-                // 목표 3은 두 조건을 한 줄에 담으려고 짧게 쓴다.
-                second = second.Length == 0 ? part : $"진화 {Count(Mathf.Min(evolved, needEvolved), needEvolved)} · 도전 {stage}단계 {Count(won ? 1 : 0, 1)}";
+                string evolvedPart = Count(Mathf.Min(evolved, needEvolved), needEvolved);
+                if (stageWin == 0) second = $"진화 일꾼 {evolvedPart}";
+                else if (needEvolved > 0) second = $"진화{gap}{evolvedPart} · {stagePart}";
+                else second = $"도전 {stagePart}";
             }
 
-            text.SetText($"{first}\n{second}");
+            text.SetText($"{first}\n{second}{actionPart}");
         }
 
         // 목표 8 뒤(2026-12-10 사용자 "다음 회차 조건 세기"). 다음 회차는 일꾼 있는 시설이 회차 수만큼 있어야 부를 수 있다.
@@ -115,6 +114,15 @@ namespace Code.UI.Habitat
             if (!_pace.TryMinutes(remaining, controller.Director.Speed, out int minutes)) return -1;
             return Mathf.Min(minutes, MaxWaitMinutes + 1);
         }
+
+        private static string ActionName(HabitatGoalAction action) => action switch
+        {
+            HabitatGoalAction.DecorationKinds => "장식종",
+            HabitatGoalAction.CallLevel => "부름",
+            HabitatGoalAction.Upgrades => "강화",
+            HabitatGoalAction.RegularReturns => "단골 재방문",
+            _ => string.Empty
+        };
 
         // 다 채운 조건은 숫자를 민트색으로 칠한다(글꼴에 체크 표시가 있는지 확인하지 않았다).
         private static string Count(int have, int need) => have >= need ? $"<color=#{Hex(HudPalette.HabitatMint)}>({have}/{need})</color>" : $"({have}/{need})";
