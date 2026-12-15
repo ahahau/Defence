@@ -63,6 +63,15 @@ public static class HabitatAudioBuilder
         new Sfx(GameSfxCue.FacilityUpgrade, 0.55f, 0.1f, 0f, Ui + "AlertsAndNotifications/Success3.wav"),
         new Sfx(GameSfxCue.CallGuests, 0.55f, 0.3f, 0f, Ui + "AlertsAndNotifications/GenericNotification1.wav"),
         new Sfx(GameSfxCue.OpenNode, 0.6f, 0.3f, 0f, Ui + "SlidesAndTransitions/Maximize1.wav"),
+        // 우선 2(2026-12-15 "네, 넣어 줘"). 옮기기 · 장식은 작게.
+        new Sfx(GameSfxCue.WorkerMove, 0.35f, 0.08f, 0.03f, Ui + "AlertsAndNotifications/Popup1.wav"),
+        new Sfx(GameSfxCue.WorkerLevelUp, 0.5f, 0.1f, 0f, Ui + "AlertsAndNotifications/Success5.wav"),
+        new Sfx(GameSfxCue.DecorationPlace, 0.4f, 0.08f, 0.03f, Ui + "AlertsAndNotifications/Popup3.wav"),
+        new Sfx(GameSfxCue.DecorationRemove, 0.4f, 0.08f, 0f, Ui + "SlidesAndTransitions/LittleSwoosh1a.wav"),
+        new Sfx(GameSfxCue.FacilityMove, 0.45f, 0.1f, 0f, Ui + "SlidesAndTransitions/SwooshSlide1a.wav"),
+        new Sfx(GameSfxCue.FacilityRemove, 0.5f, 0.1f, 0f, Ui + "SlidesAndTransitions/Minimize1.wav"),
+        new Sfx(GameSfxCue.ChallengeStepWon, 0.5f, 0.3f, 0f, Ui + "AlertsAndNotifications/Success2.wav"),
+        new Sfx(GameSfxCue.RegularArrived, 0.45f, 0.5f, 0f, Ui + "AlertsAndNotifications/GenericNotification3.wav"),
     };
 
     [MenuItem("Tools/Dungeon Keeper/Apply Habitat Audio")]

@@ -2,50 +2,57 @@ using System.Collections.Generic;
 using Code.Habitat;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace Code.UI.Habitat
 {
     /// <summary>
-    /// 설치 패널(R9 · R10, 목업 habitat-mockup6-install-panel): 위 줄 버섯밭 · 수정 광맥, 아래 줄 슬라임 · 골렘 · 꽃눈(2026-12-10 사용자 "두 줄").
-    /// 이 노드에 못 두거나 아직 열리지 않은 카드는 어둡게 잠근다.
-    /// 카드를 고르면 패널을 닫고 칸 그리드 모드로 들어간다.
-    /// 장식 탭(2026-12-10 사용자 "설치 창에 '장식' 탭"): 세트 줄(기본 · 얼음 · 용암 · 무덤, 2026-12-14 "가: 세트 줄") 아래 2줄 × 3칸.
-    /// 고른 세트의 장식이 앞 칸부터 들고 마지막 칸은 치우기다. 등급 문턱에 못 닿은 세트 버튼은 "등급 n"으로 잠근다.
+    /// 설치 창(2026-12-15 사용자 "아래 설명 없애고 이런식으로", 목업 habitat-install-list-20261215 안 가):
+    /// 왼쪽은 한 줄짜리 목록, 오른쪽은 고른 줄의 큰 그림 · 값 · 궁합 · 차지하는 칸과 "놓기" 버튼이다.
+    /// 시설 · 일꾼 탭은 버섯밭 · 수정 광맥 · 슬라임 · 골렘 · 꽃눈 다섯 줄, 장식 탭은 고른 세트의 장식과 마지막 줄 치우기다.
+    /// 잠긴 줄도 눌러 상세를 볼 수 있고 흐리게만 보인다. 놓기는 "놓기" 버튼으로만 시작한다.
     /// </summary>
     public sealed class HabitatInstallView : MonoBehaviour, IEscapeClosable
     {
-        private const int PlantCard = 0;
-        private const int OreCard = 1;
-        private const int SlimeCard = 2;
-        private const int GolemCard = 3;
-        private const int FlowerCard = 4;
+        private const int RowCount = 6;
+        private const int ClearRow = RowCount - 1;
+        private const float LockedAlpha = 0.45f;
 
         [SerializeField] private HabitatPlayController controller;
         [SerializeField] private GameObject root;
         [SerializeField] private TMP_Text title;
-        [SerializeField, Tooltip("버섯밭 · 수정 광맥 · 슬라임 · 골렘 · 꽃눈 순서.")] private UiFrameButton[] cards;
-        [SerializeField, Tooltip("카드 값 글자. cards와 같은 순서.")] private TMP_Text[] costs;
-        [SerializeField, Tooltip("카드 아래 설명 글자. cards와 같은 순서.")] private TMP_Text[] notes;
-        [SerializeField, Tooltip("카드를 잠글 때 흐리게 하는 묶음. cards와 같은 순서.")] private CanvasGroup[] cardGroups;
-        [SerializeField] private GameObject facilityTab;
-        [SerializeField] private GameObject decorationTab;
         [SerializeField] private UiFrameButton facilityTabButton;
         [SerializeField] private UiFrameButton decorationTabButton;
-        [SerializeField, Tooltip("장식 카드 칸 6개. 고른 세트의 장식이 앞부터 들고 마지막은 치우기.")] private UiFrameButton[] decorationCards;
-        [SerializeField, Tooltip("장식 카드 값 글자. decorationCards와 같은 순서.")] private TMP_Text[] decorationCosts;
-        [SerializeField, Tooltip("장식 카드 이름 글자. decorationCards와 같은 순서.")] private TMP_Text[] decorationLabels;
-        [SerializeField, Tooltip("장식 카드 아이콘. decorationCards와 같은 순서.")] private Image[] decorationCardIcons;
-        [SerializeField, Tooltip("세트 버튼. 기본 · 얼음 · 용암 · 무덤 순서.")] private UiFrameButton[] decorationSetButtons;
+        [SerializeField, Tooltip("세트 버튼. 기본 · 얼음 · 용암 · 무덤 순서. 장식 탭에서만 보인다.")] private UiFrameButton[] decorationSetButtons;
+        [SerializeField, Tooltip("목록 줄 6개. 위에서부터.")] private UiFrameButton[] rows;
+        [SerializeField, Tooltip("고른 줄 표시. rows와 같은 순서.")] private GameObject[] rowPicked;
+        [SerializeField, Tooltip("잠근 줄을 흐리게 하는 묶음. rows와 같은 순서.")] private CanvasGroup[] rowGroups;
+        [SerializeField] private Image[] rowIcons;
+        [SerializeField] private TMP_Text[] rowKinds;
+        [SerializeField] private TMP_Text[] rowNames;
+        [SerializeField] private TMP_Text[] rowCosts;
+        [SerializeField] private TMP_Text[] rowNotes;
+        [SerializeField] private Image detailIcon;
+        [SerializeField] private TMP_Text detailName;
+        [SerializeField] private TMP_Text detailCost;
+        [SerializeField] private TMP_Text detailText;
+        [SerializeField] private TMP_Text detailSize;
+        [SerializeField] private TMP_Text detailState;
+        [SerializeField] private UiFrameButton placeButton;
+        [SerializeField, Tooltip("버섯밭 · 수정 광맥 · 슬라임 · 골렘 · 꽃눈 순서.")] private Sprite[] facilityIcons;
         [SerializeField, Tooltip("장식 아이콘. HabitatDecorationKind 번호 순서.")] private Sprite[] decorationIcons;
+        [SerializeField] private Sprite clearIcon;
         [SerializeField] private UiFrameButton closeButton;
         [SerializeField] private UiFrameButton bottomCloseButton;
 
-        private int _shownKey = int.MinValue;
+        private readonly bool[] _rowOpen = new bool[RowCount];
+        private readonly List<UnityAction> _rowActions = new List<UnityAction>();
+        private readonly List<UnityAction> _setActions = new List<UnityAction>();
         private bool _showDecorations;
         private int _decorationSet;
-        private int _shownDecorationKey = int.MinValue;
-        private readonly List<UnityEngine.Events.UnityAction> _setActions = new List<UnityEngine.Events.UnityAction>();
+        private int _selected = -1;
+        private int _shownKey = int.MinValue;
 
         public bool IsOpen => controller != null && controller.Window == HabitatSideWindow.Install;
 
@@ -53,26 +60,25 @@ namespace Code.UI.Habitat
 
         private void OnEnable()
         {
-            cards[PlantCard].Button.onClick.AddListener(PickPlant);
-            cards[OreCard].Button.onClick.AddListener(PickOre);
-            cards[SlimeCard].Button.onClick.AddListener(PickSlime);
-            cards[GolemCard].Button.onClick.AddListener(PickGolem);
-            cards[FlowerCard].Button.onClick.AddListener(PickFlower);
             closeButton.Button.onClick.AddListener(Close);
             bottomCloseButton.Button.onClick.AddListener(Close);
             facilityTabButton.Button.onClick.AddListener(ShowFacilities);
             decorationTabButton.Button.onClick.AddListener(ShowDecorations);
-            for (int i = 0; i < decorationCards.Length; i++)
+            placeButton.Button.onClick.AddListener(PlaceSelected);
+            _rowActions.Clear();
+            for (int i = 0; i < rows.Length; i++)
             {
-                int index = i;
-                decorationCards[i].Button.onClick.AddListener(() => PickDecoration(index));
+                int row = i;
+                UnityAction action = () => Select(row);
+                _rowActions.Add(action);
+                rows[i].Button.onClick.AddListener(action);
             }
 
             _setActions.Clear();
             for (int i = 0; decorationSetButtons != null && i < decorationSetButtons.Length; i++)
             {
                 int set = i;
-                UnityEngine.Events.UnityAction action = () => _decorationSet = set;
+                UnityAction action = () => PickSet(set);
                 _setActions.Add(action);
                 decorationSetButtons[i].Button.onClick.AddListener(action);
             }
@@ -80,30 +86,23 @@ namespace Code.UI.Habitat
 
         private void OnDisable()
         {
-            if (cards != null && cards.Length > FlowerCard)
-            {
-                if (cards[PlantCard] != null) cards[PlantCard].Button.onClick.RemoveListener(PickPlant);
-                if (cards[OreCard] != null) cards[OreCard].Button.onClick.RemoveListener(PickOre);
-                if (cards[SlimeCard] != null) cards[SlimeCard].Button.onClick.RemoveListener(PickSlime);
-                if (cards[GolemCard] != null) cards[GolemCard].Button.onClick.RemoveListener(PickGolem);
-                if (cards[FlowerCard] != null) cards[FlowerCard].Button.onClick.RemoveListener(PickFlower);
-            }
-
             if (closeButton != null) closeButton.Button.onClick.RemoveListener(Close);
             if (bottomCloseButton != null) bottomCloseButton.Button.onClick.RemoveListener(Close);
             if (facilityTabButton != null) facilityTabButton.Button.onClick.RemoveListener(ShowFacilities);
             if (decorationTabButton != null) decorationTabButton.Button.onClick.RemoveListener(ShowDecorations);
+            if (placeButton != null) placeButton.Button.onClick.RemoveListener(PlaceSelected);
+            for (int i = 0; rows != null && i < rows.Length && i < _rowActions.Count; i++)
+            {
+                if (rows[i] != null) rows[i].Button.onClick.RemoveListener(_rowActions[i]);
+            }
+
             for (int i = 0; decorationSetButtons != null && i < decorationSetButtons.Length && i < _setActions.Count; i++)
             {
                 if (decorationSetButtons[i] != null) decorationSetButtons[i].Button.onClick.RemoveListener(_setActions[i]);
             }
 
+            _rowActions.Clear();
             _setActions.Clear();
-            if (decorationCards == null) return;
-            for (int i = 0; i < decorationCards.Length; i++)
-            {
-                if (decorationCards[i] != null) decorationCards[i].Button.onClick.RemoveAllListeners();
-            }
         }
 
         private void Update()
@@ -112,107 +111,186 @@ namespace Code.UI.Habitat
             if (root.activeSelf != open) root.SetActive(open);
             if (!open)
             {
+                // 다시 열면 첫 열린 줄을 고른다.
                 _shownKey = int.MinValue;
-                _shownDecorationKey = int.MinValue;
+                _selected = -1;
                 return;
             }
 
             HabitatWorld world = controller.World;
-            if (_showDecorations) SyncDecorationTab(world);
             int node = controller.SelectedNode;
-            HabitatTile zone = world.Map.NodeTile(node);
+            int openSets = OpenSetMask(world);
+            if ((openSets & (1 << _decorationSet)) == 0) _decorationSet = 0;
             int facilityCost = world.Settings.FacilityCost;
             int hireCost = HabitatWorkerRules.HireCost(world.Settings, world.State.HiredCount);
-            bool plant = zone == HabitatTile.Grass;
-            bool ore = zone == HabitatTile.Stone;
-            bool slime = HasOpenFacility(world, node);
-            bool golemOpen = world.State.GolemUnlocked;
-            bool flowerOpen = world.State.FlowerUnlocked;
-            int flags = (plant ? 1 : 0) + (ore ? 2 : 0) + (slime ? 4 : 0) + (golemOpen ? 8 : 0) + (flowerOpen ? 16 : 0);
-            int key = (((node * 32 + flags) * 1000 + facilityCost) * 1000 + hireCost) * 2 + (_showDecorations ? 1 : 0);
+            int flags = (HasOpenFacility(world, node) ? 1 : 0) + (world.State.GolemUnlocked ? 2 : 0) + (world.State.FlowerUnlocked ? 4 : 0) + (_showDecorations ? 8 : 0);
+            int key = ((((node * 16 + flags) * 16 + openSets) * 4 + _decorationSet) * 8 + _selected + 1) * 4096 + (facilityCost * 31 + hireCost) % 4096;
             if (key == _shownKey) return;
             _shownKey = key;
 
             title.SetText("설치 · " + HabitatNodeNames.Name(world.Map, node));
-            facilityTab.SetActive(!_showDecorations);
-            decorationTab.SetActive(_showDecorations);
             facilityTabButton.SetSelected(!_showDecorations);
             decorationTabButton.SetSelected(_showDecorations);
-            costs[PlantCard].SetText(HabitatNumberText.Group(facilityCost));
-            costs[OreCard].SetText(HabitatNumberText.Group(facilityCost));
-            costs[SlimeCard].SetText(HabitatNumberText.Group(hireCost));
-            costs[GolemCard].SetText(HabitatNumberText.Group(hireCost));
-            costs[FlowerCard].SetText(HabitatNumberText.Group(hireCost));
-            notes[PlantCard].SetText(plant ? "이 굴에 놓기" : "버섯 굴에만");
-            notes[OreCard].SetText(ore ? "이 굴에 놓기" : "수정 동굴에만");
-            // 카드 글 칸(176)에 들게 짧게 쓴다(2026-12-14 사용자 "수정 광맥 힘 ×1.5", 목업 habitat-affinity-note-fit-20261214).
-            string seat = slime ? "시설 옆에 붙음" : "빈 자리 없음";
-            notes[SlimeCard].SetText(seat);
-            // 골렘 · 꽃눈은 맞는 시설이 생기면 열린다(2026-12-10 사용자). 열리기 전에는 여는 법을 적는다.
-            // 자리가 있으면 궁합을 적는다(2026-12-14 사용자 "궁합 알리기"). 궁합 배율을 알리는 곳이 여기 말고는 없다.
-            notes[GolemCard].SetText(!golemOpen ? "수정 광맥을 놓으면" : slime ? AffinityNote(world.Settings, HabitatWorkerKind.Golem) : seat);
-            notes[FlowerCard].SetText(!flowerOpen ? "버섯밭을 놓으면" : slime ? AffinityNote(world.Settings, HabitatWorkerKind.Flower) : seat);
-            SetCard(PlantCard, plant);
-            SetCard(OreCard, ore);
-            SetCard(SlimeCard, slime);
-            SetCard(GolemCard, slime && golemOpen);
-            SetCard(FlowerCard, slime && flowerOpen);
-        }
+            SyncSetButtons(world, openSets);
+            if (_showDecorations) SyncDecorationRows(world);
+            else SyncFacilityRows(world, node, facilityCost, hireCost);
 
-        // 세트 버튼 잠금과 고른 세트의 카드. 열린 세트 · 고른 세트가 바뀔 때만 다시 쓴다.
-        private void SyncDecorationTab(HabitatWorld world)
-        {
-            int grade = world.Grade;
-            int openMask = 0;
-            for (int set = 0; set < HabitatDecorationRules.SetCount; set++)
+            if (_selected < 0 || !rows[_selected].gameObject.activeSelf) _selected = FirstRow();
+            for (int i = 0; i < rows.Length; i++)
             {
-                if (HabitatDecorationRules.IsSetOpen(world.Settings, grade, set)) openMask |= 1 << set;
+                if (rowPicked[i].activeSelf != (i == _selected)) rowPicked[i].SetActive(i == _selected);
             }
 
-            if ((openMask & (1 << _decorationSet)) == 0) _decorationSet = 0;
-            int key = openMask * HabitatDecorationRules.SetCount + _decorationSet;
-            if (key == _shownDecorationKey) return;
-            _shownDecorationKey = key;
+            SyncDetail(world, node);
+        }
 
+        private void SyncFacilityRows(HabitatWorld world, int node, int facilityCost, int hireCost)
+        {
+            HabitatTile zone = world.Map.NodeTile(node);
+            bool plant = zone == HabitatTile.Grass;
+            bool ore = zone == HabitatTile.Stone;
+            bool seat = HasOpenFacility(world, node);
+            bool golemOpen = world.State.GolemUnlocked;
+            bool flowerOpen = world.State.FlowerUnlocked;
+            // 줄 끝 글은 못 놓을 때의 이유만 짧게 쓴다(2026-12-15 사용자 "시설 옆에 붙음 이런거 없애줘" → "막힐 때만 짧게").
+            string seatNote = seat ? string.Empty : "빈 자리 없음";
+            SetRow(0, facilityIcons[0], "시설", "버섯밭", facilityCost, plant ? string.Empty : "버섯 굴에만", plant);
+            SetRow(1, facilityIcons[1], "시설", "수정 광맥", facilityCost, ore ? string.Empty : "수정 동굴에만", ore);
+            SetRow(2, facilityIcons[2], "일꾼", "슬라임", hireCost, seatNote, seat);
+            // 골렘 · 꽃눈은 맞는 시설이 생기면 열린다(2026-12-10 사용자).
+            SetRow(3, facilityIcons[3], "일꾼", "골렘", hireCost, !golemOpen ? "수정 광맥 필요" : seatNote, seat && golemOpen);
+            SetRow(4, facilityIcons[4], "일꾼", "꽃눈", hireCost, !flowerOpen ? "버섯밭 필요" : seatNote, seat && flowerOpen);
+            HideRow(ClearRow);
+        }
+
+        // 고른 세트의 장식이 앞 줄부터 들고, 마지막 줄은 치우기다. 빈 줄은 자리만 남긴다.
+        private void SyncDecorationRows(HabitatWorld world)
+        {
+            IReadOnlyList<HabitatDecorationKind> kinds = HabitatDecorationRules.Kinds(_decorationSet);
+            string setName = HabitatNodeNames.DecorationSetName(_decorationSet);
+            for (int row = 0; row < ClearRow; row++)
+            {
+                if (row >= kinds.Count)
+                {
+                    HideRow(row);
+                    continue;
+                }
+
+                HabitatDecorationKind kind = kinds[row];
+                SetRow(row, DecorationIcon(kind), setName, HabitatNodeNames.DecorationName(kind), HabitatCommands.DecorationCost(world.Settings, kind), string.Empty, true);
+            }
+
+            SetRow(ClearRow, clearIcon, string.Empty, "치우기", -1, string.Empty, true);
+        }
+
+        private void SyncDetail(HabitatWorld world, int node)
+        {
+            bool open = _selected >= 0 && _rowOpen[_selected];
+            detailIcon.sprite = rowIcons[_selected].sprite;
+            detailIcon.enabled = detailIcon.sprite != null;
+            detailName.SetText(rowNames[_selected].text);
+            detailState.SetText(rowNotes[_selected].text);
+            detailState.color = HudPalette.HabitatPeach;
+            placeButton.SetInteractable(open);
+            placeButton.SetLabel(_showDecorations && _selected == ClearRow ? "치우기" : "놓기");
+            if (_showDecorations)
+            {
+                bool clear = _selected == ClearRow;
+                detailCost.SetText(clear ? "마력 0" : "마력 " + rowCosts[_selected].text);
+                detailText.SetText(string.Empty);
+                detailSize.SetText(clear ? "환불 없음" : "1칸");
+                return;
+            }
+
+            detailCost.SetText("마력 " + rowCosts[_selected].text);
+            // 상세는 이름 · 마력 · 숫자만 둔다(문장 설명 없음).
+            if (_selected <= 1)
+            {
+                detailText.SetText(string.Empty);
+                detailSize.SetText("{0} × {0}칸", HabitatGridRules.FacilitySize);
+                return;
+            }
+
+            HabitatWorkerKind kind = _selected == 3 ? HabitatWorkerKind.Golem : _selected == 4 ? HabitatWorkerKind.Flower : HabitatWorkerKind.Slime;
+            detailText.SetText(AffinityText(world.Settings, kind));
+            detailSize.SetText("시설마다 {0}명", world.Settings.WorkersPerFacility);
+        }
+
+        private void SyncSetButtons(HabitatWorld world, int openSets)
+        {
             for (int set = 0; set < decorationSetButtons.Length; set++)
             {
-                bool setOpen = (openMask & (1 << set)) != 0;
                 UiFrameButton button = decorationSetButtons[set];
+                button.SetVisible(_showDecorations);
+                if (!_showDecorations) continue;
+
+                bool setOpen = (openSets & (1 << set)) != 0;
                 button.SetInteractable(setOpen);
                 button.SetSelected(set == _decorationSet);
                 button.SetLabel(setOpen ? HabitatNodeNames.DecorationSetName(set) : $"등급 {HabitatDecorationRules.SetGrade(world.Settings, set)}");
             }
+        }
 
-            IReadOnlyList<HabitatDecorationKind> kinds = HabitatDecorationRules.Kinds(_decorationSet);
-            int clearSlot = decorationCards.Length - 1;
-            for (int slot = 0; slot < clearSlot; slot++)
+        // cost가 음수면 값 칸을 비운다.
+        private void SetRow(int row, Sprite icon, string kind, string label, int cost, string note, bool open)
+        {
+            rows[row].SetVisible(true);
+            _rowOpen[row] = open;
+            rowGroups[row].alpha = open ? 1f : LockedAlpha;
+            rowIcons[row].sprite = icon;
+            rowIcons[row].enabled = icon != null;
+            rowKinds[row].SetText(kind);
+            rowNames[row].SetText(label);
+            rowCosts[row].SetText(cost < 0 ? string.Empty : HabitatNumberText.Group(cost));
+            rowNotes[row].SetText(note);
+            rowNotes[row].color = HudPalette.HabitatPeach;
+        }
+
+        private void HideRow(int row)
+        {
+            _rowOpen[row] = false;
+            rows[row].SetVisible(false);
+        }
+
+        private int FirstRow()
+        {
+            for (int i = 0; i < rows.Length; i++)
             {
-                bool filled = slot < kinds.Count;
-                GameObject card = decorationCards[slot].gameObject;
-                if (card.activeSelf != filled) card.SetActive(filled);
-                if (!filled) continue;
-
-                HabitatDecorationKind kind = kinds[slot];
-                int index = (int)kind;
-                decorationLabels[slot].SetText(HabitatNodeNames.DecorationName(kind));
-                decorationCosts[slot].SetText(HabitatNumberText.Group(HabitatCommands.DecorationCost(world.Settings, kind)));
-                if (decorationIcons != null && index < decorationIcons.Length) decorationCardIcons[slot].sprite = decorationIcons[index];
+                if (rows[i].gameObject.activeSelf && _rowOpen[i]) return i;
             }
+
+            return 0;
         }
 
-        // "수정 광맥 힘 ×1.5". 배율은 설정에서 읽는다.
-        private static string AffinityNote(HabitatSettings settings, HabitatWorkerKind kind)
+        private Sprite DecorationIcon(HabitatDecorationKind kind)
         {
-            HabitatFacilityKind good = HabitatWorkerRules.GoodFacility(kind);
-            float multiplier = HabitatWorkerRules.Affinity(settings, kind, good);
-            return $"{HabitatNodeNames.FacilityName(good)} 힘 ×{multiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}";
+            int index = (int)kind;
+            return decorationIcons != null && index < decorationIcons.Length ? decorationIcons[index] : null;
         }
 
-        private void SetCard(int index, bool enabled)
+        private static int OpenSetMask(HabitatWorld world)
         {
-            cards[index].SetInteractable(enabled);
-            cardGroups[index].alpha = enabled ? 1f : 0.45f;
+            int mask = 0;
+            for (int set = 0; set < HabitatDecorationRules.SetCount; set++)
+            {
+                if (HabitatDecorationRules.IsSetOpen(world.Settings, world.Grade, set)) mask |= 1 << set;
+            }
+
+            return mask;
         }
+
+        // 두 시설에서의 힘 배율. 같으면 한 줄로 쓴다.
+        private static string AffinityText(HabitatSettings settings, HabitatWorkerKind kind)
+        {
+            float plant = HabitatWorkerRules.Affinity(settings, kind, HabitatFacilityKind.Plant);
+            float ore = HabitatWorkerRules.Affinity(settings, kind, HabitatFacilityKind.Ore);
+            string plantName = HabitatNodeNames.FacilityName(HabitatFacilityKind.Plant);
+            string oreName = HabitatNodeNames.FacilityName(HabitatFacilityKind.Ore);
+            if (Mathf.Approximately(plant, ore)) return $"힘 ×{Multiplier(plant)}";
+            return $"{oreName} 힘 ×{Multiplier(ore)}\n{plantName} 힘 ×{Multiplier(plant)}";
+        }
+
+        private static string Multiplier(float value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 
         // 그 노드에 일꾼 자리(3명)가 남은 시설이 하나라도 있는가(R10).
         private static bool HasOpenFacility(HabitatWorld world, int node)
@@ -226,26 +304,48 @@ namespace Code.UI.Habitat
             return false;
         }
 
-        private void ShowFacilities() => _showDecorations = false;
-        private void ShowDecorations() => _showDecorations = true;
+        private void ShowFacilities() => SwitchTab(false);
+        private void ShowDecorations() => SwitchTab(true);
 
-        // 마지막 카드는 치우기다. 나머지는 고른 세트의 같은 칸 장식이다.
-        private void PickDecoration(int slot)
+        private void SwitchTab(bool decorations)
         {
-            if (slot >= decorationCards.Length - 1)
+            if (_showDecorations == decorations) return;
+            _showDecorations = decorations;
+            _selected = -1;
+        }
+
+        private void PickSet(int set)
+        {
+            _decorationSet = set;
+            _selected = -1;
+        }
+
+        private void Select(int row) => _selected = row;
+
+        private void PlaceSelected()
+        {
+            if (_selected < 0 || !_rowOpen[_selected]) return;
+            if (_showDecorations)
             {
-                controller.BeginClearDecoration();
+                if (_selected == ClearRow)
+                {
+                    controller.BeginClearDecoration();
+                    return;
+                }
+
+                IReadOnlyList<HabitatDecorationKind> kinds = HabitatDecorationRules.Kinds(_decorationSet);
+                if (_selected < kinds.Count) controller.BeginPlaceDecoration(kinds[_selected]);
                 return;
             }
 
-            IReadOnlyList<HabitatDecorationKind> kinds = HabitatDecorationRules.Kinds(_decorationSet);
-            if (slot < kinds.Count) controller.BeginPlaceDecoration(kinds[slot]);
+            switch (_selected)
+            {
+                case 0: controller.BeginPlace(HabitatFacilityKind.Plant); break;
+                case 1: controller.BeginPlace(HabitatFacilityKind.Ore); break;
+                case 2: controller.BeginHireSlime(HabitatWorkerKind.Slime); break;
+                case 3: controller.BeginHireSlime(HabitatWorkerKind.Golem); break;
+                case 4: controller.BeginHireSlime(HabitatWorkerKind.Flower); break;
+            }
         }
-
-        private void PickPlant() => controller.BeginPlace(HabitatFacilityKind.Plant);
-        private void PickOre() => controller.BeginPlace(HabitatFacilityKind.Ore);
-        private void PickSlime() => controller.BeginHireSlime(HabitatWorkerKind.Slime);
-        private void PickGolem() => controller.BeginHireSlime(HabitatWorkerKind.Golem);
-        private void PickFlower() => controller.BeginHireSlime(HabitatWorkerKind.Flower);
     }
 }

@@ -99,6 +99,8 @@ namespace Code.UI.Habitat
         private Sprite[] _torchSprites;
         private int _moveTick = int.MinValue;
         private bool _moveNow;
+        private const float CatchUpRate = 1.6f;
+        private const float CatchUpSnapTiles = 3f;
         private Sprite _ladderSprite;
         private readonly List<SpriteRenderer> _torches = new List<SpriteRenderer>();
         private Sprite[] _decorSprites;
@@ -124,6 +126,9 @@ namespace Code.UI.Habitat
         private Sprite[] _overlayWait = new Sprite[0];
         private Sprite[] _overlayHurt = new Sprite[0];
         private readonly List<GuestVisual> _guests = new List<GuestVisual>();
+        // 줄 그리기: 손님마다 줄 맨 앞 손님 번호와 그 뒤 몇 번째인가(-1 · 0이면 제자리).
+        private readonly List<int> _lineLead = new List<int>();
+        private readonly List<int> _lineBack = new List<int>();
         // 도전자 그림 하나(C2: 전체에서 하나). 처음 도전 때 만든다.
         private const int ChallengerVisualIndex = 999;
         private const float FinalChallengerBoost = 1.3f;
@@ -832,6 +837,7 @@ namespace Code.UI.Habitat
         {
             List<HabitatGuest> guests = world.State.Guests;
             while (_guests.Count < guests.Count) _guests.Add(CreateGuestVisual(_guests.Count));
+            RankWalkers(guests);
 
             for (int i = 0; i < _guests.Count; i++)
             {
@@ -841,7 +847,8 @@ namespace Code.UI.Habitat
                 if (visual.Root.activeSelf != active) visual.Root.SetActive(active);
                 if (!active) continue;
 
-                SyncGuest(world, visual, guests[i], justShown, 0);
+                int lead = _lineLead[i];
+                SyncGuest(world, visual, guests[i], justShown, 0, lead >= 0 ? guests[lead] : null, _lineBack[i]);
             }
 
             // 도전자는 일반 손님 목록 밖에 있다(C8). 도전자 그림으로 그리고 글자에 단계를 붙인다.
@@ -858,7 +865,7 @@ namespace Code.UI.Habitat
             if (_challenger.Root.activeSelf != challengerShown) _challenger.Root.SetActive(challengerShown);
             if (!challengerShown) return;
 
-            SyncGuest(world, _challenger, challenge.Guest, challengerJustShown, challenge.Stage);
+            SyncGuest(world, _challenger, challenge.Guest, challengerJustShown, challenge.Stage, null, 0);
             // 도전 모험가는 검 · 흰 윤곽선 · 크게(C안), 최종 용사는 더 크게 금빛으로 그린다(2026-12-10 사용자). 발끝 기준으로 키운다.
             if (art != null && _challengerSprites.Length > 0)
             {
@@ -869,13 +876,17 @@ namespace Code.UI.Habitat
             }
         }
 
-        // challengeStage가 0보다 크면 도전자다.
-        private void SyncGuest(HabitatWorld world, GuestVisual visual, HabitatGuest guest, bool justShown, int challengeStage)
+        // challengeStage가 0보다 크면 도전자다. lead가 있으면 그 손님 길의 back칸 뒤에 그린다(줄 그리기).
+        private void SyncGuest(HabitatWorld world, GuestVisual visual, HabitatGuest guest, bool justShown, int challengeStage, HabitatGuest lead, int back)
         {
             {
-                Vector3 position = GuestPosition(world.Map, guest);
+                HabitatGuest owner = lead != null && back > 0 ? lead : guest;
+                int step = owner == guest ? guest.PathStep : owner.PathStep - back;
+                Vector3 position = step < 0 ? HabitatFieldMath.CellCenter(world.Map.ToCell(owner.Path[0])) : PathPosition(world.Map, owner, step);
                 // 사다리를 타는 동안(약 1초, R7)은 그림을 숨긴다.
-                bool climbing = guest.PathStep < guest.Path.Count - 1 && world.IsLadderStep(guest.Path[guest.PathStep], guest.Path[guest.PathStep + 1]);
+                bool climbing = step >= 0 && step < owner.Path.Count - 1 && world.IsLadderStep(owner.Path[step], owner.Path[step + 1]);
+                // 사다리에서 내려온 첫 박자는 미끄러지지 않고 바로 선다.
+                bool reappeared = !climbing && !visual.Body.enabled;
                 if (visual.Body.enabled == climbing) visual.Body.enabled = !climbing;
                 if (climbing)
                 {
@@ -886,7 +897,10 @@ namespace Code.UI.Habitat
                 }
 
                 // 고전 게임처럼 정해진 박자에만 그림 픽셀 단위로 옮긴다. 그 사이에는 제자리다.
+                // 줄 순서가 바뀌어 그릴 자리가 튀면 걸음보다 조금 빠르게 따라간다.
                 bool move = _moveNow || justShown;
+                if (move && !justShown && !reappeared) position = CatchUp(world, visual, position);
+                if (move) visual.LastMoveTime = Time.time;
                 position = move ? HabitatFieldMath.SnapToArtPixel(position) : visual.Root.transform.localPosition;
                 if (art != null)
                 {
@@ -1129,16 +1143,66 @@ namespace Code.UI.Habitat
             }
         }
 
-        private Vector3 GuestPosition(HabitatMap map, HabitatGuest guest)
+        // step은 guest 길의 칸 번호다. 진행도는 guest의 것을 쓴다(뒤 손님도 앞 손님과 같은 박자로 걷는다).
+        private static Vector3 PathPosition(HabitatMap map, HabitatGuest guest, int step)
         {
             if (guest.Path.Count == 0) return HabitatFieldMath.CellCenter(map.Entry);
 
-            int step = Mathf.Clamp(guest.PathStep, 0, guest.Path.Count - 1);
+            step = Mathf.Clamp(step, 0, guest.Path.Count - 1);
             Vector3 from = HabitatFieldMath.CellCenter(map.ToCell(guest.Path[step]));
             if (step >= guest.Path.Count - 1) return from;
 
             Vector3 to = HabitatFieldMath.CellCenter(map.ToCell(guest.Path[step + 1]));
             return Vector3.Lerp(from, to, guest.StepProgress);
+        }
+
+        // 같은 칸에서 같은 다음 칸으로 걷는 손님은 한 줄로 세운다(2026-12-15 사용자 "앞 파티원 전에 있었던 칸으로 이동").
+        // 가장 앞선 손님이 제자리, 나머지는 그 손님이 지나온 칸에 하나씩 뒤로 그린다. 규칙 위치 · 도착 시간은 그대로다.
+        private void RankWalkers(List<HabitatGuest> guests)
+        {
+            while (_lineLead.Count < guests.Count)
+            {
+                _lineLead.Add(-1);
+                _lineBack.Add(0);
+            }
+
+            for (int i = 0; i < guests.Count; i++)
+            {
+                _lineLead[i] = -1;
+                _lineBack[i] = 0;
+                HabitatGuest guest = guests[i];
+                if (!Walks(guest)) continue;
+
+                int lead = i;
+                int back = 0;
+                for (int j = 0; j < guests.Count; j++)
+                {
+                    HabitatGuest other = guests[j];
+                    if (j == i || !Walks(other) || !SameStep(guest, other)) continue;
+                    if (Ahead(other, guest)) back++;
+                    if (Ahead(other, guests[lead])) lead = j;
+                }
+
+                _lineLead[i] = lead;
+                _lineBack[i] = back;
+            }
+        }
+
+        private static bool Walks(HabitatGuest guest) =>
+            (guest.Phase == HabitatGuestPhase.Walking || guest.Phase == HabitatGuestPhase.Leaving) && guest.PathStep >= 0 && guest.PathStep < guest.Path.Count - 1;
+
+        private static bool SameStep(HabitatGuest a, HabitatGuest b) =>
+            a.Path[a.PathStep] == b.Path[b.PathStep] && a.Path[a.PathStep + 1] == b.Path[b.PathStep + 1];
+
+        private static bool Ahead(HabitatGuest a, HabitatGuest b) => a.StepProgress > b.StepProgress || (a.StepProgress == b.StepProgress && a.Id < b.Id);
+
+        // 걸음의 1.6배로 따라간다. 세 칸 넘게 벌어지면(새로 들어옴 등) 바로 옮긴다.
+        private static Vector3 CatchUp(HabitatWorld world, GuestVisual visual, Vector3 target)
+        {
+            Vector3 current = visual.Root.transform.localPosition;
+            float gap = Vector3.Distance(current, target);
+            float reach = world.Settings.WalkTilesPerSecond * CatchUpRate * Mathf.Max(0f, Time.time - visual.LastMoveTime);
+            return gap <= reach || gap > CatchUpSnapTiles ? target : Vector3.MoveTowards(current, target, reach);
         }
 
         private FacilityVisual CreateFacilityVisual(int index)
@@ -1459,6 +1523,7 @@ namespace Code.UI.Habitat
             public HabitatGuestPhase ShownPhase { get; set; }
             public HabitatGuestPurpose ShownPurpose { get; set; }
             public int ShownState { get; set; } = int.MinValue;
+            public float LastMoveTime { get; set; }
         }
     }
 }

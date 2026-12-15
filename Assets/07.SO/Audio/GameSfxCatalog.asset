@@ -214,3 +214,51 @@ MonoBehaviour:
     <Volume>k__BackingField: 0.6
     <MinInterval>k__BackingField: 0.3
     <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 29
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: 50e5d54a69d6b4543a016c665e9f12c6, type: 3}
+    <Volume>k__BackingField: 0.35
+    <MinInterval>k__BackingField: 0.08
+    <PitchJitter>k__BackingField: 0.03
+  - <Cue>k__BackingField: 30
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: d1853dbf2037145bda2b7cff7f3e49d7, type: 3}
+    <Volume>k__BackingField: 0.5
+    <MinInterval>k__BackingField: 0.1
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 31
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: 028da1dc76fc74a9881aa389a9f19e60, type: 3}
+    <Volume>k__BackingField: 0.4
+    <MinInterval>k__BackingField: 0.08
+    <PitchJitter>k__BackingField: 0.03
+  - <Cue>k__BackingField: 32
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: bcce478507231406b9e37c7f2d30d190, type: 3}
+    <Volume>k__BackingField: 0.4
+    <MinInterval>k__BackingField: 0.08
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 33
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: 73c06b73f80c4438788f8197fd8ddb6e, type: 3}
+    <Volume>k__BackingField: 0.45
+    <MinInterval>k__BackingField: 0.1
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 34
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: b130169688fd442d4b781154414b8789, type: 3}
+    <Volume>k__BackingField: 0.5
+    <MinInterval>k__BackingField: 0.1
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 35
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: c8ea51af65cd24d7f9216e7c1d2cbc63, type: 3}
+    <Volume>k__BackingField: 0.5
+    <MinInterval>k__BackingField: 0.3
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 36
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: af9c2a92fa16e4b0cb9b375d462a9f3f, type: 3}
+    <Volume>k__BackingField: 0.45
+    <MinInterval>k__BackingField: 0.5
+    <PitchJitter>k__BackingField: 0

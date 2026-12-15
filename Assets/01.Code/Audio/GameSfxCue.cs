@@ -66,5 +66,29 @@ namespace Code.Audio
 
         /// <summary>새 노드를 열었을 때.</summary>
         OpenNode,
+
+        /// <summary>일꾼을 다른 시설로 옮기거나 시설에서 뗄 때.</summary>
+        WorkerMove,
+
+        /// <summary>일꾼 레벨을 올릴 때.</summary>
+        WorkerLevelUp,
+
+        /// <summary>장식을 놓을 때.</summary>
+        DecorationPlace,
+
+        /// <summary>장식을 치울 때.</summary>
+        DecorationRemove,
+
+        /// <summary>시설을 옮길 때.</summary>
+        FacilityMove,
+
+        /// <summary>시설을 철거할 때.</summary>
+        FacilityRemove,
+
+        /// <summary>용사 회차 사이의 중간 승리.</summary>
+        ChallengeStepWon,
+
+        /// <summary>단골 손님이 다시 왔을 때.</summary>
+        RegularArrived,
     }
 }

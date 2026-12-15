@@ -208,10 +208,20 @@ namespace Code.UI.Habitat
             return result;
         }
 
-        public HabitatCommandResult LevelUp(int workerId) => HabitatCommands.LevelUpWorker(World, workerId);
+        public HabitatCommandResult LevelUp(int workerId)
+        {
+            HabitatCommandResult result = HabitatCommands.LevelUpWorker(World, workerId);
+            HabitatSoundCues.Command(result, GameSfxCue.WorkerLevelUp);
+            return result;
+        }
 
         /// <summary>시설에서 뗀다. 무료이고 10초 쉰다(K1-4).</summary>
-        public HabitatCommandResult Unassign(int workerId) => HabitatCommands.AssignWorker(World, workerId, -1);
+        public HabitatCommandResult Unassign(int workerId)
+        {
+            HabitatCommandResult result = HabitatCommands.AssignWorker(World, workerId, -1);
+            HabitatSoundCues.Command(result, GameSfxCue.WorkerMove);
+            return result;
+        }
 
         public void ClearSelection()
         {
@@ -268,6 +278,7 @@ namespace Code.UI.Habitat
             if (facility == null) return HabitatCommandResult.NotFound;
 
             HabitatCommandResult result = HabitatCommands.RemoveFacility(World, facility.Id);
+            HabitatSoundCues.Command(result, GameSfxCue.FacilityRemove);
             if (result == HabitatCommandResult.Ok) ClearSelection();
             return result;
         }
@@ -458,8 +469,7 @@ namespace Code.UI.Habitat
                     PlaceAt(_hoverOrigin);
                     break;
                 case HabitatPlayMode.Move:
-                    if (HabitatCommands.MoveFacility(World, _selectedFacilityId, _hoverOrigin) == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
-                    else Tell("여기에는 옮길 수 없습니다");
+                    MoveFacilityAt(_hoverOrigin);
                     break;
                 case HabitatPlayMode.HireSlime:
                     HireSlimeAt(_hoverCell);
@@ -471,8 +481,7 @@ namespace Code.UI.Habitat
                     PlaceDecorationAt(_hoverCell);
                     break;
                 case HabitatPlayMode.ClearDecoration:
-                    if (HabitatCommands.RemoveDecoration(World, _hoverCell) == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
-                    else Tell("장식을 누르세요");
+                    ClearDecorationAt(_hoverCell);
                     break;
                 default:
                     SelectAt(_hoverCell);
@@ -523,6 +532,7 @@ namespace Code.UI.Habitat
         private void MoveWorkerAt(Vector2Int cell)
         {
             HabitatCommandResult result = HabitatCommands.MoveWorkerTo(World, _movingWorkerId, cell);
+            HabitatSoundCues.Command(result, GameSfxCue.WorkerMove);
             if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
             else Tell("자리가 남은 시설이 있는 굴 안을 누르세요");
         }
@@ -530,8 +540,26 @@ namespace Code.UI.Habitat
         private void PlaceDecorationAt(Vector2Int cell)
         {
             HabitatCommandResult result = HabitatCommands.PlaceDecoration(World, _decorationKind, cell);
+            HabitatSoundCues.Command(result, GameSfxCue.DecorationPlace);
             if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
             else Tell(result == HabitatCommandResult.NotEnoughMana ? "마력이 모자랍니다" : "여기에는 놓을 수 없습니다");
+        }
+
+        private void MoveFacilityAt(Vector2Int origin)
+        {
+            HabitatCommandResult result = HabitatCommands.MoveFacility(World, _selectedFacilityId, origin);
+            HabitatSoundCues.Command(result, GameSfxCue.FacilityMove);
+            if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
+            else Tell("여기에는 옮길 수 없습니다");
+        }
+
+        // 빈 칸을 누른 것(대상 없음)은 막힘 소리 없이 안내만 한다.
+        private void ClearDecorationAt(Vector2Int cell)
+        {
+            HabitatCommandResult result = HabitatCommands.RemoveDecoration(World, cell);
+            HabitatSoundCues.Command(result, GameSfxCue.DecorationRemove);
+            if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
+            else Tell("장식을 누르세요");
         }
 
         private bool HasDecorationAt(Vector2Int cell)
