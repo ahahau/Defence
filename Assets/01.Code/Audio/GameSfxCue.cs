@@ -90,5 +90,14 @@ namespace Code.Audio
 
         /// <summary>단골 손님이 다시 왔을 때.</summary>
         RegularArrived,
+
+        /// <summary>손님이 만족했을 때. 자주 나므로 아주 작게, 간격을 둔다.</summary>
+        GuestSatisfied,
+
+        /// <summary>전투 대결에서 일꾼이 이겼을 때. 자주 나므로 아주 작게, 간격을 둔다.</summary>
+        DuelWon,
+
+        /// <summary>전투 대결에서 일꾼이 졌을 때. 자주 나므로 아주 작게, 간격을 둔다.</summary>
+        DuelLost,
     }
 }

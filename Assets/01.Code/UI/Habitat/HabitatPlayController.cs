@@ -361,7 +361,7 @@ namespace Code.UI.Habitat
 
         private void Update()
         {
-            _sounds.Tick(World);
+            _sounds.Tick(World, fieldCamera);
             if (HabitatTutorialRules.IsVisible(World.State)) HabitatTutorialRules.Advance(World);
 
             Mouse mouse = Mouse.current;

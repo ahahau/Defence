@@ -72,6 +72,10 @@ public static class HabitatAudioBuilder
         new Sfx(GameSfxCue.FacilityRemove, 0.5f, 0.1f, 0f, Ui + "SlidesAndTransitions/Minimize1.wav"),
         new Sfx(GameSfxCue.ChallengeStepWon, 0.5f, 0.3f, 0f, Ui + "AlertsAndNotifications/Success2.wav"),
         new Sfx(GameSfxCue.RegularArrived, 0.45f, 0.5f, 0f, Ui + "AlertsAndNotifications/GenericNotification3.wav"),
+        // 자주 나는 만족 · 대결은 아주 작게(2026-12-15 사용자 "화면 안 것만 · 간격 제한"). 대결 2초 간격은 HabitatSoundCues가 이김 · 짐을 합쳐 지킨다.
+        new Sfx(GameSfxCue.GuestSatisfied, 0.2f, 1f, 0.05f, Ui + "AlertsAndNotifications/Popup4a.wav"),
+        new Sfx(GameSfxCue.DuelWon, 0.25f, 2f, 0.05f, Ui + "Buttons/ClickyButton5a.wav"),
+        new Sfx(GameSfxCue.DuelLost, 0.25f, 2f, 0f, Ui + "SlidesAndTransitions/Minimize2.wav"),
     };
 
     [MenuItem("Tools/Dungeon Keeper/Apply Habitat Audio")]
