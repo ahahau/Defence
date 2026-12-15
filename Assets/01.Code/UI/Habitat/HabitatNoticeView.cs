@@ -74,6 +74,9 @@ namespace Code.UI.Habitat
                     Announce(goal == HabitatChallengeRules.FinalStage ? $"목표 {goal} 완료 · 최종 도전 용사 열림" : $"목표 {goal} 완료 · 도전 {goal}단계 열림");
                 // 용사가 열릴 때 이길 조합을 한 줄 더 알린다. 맞는 종류는 설치 카드 글이 알린다(2026-12-14 사용자 "궁합 알리기" · "짧은 글").
                 if (goal == HabitatChallengeRules.FinalStage) Announce(HeroHint(world.Settings));
+                // 다음 목표의 행동 조건을 한 줄 더 알린다(2026-12-15 사용자 "알림 한 줄 더"). 띠에는 긴 글(가장 긴 460 / 560), 소식판에는 짧은 글(316 / 420).
+                if (goal < HabitatChallengeRules.GoalCount && HabitatChallengeRules.GoalAction(goal + 1) != HabitatGoalAction.None)
+                    Announce($"다음 목표 · {NextActions(goal + 1, false)}", $"다음 · {NextActions(goal + 1, true)}");
             }
 
             SyncNews(world.State);
@@ -178,6 +181,23 @@ namespace Code.UI.Habitat
         }
 
         // "용사 힘 96 · 맞는 종류 진화 일꾼 3명이면 99".
+        // 목표 n의 행동 조건을 "장식 5종 모으기 · 손님 부르기 8단계"처럼 쓴다. 짧은 글은 소식판(폭 420)용이다.
+        private static string NextActions(int goal, bool brief)
+        {
+            string first = ActionText(HabitatChallengeRules.GoalAction(goal), HabitatChallengeRules.GoalActionNeed(goal), brief);
+            HabitatGoalAction extra = HabitatChallengeRules.GoalExtraAction(goal);
+            return extra == HabitatGoalAction.None ? first : $"{first} · {ActionText(extra, HabitatChallengeRules.GoalExtraActionNeed(goal), brief)}";
+        }
+
+        private static string ActionText(HabitatGoalAction action, int need, bool brief) => action switch
+        {
+            HabitatGoalAction.DecorationKinds => brief ? $"장식 {need}종" : $"장식 {need}종 모으기",
+            HabitatGoalAction.CallLevel => brief ? $"부르기 {need}단계" : $"손님 부르기 {need}단계",
+            HabitatGoalAction.Upgrades => brief ? $"강화 {need}번" : $"시설 강화 {need}번",
+            HabitatGoalAction.RegularReturns => brief ? $"재방문 {need}번" : $"단골 재방문 {need}번",
+            _ => string.Empty
+        };
+
         private static string HeroHint(HabitatSettings settings)
         {
             int hero = HabitatChallengeRules.Strength(settings, HabitatChallengeRules.FinalStage);
