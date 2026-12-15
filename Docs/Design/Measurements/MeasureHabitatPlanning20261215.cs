@@ -53,6 +53,10 @@ public sealed class MeasureHabitatPlanning
         public double[] GoalNext = { -1, -1, -1, -1, -1, -1, -1, -1 };
         public double[] GoalGradeMet = { -1, -1, -1, -1, -1, -1, -1, -1 };
         public double[] GoalOtherMet = { -1, -1, -1, -1, -1, -1, -1, -1 };
+        // W3 크기 맞추기(2026-12-15): 판 시작부터 들어온 마력 누계를 등급 외 조건을 채운 때 · 목표를 마친 때 남긴다. 그때의 부르기 단계도.
+        public double[] GoalEarnedAtOther = { -1, -1, -1, -1, -1, -1, -1, -1 };
+        public double[] GoalEarnedAtGoal = { -1, -1, -1, -1, -1, -1, -1, -1 };
+        public int[] GoalCallLevel = { -1, -1, -1, -1, -1, -1, -1, -1 };
         public double FirstHire = -1;
         public double FirstLevelUp = -1;
         public double FirstEvolved = -1;
@@ -91,6 +95,7 @@ public sealed class MeasureHabitatPlanning
         public int[] RegularJoins;
         public int[] RegularEvictions;
         public int[] RegularEvictedResting;
+        public int Decorations;
         public List<Checkpoint> Checkpoints = new List<Checkpoint>();
     }
 
@@ -152,6 +157,7 @@ public sealed class MeasureHabitatPlanning
     private double _lastDuel;
     private double _lastCommand;
     private double _tickMs;
+    private double _earned;
     private readonly List<HabitatFacility> _route = new List<HabitatFacility>();
     private readonly List<int> _visited = new List<int>();
     private bool _noSpace;
@@ -244,7 +250,9 @@ public sealed class MeasureHabitatPlanning
                 }
 
                 long before = Stopwatch.GetTimestamp();
+                double manaBefore = _world.State.Mana;
                 _world.Tick(StepSeconds);
+                if (_world.State.Mana > manaBefore) _earned += _world.State.Mana - manaBefore;
                 _tickMs += (Stopwatch.GetTimestamp() - before) * 1000.0 / Stopwatch.Frequency;
                 Record();
                 if (_world.State.Time >= _nextAction)
@@ -314,6 +322,7 @@ public sealed class MeasureHabitatPlanning
         _lastDuel = 0;
         _lastCommand = 0;
         _tickMs = 0;
+        _earned = 0;
         _noSpace = false;
         _teams = new List<Team>();
         // 맞춤 먼저: 시작 버섯밭에 꽃눈, 시작 광맥에 골렘. 슬라임 먼저: 예전 경로 뒤에 꽃눈 · 골렘 팀을 따로 만든다.
@@ -354,6 +363,9 @@ public sealed class MeasureHabitatPlanning
         {
             if (_row.GoalAt[i] >= 0) continue;
             _row.GoalAt[i] = time;
+            _row.GoalEarnedAtGoal[i] = _earned;
+            _row.GoalCallLevel[i] = state.CallLevel;
+            if (_row.GoalEarnedAtOther[i] < 0) _row.GoalEarnedAtOther[i] = _earned;
             if (_row.GoalNext[i] < 0) _row.GoalNext[i] = time;
             if (_row.GoalGradeMet[i] < 0) _row.GoalGradeMet[i] = time;
             if (_row.GoalOtherMet[i] < 0) _row.GoalOtherMet[i] = time;
@@ -365,7 +377,11 @@ public sealed class MeasureHabitatPlanning
             int g = next - 1;
             if (_row.GoalNext[g] < 0) _row.GoalNext[g] = time;
             if (_row.GoalGradeMet[g] < 0 && _world.Grade >= HabitatChallengeRules.GoalGrade(next)) _row.GoalGradeMet[g] = time;
-            if (_row.GoalOtherMet[g] < 0 && OtherMet(next)) _row.GoalOtherMet[g] = time;
+            if (_row.GoalOtherMet[g] < 0 && OtherMet(next))
+            {
+                _row.GoalOtherMet[g] = time;
+                _row.GoalEarnedAtOther[g] = _earned;
+            }
         }
 
         if (state.GoalsDone > _lastGoals)
@@ -479,6 +495,7 @@ public sealed class MeasureHabitatPlanning
         if (HabitatChallengeRules.GoalNeedsEvolvedKinds(goal) && HabitatChallengeRules.CountEvolvedKinds(state) < 2) return false;
         if (HabitatChallengeRules.GoalNeedsAllNodes(goal) && HabitatChallengeRules.CountOpenNodes(_world) < _world.Map.NodeCount) return false;
         if (HabitatChallengeRules.CountMaxUpgraded(_world) < HabitatChallengeRules.GoalMaxUpgraded(goal)) return false;
+        if (HabitatChallengeRules.CountGoalAction(_world, HabitatChallengeRules.GoalAction(goal)) < HabitatChallengeRules.GoalActionNeed(goal)) return false;
         int stage = HabitatChallengeRules.GoalStageWin(goal);
         return stage == 0 || HabitatChallengeRules.HasWon(state, stage);
     }
@@ -590,6 +607,8 @@ public sealed class MeasureHabitatPlanning
         int reserve = stage > 0 ? HabitatChallengeRules.Cost(_world.Settings, stage) : 0;
         // 첫 팀을 다 키운 뒤 노드 · 시작 시설 강화 · 시설 12개, 그다음 남은 팀과 둘째 시설 강화, 끝으로 손님 부르기.
         if (BuildTeam(_teams[0], 0)) return;
+        // W3(2026-12-15): 다음 목표의 행동 조건(장식 · 손님 부르기 · 강화)을 첫 팀 다음으로 먼저 채운다. 단골 재방문은 기다린다.
+        if (TryGoalAction(reserve)) return;
         if (TryOpen(reserve)) return;
         if (TryUpgrade(_teams[0].FacilityId, reserve)) return;
         if (state.Facilities.Count < _config.FacilityTarget && _row.PlaceFullAt < 0)
@@ -802,6 +821,68 @@ public sealed class MeasureHabitatPlanning
         }
 
         return -1;
+    }
+
+    // 다음 목표의 행동 조건을 채우는 한 걸음. 마력을 모으는 중이면 true.
+    private bool TryGoalAction(int reserve)
+    {
+        HabitatWorldState state = _world.State;
+        int goal = state.GoalsDone + 1;
+        if (goal > HabitatChallengeRules.GoalCount) return false;
+        HabitatGoalAction action = HabitatChallengeRules.GoalAction(goal);
+        if (HabitatChallengeRules.CountGoalAction(_world, action) >= HabitatChallengeRules.GoalActionNeed(goal)) return false;
+        switch (action)
+        {
+            case HabitatGoalAction.DecorationKinds:
+                return TryDecorate(reserve);
+            case HabitatGoalAction.CallLevel:
+                if (state.Mana >= HabitatGradeRules.CallCost(_world.Settings, state.CallLevel) + reserve) Require(HabitatCommands.CallGuests(_world));
+                return true;
+            case HabitatGoalAction.Upgrades:
+                foreach (HabitatFacility facility in state.Facilities)
+                {
+                    if (TryUpgrade(facility.Id, reserve)) return true;
+                }
+
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    // 아직 놓지 않은 열린 장식 종류 중 가장 싼 것을 왼쪽 아래부터 놓을 수 있는 첫 칸에 놓는다(안 A "장식 종류 수").
+    private bool TryDecorate(int reserve)
+    {
+        HabitatDecorationKind cheapest = HabitatDecorationKind.Candle;
+        int cost = int.MaxValue;
+        int placed = 0;
+        foreach (HabitatDecoration decoration in _world.State.Decorations) placed |= 1 << (int)decoration.Kind;
+        foreach (HabitatDecorationKind kind in (HabitatDecorationKind[])Enum.GetValues(typeof(HabitatDecorationKind)))
+        {
+            int price = HabitatCommands.DecorationCost(_world.Settings, kind);
+            if ((placed & (1 << (int)kind)) != 0) continue;
+            if (price <= 0 || price >= cost || !HabitatDecorationRules.IsOpen(_world.Settings, _world.Grade, kind)) continue;
+            cheapest = kind;
+            cost = price;
+        }
+
+        if (cost == int.MaxValue) return false;
+        if (_world.State.Mana < cost + reserve) return true;
+        for (int y = 0; y < _world.Map.Height; y++)
+        {
+            for (int x = 0; x < _world.Map.Width; x++)
+            {
+                Vector2Int cell = new Vector2Int(x, y);
+                if (!HabitatGridRules.CanPlaceDecoration(_world.Map, _world.State.Facilities, _world.State.Decorations, cell)) continue;
+                HabitatCommandResult result = HabitatCommands.PlaceDecoration(_world, cheapest, cell);
+                if (result == HabitatCommandResult.CannotPlaceHere) continue;
+                Require(result);
+                _row.Decorations++;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool TryUpgrade(int facilityId, int reserve)

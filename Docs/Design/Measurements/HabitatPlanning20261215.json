@@ -2515,5 +2515,153 @@
       2
     ],
     "ChallengeLosses": 0
+  },
+  "GoalActions": {
+    "Note": "W3 plan 1 (2026-12-15): goals 2-7 add decorations 1 / call level 1 / upgrades 3 / regular returns 3 / decorations 5 / call level 3. Bot fills goal actions right after its first team (StartGoalOne, 10 seeds).",
+    "GoalsMedian": [
+      14.7,
+      27.4,
+      39.8,
+      51.7,
+      64.6,
+      77.5,
+      91.2,
+      106.3
+    ],
+    "GradeOnlyWaitMedian": [
+      7.2,
+      11.6,
+      10.5,
+      9.9,
+      9.7,
+      9.7,
+      10.5,
+      12.7
+    ],
+    "GradeWasLast": "80/80",
+    "DecorationsPlaced": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "CallLevelAt4h": [
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      41,
+      42,
+      42,
+      41
+    ]
+  },
+  "GoalActionsSizedA": {
+    "Note": "W3 plan A (2026-12-15): decoration kinds 5 / call level 5 / upgrades 12 / regular returns 3 / decoration kinds 9 / call level 19. Sized from GoalActions run mana earned while only grade was missing: goals 2-8 about 4064, 6860, 10132, 13245, 16261, 19760, 17421 (StartGoalOne, 10 seeds).",
+    "GoalsMedian": [
+      14.7,
+      28,
+      43.2,
+      55.7,
+      68.2,
+      81,
+      103.2,
+      109.2
+    ],
+    "GradeOnlyWaitMedian": [
+      7.2,
+      1.8,
+      4.3,
+      10.2,
+      9.7,
+      5.6,
+      0,
+      3.6
+    ],
+    "ActionOnlyWaitMedian": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8,
+      0
+    ],
+    "GradeLastPerGoal": [
+      10,
+      9,
+      10,
+      10,
+      10,
+      10,
+      0,
+      10
+    ],
+    "CallLevelAtGoal": [
+      0,
+      0,
+      5,
+      8,
+      11,
+      12,
+      19,
+      20
+    ]
+  },
+  "GoalActionsSizedA16": {
+    "Note": "Plan A with goal 7 call level 19 -> 16 (2026-12-15, StartGoalOne, 10 seeds).",
+    "GoalsMedian": [
+      14.7,
+      28,
+      43.2,
+      55.7,
+      68.2,
+      81,
+      95.2,
+      110.2
+    ],
+    "GradeOnlyWaitMedian": [
+      7.2,
+      1.8,
+      4.3,
+      10.2,
+      9.7,
+      5.6,
+      3.2,
+      13.3
+    ],
+    "GradeLastPerGoal": [
+      10,
+      9,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "CallLevelAtGoal": [
+      0,
+      0,
+      5,
+      8,
+      11,
+      12,
+      16,
+      19
+    ],
+    "Goal8Range": [
+      107.2,
+      112.6
+    ]
   }
 }
