@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>주인 레벨 목업 (2026-12-15)</title>
+<style>
+  /* 승리 보상 기획(DungeonHabitatOwnerLevelDesign.md) 5장 Q5. 숫자는 캡처한 판(도전 0승 → 주인 1 · 일꾼 최대 3, 골렘 레벨 5 · 꽃눈 레벨 1) 기준. */
+  @font-face { font-family: px; src: url("../../../Assets/08.Fonts/x10y12pxDenkiChipHangul.otf"); }
+  body { margin:0; background:#120d12; color:#f6f2c3; font-family:px, monospace; padding:20px; width:1500px; }
+  h2 { font-size:20px; color:#ef9e4e; margin:22px 0 6px; font-weight:normal; }
+  p, .lab { font-size:14px; color:#b8a7a8; line-height:1.6; margin:4px 0 10px; }
+  .lab { width:400px; }
+  .row { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; }
+  .crop { overflow:hidden; position:relative; border:1px solid #3a2a2e; }
+  .crop img { position:absolute; }
+  .new { outline:2px dashed #8fe0b0; outline-offset:3px; }
+  .muted { color:#c9b78f; }
+  .gold { color:#ef9e4e; }
+  .green { color:#8fe0b0; }
+  /* 왼쪽 위 등급 간판 */
+  .sign { width:300px; background:#c98a5a; border:3px solid #5a2430; padding:8px 10px; color:#3a1a14; }
+  .sign .title { text-align:center; font-size:17px; }
+  .sign .bar { height:12px; background:#2a1418; border:2px solid #3a1a14; margin:6px 0 4px; width:150px; display:inline-block; vertical-align:middle; }
+  .sign .bar i { display:block; height:100%; width:70%; background:#c04a5a; }
+  .sign .right { float:right; font-size:15px; margin-top:4px; }
+  .res { width:300px; background:#2a2236; border:2px solid #4a3a56; padding:6px 10px; font-size:15px; margin-top:6px; color:#9fd8c8; }
+  /* 야영지 일꾼 줄 */
+  .panel { width:380px; background:#5a2430; border:3px solid #c98a5a; border-radius:4px; padding:10px 12px 12px; box-shadow:0 0 0 3px #2a1418; }
+  .head { font-size:16px; color:#ef9e4e; margin:2px 0 8px; }
+  .w { background:#3e1c3a; border:2px solid #2a1418; padding:8px; display:flex; gap:8px; margin-bottom:8px; font-size:14px; line-height:1.45; }
+  .w .face { width:34px; height:34px; background:#6a4a6a; flex:none; }
+  .w .txt { flex:1; }
+  .w .btns { display:flex; gap:6px; align-items:flex-start; }
+  .b { padding:5px 8px; border:2px solid #2a1418; font-size:14px; white-space:nowrap; }
+  .b.on { background:#e89a72; color:#3a1a14; }
+  .b.off { background:#8a5a4a; color:#3a2a24; }
+  .b.sec { background:#2a2236; color:#f6f2c3; }
+  /* 도전 · 알림 */
+  .tab { width:380px; background:#4a1c26; border:3px solid #c98a5a; padding:10px 12px; font-size:15px; line-height:1.6; }
+  .notice { display:inline-block; background:#2a2236; border:2px solid #ef9e4e; padding:8px 14px; font-size:16px; }
+</style>
+</head>
+<body>
+<p>승리 보상 = 주인 레벨(도전 2승마다 +1, 일꾼 최대 레벨 = 주인 레벨 + 2). 정할 것 셋: <b>어디에 보일지</b> · <b>막힌 레벨 단추</b> · <b>오를 때 알림</b>. 초록 점선이 새로 들어가는 자리.</p>
+
+<h2>1. 주인 레벨을 어디에 보일까</h2>
+<div class="row">
+  <div><div class="crop" style="width:340px;height:220px"><img src="habitat-guest-policy-applied-20261215.png" style="left:-10px;top:-10px;width:1280px"></div><div class="lab" style="width:340px">지금 · 왼쪽 위 간판(등급) · 자원 줄 · 목표 카드</div></div>
+  <div>
+    <div class="sign"><div class="title">알려진 · 등급 4</div><span class="bar"><i></i></span><span class="right">15점 남음</span><div style="clear:both"></div></div>
+    <div class="res">◆ 1,736 &nbsp;&nbsp;&nbsp; 🎪 2 / 7 &nbsp;&nbsp;&nbsp;<span class="new gold">주인 1</span></div>
+    <div class="lab" style="width:320px"><b>안 가 · 자원 줄 끝에 "주인 1"</b> · 늘 보이지만 한 단어. 눌러도 아무 일 없음</div>
+  </div>
+  <div>
+    <div class="sign"><div class="title">알려진 · 등급 4</div><span class="bar"><i></i></span><span class="right">15점 남음</span><div style="clear:both"></div></div>
+    <div class="res">◆ 1,736 &nbsp;&nbsp;&nbsp; 🎪 2 / 7</div>
+    <div class="panel" style="width:296px;margin-top:6px"><div class="head new">일꾼 2명 · 최대 레벨 3 (주인 1)</div><div class="muted" style="font-size:14px">…</div></div>
+    <div class="lab" style="width:320px"><b>안 나 · HUD에는 없음(추천)</b> · 야영지 일꾼 제목에만. 레벨을 올리는 곳에서만 보이니 화면이 늘지 않는다. 다음 레벨까지는 도전 탭(3장)에서</div>
+  </div>
+</div>
+
+<h2>2. 상한에 막힌 일꾼 줄</h2>
+<div class="row">
+  <div><div class="crop" style="width:390px;height:190px"><img src="habitat-guest-policy-applied-20261215.png" style="left:-840px;top:-440px;width:1280px"></div><div class="lab" style="width:390px">지금 · 레벨 단추 "레벨 · 25", 끝이면 "최고"</div></div>
+  <div>
+    <div class="panel">
+      <div class="head">일꾼 2명 · 최대 레벨 3 (주인 1)</div>
+      <div class="w"><div class="face"></div><div class="txt">꽃눈 1 · 레벨 3<br><span class="gold">버섯밭</span><br>힘 21 · 재생 +30%<br><span class="new">경험 30/30 · 주인 2가 되면 레벨 4</span></div><div class="btns"><span class="b sec">옮기기</span><span class="b off new">주인 2 필요</span></div></div>
+      <div class="w"><div class="face"></div><div class="txt">골렘 2 · 레벨 5<br><span class="gold">수정 광맥</span><br>힘 33 · 재생 +60%<br>진화 · 승리 37</div><div class="btns"><span class="b sec">옮기기</span><span class="b off new">주인 4 필요</span></div></div>
+    </div>
+    <div class="lab"><b>안 가 · 꺼진 단추에 이유(추천)</b> · "최고" 대신 필요한 주인 레벨. 경험이 꽉 차면 그 줄에 오를 때를 한 줄로. 골렘처럼 상한보다 높은 옛 일꾼도 같은 단추(레벨 6은 주인 4)</div>
+  </div>
+  <div>
+    <div class="panel">
+      <div class="head">일꾼 2명 · 최대 레벨 3 (주인 1)</div>
+      <div class="w"><div class="face"></div><div class="txt">꽃눈 1 · 레벨 3<br><span class="gold">버섯밭</span><br>힘 21 · 재생 +30%<br>경험 30/30</div><div class="btns"><span class="b sec">옮기기</span><span class="b off new">상한</span></div></div>
+      <div class="w"><div class="face"></div><div class="txt">골렘 2 · 레벨 5<br><span class="gold">수정 광맥</span><br>힘 33 · 재생 +60%<br>진화 · 승리 37</div><div class="btns"><span class="b sec">옮기기</span><span class="b off new">상한</span></div></div>
+    </div>
+    <div class="lab"><b>안 나 · "상한" 한 단어</b> · 이유는 제목의 "최대 레벨 3 (주인 1)"로 읽는다. 짧지만 무엇을 하면 풀리는지는 안 보임</div>
+  </div>
+</div>
+
+<h2>3. 도전 탭 · 다음 주인 레벨까지</h2>
+<div class="row">
+  <div>
+    <div class="tab">도전 1단계 · 도전자 힘 40<br><span class="new">이기면 주인 레벨까지 1승 남음</span><br><span class="muted">보상 마력 600</span></div>
+    <div class="lab"><b>안 가 · 남은 승리 수(추천)</b> · 이번 도전이 주인 레벨을 올리면 "이기면 주인 2 · 일꾼 최대 레벨 4"로 바뀐다</div>
+  </div>
+  <div>
+    <div class="tab">도전 1단계 · 도전자 힘 40<br><span class="muted">보상 마력 600</span></div>
+    <div class="lab"><b>안 나 · 도전 탭은 그대로</b> · 주인 레벨은 1장 자리에서만</div>
+  </div>
+</div>
+
+<h2>4. 주인 레벨이 오를 때</h2>
+<div class="row">
+  <div>
+    <div class="notice new">주인 레벨 2 · 일꾼 최대 레벨 4</div>
+    <div class="lab"><b>안 가 · 알림 한 줄 + 소리(추천)</b> · 도전 승리 알림 바로 뒤에 지금 알림 띠로. 소리는 Cyberleaf 팩의 올라가는 짧은 소리. 경험이 찬 일꾼은 이어서 레벨이 오르고 지금처럼 "레벨 업" 표시</div>
+  </div>
+  <div>
+    <div class="notice new" style="font-size:22px;padding:18px 30px">주인 레벨 2<br><span style="font-size:15px" class="muted">일꾼을 레벨 4까지 올릴 수 있습니다</span></div>
+    <div class="lab"><b>안 나 · 화면 가운데 큰 글</b> · 2초쯤 떠 있다 사라짐(시간은 흐름). 피드백의 "엘리베이터" 느낌이 더 크지만 켜 두고 구경하는 방향에는 무거움</div>
+  </div>
+</div>
+</body>
+</html>

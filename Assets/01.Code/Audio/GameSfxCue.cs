@@ -105,5 +105,8 @@ namespace Code.Audio
 
         /// <summary>배속을 1배로 되돌렸을 때.</summary>
         SpeedDown,
+
+        /// <summary>도전 승리로 주인 레벨이 오름(채집 던전, 2026-12-15).</summary>
+        OwnerLevelUp,
     }
 }

@@ -172,6 +172,7 @@ namespace Code.UI.Habitat
             HabitatChallengeAvailability availability = HabitatChallengeRules.Check(world, facility, _stage);
             int manaKey = availability == HabitatChallengeAvailability.NotEnoughMana ? mana : -1;
             int key = ((((((int)availability * 8 + (int)challenge.Phase) * 8 + _stage) * 512 + power) * 4096 + cooldown) ^ (manaKey * 7919)) + (lap * 31 + challenge.Cleared) * 104729 + ((weakestAt * 64 + route.Count) * 2 + (allSame ? 1 : 0)) * 7;
+            key = key * 8 + HabitatOwnerRules.WinsCounted(state);
             if (key == _shownKey) return;
 
             _shownKey = key;
@@ -185,7 +186,7 @@ namespace Code.UI.Habitat
             else if (lap > 1 && weakestAt > 0) rule.SetText($"{lap}곳 차례로 · 가장 약한 곳 {weakestAt}곳째");
             else if (lap > 1) rule.SetText($"{lap}곳 차례로 · 지면 일꾼 하나 쉼");
             else rule.SetText(enemy == power ? "힘이 같아 반반 · 지면 일꾼 하나 쉼" : "같으면 반반 · 지면 일꾼 하나 쉼");
-            reward.SetText($"이기면 <color=#{Hex(HudPalette.HabitatMint)}>마력 {HabitatNumberText.Group(HabitatChallengeRules.RewardMana(settings, _stage, lap))}</color> · <color=#{Hex(HudPalette.HabitatGold)}>등급 +{HabitatNumberText.Group(HabitatChallengeRules.Points(settings, _stage, lap))}점</color>\n<color=#{Hex(HudPalette.HabitatPeach)}>일꾼 경험 +{settings.ExperiencePerWin} · 승리 +1</color>");
+            reward.SetText($"이기면 <color=#{Hex(HudPalette.HabitatMint)}>마력 {HabitatNumberText.Group(HabitatChallengeRules.RewardMana(settings, _stage, lap))}</color> · <color=#{Hex(HudPalette.HabitatGold)}>등급 +{HabitatNumberText.Group(HabitatChallengeRules.Points(settings, _stage, lap))}점</color>\n<color=#{Hex(HudPalette.HabitatPeach)}>일꾼 경험 +{settings.ExperiencePerWin} · 승리 +1</color>{OwnerLine(settings, state, _stage)}");
 
             callButton.SetInteractable(availability == HabitatChallengeAvailability.Ready);
             if (challenge.IsActive) callButton.SetLabel("도전 진행 중");
@@ -197,6 +198,16 @@ namespace Code.UI.Habitat
                 : availability == HabitatChallengeAvailability.NotEnoughMana || availability == HabitatChallengeAvailability.NoWorkers
                   || availability == HabitatChallengeAvailability.NotEnoughFacilities ? HudPalette.Loss
                 : HudPalette.HabitatGold;
+        }
+
+        // 처음 이기는 단계만 주인 레벨로 센다. 주인 레벨이 끝이면 줄을 비운다(2026-12-15 사용자 목업 "안 가").
+        private static string OwnerLine(HabitatSettings settings, HabitatWorldState state, int stage)
+        {
+            int left = HabitatOwnerRules.WinsToNext(settings, state);
+            if (left == 0 || HabitatChallengeRules.HasWon(state, stage)) return string.Empty;
+            if (left > 1) return $"\n<color=#{Hex(HudPalette.HabitatGold)}>이기면 주인 레벨까지 {left - 1}승 남음</color>";
+            int next = HabitatOwnerRules.Level(settings, state) + 1;
+            return $"\n<color=#{Hex(HudPalette.HabitatGold)}>이기면 주인 {next} · 일꾼 최대 레벨 {HabitatOwnerRules.WorkerCap(settings, next)}</color>";
         }
 
         private string StatusText(HabitatWorld world, HabitatChallenge challenge, HabitatChallengeAvailability availability, int cost, int mana, int cooldown, int lap)

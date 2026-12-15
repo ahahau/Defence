@@ -292,3 +292,9 @@ MonoBehaviour:
     <Volume>k__BackingField: 0.4
     <MinInterval>k__BackingField: 0.1
     <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 42
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: 435ef11e3249049d192984eb5d77ec33, type: 3}
+    <Volume>k__BackingField: 0.6
+    <MinInterval>k__BackingField: 0.5
+    <PitchJitter>k__BackingField: 0

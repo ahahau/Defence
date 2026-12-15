@@ -79,6 +79,8 @@ public static class HabitatAudioBuilder
         // 배속은 올릴 때 올라가는 소리, 1배로 돌아올 때 내려가는 소리(2026-12-15 사용자 "다르게").
         new Sfx(GameSfxCue.SpeedUp, 0.4f, 0.1f, 0f, Ui + "SlidesAndTransitions/Maximize2.wav"),
         new Sfx(GameSfxCue.SpeedDown, 0.4f, 0.1f, 0f, Ui + "SlidesAndTransitions/Minimize3.wav"),
+        // 주인 레벨 오름은 등급 오름(Success12a)과 같은 계열의 다른 소리(2026-12-15 사용자 "알림 한 줄 + 소리").
+        new Sfx(GameSfxCue.OwnerLevelUp, 0.6f, 0.5f, 0f, Ui + "AlertsAndNotifications/Success12b.wav"),
     };
 
     [MenuItem("Tools/Dungeon Keeper/Apply Habitat Audio")]

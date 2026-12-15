@@ -5,6 +5,7 @@ namespace Code.Habitat
     /// <summary>일꾼 수치 계산(K9-4 · K9-5 · K9-6 · T4). 상태를 바꾸지 않는다.</summary>
     public static class HabitatWorkerRules
     {
+        /// <summary>레벨 표 끝. 실제로 오를 수 있는 레벨은 주인 레벨이 막는다(<see cref="HabitatOwnerRules.WorkerCap(HabitatSettings, HabitatWorldState)"/>).</summary>
         public static int MaxLevel(HabitatSettings settings) => settings.StrengthByLevel.Length;
 
         /// <summary>레벨 힘. 진화하면 레벨 2개만큼 더한다(상한 5와 상관없이 표의 마지막 오름폭으로 늘린다, K9-2).</summary>
@@ -74,7 +75,12 @@ namespace Code.Habitat
         /// <summary>시설에 붙어 있고 쉬지 않으면 일한다.</summary>
         public static bool IsWorking(HabitatWorker worker) => worker.FacilityId >= 0 && !IsResting(worker);
 
-        public static bool CanLevelUp(HabitatSettings settings, HabitatWorker worker) => worker.Level < MaxLevel(settings);
+        public static bool CanLevelUp(HabitatSettings settings, HabitatWorldState state, HabitatWorker worker) =>
+            worker.Level < HabitatOwnerRules.WorkerCap(settings, state);
+
+        /// <summary>레벨 표 끝은 아니지만 주인 레벨 때문에 더 오르지 못한다.</summary>
+        public static bool IsOwnerCapped(HabitatSettings settings, HabitatWorldState state, HabitatWorker worker) =>
+            worker.Level < MaxLevel(settings) && !CanLevelUp(settings, state, worker);
 
         /// <summary>지금 레벨 × 25(K9-5).</summary>
         public static int LevelUpCost(HabitatSettings settings, HabitatWorker worker) => worker.Level * settings.LevelCostPerLevel;

@@ -21,6 +21,9 @@ namespace Code.Habitat
         ChallengeStepWon,
 
         /// <summary>단골 손님이 다시 들어왔다(2026-12-14 사용자 "단골 손님"). 값은 손님 번호.</summary>
-        RegularArrived
+        RegularArrived,
+
+        /// <summary>도전 승리로 주인 레벨이 올랐다(2026-12-15 사용자 승리 보상). 값은 새 주인 레벨.</summary>
+        OwnerLevelUp
     }
 }

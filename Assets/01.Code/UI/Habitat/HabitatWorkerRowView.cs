@@ -52,7 +52,8 @@ namespace Code.UI.Habitat
             HabitatFacility facility = world.FindFacility(worker.FacilityId);
             // 붙은 시설이 바뀌면 궁합 값이 바뀐다. 시설 없음은 0, 있으면 종류 + 1.
             int facilityKey = facility == null ? 0 : (int)facility.Kind + 1;
-            int key = (((worker.Level * 100 + worker.Experience) * 1000 + worker.Wins) * 2 + (worker.Evolved ? 1 : 0)) * 3 + facilityKey;
+            int cap = HabitatOwnerRules.WorkerCap(settings, world.State);
+            int key = ((((worker.Level * 100 + worker.Experience) * 1000 + worker.Wins) * 2 + (worker.Evolved ? 1 : 0)) * 3 + facilityKey) * 16 + cap;
             if (key != _shownKey)
             {
                 _shownKey = key;
@@ -66,11 +67,18 @@ namespace Code.UI.Habitat
                 int percent = Mathf.RoundToInt(regen * 100f);
                 // 경험치는 다음 레벨까지의 진척(E12), 승리는 진화까지 센다. 레벨 5면 경험치는 적지 않는다(E8).
                 stats.SetText("힘 {0} · 재생 +{1}%", (float)strength, (float)percent);
-                if (worker.Evolved) progress.SetText("진화 · 승리 {0}", worker.Wins);
-                else if (HabitatWorkerRules.CanLevelUp(settings, worker))
+                bool ownerCapped = HabitatWorkerRules.IsOwnerCapped(settings, world.State, worker);
+                int ownerNeeded = HabitatOwnerRules.LevelFor(settings, worker.Level + 1);
+                // 주인 레벨에 막혀 경험이 꽉 차면 언제 오르는지를 쓴다(2026-12-15 사용자 목업 "안 가").
+                if (ownerCapped && worker.Experience >= settings.ExperiencePerLevel)
+                    // 숫자 읽기의 끝소리로 조사를 고른다(2 · 4 · 5 · 9는 "가").
+                    progress.SetText("경험 {0}/{0} · 주인 {1}" + (OwnerParticle(ownerNeeded)) + " 되면 레벨 {2}", (float)settings.ExperiencePerLevel, (float)ownerNeeded, (float)(worker.Level + 1));
+                else if (worker.Evolved) progress.SetText("진화 · 승리 {0}", worker.Wins);
+                else if (worker.Level < HabitatWorkerRules.MaxLevel(settings))
                     progress.SetText("경험 {0}/{1} · 진화까지 승리 {2}/{3}", worker.Experience, settings.ExperiencePerLevel, worker.Wins, settings.EvolveWins);
                 else progress.SetText("진화까지 승리 {0}/{1}", (float)worker.Wins, (float)settings.EvolveWins);
-                if (HabitatWorkerRules.CanLevelUp(settings, worker)) levelButton.Label.SetText("레벨 · {0}", HabitatWorkerRules.LevelUpCost(settings, worker));
+                if (HabitatWorkerRules.CanLevelUp(settings, world.State, worker)) levelButton.Label.SetText("레벨 · {0}", HabitatWorkerRules.LevelUpCost(settings, worker));
+                else if (ownerCapped) levelButton.Label.SetText("주인 {0} 필요", ownerNeeded);
                 else levelButton.Label.SetText("최고");
             }
 
@@ -86,7 +94,7 @@ namespace Code.UI.Habitat
                 else status.SetText(facility == null ? place + " · 일하지 않음" : place);
             }
 
-            bool canLevel = HabitatWorkerRules.CanLevelUp(settings, worker) && _controller.CanAfford(HabitatWorkerRules.LevelUpCost(settings, worker));
+            bool canLevel = HabitatWorkerRules.CanLevelUp(settings, world.State, worker) && _controller.CanAfford(HabitatWorkerRules.LevelUpCost(settings, worker));
             int affordable = canLevel ? 1 : 0;
             if (affordable == _shownAffordable) return;
 
@@ -98,6 +106,12 @@ namespace Code.UI.Habitat
         {
             if (moveButton != null) moveButton.Button.onClick.RemoveListener(BeginMove);
             if (levelButton != null) levelButton.Button.onClick.RemoveListener(LevelUp);
+        }
+
+        private static string OwnerParticle(int level)
+        {
+            int last = level % 10;
+            return last == 2 || last == 4 || last == 5 || last == 9 ? "가" : "이";
         }
 
         private Sprite KindIcon(HabitatWorker worker)

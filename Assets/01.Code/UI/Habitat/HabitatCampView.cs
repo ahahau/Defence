@@ -90,9 +90,12 @@ namespace Code.UI.Habitat
                 if (active) _rows[i].Bind(world, workers[i]);
             }
 
-            if (workers.Count == _shownCount) return;
-            _shownCount = workers.Count;
-            count.SetText("일꾼 {0}명", workers.Count);
+            int owner = HabitatOwnerRules.Level(world.Settings, world.State);
+            int countKey = workers.Count * 64 + owner;
+            if (countKey == _shownCount) return;
+            _shownCount = countKey;
+            // 주인 레벨은 일꾼 제목에만 보인다(2026-12-15 사용자 목업 "안 나").
+            count.SetText("일꾼 {0}명 · 최대 레벨 {1} (주인 {2})", workers.Count, HabitatOwnerRules.WorkerCap(world.Settings, owner), owner);
             bool none = workers.Count == 0;
             if (empty.gameObject.activeSelf != none) empty.gameObject.SetActive(none);
         }

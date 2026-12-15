@@ -411,9 +411,16 @@ namespace Code.Habitat
 
                 State.Mana += HabitatChallengeRules.RewardMana(Settings, challenge.Stage, challenge.Lap);
                 State.GradePoints += HabitatChallengeRules.Points(Settings, challenge.Stage, challenge.Lap);
+                int ownerBefore = HabitatOwnerRules.Level(Settings, State);
                 State.ChallengeWinMask |= 1 << (challenge.Stage - 1);
                 if (challenge.Stage == HabitatChallengeRules.FinalStage) State.HeroLapsWon = System.Math.Max(HabitatChallengeRules.HeroLapsWon(State), challenge.Lap);
                 AddEvent(new HabitatEvent(HabitatEventKind.ChallengeWon, facility.Cell, challenge.Stage));
+                int ownerAfter = HabitatOwnerRules.Level(Settings, State);
+                if (ownerAfter > ownerBefore)
+                {
+                    AddEvent(new HabitatEvent(HabitatEventKind.OwnerLevelUp, facility.Cell, ownerAfter));
+                    for (int i = 0; i < State.Workers.Count; i++) SpendBankedExperience(State.Workers[i]);
+                }
             }
             else
             {
@@ -892,21 +899,28 @@ namespace Code.Habitat
 
         private void AddExperience(HabitatWorker worker)
         {
-            int maxLevel = HabitatWorkerRules.MaxLevel(Settings);
-            if (worker.Level >= maxLevel)
+            if (worker.Level >= HabitatWorkerRules.MaxLevel(Settings))
             {
                 worker.Experience = 0;
                 return;
             }
 
             worker.Experience += Settings.ExperiencePerWin;
-            while (worker.Experience >= Settings.ExperiencePerLevel && worker.Level < maxLevel)
+            SpendBankedExperience(worker);
+        }
+
+        // 주인 레벨이 막는 일꾼은 한 레벨분까지 경험치를 쌓아 두고, 상한이 열리면 그것으로 오른다(2026-12-15 사용자).
+        private void SpendBankedExperience(HabitatWorker worker)
+        {
+            int cap = HabitatOwnerRules.WorkerCap(Settings, State);
+            while (worker.Experience >= Settings.ExperiencePerLevel && worker.Level < cap)
             {
                 worker.Experience -= Settings.ExperiencePerLevel;
                 worker.Level++;
             }
 
-            if (worker.Level >= maxLevel) worker.Experience = 0;
+            if (worker.Level >= HabitatWorkerRules.MaxLevel(Settings)) worker.Experience = 0;
+            else if (worker.Experience > Settings.ExperiencePerLevel) worker.Experience = Settings.ExperiencePerLevel;
         }
 
         private void RouteToExit(HabitatGuest guest)

@@ -92,10 +92,16 @@ namespace Code.Habitat
         public int LevelCostPerLevel { get; private set; } = 25;
 
         [field: SerializeField, Tooltip("레벨 1부터의 힘(K9-4). 길이가 레벨 상한이다.")]
-        public int[] StrengthByLevel { get; private set; } = { 10, 12, 14, 16, 18 };
+        public int[] StrengthByLevel { get; private set; } = { 10, 12, 14, 16, 18, 20 };
 
         [field: SerializeField, Tooltip("레벨 1부터의 재생 효과(0.1 = +10%, K9-4). 길이는 힘과 같게 둔다.")]
-        public float[] RegenEffectByLevel { get; private set; } = { 0.10f, 0.15f, 0.20f, 0.25f, 0.30f };
+        public float[] RegenEffectByLevel { get; private set; } = { 0.10f, 0.15f, 0.20f, 0.25f, 0.30f, 0.35f };
+
+        [field: SerializeField, Tooltip("주인 레벨 1의 일꾼 최대 레벨. 주인 레벨이 하나 오를 때마다 1씩 열린다(2026-12-15 사용자 승리 보상).")]
+        public int OwnerFirstWorkerCap { get; private set; } = 3;
+
+        [field: SerializeField, Tooltip("주인 레벨 하나에 필요한 도전 단계 승리 수(2026-12-15 사용자 \"2번마다\"). 용사 회차는 더 세지 않는다.")]
+        public int OwnerWinsPerLevel { get; private set; } = 2;
 
         [field: Header("대결")]
         [field: SerializeField, Tooltip("등급 0 전투 모험가의 힘(K8-7). 12에서 10으로(P4, 2026-12-09 사용자).")]

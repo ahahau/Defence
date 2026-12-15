@@ -98,6 +98,9 @@ namespace Code.UI.Habitat
                     case HabitatEventKind.RegularArrived:
                         GameSfxPlayer.Play(GameSfxCue.RegularArrived);
                         break;
+                    case HabitatEventKind.OwnerLevelUp:
+                        GameSfxPlayer.Play(GameSfxCue.OwnerLevelUp);
+                        break;
                     case HabitatEventKind.ChallengeAborted:
                         GameSfxPlayer.Play(GameSfxCue.UiFail);
                         break;

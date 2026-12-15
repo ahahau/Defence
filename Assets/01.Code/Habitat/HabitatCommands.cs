@@ -294,7 +294,7 @@ namespace Code.Habitat
             HabitatSettings settings = world.Settings;
             HabitatWorker worker = world.FindWorker(workerId);
             if (worker == null) return HabitatCommandResult.NotFound;
-            if (!HabitatWorkerRules.CanLevelUp(settings, worker)) return HabitatCommandResult.MaxLevel;
+            if (!HabitatWorkerRules.CanLevelUp(settings, world.State, worker)) return HabitatCommandResult.MaxLevel;
 
             int cost = HabitatWorkerRules.LevelUpCost(settings, worker);
             if (!CanAfford(world, cost)) return HabitatCommandResult.NotEnoughMana;

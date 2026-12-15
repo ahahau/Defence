@@ -110,6 +110,9 @@ namespace Code.UI.Habitat
                         case HabitatEventKind.Evolved:
                             Announce($"일꾼 {e.Value} 진화 · 힘이 크게 오릅니다");
                             break;
+                        case HabitatEventKind.OwnerLevelUp:
+                            Announce($"주인 레벨 {e.Value} · 일꾼 최대 레벨 {HabitatOwnerRules.WorkerCap(settings, e.Value)}");
+                            break;
                         case HabitatEventKind.ChallengeWon:
                         {
                             int lap = world.State.Challenge.Lap;
