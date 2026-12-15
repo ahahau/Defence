@@ -103,7 +103,7 @@ namespace Code.UI.Habitat
                 // 점수를 얻으면(남은 점수가 줄면) 글자를 살짝 튀긴다(2026-12-09 사용자 "조용하게").
                 if (_shownNext != int.MinValue && next < _shownNext) _punchLeft = PunchSeconds;
                 _shownNext = next;
-                gradeNext.SetText("다음 등급까지 " + HabitatNumberText.Group(next) + "점");
+                gradeNext.SetText(HabitatNumberText.Group(next) + "점 남음");
                 int from = HabitatGradeRules.PointsToReach(world.Settings, gradeValue);
                 int to = HabitatGradeRules.PointsToReach(world.Settings, gradeValue + 1);
                 _gradeFill = to > from ? Mathf.Clamp01((float)(state.GradePoints - from) / (to - from)) : 1f;

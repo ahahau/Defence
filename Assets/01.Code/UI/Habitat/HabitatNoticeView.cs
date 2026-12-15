@@ -79,7 +79,8 @@ namespace Code.UI.Habitat
                     Announce($"다음 목표 · {NextActions(goal + 1, false)}", $"다음 · {NextActions(goal + 1, true)}");
             }
 
-            SyncNews(world.State);
+            // 큰 사건은 잠깐 알리고, 과거 시각을 나열하는 상시 소식판은 표시하지 않는다.
+            if (newsRoot != null && newsRoot.activeSelf) newsRoot.SetActive(false);
 
             if (_left <= 0f && _queue.Count > 0)
             {

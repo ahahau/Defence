@@ -22,6 +22,9 @@ namespace Code.UI.Habitat
         private int _shownExtra = int.MinValue;
         private HabitatGradePace _pace;
 
+        /// <summary>안내 중 같은 카드에 함께 표시할 현재 목표.</summary>
+        public string Summary => text != null ? text.text : string.Empty;
+
         private void Update()
         {
             HabitatWorld world = controller.World;

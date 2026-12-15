@@ -43,9 +43,7 @@ namespace Code.Habitat
                     for (int i = 0; i < facilities.Count; i++) if (facilities[i].Upgrades > 0) return true;
                     return false;
                 case 3: return workers.Count > 0;
-                case 4:
-                    for (int i = 0; i < workers.Count; i++) if (workers[i].FacilityId >= 0) return true;
-                    return false;
+                case 4: return state.HasMovedWorker;
                 case 5: return state.DuelsFought > 0;
                 case 6:
                     for (int i = 0; i < facilities.Count; i++) if (HabitatWorkerRules.CountAssigned(workers, facilities[i].Id) >= 2) return true;

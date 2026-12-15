@@ -58,6 +58,18 @@ namespace Code.UI.Habitat
 
         public void Close() => controller.CloseWindow();
 
+        /// <summary>안내 단계에서 고를 목록 또는 확정 버튼. 실행할 수 없는 행동은 강조하지 않는다.</summary>
+        public RectTransform TutorialTarget(int step)
+        {
+            if (!IsOpen || (step != 0 && step != 3 && step != 6 && step != 10)) return null;
+            if (step == 10 && !_showDecorations) return (RectTransform)decorationTabButton.transform;
+            if (step != 10 && _showDecorations) return (RectTransform)facilityTabButton.transform;
+            int row = step == 3 || step == 6 ? 2 : step == 10 ? 0 : controller.World.Map.NodeTile(controller.SelectedNode) == HabitatTile.Grass ? 0 : 1;
+            if (!_rowOpen[row]) return null;
+            if (_selected != row) return (RectTransform)rows[row].transform;
+            return placeButton.Button.interactable ? (RectTransform)placeButton.transform : null;
+        }
+
         private void OnEnable()
         {
             closeButton.Button.onClick.AddListener(Close);

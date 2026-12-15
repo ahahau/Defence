@@ -316,6 +316,7 @@ public static class HabitatScreenBuilder
         UiKit.EnsureFolder("Assets/03.Prefabs/UI/Habitat");
         HabitatSignSkin.ApplyButtonFaces(rootObject);
         HabitatSignSkin.ApplyTextOutline(rootObject);
+        HabitatOnboardingBuilder.Configure(rootObject);
         PrefabUtility.SaveAsPrefabAsset(rootObject, PrefabPath, out bool saved);
         Object.DestroyImmediate(rootObject);
         if (!saved)

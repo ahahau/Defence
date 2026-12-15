@@ -25,6 +25,13 @@ namespace Code.UI.Habitat
 
         public int WorkerId => _workerId;
 
+        /// <summary>목록에서 안내할 조작. 잠긴 버튼은 반환하지 않는다.</summary>
+        public RectTransform TutorialTarget(int step)
+        {
+            UiFrameButton button = step == 4 ? moveButton : levelButton;
+            return button.Button.interactable ? (RectTransform)button.transform : null;
+        }
+
         /// <summary>목록이 줄을 만들 때 한 번 부른다.</summary>
         public void Initialize(HabitatPlayController controller)
         {

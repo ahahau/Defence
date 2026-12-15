@@ -127,8 +127,20 @@ public sealed class HabitatFieldViewTests
         HabitatPlayController controller = _host.GetComponent<HabitatPlayController>();
         HabitatFacility original = _world.State.Facilities[1];
         // 현재 시작 시 열린 수정 동굴 안의 유효한 자리여야 캐시만 검증할 수 있다.
-        Vector2Int otherCell = new Vector2Int(36, 16);
-        Assert.That(HabitatGridRules.CanPlace(_world.Map, _world.State.Facilities, _world.State.Decorations, HabitatFacilityKind.Ore, otherCell), Is.True);
+        Vector2Int otherCell = default;
+        bool found = false;
+        for (int y = 0; y < _world.Map.Height && !found; y++)
+        {
+            for (int x = 0; x < _world.Map.Width && !found; x++)
+            {
+                Vector2Int cell = new Vector2Int(x, y);
+                if (_world.Map.NodeOf(cell) != _world.Map.NodeOf(original.Cell)) continue;
+                if (!HabitatGridRules.CanPlace(_world.Map, _world.State.Facilities, _world.State.Decorations, HabitatFacilityKind.Ore, cell)) continue;
+                otherCell = cell;
+                found = true;
+            }
+        }
+        Assert.That(found, Is.True, "현재 시작 노드에 검증용 빈자리가 필요합니다.");
         HabitatFacility other = new HabitatFacility
         {
             Id = _world.State.NextId++, Kind = HabitatFacilityKind.Ore, Cell = otherCell, Stock = 4
@@ -185,7 +197,7 @@ public sealed class HabitatFieldViewTests
     }
 
     [Test]
-    public void Guest_DuelRetainsHealthAndRefreshesAllDisplayedValues()
+    public void Guest_DuelHidesDuplicateLabelAndRetainsHealthAfterward()
     {
         HabitatGuest guest = new HabitatGuest
         {
@@ -194,14 +206,17 @@ public sealed class HabitatFieldViewTests
         };
         _world.State.Guests.Add(guest);
         Invoke("LateUpdate");
-        Assert.That(GuestText(), Does.Contain("일꾼 승리 20 대 13").And.Contain("힘 13").And.Contain("체력 26"));
+        Assert.That(GuestText(), Is.Empty, "대결 결과는 시설 위에서 보여 주므로 머리 위에 중복하지 않는다.");
         guest.LastDuelPower = 21;
         guest.Strength = 14;
         Invoke("LateUpdate");
-        Assert.That(GuestText(), Does.Contain("21 대 14").And.Contain("힘 14").And.Contain("체력 26"));
+        Assert.That(GuestText(), Is.Empty);
         guest.LastDuelWorkersWon = false;
         Invoke("LateUpdate");
-        Assert.That(GuestText(), Does.Contain("모험가 승리 14 대 21").And.Contain("체력 26"));
+        Assert.That(GuestText(), Is.Empty);
+        guest.Phase = HabitatGuestPhase.Walking;
+        Invoke("LateUpdate");
+        Assert.That(GuestText(), Does.Contain("힘 14").And.Contain("체력 26"));
         guest.Phase = HabitatGuestPhase.Leaving;
         Invoke("LateUpdate");
         Assert.That(GuestText(), Does.Contain("귀환").And.Contain("체력 26"));

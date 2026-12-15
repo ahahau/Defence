@@ -31,6 +31,19 @@ namespace Code.UI.Habitat
 
         public void Close() => controller.ClearNode();
 
+        /// <summary>야영지 안내에서 실행할 수 있는 첫 조작.</summary>
+        public RectTransform TutorialTarget(int step)
+        {
+            if (!IsOpen) return null;
+            if (step == 9) return callButton.Button.interactable ? (RectTransform)callButton.transform : null;
+            if (step == 4 || step == 7)
+            {
+                foreach (HabitatWorkerRowView row in _rows)
+                    if (row.gameObject.activeInHierarchy && row.TutorialTarget(step) != null) return row.TutorialTarget(step);
+            }
+            return null;
+        }
+
         private void OnEnable()
         {
             closeButton.Button.onClick.AddListener(Close);

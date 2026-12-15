@@ -43,6 +43,19 @@ namespace Code.UI.Habitat
         private int _shownButtons = int.MinValue;
 
         /// <summary>ESC는 놓기 · 옮기기를 먼저 접고, 그다음 고른 시설을 놓는다.</summary>
+        /// <summary>현재 안내에 맞고 실행 가능한 시설 조작.</summary>
+        public RectTransform TutorialTarget(int step)
+        {
+            if (!IsOpen) return null;
+            if (step == 2) return upgradeButton.Button.interactable ? (RectTransform)upgradeButton.transform : null;
+            if (step == 4)
+            {
+                foreach (UiFrameButton button in moveWorkerButtons)
+                    if (button.gameObject.activeInHierarchy && button.Button.interactable) return (RectTransform)button.transform;
+            }
+            return null;
+        }
+
         public bool IsOpen => controller != null && (controller.Mode != HabitatPlayMode.None || controller.SelectedFacility != null);
 
         public void Close()

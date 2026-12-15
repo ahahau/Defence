@@ -235,7 +235,12 @@ namespace Code.Habitat
             HabitatFacility facility = HabitatWorkerRules.NearestOpenFacility(world, cell, worker.FacilityId);
             if (facility == null) return HabitatCommandResult.NoFacilityNearby;
 
-            return AssignWorker(world, workerId, facility.Id);
+            HabitatCommandResult result = AssignWorker(world, workerId, facility.Id);
+            if (result == HabitatCommandResult.Ok)
+            {
+                world.State.HasMovedWorker = true;
+            }
+            return result;
         }
 
         /// <summary>레벨 1 일꾼을 단일 영입한다. 붙지 않은 채로 둔다(E7, 2026-12-09 단일 영입).</summary>

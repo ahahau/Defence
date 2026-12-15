@@ -48,6 +48,9 @@ namespace Code.Habitat
         /// <summary>치른 대결 수. 안내 6단계가 본다.</summary>
         [field: SerializeField] public int DuelsFought { get; set; }
 
+        /// <summary>노드 칸으로 일꾼 옮기기에 성공했는가. 첫 자동 배정은 제외하며 안내 5단계가 본다.</summary>
+        [field: SerializeField] public bool HasMovedWorker { get; set; }
+
         /// <summary>안내 카드 단계(0부터). 단계 수와 같으면 끝났다.</summary>
         [field: SerializeField] public int TutorialStep { get; set; }
 

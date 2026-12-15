@@ -10,6 +10,17 @@ namespace Code.UI.Habitat
         [SerializeField] private UiFrameButton fit;
         [SerializeField] private UiFrameButton zoomIn;
 
+        /// <summary>카메라 도구 소개 때 강조할 전체 보기 버튼.</summary>
+        public RectTransform TutorialTarget => (RectTransform)fit.transform;
+
+        private void Update()
+        {
+            bool visible = cameraController.ShowZoomControls;
+            if (zoomIn.gameObject.activeSelf != visible) zoomIn.gameObject.SetActive(visible);
+            if (zoomOut.gameObject.activeSelf != visible) zoomOut.gameObject.SetActive(visible);
+            if (fit.gameObject.activeSelf != visible) fit.gameObject.SetActive(visible);
+        }
+
         private void OnEnable()
         {
             zoomOut.Button.onClick.AddListener(cameraController.ZoomOut);

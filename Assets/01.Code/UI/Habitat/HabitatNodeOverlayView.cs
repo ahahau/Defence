@@ -28,6 +28,9 @@ namespace Code.UI.Habitat
 
         public bool IsOpen => controller != null && controller.PopupNode >= 0;
 
+        /// <summary>현재 열린 노드 쪽지의 설치 버튼.</summary>
+        public RectTransform TutorialTarget => IsOpen && installButton.Button.interactable ? (RectTransform)installButton.transform : null;
+
         public void Close() => controller.ClearNode();
 
         private void OnEnable()

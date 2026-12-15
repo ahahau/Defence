@@ -50,6 +50,7 @@ namespace Code.UI.Habitat
         public HabitatWorld World => director.World;
         public HabitatPlayMode Mode => _mode;
         public Camera FieldCamera => fieldCamera;
+        public HabitatCameraController CameraController => cameraController;
 
         /// <summary>놓거나 옮기려는 시설 종류.</summary>
         public HabitatFacilityKind PlaceKind => _placeKind;
