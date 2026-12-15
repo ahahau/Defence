@@ -496,6 +496,7 @@ public sealed class MeasureHabitatPlanning
         if (HabitatChallengeRules.GoalNeedsAllNodes(goal) && HabitatChallengeRules.CountOpenNodes(_world) < _world.Map.NodeCount) return false;
         if (HabitatChallengeRules.CountMaxUpgraded(_world) < HabitatChallengeRules.GoalMaxUpgraded(goal)) return false;
         if (HabitatChallengeRules.CountGoalAction(_world, HabitatChallengeRules.GoalAction(goal)) < HabitatChallengeRules.GoalActionNeed(goal)) return false;
+        if (HabitatChallengeRules.CountGoalAction(_world, HabitatChallengeRules.GoalExtraAction(goal)) < HabitatChallengeRules.GoalExtraActionNeed(goal)) return false;
         int stage = HabitatChallengeRules.GoalStageWin(goal);
         return stage == 0 || HabitatChallengeRules.HasWon(state, stage);
     }
@@ -830,7 +831,13 @@ public sealed class MeasureHabitatPlanning
         int goal = state.GoalsDone + 1;
         if (goal > HabitatChallengeRules.GoalCount) return false;
         HabitatGoalAction action = HabitatChallengeRules.GoalAction(goal);
-        if (HabitatChallengeRules.CountGoalAction(_world, action) >= HabitatChallengeRules.GoalActionNeed(goal)) return false;
+        if (HabitatChallengeRules.CountGoalAction(_world, action) >= HabitatChallengeRules.GoalActionNeed(goal))
+        {
+            // 첫 행동 조건을 채웠으면 둘째(목표 4 · 5 부르기)로 넘어간다.
+            action = HabitatChallengeRules.GoalExtraAction(goal);
+            if (HabitatChallengeRules.CountGoalAction(_world, action) >= HabitatChallengeRules.GoalExtraActionNeed(goal)) return false;
+        }
+
         switch (action)
         {
             case HabitatGoalAction.DecorationKinds:
