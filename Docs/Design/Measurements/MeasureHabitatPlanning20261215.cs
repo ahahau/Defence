@@ -175,6 +175,9 @@ public sealed class MeasureHabitatPlanning
 
     public static string StartLate() => Begin(true);
 
+    // 용사 상한 30회차와 끝맺음 상한 카드까지 가는 한 판(10시간 판은 24 ~ 25회차에서 끝났다).
+    public static string StartCap() => Begin(true, false, false, false, true);
+
     public static string StartFacilities() => Begin(false, true);
 
     public static string StartRoster() => Begin(false, false, true);
@@ -182,7 +185,7 @@ public sealed class MeasureHabitatPlanning
     /// <summary>W4 목표 1 등급을 바꾼 뒤 초반 기준 묶음(맞춤 먼저 · 매초 · 씨앗 10 · 4시간)만 다시 잰다(2026-12-15).</summary>
     public static string StartGoalOne() => Begin(false, false, false, true);
 
-    private static string Begin(bool late, bool facilities = false, bool roster = false, bool goalOne = false)
+    private static string Begin(bool late, bool facilities = false, bool roster = false, bool goalOne = false, bool cap = false)
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Editor must remain stopped.");
         MeasureHabitatPlanning run = new MeasureHabitatPlanning();
@@ -191,7 +194,8 @@ public sealed class MeasureHabitatPlanning
         HabitatSettingsSO asset = AssetDatabase.LoadAssetAtPath<HabitatSettingsSO>("Assets/07.SO/Habitat/HabitatSettings.asset");
         if (asset == null) throw new InvalidOperationException("The actual settings asset is missing.");
 
-        if (late) run._configs.Add(new Config { Policy = "MatchedFirst", Interval = 1, Horizon = 10 * 3600, Seeds = new[] { 101, 202, 303 }, CheckpointMinutes = 60, LateTeams = true });
+        if (cap) run._configs.Add(new Config { Policy = "MatchedFirst", Interval = 1, Horizon = 13 * 3600, Seeds = new[] { 101 }, CheckpointMinutes = 60, LateTeams = true });
+        else if (late) run._configs.Add(new Config { Policy = "MatchedFirst", Interval = 1, Horizon = 10 * 3600, Seeds = new[] { 101, 202, 303 }, CheckpointMinutes = 60, LateTeams = true });
         else if (roster)
         {
             foreach (string policy in new[] { "MatchedFirst", "Passive" })

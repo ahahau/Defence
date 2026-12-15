@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>타이틀 다듬기 목업 (2026-12-15)</title>
+<style>
+  /* 배경 그림은 플레이 모드 캡처(habitat-title-bg-src-20261215.png)를 잘라 흉내 낸 것이다. 실제로는 Demonic Dungeon 타일 · 시설 · 일꾼 그림을 씬에 놓는다(새 그림 없음). 코드는 바꾸지 않았다. */
+  @font-face { font-family: px; src: url("../../../Assets/08.Fonts/x10y12pxDenkiChipHangul.otf"); }
+  :root { --ink:#15121c; --mist:#a69998; --cream:#f6f2c3; --gold:#f2c25a; --plum:#2d2534; --edge:#6b5a75; }
+  body { margin:0; background:#0e0c12; color:var(--cream); font-family:px, monospace; padding:24px; width:1340px; }
+  .row { display:flex; gap:28px; margin-bottom:26px; }
+  .col { width:640px; }
+  h2 { font-size:22px; color:var(--gold); margin:0 0 6px; font-weight:normal; }
+  p, .note { font-size:16px; color:var(--mist); margin:0 0 10px; line-height:1.6; }
+  b { color:var(--cream); font-weight:normal; }
+  .stage { position:relative; width:640px; height:360px; background:var(--ink); border:2px solid #4b3a55; overflow:hidden; }
+  .stage img.cur { width:640px; height:360px; display:block; }
+  .room { position:absolute; left:0; bottom:0; width:640px; height:120px; overflow:hidden; }
+  .room img { position:absolute; width:1280px; height:720px; left:-420px; top:-370px; image-rendering:pixelated; }
+  .room::after { content:""; position:absolute; inset:0; background:linear-gradient(#15121c 0%, rgba(21,18,28,.15) 40%, rgba(21,18,28,.25) 100%); }
+  .full img { position:absolute; inset:0; width:640px; height:360px; image-rendering:pixelated; opacity:.28; filter:saturate(.7); }
+  .full::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 45%, rgba(21,18,28,.55) 0%, rgba(21,18,28,.9) 70%); }
+  .title { position:absolute; left:0; right:0; top:46px; text-align:center; font-size:44px; color:var(--gold); letter-spacing:3px; text-shadow:0 3px 0 #1b1720; }
+  .intro { position:absolute; left:0; right:0; top:104px; text-align:center; font-size:11px; color:var(--gold); opacity:.9; }
+  .menu { position:absolute; left:220px; top:136px; width:200px; }
+  .btn { height:24px; margin-bottom:7px; text-align:center; line-height:24px; font-size:11px; background:var(--plum); border:2px solid var(--edge); border-radius:3px; }
+  .btn.main { background:#5c4417; border-color:var(--gold); }
+  .info { margin:-5px 0 8px; text-align:center; font-size:9px; color:var(--mist); }
+  .tag { position:absolute; left:8px; top:6px; font-size:10px; color:var(--mist); }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="col">
+    <h2>지금</h2>
+    <p>검은 바탕에 제목, 버튼 다섯 개(튜토리얼은 잠김), 맨 아래 소개 한 줄. 제목과 버튼 사이가 비어 있다.</p>
+    <div class="stage"><img class="cur" src="habitat-title-applied-1280x720.png" alt=""></div>
+  </div>
+  <div class="col note">
+    <h2>바뀌는 것 (두 안 공통)</h2>
+    · <b>튜토리얼 버튼을 뺀다.</b> 버튼은 새로하기 · 이어하기 · 설정 · 나가기 넷이다(채집 던전 안내는 게임 안 12단계).<br>
+    · <b>소개 문구를 제목 바로 아래로</b> 올리고, 제목 · 소개 · 버튼을 화면 위쪽 가운데에 모은다.<br>
+    · <b>이어하기 아래에 판 정보 한 줄</b>: "등급 12 · 목표 4/8 · 57분"(저장된 등급 · 마친 목표 · 판이 흐른 시간). 저장이 없으면 줄을 비워 자리만 둔다. 목표 8을 마쳤으면 "등급 31 · 목표 완료 · 용사 3회차 · 2시간 40분".<br>
+    · 새 그림은 없다. 배경은 지금 채집 던전이 쓰는 Demonic Dungeon 타일 · 시설 · 일꾼 그림으로 만든다.
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+    <h2>안 가 · 아래쪽에 작은 던전 방 (추천)</h2>
+    <p>화면 아래 띠에 돌바닥 방 하나를 깔고 수정 광맥 · 버섯밭, 일하는 슬라임 · 골렘, 오가는 손님 둘셋을 둔다. 그림은 장면 넘김으로만 움직이고 판 규칙은 돌리지 않는다(옛 TitleDiorama와 같은 방식). 위쪽은 어둡게 두어 글자가 잘 보인다.</p>
+    <div class="stage">
+      <div class="room"><img src="habitat-title-bg-src-20261215.png" alt=""></div>
+      <div class="title">던전키퍼</div><div class="intro">손님을 맞이하며 던전을 키우세요</div>
+      <div class="menu"><div class="btn main">새로하기</div><div class="btn">이어하기</div><div class="info">등급 12 · 목표 4/8 · 57분</div><div class="btn">설정</div><div class="btn">나가기</div></div>
+    </div>
+  </div>
+  <div class="col">
+    <h2>안 나 · 화면 전체에 어두운 던전 바닥</h2>
+    <p>화면 전체에 바닥 · 벽 타일을 깔고 가운데를 어둡게 눌러 글자를 살린다. 움직이는 것은 벽 횃불뿐이다. 조용하지만 무슨 게임인지는 덜 보인다.</p>
+    <div class="stage full"><img src="habitat-title-bg-src-20261215.png" alt="">
+      <div class="title">던전키퍼</div><div class="intro">손님을 맞이하며 던전을 키우세요</div>
+      <div class="menu"><div class="btn main">새로하기</div><div class="btn">이어하기</div><div class="info">등급 12 · 목표 4/8 · 57분</div><div class="btn">설정</div><div class="btn">나가기</div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

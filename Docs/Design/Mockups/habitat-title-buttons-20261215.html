@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>타이틀 버튼 목업 (2026-12-15)</title>
+<style>
+  /* 바탕은 플레이 확인 캡처(habitat-title-refresh-applied-20261215.png)이고 버튼 자리만 덮어 그렸다. 그림은 Assets/09.UI/Skin/Ledger의 지금 있는 것만 쓴다. 코드는 바꾸지 않았다. */
+  @font-face { font-family: px; src: url("../../../Assets/08.Fonts/x10y12pxDenkiChipHangul.otf"); }
+  :root { --ink:#15121c; --mist:#a69998; --cream:#fff3d6; --gold:#f2c25a; --muted:#8d7c9a; }
+  body { margin:0; background:#0e0c12; color:var(--cream); font-family:px, monospace; padding:20px; width:1340px; }
+  h2 { font-size:20px; color:var(--gold); margin:0 0 4px; font-weight:normal; }
+  p { font-size:14px; color:var(--mist); margin:0 0 8px; line-height:1.6; }
+  .row { display:flex; gap:24px; margin-bottom:24px; }
+  .stage { position:relative; width:640px; height:360px; overflow:hidden; border:2px solid #4b3a55; }
+  .stage > img { width:640px; height:360px; display:block; }
+  .cover { position:absolute; left:226px; top:110px; width:188px; height:108px; background:#16131b; }
+  .menu { position:absolute; left:0; top:0; width:640px; height:360px; }
+  .menu > div { position:absolute; left:270px; width:100px; box-sizing:border-box; margin:0; }
+  .menu > div:nth-child(1) { top:114px; } .menu > div:nth-child(2) { top:137px; } .menu > div:nth-child(3) { top:157px; height:10px; } .menu > div:nth-child(4) { top:170px; } .menu > div:nth-child(5) { top:194px; }
+  .menu > div.info { left:230px; width:180px; }
+  .b { position:relative; height:19px; line-height:19px; margin-bottom:5px; text-align:center; font-size:11px; }
+  .info { margin:-2px 0 5px; text-align:center; font-size:8px; color:var(--mist); height:10px; }
+  .arrow { position:absolute; left:8px; top:5px; width:6px; height:9px; image-rendering:pixelated; }
+  .note { position:absolute; right:6px; bottom:6px; font-size:10px; color:var(--mist); background:#15121ccc; padding:2px 6px; }
+
+  /* 지금: 금박 무늬 테두리 + 채움 */
+  .now .b { border:6px solid transparent; border-image:url("../../../Assets/09.UI/Skin/Ledger/FrameLine.png") 9 fill / 6px / 0 round; height:7px; line-height:7px; background:#2d2534; background-clip:padding-box; }
+
+  /* 안 가: 둥근 석판 + 얇은 금 테두리, 고른 줄 앞 ▶ */
+  .a .b { background:#1f1a27; border:2px solid #4b3f57; border-radius:4px; height:15px; line-height:15px; }
+  .a .b.main { border-color:var(--gold); color:var(--gold); }
+  .a .b.hover { background:#2d2534; border-color:var(--gold); }
+
+  /* 안 나: 테두리 없는 글자 메뉴, 고른 줄만 금색 + ▶ ◀ */
+  .c .b { font-size:13px; color:#d9cfbd; }
+  .c .b.main { color:var(--gold); }
+  .c .b.hover { color:var(--gold); }
+  .c .b.hover::after, .c .b.main::after { content:""; }
+  .c .arrowR { position:absolute; right:20px; top:4px; width:6px; height:9px; transform:scaleX(-1); image-rendering:pixelated; }
+  .c .b .arrow { left:20px; }
+
+  /* 안 다: 색 버튼(팩 버튼 그림), 새로하기 금 · 나머지 검정, 글자는 어두운 잉크 */
+  .d .b { border:6px solid transparent; height:7px; line-height:7px; color:#1b1720; border-image:url("../../../Assets/09.UI/Skin/Ledger/Button_Black.png") 9 fill / 6px / 0 stretch; }
+  .d .b.main { border-image-source:url("../../../Assets/09.UI/Skin/Ledger/Button_Gold.png"); }
+  .d .b.hover { filter:brightness(1.15); }
+</style>
+</head>
+<body>
+<p>네 화면 모두 마우스가 "이어하기" 위에 있는 상태다. 버튼 크기 · 자리(300 × 58, 새로하기 170 · 이어하기 100 · 설정 0 · 나가기 −70)와 판 정보 줄은 그대로 두고 버튼 모양만 바꾼다. 화살표는 지금 있는 재생 그림(Glyph_214)이다.</p>
+<div class="row">
+  <div><h2>지금</h2><p>게임 안 장부형 버튼과 같은 금박 무늬 테두리. 타이틀에서는 상자 넷이 무겁게 보인다.</p>
+    <div class="stage now"><img src="habitat-title-refresh-applied-20261215.png" alt=""><div class="cover"></div>
+      <div class="menu"><div class="b" style="background:#5a3f16">새로하기</div><div class="b">이어하기</div><div class="info">등급 12 · 목표 4/8 · 57분</div><div class="b">설정</div><div class="b">나가기</div></div></div></div>
+  <div><h2>안 가 · 둥근 석판 (추천)</h2><p>둥근 모서리 어두운 석판에 얇은 테두리. 새로하기만 금 테두리 · 금 글자. 마우스가 오르면 바탕이 밝아지고 테두리가 금색이 되며 왼쪽에 ▶가 뜬다.</p>
+    <div class="stage a"><img src="habitat-title-refresh-applied-20261215.png" alt=""><div class="cover"></div>
+      <div class="menu"><div class="b main">새로하기</div><div class="b hover"><img class="arrow" src="../../../Assets/09.UI/Skin/Ledger/Glyph_214.png">이어하기</div><div class="info">등급 12 · 목표 4/8 · 57분</div><div class="b">설정</div><div class="b">나가기</div></div></div></div>
+</div>
+<div class="row">
+  <div><h2>안 나 · 글자 메뉴</h2><p>상자 없이 글자만. 새로하기와 마우스가 오른 줄은 금색이고 양옆에 ▶ ◀. 고전 게임 타이틀처럼 가볍지만 누르는 곳이 덜 보인다(누르는 칸은 지금 크기 그대로).</p>
+    <div class="stage c"><img src="habitat-title-refresh-applied-20261215.png" alt=""><div class="cover"></div>
+      <div class="menu"><div class="b main">새로하기</div><div class="b hover"><img class="arrow" src="../../../Assets/09.UI/Skin/Ledger/Glyph_214.png"><img class="arrowR" src="../../../Assets/09.UI/Skin/Ledger/Glyph_214.png">이어하기</div><div class="info">등급 12 · 목표 4/8 · 57분</div><div class="b">설정</div><div class="b">나가기</div></div></div></div>
+  <div><h2>안 다 · 색 버튼</h2><p>팩의 색 버튼 그림 그대로. 새로하기는 금빛, 나머지는 회색 바탕이라 글자를 어두운 잉크색으로 쓴다. 가장 눈에 띄지만 어두운 화면에서 밝은 상자 넷이 튄다.</p>
+    <div class="stage d"><img src="habitat-title-refresh-applied-20261215.png" alt=""><div class="cover"></div>
+      <div class="menu"><div class="b main">새로하기</div><div class="b hover">이어하기</div><div class="info">등급 12 · 목표 4/8 · 57분</div><div class="b">설정</div><div class="b">나가기</div></div></div></div>
+</div>
+</body>
+</html>
