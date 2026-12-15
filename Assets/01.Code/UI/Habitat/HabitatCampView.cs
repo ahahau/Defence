@@ -20,8 +20,12 @@ namespace Code.UI.Habitat
         [SerializeField] private HabitatWorkerRowView rowTemplate;
         [SerializeField] private TMP_Text empty;
         [SerializeField] private UiFrameButton closeButton;
+        [SerializeField, Tooltip("오는 손님 구성 막대의 세 칸(채굴 · 채집 · 전투). 가로 앵커로 너비를 정한다.")]
+        private RectTransform[] mixParts;
+        [SerializeField] private TMP_Text mixText;
 
         private readonly List<HabitatWorkerRowView> _rows = new List<HabitatWorkerRowView>();
+        private int _shownMixKey = int.MinValue;
         private int _shownCount = int.MinValue;
         private int _shownGuestsKey = int.MinValue;
         private int _shownCallLevel = int.MinValue;
@@ -64,6 +68,7 @@ namespace Code.UI.Habitat
 
             HabitatWorld world = controller.World;
             RefreshGuests(world);
+            RefreshMix(world);
             RefreshCall(world);
 
             List<HabitatWorker> workers = world.State.Workers;
@@ -91,6 +96,31 @@ namespace Code.UI.Habitat
             // 상한이 차 있으면 다음 손님 초는 적지 않는다.
             if (world.State.Guests.Count >= world.GuestCap) guests.SetText("손님 {0} / {1}", (float)world.State.Guests.Count, (float)world.GuestCap);
             else guests.SetText("손님 {0} / {1} · {2}초 뒤 손님", (float)world.State.Guests.Count, (float)world.GuestCap, (float)next);
+        }
+
+        // 추첨표 그대로의 비율이다. 다음 손님을 정하는 값이 아니므로 확률만 쓴다(개선 기획 5장 표현 경계).
+        private void RefreshMix(HabitatWorld world)
+        {
+            if (mixText == null || mixParts == null || mixParts.Length < 3) return;
+            HabitatGuestMix mix = HabitatGuestMix.Of(world.State.Facilities, world.State.Workers);
+            if (mix.Key == _shownMixKey) return;
+            _shownMixKey = mix.Key;
+            mix.Percents(out int ore, out int plant, out int fight);
+            float start = 0f;
+            start = SetPart(mixParts[0], start, ore);
+            start = SetPart(mixParts[1], start, plant);
+            SetPart(mixParts[2], start, fight);
+            mixText.SetText("채굴 {0}% · 채집 {1}% · 전투 {2}%", (float)ore, (float)plant, (float)fight);
+        }
+
+        private static float SetPart(RectTransform part, float start, int percent)
+        {
+            float end = start + percent / 100f;
+            part.anchorMin = new Vector2(start, 0f);
+            part.anchorMax = new Vector2(end, 1f);
+            part.offsetMin = Vector2.zero;
+            part.offsetMax = Vector2.zero;
+            return end;
         }
 
         private void RefreshCall(HabitatWorld world)

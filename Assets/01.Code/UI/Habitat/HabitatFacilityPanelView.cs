@@ -164,7 +164,9 @@ namespace Code.UI.Habitat
             if (facility.Upgrades != _shownUpgrades)
             {
                 _shownUpgrades = facility.Upgrades;
-                if (canUpgrade) upgradeButton.Label.SetText("강화 · {0}  ({1}/{2})", (float)settings.UpgradeCost, (float)facility.Upgrades, (float)settings.MaxUpgrades);
+                // 강화로 늘어나는 회분을 전후로 보인다(2026-12-15 사용자 "강화 단추에 회분 전후").
+                int stockNow = HabitatFacilityRules.MaxStock(settings, facility);
+                if (canUpgrade) upgradeButton.Label.SetText("강화 · {0} · 회분 {1} → {2}", (float)settings.UpgradeCost, (float)stockNow, (float)(stockNow + settings.StockPerUpgrade));
                 else upgradeButton.Label.SetText("강화 끝  ({0}/{1})", (float)facility.Upgrades, (float)settings.MaxUpgrades);
             }
 

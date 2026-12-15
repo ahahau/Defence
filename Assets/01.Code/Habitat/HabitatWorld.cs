@@ -1034,23 +1034,13 @@ namespace Code.Habitat
         /// </summary>
         private bool TryPickPurpose(int guestId, out HabitatGuestPurpose purpose)
         {
-            int ore = 0;
-            int plant = 0;
-            int fight = 0;
-            List<HabitatFacility> facilities = State.Facilities;
-            for (int i = 0; i < facilities.Count; i++)
-            {
-                if (facilities[i].Kind == HabitatFacilityKind.Ore) ore++;
-                else plant++;
-                if (HabitatWorkerRules.CountAssigned(State.Workers, facilities[i].Id) > 0) fight++;
-            }
-
+            HabitatGuestMix mix = HabitatGuestMix.Of(State.Facilities, State.Workers);
             purpose = HabitatGuestPurpose.Mine;
-            int total = ore + plant + fight;
+            int total = mix.Total;
             if (total == 0) return false;
 
             double roll = HabitatRandom.Value(State.Seed, HabitatRandomStream.GuestPurpose, guestId) * total;
-            purpose = roll < ore ? HabitatGuestPurpose.Mine : roll < ore + plant ? HabitatGuestPurpose.Gather : HabitatGuestPurpose.Fight;
+            purpose = roll < mix.Ore ? HabitatGuestPurpose.Mine : roll < mix.Ore + mix.Plant ? HabitatGuestPurpose.Gather : HabitatGuestPurpose.Fight;
             return true;
         }
     }

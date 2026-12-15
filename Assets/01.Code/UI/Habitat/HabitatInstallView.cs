@@ -53,6 +53,7 @@ namespace Code.UI.Habitat
         private int _decorationSet;
         private int _selected = -1;
         private int _shownKey = int.MinValue;
+        private int _shownMixKey = int.MinValue;
 
         public bool IsOpen => controller != null && controller.Window == HabitatSideWindow.Install;
 
@@ -137,6 +138,13 @@ namespace Code.UI.Habitat
             int hireCost = HabitatWorkerRules.HireCost(world.Settings, world.State.HiredCount);
             int flags = (HasOpenFacility(world, node) ? 1 : 0) + (world.State.GolemUnlocked ? 2 : 0) + (world.State.FlowerUnlocked ? 4 : 0) + (_showDecorations ? 8 : 0);
             int key = ((((node * 16 + flags) * 16 + openSets) * 4 + _decorationSet) * 8 + _selected + 1) * 4096 + (facilityCost * 31 + hireCost) % 4096;
+            // 시설 상세의 전투 비율은 시설 · 일꾼 배정이 바뀌면 다시 쓴다.
+            int mixKey = HabitatGuestMix.Of(world.State.Facilities, world.State.Workers).Key;
+            if (mixKey != _shownMixKey)
+            {
+                _shownMixKey = mixKey;
+                _shownKey = int.MinValue;
+            }
             if (key == _shownKey) return;
             _shownKey = key;
 
@@ -218,13 +226,17 @@ namespace Code.UI.Habitat
             // 상세는 이름 · 마력 · 숫자만 둔다(문장 설명 없음).
             if (_selected <= 1)
             {
-                detailText.SetText(string.Empty);
+                // 일꾼 없는 시설은 전투 표를 늘리지 않아 전투 손님 비율이 내려간다(개선 기획 5장).
+                HabitatGuestMix mix = HabitatGuestMix.Of(world.State.Facilities, world.State.Workers);
+                mix.Percents(out _, out _, out int before);
+                mix.WithFacility(_selected == 0 ? HabitatFacilityKind.Plant : HabitatFacilityKind.Ore).Percents(out _, out _, out int after);
+                detailText.SetText("전투 손님\n{0}% → {1}%", (float)before, (float)after);
                 detailSize.SetText("{0} × {0}칸", HabitatGridRules.FacilitySize);
                 return;
             }
 
             HabitatWorkerKind kind = _selected == 3 ? HabitatWorkerKind.Golem : _selected == 4 ? HabitatWorkerKind.Flower : HabitatWorkerKind.Slime;
-            detailText.SetText(AffinityText(world.Settings, kind));
+            detailText.SetText(StrengthText(world.Settings, kind));
             detailSize.SetText("시설마다 {0}명", world.Settings.WorkersPerFacility);
         }
 
@@ -291,18 +303,17 @@ namespace Code.UI.Habitat
             return mask;
         }
 
-        // 두 시설에서의 힘 배율. 같으면 한 줄로 쓴다.
-        private static string AffinityText(HabitatSettings settings, HabitatWorkerKind kind)
+        // 레벨 1로 들였을 때 두 시설에서의 실제 힘. 맞는 시설을 먼저 쓰고, 같으면 한 줄로 쓴다(2026-12-15 사용자 "실제 힘").
+        private static string StrengthText(HabitatSettings settings, HabitatWorkerKind kind)
         {
-            float plant = HabitatWorkerRules.Affinity(settings, kind, HabitatFacilityKind.Plant);
-            float ore = HabitatWorkerRules.Affinity(settings, kind, HabitatFacilityKind.Ore);
-            string plantName = HabitatNodeNames.FacilityName(HabitatFacilityKind.Plant);
-            string oreName = HabitatNodeNames.FacilityName(HabitatFacilityKind.Ore);
-            if (Mathf.Approximately(plant, ore)) return $"힘 ×{Multiplier(plant)}";
-            return $"{oreName} 힘 ×{Multiplier(ore)}\n{plantName} 힘 ×{Multiplier(plant)}";
+            HabitatWorker fresh = new HabitatWorker { Kind = kind, Level = 1 };
+            HabitatFacilityKind good = HabitatWorkerRules.GoodFacility(kind);
+            HabitatFacilityKind other = good == HabitatFacilityKind.Ore ? HabitatFacilityKind.Plant : HabitatFacilityKind.Ore;
+            int goodPower = HabitatWorkerRules.Strength(settings, fresh, good);
+            int otherPower = HabitatWorkerRules.Strength(settings, fresh, other);
+            if (goodPower == otherPower) return $"어디서나 힘 {goodPower}";
+            return $"{HabitatNodeNames.FacilityName(good)} 힘 {goodPower}\n{HabitatNodeNames.FacilityName(other)} 힘 {otherPower}";
         }
-
-        private static string Multiplier(float value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 
         // 그 노드에 일꾼 자리(3명)가 남은 시설이 하나라도 있는가(R10).
         private static bool HasOpenFacility(HabitatWorld world, int node)

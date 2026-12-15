@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>운영 정보 목업 (2026-12-15)</title>
+<style>
+  /* 개선 기획 5장 "투자 결과가 보이는 운영 화면". 규칙은 바꾸지 않는다. 숫자는 캡처한 판(광맥 1 · 버섯밭 1 · 두 시설 모두 일꾼) 기준 실제 계산값. */
+  @font-face { font-family: px; src: url("../../../Assets/08.Fonts/x10y12pxDenkiChipHangul.otf"); }
+  body { margin:0; background:#120d12; color:#f6f2c3; font-family:px, monospace; padding:20px; width:1500px; }
+  h2 { font-size:20px; color:#ef9e4e; margin:18px 0 6px; font-weight:normal; }
+  p, .lab { font-size:14px; color:#b8a7a8; line-height:1.6; margin:4px 0 10px; }
+  .row { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; }
+  .crop { width:420px; height:420px; overflow:hidden; position:relative; border:1px solid #3a2a2e; }
+  .crop img { position:absolute; }
+  .panel { width:396px; background:#5a2430; border:3px solid #c98a5a; border-radius:4px; padding:12px 12px 14px; box-shadow:0 0 0 3px #2a1418; }
+  .panel .t { font-size:16px; margin-bottom:8px; }
+  .call { background:#e89a72; color:#3a1a14; font-size:15px; padding:8px 10px; border:2px solid #2a1418; margin:6px 0; }
+  .muted { color:#c9b78f; font-size:14px; }
+  .new { outline:2px dashed #8fe0b0; outline-offset:3px; }
+  .bar { display:flex; height:14px; border:2px solid #2a1418; margin:6px 0 4px; }
+  .bar i { display:block; height:100%; }
+  .ore { background:#7fb6d8; } .plant { background:#d86a6a; } .fight { background:#ef9e4e; }
+  .legend { font-size:14px; display:flex; gap:12px; }
+  .legend b { font-weight:normal; display:inline-block; width:10px; height:10px; margin-right:4px; }
+  .detail { width:170px; background:#4a1c26; padding:10px; font-size:15px; line-height:1.5; }
+  .detail .green { color:#8fe0b0; }
+  .btn { background:#e89a72; color:#3a1a14; padding:4px 10px; border:2px solid #2a1418; display:inline-block; font-size:15px; }
+</style>
+</head>
+<body>
+<p>개선 기획 5장의 첫 작업. 규칙은 그대로 두고, 지금 숫자로 계산되는 것만 보인다. 초록 점선이 새로 들어가는 자리. 문장은 짧게, 막힐 때 · 바뀔 때만.</p>
+
+<h2>1. 야영지 · 오는 손님 구성</h2>
+<div class="row">
+  <div><div class="crop"><img src="habitat-camp-now-20261215.png" style="left:-820px;top:-225px;width:1280px"></div><div class="lab">지금</div></div>
+  <div>
+    <div class="panel">
+      <div class="t muted">손님 2 / 7 · 7초 뒤 손님</div>
+      <div class="new">
+        <div class="bar"><i class="ore" style="width:25%"></i><i class="plant" style="width:25%"></i><i class="fight" style="width:50%"></i></div>
+        <div class="legend"><span><b class="ore"></b>채굴 25%</span><span><b class="plant"></b>채집 25%</span><span><b class="fight"></b>전투 50%</span></div>
+      </div>
+      <div class="call">손님 부르기 · 300 (빠르기 +10% · 상한 +1)</div>
+      <div class="muted">일꾼 2명 …</div>
+    </div>
+    <div class="lab"><b>안 가 · 막대 + 비율(추천)</b> · 손님 줄 아래 세 색 막대와 비율 한 줄. 근거(광맥 · 버섯밭 · 일꾼 시설 수)는 적지 않는다</div>
+  </div>
+  <div>
+    <div class="panel">
+      <div class="t muted">손님 2 / 7 · 7초 뒤 손님</div>
+      <div class="new muted" style="color:#f6f2c3">채굴 25% · 채집 25% · 전투 50%<br><span class="muted">광맥 1 · 버섯밭 1 · 일꾼 시설 2</span></div>
+      <div class="call">손님 부르기 · 300 (빠르기 +10% · 상한 +1)</div>
+      <div class="muted">일꾼 2명 …</div>
+    </div>
+    <div class="lab"><b>안 나 · 글 두 줄</b> · 비율 한 줄 + 근거 한 줄. 막대 없음</div>
+  </div>
+</div>
+
+<h2>2. 설치 창 상세 · 놓으면 바뀌는 것</h2>
+<div class="row">
+  <div><div class="crop" style="width:200px;height:300px"><img src="habitat-install-worker-now-20261215.png" style="left:-1050px;top:-305px;width:1280px"></div><div class="lab">지금(꽃눈)</div></div>
+  <div>
+    <div class="detail">버섯밭<br><span class="green">마력 35</span><br>2 × 2칸<br><span class="new">전투 손님 50% → 40%</span></div>
+    <div class="lab" style="width:190px"><b>시설</b> · 놓으면 바뀌는 전투 비율. 빈 시설은 전투 표를 늘리지 않으니 비율이 내려간다</div>
+  </div>
+  <div>
+    <div class="detail">꽃눈<br><span class="green">마력 70</span><br><span class="new">버섯밭 힘 15<br>수정 광맥 힘 8</span><br>시설마다 3명</div>
+    <div class="lab" style="width:190px"><b>일꾼 · 안 가(추천)</b> · ×1.5 / ×0.75 배율 대신 레벨 1 실제 힘. 슬라임은 "어디서나 힘 10"</div>
+  </div>
+  <div>
+    <div class="detail">꽃눈<br><span class="green">마력 70</span><br>버섯밭 힘 15<br>수정 광맥 힘 8<br><span class="new">놓을 칸 고를 때<br>"버섯밭 · 힘 15 → 30"</span></div>
+    <div class="lab" style="width:190px"><b>일꾼 · 안 나</b> · 안 가 + 놓을 칸 고르는 동안 아래 띠에 실제 붙을 시설과 그 시설 힘 전후. 빈 시설에 붙으면 "전투 손님 +1곳"</div>
+  </div>
+</div>
+
+<h2>3. 작은 것 두 개</h2>
+<div class="row">
+  <div><span class="btn">강화 · 35 (1/3)</span> → <span class="btn new">강화 · 35 · 회분 4 → 8</span><div class="lab">시설 창 강화 단추에 회분 전후. 진행 (1/3)은 회분 옆 작게</div></div>
+  <div><span class="muted">안내 4단계 "슬라임 들이기 / 설치에서 슬라임을 골라 …"</span> → <span class="new">"일꾼 들이기 / 설치에서 일꾼을 골라 굴 안에 놓으세요."</span><div class="lab">일꾼이 세 종류가 된 지금 문구에 맞춤</div></div>
+</div>
+</body>
+</html>
