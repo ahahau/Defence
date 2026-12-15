@@ -2410,5 +2410,110 @@
         "Goal8": null
       }
     ]
+  },
+  "GoalOneGrade3": {
+    "Note": "W4 (2026-12-15): goal 1 grade 5 -> 3. Same group as Early MatchedFirst/1s/4h (10 seeds, StartGoalOne).",
+    "GoalsMedian": [
+      14.7,
+      41.8,
+      56.3,
+      70.3,
+      83.9,
+      98.9,
+      113.2,
+      129.1
+    ],
+    "GradeOnlyWaitMedian": [
+      7.2,
+      26.3,
+      12,
+      12.9,
+      11.4,
+      12.5,
+      12.8,
+      13.4
+    ],
+    "Goal1Range": [
+      9.8,
+      18
+    ],
+    "Milestones": {
+      "FirstEvolved": 7.4,
+      "FirstChallenge": 15.7,
+      "FirstNode": 10.1,
+      "FirstRegular": 23.1,
+      "AllNodes": 25.7,
+      "Power96": 12.7
+    },
+    "ChallengeLossesTotal": 0
+  },
+  "GoalTwoGrade6": {
+    "Note": "Goal 2 grade 9 -> 6 on top of GoalOneGrade3 (2026-12-15, StartGoalOne, 10 seeds).",
+    "GoalsMedian": [
+      14.7,
+      27.4,
+      54.1,
+      67.8,
+      81.6,
+      96.7,
+      111.3,
+      127.5
+    ],
+    "GradeOnlyWaitMedian": [
+      7.2,
+      11.8,
+      25.1,
+      10.7,
+      12.2,
+      11.8,
+      12.7,
+      13.7
+    ],
+    "Goal2Range": [
+      24.3,
+      30.2
+    ],
+    "FirstChallenge": 15.7
+  },
+  "GoalLadder3": {
+    "Note": "Goal grades 3,6,9,12,15,18,21,24 (2026-12-15, StartGoalOne, 10 seeds).",
+    "GoalsMedian": [
+      14.7,
+      27.4,
+      40.2,
+      52.3,
+      65.2,
+      77.8,
+      91.3,
+      106.3
+    ],
+    "GradeOnlyWaitMedian": [
+      7.2,
+      11.8,
+      10.6,
+      9.8,
+      9.8,
+      9.9,
+      10.3,
+      12.7
+    ],
+    "Goal8Range": [
+      103.4,
+      110
+    ],
+    "FirstChallenge": 15.7,
+    "HeroLapsAt4h": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "ChallengeLosses": 0
   }
 }

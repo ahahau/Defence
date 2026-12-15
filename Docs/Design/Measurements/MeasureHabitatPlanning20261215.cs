@@ -166,7 +166,10 @@ public sealed class MeasureHabitatPlanning
 
     public static string StartRoster() => Begin(false, false, true);
 
-    private static string Begin(bool late, bool facilities = false, bool roster = false)
+    /// <summary>W4 목표 1 등급을 바꾼 뒤 초반 기준 묶음(맞춤 먼저 · 매초 · 씨앗 10 · 4시간)만 다시 잰다(2026-12-15).</summary>
+    public static string StartGoalOne() => Begin(false, false, false, true);
+
+    private static string Begin(bool late, bool facilities = false, bool roster = false, bool goalOne = false)
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Editor must remain stopped.");
         MeasureHabitatPlanning run = new MeasureHabitatPlanning();
@@ -181,6 +184,7 @@ public sealed class MeasureHabitatPlanning
             foreach (string policy in new[] { "MatchedFirst", "Passive" })
                 run._configs.Add(new Config { Policy = policy, Interval = 1, Horizon = 4 * 3600, Seeds = new[] { 101, 202, 303 }, CheckpointMinutes = 30 });
         }
+        else if (goalOne) run._configs.Add(new Config { Policy = "MatchedFirst", Interval = 1, Horizon = 4 * 3600, Seeds = TenSeeds, CheckpointMinutes = 30 });
         else if (facilities)
         {
             foreach (int target in new[] { 24, 99 })
