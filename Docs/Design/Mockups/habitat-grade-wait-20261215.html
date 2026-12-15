@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>채집 던전 · 등급 기다림 보이기 목업 (2026-12-15, W2)</title>
+<style>
+  /* 바탕은 플레이 모드 캡처(1280 × 720)다. 목표 줄과 HUD 손님 칸에 새 글을 게임 글꼴로 넣어 찍었고 코드는 바꾸지 않았다. */
+  @font-face { font-family: px; src: url("../../../Assets/08.Fonts/x10y12pxDenkiChipHangul.otf"); }
+  :root { --mist:#a69998; --cream:#f6f2c3; --gold:#ef9e4e; }
+  body { margin:0; background:#160d13; font-family:px, monospace; color:var(--cream); padding:24px; width:1340px; }
+  .row { display:flex; gap:28px; margin-bottom:24px; }
+  .col { width:640px; }
+  h2 { font-size:22px; color:var(--gold); margin:0 0 6px; font-weight:normal; }
+  p { font-size:16px; color:var(--mist); margin:0 0 10px; line-height:1.5; }
+  img { width:640px; height:360px; image-rendering:pixelated; display:block; border:2px solid #4b3a55; object-fit:cover; object-position:left top; }
+  .note { font-size:16px; color:var(--mist); line-height:1.6; }
+  b { color:var(--cream); font-weight:normal; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="col">
+    <h2>가 · 등급을 기다리는 중</h2>
+    <p>목표 줄 첫 줄 끝에 <b>"· 약 9분"</b>을 붙인다. 목표 등급까지 남은 점수를 최근 5분 동안 얻은 점수 속도로 나눈 값이다. HUD 손님 칸에는 시설 앞에서 기다리는 손님 수 <b>"· 기다림 2"</b>를 붙인다.</p>
+    <img src="habitat-grade-wait-a-20261215.png" alt="">
+  </div>
+  <div class="col">
+    <h2>나 · 보일 것이 없을 때</h2>
+    <p>목표 등급을 이미 채웠거나, 최근 5분 동안 점수가 없었으면 시간을 붙이지 않는다. 기다리는 손님이 0명이면 "· 기다림 0" 대신 "5 / 6"만 쓴다(칸 크기는 그대로).</p>
+    <img src="habitat-grade-wait-b-20261215.png" alt="">
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+    <h2>다 · 손님이 많을 때</h2>
+    <p>"24 / 28 · 기다림 12"까지 손님 칸(200)에 든다. 늦은 판의 "139 / 140 · 기다림 20"처럼 더 길면 끝이 말줄임(…)된다.</p>
+    <img src="habitat-grade-wait-c-20261215.png" alt="">
+  </div>
+  <div class="col note">
+    <h2>규칙 (제안)</h2>
+    · 남은 시간 = 목표 등급까지 남은 점수 ÷ 최근 5분 점수 속도. 1분 단위로 올림해 "약 n분"으로 쓰고, 1분 안쪽은 "약 1분", 99분을 넘으면 "약 99분+"로 쓴다.<br>
+    · 점수 기록은 화면 쪽에서만 들고 저장하지 않는다. 불러온 뒤 1분이 지나야 시간이 보인다.<br>
+    · 목표 8을 마친 뒤 용사 회차 줄에는 붙이지 않는다(등급 조건이 없음).<br>
+    · 새 그림은 없다. 색은 지금 목표 줄 · 손님 칸 글자 색 그대로다.
+  </div>
+</div>
+</body>
+</html>
