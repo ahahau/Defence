@@ -43,7 +43,7 @@ namespace Code.Habitat
         /// <summary>목표 n이 요구하는 최대 강화 시설 수. 없으면 0(목표 8은 2).</summary>
         public static int GoalMaxUpgraded(int goal) => goal == 8 ? 2 : 0;
 
-        /// <summary>목표 n에 더한 행동 조건(케주얼 전환 22장 "안 1"). 목표 1 · 8은 없다.</summary>
+        /// <summary>목표 n에 더한 행동 조건(케주얼 전환 22장 "안 1"). 목표 1은 없다. 목표 8 장식 13종은 2026-12-15 사용자 "안 1: 조건 하나씩 더하기".</summary>
         public static HabitatGoalAction GoalAction(int goal) => goal switch
         {
             2 => HabitatGoalAction.DecorationKinds,
@@ -52,6 +52,7 @@ namespace Code.Habitat
             5 => HabitatGoalAction.RegularReturns,
             6 => HabitatGoalAction.DecorationKinds,
             7 => HabitatGoalAction.CallLevel,
+            8 => HabitatGoalAction.DecorationKinds,
             _ => HabitatGoalAction.None
         };
 
@@ -67,6 +68,21 @@ namespace Code.Habitat
             5 => 3,
             6 => 9,
             7 => 16,
+            8 => 13,
+            _ => 0
+        };
+
+        /// <summary>
+        /// 목표 4 · 5에 하나 더 붙는 행동 조건(2026-12-15 사용자 "안 1: 조건 하나씩 더하기"). 강화 · 재방문은 마력을 거의 쓰지 않아 등급만 10분쯤 기다렸다.
+        /// 부르기 단계는 봇이 그 목표에 닿는 단계(8 · 11)로, 목표 7처럼 마지막 조건이 되지 않게 잡았다.
+        /// </summary>
+        public static HabitatGoalAction GoalExtraAction(int goal) => goal == 4 || goal == 5 ? HabitatGoalAction.CallLevel : HabitatGoalAction.None;
+
+        /// <summary>목표 n의 둘째 행동 조건 수. 목표 4 부르기 8단계 · 목표 5 부르기 11단계.</summary>
+        public static int GoalExtraActionNeed(int goal) => goal switch
+        {
+            4 => 8,
+            5 => 11,
             _ => 0
         };
 
@@ -141,6 +157,7 @@ namespace Code.Habitat
             if (GoalNeedsAllNodes(goal) && CountOpenNodes(world) < world.Map.NodeCount) return false;
             if (CountMaxUpgraded(world) < GoalMaxUpgraded(goal)) return false;
             if (CountGoalAction(world, GoalAction(goal)) < GoalActionNeed(goal)) return false;
+            if (CountGoalAction(world, GoalExtraAction(goal)) < GoalExtraActionNeed(goal)) return false;
             int stage = GoalStageWin(goal);
             return stage == 0 || HasWon(world.State, stage);
         }
