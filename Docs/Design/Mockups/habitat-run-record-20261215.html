@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>채집 던전 · 끝맺음 카드(판 기록) 목업 (2026-12-15, W10)</title>
+<style>
+  /* 바탕은 플레이 모드 캡처(1280 × 720)이고, 카드는 HTML로 그렸다. 숫자는 측정 봇 한 판(목표 8 약 112분)에 맞춘 예시다. 코드는 바꾸지 않았다. */
+  @font-face { font-family: px; src: url("../../../Assets/08.Fonts/x10y12pxDenkiChipHangul.otf"); }
+  :root { --ink:#160d13; --mist:#a69998; --cream:#f6f2c3; --gold:#ef9e4e; --mint:#8eb89e; --night:#31293e; --plum:#432142; }
+  body { margin:0; background:var(--ink); font-family:px, monospace; color:var(--cream); padding:24px; width:1340px; }
+  .row { display:flex; gap:28px; margin-bottom:24px; }
+  .col { width:640px; }
+  h2 { font-size:22px; color:var(--gold); margin:0 0 6px; font-weight:normal; }
+  p, .note { font-size:16px; color:var(--mist); margin:0 0 10px; line-height:1.6; }
+  b { color:var(--cream); font-weight:normal; }
+  .shot { position:relative; width:640px; height:360px; border:2px solid #4b3a55; overflow:hidden; }
+  .shot img { width:640px; height:360px; image-rendering:pixelated; display:block; }
+  .dim { position:absolute; inset:0; background:rgba(22,13,19,.55); }
+  .card { position:absolute; left:190px; top:52px; width:260px; background:var(--night); border:2px solid var(--gold); border-radius:4px; padding:10px 12px 10px; box-shadow:0 0 0 2px var(--ink); }
+  .card .title { font-size:13px; color:var(--gold); text-align:center; margin-bottom:2px; }
+  .card .sub { font-size:10px; color:var(--mist); text-align:center; margin-bottom:8px; }
+  .card table { width:100%; border-collapse:collapse; font-size:11px; }
+  .card td { padding:3px 0; border-bottom:1px solid #4b3a55; }
+  .card td:last-child { text-align:right; color:var(--cream); }
+  .card td:first-child { color:var(--mist); }
+  .card .btn { margin:10px auto 0; width:110px; text-align:center; font-size:11px; padding:4px 0; background:var(--plum); border:2px solid var(--gold); border-radius:3px; }
+  .settings { position:absolute; left:220px; top:70px; width:200px; background:var(--night); border:2px solid var(--gold); border-radius:4px; padding:10px; font-size:11px; }
+  .settings .t { color:var(--gold); text-align:center; margin-bottom:8px; font-size:13px; }
+  .settings .b { margin:5px 0; text-align:center; padding:4px 0; background:var(--plum); border:2px solid #6b5a75; border-radius:3px; }
+  .settings .b.new { border-color:var(--gold); }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="col">
+    <h2>가 · 목표 8을 마쳤을 때</h2>
+    <p>완료 알림과 함께 가운데에 카드를 한 번 띄운다. 뒤 화면은 어둡게만 하고 판은 계속 흐른다(제안). <b>"계속 운영"</b>을 누르면 닫힌다.</p>
+    <div class="shot"><img src="habitat-run-record-bg-20261215.png" alt=""><div class="dim"></div>
+      <div class="card">
+        <div class="title">판 기록 · 목표 8/8 완료</div>
+        <div class="sub">용사를 물리쳤습니다</div>
+        <table>
+          <tr><td>걸린 시간</td><td>1시간 52분</td></tr>
+          <tr><td>만족한 손님</td><td>1,284명</td></tr>
+          <tr><td>대결 승리</td><td>312 / 486번</td></tr>
+          <tr><td>가장 많이 온 단골</td><td>보리 · 23번</td></tr>
+          <tr><td>용사 최고 회차</td><td>1회차</td></tr>
+          <tr><td>등급 · 노드</td><td>24 · 11 / 11</td></tr>
+        </table>
+        <div class="btn">계속 운영</div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <h2>나 · 용사 30회차(상한)를 처음 이겼을 때</h2>
+    <p>같은 카드에 제목만 바꾼다. 값은 그때의 판 전체 값이다. 두 번 모두 판에 <b>"보여 줌"</b> 표시를 저장해 다시 뜨지 않는다.</p>
+    <div class="shot"><img src="habitat-run-record-bg-20261215.png" alt=""><div class="dim"></div>
+      <div class="card">
+        <div class="title">판 기록 · 용사 30회차 승리</div>
+        <div class="sub">이제 30회차를 다시 부를 수 있습니다</div>
+        <table>
+          <tr><td>걸린 시간</td><td>9시간 4분</td></tr>
+          <tr><td>만족한 손님</td><td>8,912명</td></tr>
+          <tr><td>대결 승리</td><td>2,140 / 3,027번</td></tr>
+          <tr><td>가장 많이 온 단골</td><td>단비 · 141번</td></tr>
+          <tr><td>용사 최고 회차</td><td>30회차</td></tr>
+          <tr><td>등급 · 노드</td><td>61 · 11 / 11</td></tr>
+        </table>
+        <div class="btn">계속 운영</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col">
+    <h2>다 · 다시 보기</h2>
+    <p>목표 8을 마친 뒤에만 설정 창의 "전체 화면" 아래에 <b>"판 기록"</b> 단추가 보인다(그 전에는 자리만 비워 둔다). 누르면 지금 값으로 같은 카드(제목 "판 기록 · 지금까지")를 띄운다.</p>
+    <div class="shot"><img src="habitat-run-record-bg-20261215.png" alt=""><div class="dim"></div>
+      <div class="settings"><div class="t">설정</div><div style="color:#e79b7c;text-align:center;font-size:9px;margin-bottom:6px">설정 창이 열린 동안 시간이 멈춥니다</div><div class="b">안내 다시 보기</div><div class="b">전체 화면: 켬</div><div class="b new">판 기록</div><div class="b" style="margin-top:14px">타이틀로</div><div class="b">계속하기</div></div>
+    </div>
+  </div>
+  <div class="col note">
+    <h2>규칙 (제안 · 정하실 것)</h2>
+    · 새 저장 값 넷: <b>만족한 손님 수</b>, <b>대결 승리 수</b>, <b>목표 8 카드 보여 줌</b>, <b>30회차 카드 보여 줌</b>. 저장 버전은 그대로(v3), 옛 판에는 0 · 아니오로 읽는다. 이미 진행 중인 판은 만족 손님 · 승리가 지금부터 세진다.<br>
+    · 걸린 시간은 판이 흐른 시간(배속 반영, 멈춘 동안 제외)이다. 1시간 미만은 "52분".<br>
+    · 대결 승리는 "승리 / 전체 대결"로 쓴다(전체는 이미 있는 값). 도전 대결도 포함할지는 <b>미정</b>.<br>
+    · 가장 많이 온 단골은 방문 수가 가장 큰 단골(같으면 먼저 온 쪽). 단골이 없으면 "아직 없음".<br>
+    · 카드가 떠 있는 동안 판을 멈출지는 <b>미정</b>(제안: 멈추지 않음, 켜 두고 구경하는 경영).<br>
+    · 새 그림은 없다. 창은 지금 설정 · 안내 창과 같은 장부형 테두리를 쓴다(그림은 HTML로 흉내만 냈다).
+  </div>
+</div>
+</body>
+</html>

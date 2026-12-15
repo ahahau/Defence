@@ -90,6 +90,13 @@ public sealed class MeasureHabitatPlanning
         public double[] LapAt = Enumerable.Repeat(-1d, HabitatChallengeRules.MaxHeroLap).ToArray();
         public int Teams;
         public string LateStop;
+        // 끝맺음 카드 값(W10): 판 끝의 만족 손님 · 전투 대결 · 단골 · 카드 차례.
+        public int SatisfiedGuests;
+        public int FightDuels;
+        public int FightWins;
+        public string TopRegular;
+        public int TopRegularVisits;
+        public string Cards;
         public int FacilityTarget;
         public double PlaceFullAt = -1;
         public int[] RegularJoins;
@@ -349,6 +356,13 @@ public sealed class MeasureHabitatPlanning
         _row.HeroLaps = HabitatChallengeRules.HeroLapsWon(_world.State);
         _row.CallLevel = _world.State.CallLevel;
         _row.Teams = _teams.Count;
+        HabitatRunRecord record = HabitatRunRecordRules.Build(_world);
+        _row.SatisfiedGuests = record.Satisfied;
+        _row.FightDuels = record.FightDuels;
+        _row.FightWins = record.FightWins;
+        _row.TopRegular = record.TopRegular;
+        _row.TopRegularVisits = record.TopRegularVisits;
+        _row.Cards = HabitatRunRecordRules.TakeCard(_world.State) + "," + HabitatRunRecordRules.TakeCard(_world.State) + "," + HabitatRunRecordRules.TakeCard(_world.State);
     }
 
     private int Bucket(double time) => Math.Min(_row.Satisfied.Length - 1, (int)(time / BucketSeconds));
