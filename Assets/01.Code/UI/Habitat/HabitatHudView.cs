@@ -30,6 +30,7 @@ namespace Code.UI.Habitat
         private int _shownNext = int.MinValue;
         private int _shownGuests = int.MinValue;
         private int _shownCap = int.MinValue;
+        private int _shownWaiting = int.MinValue;
         private int _shownSpeed = int.MinValue;
         private float _punchLeft;
 
@@ -111,11 +112,15 @@ namespace Code.UI.Habitat
 
             int count = state.Guests.Count;
             int cap = world.GuestCap;
-            if (count != _shownGuests || cap != _shownCap)
+            int waiting = CountWaiting(state);
+            if (count != _shownGuests || cap != _shownCap || waiting != _shownWaiting)
             {
                 _shownGuests = count;
                 _shownCap = cap;
-                guests.SetText("{0} / {1}", (float)count, (float)cap);
+                _shownWaiting = waiting;
+                // 시설을 기다리는 손님이 있을 때만 붙인다(2026-12-15 사용자 W2 "HUD 손님 칸에", 케주얼 전환 20장).
+                if (waiting > 0) guests.SetText("{0} / {1} · 기다림 {2}", count, cap, waiting);
+                else guests.SetText("{0} / {1}", (float)count, (float)cap);
             }
 
             int speed = controller.Director.Speed;
@@ -190,6 +195,17 @@ namespace Code.UI.Habitat
             Vector2 turned = rotation * _swingAxis;
             sign.localRotation = rotation;
             sign.anchoredPosition = _signPosition + _swingAxis - turned;
+        }
+
+        private static int CountWaiting(HabitatWorldState state)
+        {
+            int waiting = 0;
+            for (int i = 0; i < state.Guests.Count; i++)
+            {
+                if (state.Guests[i].Phase == HabitatGuestPhase.Waiting) waiting++;
+            }
+
+            return waiting;
         }
 
         private void UpdatePunch()
