@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Code.Audio;
 using Code.Habitat;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -43,6 +44,7 @@ namespace Code.UI.Habitat
         private readonly List<int> _routeVisited = new List<int>();
         private int _routeKey = int.MinValue;
         private int _routeRequestedFrame = -10;
+        private readonly HabitatSoundCues _sounds = new HabitatSoundCues();
 
         public HabitatDirector Director => director;
         public HabitatWorld World => director.World;
@@ -191,6 +193,7 @@ namespace Code.UI.Habitat
         public HabitatCommandResult OpenNode(int node)
         {
             HabitatCommandResult result = HabitatCommands.OpenNode(World, node);
+            HabitatSoundCues.Command(result, GameSfxCue.OpenNode);
             if (result == HabitatCommandResult.NotEnoughMana) Tell("마력이 모자랍니다");
             else if (result == HabitatCommandResult.NodeLocked) Tell("앞 노드를 먼저 여세요");
             return result;
@@ -198,7 +201,12 @@ namespace Code.UI.Habitat
 
         public int NodeOpenCost => HabitatCommands.NodeOpenCost(World.Settings, World.State.NodesOpened);
 
-        public HabitatCommandResult CallGuests() => HabitatCommands.CallGuests(World);
+        public HabitatCommandResult CallGuests()
+        {
+            HabitatCommandResult result = HabitatCommands.CallGuests(World);
+            HabitatSoundCues.Command(result, GameSfxCue.CallGuests);
+            return result;
+        }
 
         public HabitatCommandResult LevelUp(int workerId) => HabitatCommands.LevelUpWorker(World, workerId);
 
@@ -214,7 +222,9 @@ namespace Code.UI.Habitat
         public HabitatCommandResult UpgradeSelected()
         {
             HabitatFacility facility = SelectedFacility;
-            return facility == null ? HabitatCommandResult.NotFound : HabitatCommands.UpgradeFacility(World, facility.Id);
+            HabitatCommandResult result = facility == null ? HabitatCommandResult.NotFound : HabitatCommands.UpgradeFacility(World, facility.Id);
+            HabitatSoundCues.Command(result, GameSfxCue.FacilityUpgrade);
+            return result;
         }
 
         /// <summary>도전 탭이 용사 2회차 이상을 보이는 동안 매 프레임 부른다. 탭과 지도가 같은 길을 쓴다(2026-12-10 사용자 "가장 약한 곳 + 지도 번호").</summary>
@@ -245,6 +255,7 @@ namespace Code.UI.Habitat
             if (facility == null) return HabitatCommandResult.NotFound;
 
             HabitatCommandResult result = HabitatCommands.CallChallenge(World, facility.Id, stage);
+            HabitatSoundCues.Command(result, GameSfxCue.UiConfirm);
             if (result == HabitatCommandResult.NotEnoughMana) Tell("마력이 모자랍니다");
             else if (result == HabitatCommandResult.NoPath) Tell("입구에서 이 시설까지 길이 없습니다");
             else if (result != HabitatCommandResult.Ok) Tell("지금은 도전을 부를 수 없습니다");
@@ -339,6 +350,7 @@ namespace Code.UI.Habitat
 
         private void Update()
         {
+            _sounds.Tick(World);
             if (HabitatTutorialRules.IsVisible(World.State)) HabitatTutorialRules.Advance(World);
 
             Mouse mouse = Mouse.current;
@@ -495,6 +507,7 @@ namespace Code.UI.Habitat
         private void PlaceAt(Vector2Int origin)
         {
             HabitatCommandResult result = HabitatCommands.PlaceFacility(World, _placeKind, origin);
+            HabitatSoundCues.Command(result, GameSfxCue.BuildInstall);
             if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
             else Tell(result == HabitatCommandResult.NotEnoughMana ? "마력이 모자랍니다" : "여기에는 놓을 수 없습니다");
         }
@@ -502,6 +515,7 @@ namespace Code.UI.Habitat
         private void HireSlimeAt(Vector2Int cell)
         {
             HabitatCommandResult result = HabitatCommands.HireWorkerAt(World, cell, _hireKind);
+            HabitatSoundCues.Command(result, GameSfxCue.UnitPlace);
             if (result == HabitatCommandResult.Ok) _mode = HabitatPlayMode.None;
             else Tell(result == HabitatCommandResult.NotEnoughMana ? "마력이 모자랍니다" : "자리가 남은 시설이 있는 굴 안을 누르세요");
         }

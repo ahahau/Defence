@@ -14,17 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: DungeonKeeper.Runtime::Code.Audio.GameMusicCatalogSO
   entries:
   - <Cue>k__BackingField: 0
-    <Clip>k__BackingField: {fileID: 8300000, guid: bf247238d65c68845ab6438ffb617046, type: 3}
-    <Volume>k__BackingField: 0.85
+    <Clip>k__BackingField: {fileID: 8300000, guid: d01fa09948087440493933fc82db2433, type: 3}
+    <Volume>k__BackingField: 0.45
+    <Alternates>k__BackingField:
+    - {fileID: 8300000, guid: 29d58cfe1f24940e3a3592a559b5dbb6, type: 3}
+    - {fileID: 8300000, guid: 2a6135e83b50e44fcbfaef7de03d3313, type: 3}
   - <Cue>k__BackingField: 1
     <Clip>k__BackingField: {fileID: 8300000, guid: dc92358efe03fe14f93571d90b0f992d, type: 3}
     <Volume>k__BackingField: 1
+    <Alternates>k__BackingField: []
   - <Cue>k__BackingField: 2
-    <Clip>k__BackingField: {fileID: 8300000, guid: 2f973e687003ef449801dfa134477fba, type: 3}
-    <Volume>k__BackingField: 1
+    <Clip>k__BackingField: {fileID: 8300000, guid: a315d5a354b86439d928985ee69fb34f, type: 3}
+    <Volume>k__BackingField: 0.5
+    <Alternates>k__BackingField: []
   - <Cue>k__BackingField: 3
     <Clip>k__BackingField: {fileID: 8300000, guid: 3f893021fddd0c146835d8ec40c7e758, type: 3}
     <Volume>k__BackingField: 0.85
+    <Alternates>k__BackingField: []
   - <Cue>k__BackingField: 4
     <Clip>k__BackingField: {fileID: 8300000, guid: ad2fe366e013ca0498fd420448fe2848, type: 3}
     <Volume>k__BackingField: 0.8
+    <Alternates>k__BackingField: []
+  - <Cue>k__BackingField: 5
+    <Clip>k__BackingField: {fileID: 8300000, guid: 8fa6dc65aecbf4b3f835f331dd0a6848, type: 3}
+    <Volume>k__BackingField: 0.5
+    <Alternates>k__BackingField: []

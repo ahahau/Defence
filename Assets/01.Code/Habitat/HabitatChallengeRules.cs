@@ -43,7 +43,7 @@ namespace Code.Habitat
         /// <summary>목표 n이 요구하는 최대 강화 시설 수. 없으면 0(목표 8은 2).</summary>
         public static int GoalMaxUpgraded(int goal) => goal == 8 ? 2 : 0;
 
-        /// <summary>목표 n에 더한 행동 조건(케주얼 전환 22장 "안 1"). 목표 1은 없다. 목표 8 장식 13종은 2026-12-15 사용자 "안 1: 조건 하나씩 더하기".</summary>
+        /// <summary>목표 n에 더한 행동 조건(케주얼 전환 22장 "안 1"). 목표 1은 없다. 목표 8은 부르기 단계(2026-12-15 처음 장식 13종 → 같은 날 사용자 "장식 13종 → 부름으로 바꾸기", 네 조건은 목표 줄에 들지 않음).</summary>
         public static HabitatGoalAction GoalAction(int goal) => goal switch
         {
             2 => HabitatGoalAction.DecorationKinds,
@@ -52,7 +52,7 @@ namespace Code.Habitat
             5 => HabitatGoalAction.RegularReturns,
             6 => HabitatGoalAction.DecorationKinds,
             7 => HabitatGoalAction.CallLevel,
-            8 => HabitatGoalAction.DecorationKinds,
+            8 => HabitatGoalAction.CallLevel,
             _ => HabitatGoalAction.None
         };
 
@@ -68,7 +68,7 @@ namespace Code.Habitat
             5 => 3,
             6 => 9,
             7 => 16,
-            8 => 13,
+            8 => 19,
             _ => 0
         };
 

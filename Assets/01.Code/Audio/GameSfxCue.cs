@@ -40,5 +40,31 @@ namespace Code.Audio
 
         /// <summary>발톱과 이빨. 슬라임·거미·늑대·박쥐에 쇠붙이 소리는 어울리지 않는다.</summary>
         AttackClaw,
+
+        // 채집 던전(2026-12-15 사용자 "에셋 적용" → 우선 1). 맨 끝에만 더한다.
+
+        /// <summary>던전 등급이 오를 때.</summary>
+        GradeUp,
+
+        /// <summary>목표를 마쳤을 때.</summary>
+        GoalDone,
+
+        /// <summary>일꾼이 진화했을 때.</summary>
+        Evolve,
+
+        /// <summary>도전(용사 포함)에서 이겼을 때. 짧은 승리 마무리 곡.</summary>
+        ChallengeWon,
+
+        /// <summary>도전에서 졌을 때. 짧은 패배 마무리 곡.</summary>
+        ChallengeLost,
+
+        /// <summary>시설을 강화했을 때.</summary>
+        FacilityUpgrade,
+
+        /// <summary>손님을 불렀을 때.</summary>
+        CallGuests,
+
+        /// <summary>새 노드를 열었을 때.</summary>
+        OpenNode,
     }
 }

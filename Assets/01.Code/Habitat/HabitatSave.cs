@@ -30,6 +30,17 @@ namespace Code.Habitat
         /// <summary>이어 할 판이 있는가. 새 게임 표시만 있는 파일도 이어 할 수 있다(들어가면 새 판이 된다).</summary>
         public static bool CanContinue() => Read(FilePath) != null || HasBackup || (!File.Exists(FilePath) && ReadLegacy() != null);
 
+        /// <summary>
+        /// 타이틀 판 정보용으로 지금 저장을 읽기만 한다. 백업은 보지 않고 파일을 쓰지 않는다.
+        /// 판이 없거나 읽을 수 없거나 새 게임 표시뿐이면 null이다.
+        /// </summary>
+        public static HabitatWorldState Peek()
+        {
+            // 이어하기와 같이 v3가 없으면 옛 v2 판을 메모리에서만 옮겨 읽는다(파일은 쓰지 않음).
+            Snapshot snapshot = Read(FilePath) ?? (!File.Exists(FilePath) ? ReadLegacy() : null);
+            return snapshot == null || snapshot.Fresh ? null : snapshot.State;
+        }
+
         /// <summary>사용자가 선택해 복구할 수 있는 정상 백업이 있는가.</summary>
         public static bool HasBackup => Read(FilePath + ".bak") != null;
 

@@ -27,6 +27,8 @@ namespace Code.Audio
         private float activeTrackVolume = 1f;
         private float fadingFromVolume;
         private float fadeProgress = 1f;
+        private GameMusicCatalogSO.Entry currentEntry;
+        private int trackIndex;
 
         /// <summary>0이면 음악이 꺼진다. 효과음과 따로 저장된다 — 음악만 끄고 싶은 사람이 있다.</summary>
         public static float Volume
@@ -132,14 +134,21 @@ namespace Code.Audio
                 return;
 
             currentCue = cue;
+            currentEntry = entry;
+            trackIndex = 0;
+            StartTrack(entry.Clip, entry.Volume, entry.TrackCount <= 1);
+        }
 
+        private void StartTrack(AudioClip clip, float trackVolume, bool loop)
+        {
             // 역할을 맞바꾼다. 지금 나오던 소스가 잦아드는 쪽이 된다.
             (activeSource, fadingSource) = (fadingSource, activeSource);
 
             fadingFromVolume = fadingSource.volume;
-            activeTrackVolume = entry.Volume;
+            activeTrackVolume = trackVolume;
 
-            activeSource.clip = entry.Clip;
+            activeSource.clip = clip;
+            activeSource.loop = loop;
             activeSource.volume = 0f;
             activeSource.Play();
 
@@ -148,6 +157,19 @@ namespace Code.Audio
 
         private void Update()
         {
+            // 돌려 듣는 곡은 한 번 끝나면 다음 곡으로 넘어간다. 멈춤 화면(AudioListener.pause)에서는 넘기지 않는다.
+            if (fadeProgress >= 1f && currentEntry != null && currentEntry.TrackCount > 1 && !activeSource.isPlaying && !AudioListener.pause)
+            {
+                for (int step = 1; step <= currentEntry.TrackCount; step++)
+                {
+                    AudioClip next = currentEntry.Track(trackIndex + step);
+                    if (next == null) continue;
+                    trackIndex += step;
+                    StartTrack(next, currentEntry.Volume, false);
+                    break;
+                }
+            }
+
             if (fadeProgress >= 1f)
                 return;
 

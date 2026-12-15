@@ -79,3 +79,9 @@ MonoBehaviour:
     <ChallengeCooldownSeconds>k__BackingField: 180
     <DecorationCosts>k__BackingField: 64000000c80000009001000020030000dc050000d0070000c4090000b80b0000ac0d0000d0070000c4090000b80b0000ac0d0000d0070000c4090000b80b0000ac0d0000i
     <DecorationSetGrades>k__BackingField: 000000000a000000140000001e000000i
+    <RegularJoinChance>k__BackingField: 0.2
+    <RegularVisitChance>k__BackingField: 0.25
+    <RegularCap>k__BackingField: 12
+    <RegularRestSeconds>k__BackingField: 1800
+    <RegularForgetSeconds>k__BackingField: 3600
+    <RegularGreetSeconds>k__BackingField: 4

@@ -1016,7 +1016,10 @@ namespace Defence.EditMode.Tests
             Assert.That(target.Health, Is.EqualTo(50));
         }
 
-        /// <summary>함정 피해도 같은 실제 피해 경로를 지나 예고를 끊는 대응이 되어야 한다.</summary>
+        /// <summary>
+        /// 함정 피해도 같은 실제 피해 경로를 지나 예고를 끊는 대응이 되어야 한다.
+        /// 3단계까지 채워 쏜 함정만 끊으므로(2026-12-02 사용자 결정 "3단계만 끊음") 끝까지 쌓은 뒤 쏜다.
+        /// </summary>
         [TestCase(RunTelegraphKind.PowderBlast)]
         [TestCase(RunTelegraphKind.Fireball)]
         public void Trap_InterruptsBombAndFireballWarning(RunTelegraphKind kind)
@@ -1026,10 +1029,13 @@ namespace Defence.EditMode.Tests
             RunCombatant target = AddStationaryMinion(battle, TrapRoom);
             battle.TryBeginTelegraph(caster, caster.Telegraph.Effect);
             battle.SetMana(TrapRoom, 1);
+            Set(battle.Rooms[TrapRoom], "TrapCooldown", 0f);
+            Set(battle.Rooms[TrapRoom], "TrapStoredSeconds", (battle.Settings.TrapMaxStages - 1) * battle.Settings.TrapCooldownSeconds);
+            Assert.That(battle.TrapStage(TrapRoom), Is.EqualTo(battle.Settings.TrapMaxStages));
 
             FireChargedTrap(battle, TrapRoom);
 
-            Assert.That(caster.Health, Is.EqualTo(48));
+            Assert.That(caster.Health, Is.EqualTo(50 - 2 * battle.Settings.TrapMaxStages));
             Assert.That(caster.Telegraph.EndReason, Is.EqualTo(RunTelegraphEndReason.Damage));
             Assert.That(target.Health, Is.EqualTo(50));
         }
@@ -1480,8 +1486,9 @@ namespace Defence.EditMode.Tests
         {
             string root = "Assets/07.SO/Run/";
             string[] actors = { "RunIntruder_Sapper", "RunIntruder_ApprenticeMage", "RunIntruder_Sword", "RunIntruder_Archer" };
-            float[] seconds = { 4f, 3.5f, 2.5f, 4f };
-            int[] damage = { 8, 6, 5, 7 };
+            // 공병 폭파 경고는 2026-12-04 사용자 결정 "1: 경고5초+정예공병빼기"로 4초에서 5초가 됐고, 네 기술 피해는 2026-12-02 두 배가 됐다(765d6335a).
+            float[] seconds = { 5f, 3.5f, 2.5f, 4f };
+            int[] damage = { 16, 12, 10, 14 };
             int[] cooldown = { 6, 5, 4, 4 };
             for (int i = 0; i < actors.Length; i++)
             {

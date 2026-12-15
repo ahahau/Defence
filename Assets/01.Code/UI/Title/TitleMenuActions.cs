@@ -56,6 +56,8 @@ namespace Code.UI
 
         private void Start()
         {
+            // 타이틀 곡(2026-12-15 사용자 "에셋 적용").
+            GameMusicPlayer.Play(MusicCue.Title);
             // 채집 던전 튜토리얼은 아직 없다. 자리는 두고 잠근다(2026-12-09 사용자).
             if (tutorialButton != null && HabitatSceneIndex >= 0)
             {

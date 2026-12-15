@@ -215,11 +215,11 @@ namespace Code.Habitat
         [field: SerializeField, Tooltip("명부 최대 인원. 차면 RegularForgetSeconds보다 오래 안 온 사람만 지우고 올린다. 0이면 단골이 생기지도 오지도 않는다(명부는 남음). 이름 수 24를 넘기면 24로 본다.")]
         public int RegularCap { get; private set; } = 12;
 
-        [field: SerializeField, Tooltip("단골이 들어온 뒤 다시 올 수 있기까지 게임 초(2026-12-14 사용자 \"다녀간 뒤 쉬는 시간\" · \"20분\").")]
-        public float RegularRestSeconds { get; private set; } = 1200f;
+        [field: SerializeField, Tooltip("단골이 들어온 뒤 다시 올 수 있기까지 게임 초(2026-12-14 사용자 \"다녀간 뒤 쉬는 시간\" · \"20분\", 2026-12-15 사용자 \"20 → 30분\", 1시간 뒤 10분에 6번 오던 것을 4번쯤으로).")]
+        public float RegularRestSeconds { get; private set; } = 1800f;
 
-        [field: SerializeField, Tooltip("명부가 찼을 때 지울 수 있는 단골: 마지막으로 온 지 이 게임 초가 넘은 사람(2026-12-15 사용자 \"오래 안 온 사람만 지움\", 쉬는 시간의 두 배 40분). 그런 사람이 없으면 새 손님은 명부에 오르지 않는다.")]
-        public float RegularForgetSeconds { get; private set; } = 2400f;
+        [field: SerializeField, Tooltip("명부가 찼을 때 지울 수 있는 단골: 마지막으로 온 지 이 게임 초가 넘은 사람(2026-12-15 사용자 \"오래 안 온 사람만 지움\", 쉬는 시간의 두 배, 쉬는 시간을 30분으로 늘리며 같은 날 사용자 \"두 배로 60분\"). 그런 사람이 없으면 새 손님은 명부에 오르지 않는다.")]
+        public float RegularForgetSeconds { get; private set; } = 3600f;
 
         [field: SerializeField, Tooltip("단골이 들어올 때 금빛 인사 글자를 띄우는 게임 초(사용자 \"4초\").")]
         public float RegularGreetSeconds { get; private set; } = 4f;

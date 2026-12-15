@@ -9,3 +9,4 @@
 "Assets/04.Sprites/Characters/SkeletonWarrior/**/*.png" filter=lfs diff=lfs merge=lfs -text
 "Assets/04.Sprites/UI/SuperGUIBundle/**/*.png" filter=lfs diff=lfs merge=lfs -text
 "Assets/04.Sprites/UI/SuperGUIBundle/**/*.aseprite" filter=lfs diff=lfs merge=lfs -text
+"Assets/06.Sounds/**/*.wav" filter=lfs diff=lfs merge=lfs -text

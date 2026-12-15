@@ -15,52 +15,41 @@ MonoBehaviour:
   entries:
   - <Cue>k__BackingField: 0
     <Variants>k__BackingField:
-    - {fileID: 8300000, guid: 540c27a9d1c75734f9295f9a822aabe9, type: 3}
-    - {fileID: 8300000, guid: cc526dd7e1b74d64ab55d93ca232fd9c, type: 3}
-    - {fileID: 8300000, guid: fc0caad539660374c962d7d98a17fc69, type: 3}
+    - {fileID: 8300000, guid: 60865ed1afbe64b6c8ba93c611861637, type: 3}
+    - {fileID: 8300000, guid: 2414cc883a630436ea69e55cadef87f7, type: 3}
     <Volume>k__BackingField: 0.45
     <MinInterval>k__BackingField: 0.03
-    <PitchJitter>k__BackingField: 0.05
+    <PitchJitter>k__BackingField: 0.04
   - <Cue>k__BackingField: 1
     <Variants>k__BackingField:
-    - {fileID: 8300000, guid: d6df363c1683d644e9c14e4567a6cdbe, type: 3}
-    - {fileID: 8300000, guid: 83aaa86a8d7fb6e40b2544e02356d6b4, type: 3}
-    - {fileID: 8300000, guid: a5cc70c51320350419e26834463eaeb4, type: 3}
+    - {fileID: 8300000, guid: bc5ae3146f90845c4a58ef381ca325ad, type: 3}
     <Volume>k__BackingField: 0.55
     <MinInterval>k__BackingField: 0.05
-    <PitchJitter>k__BackingField: 0.04
+    <PitchJitter>k__BackingField: 0
   - <Cue>k__BackingField: 2
     <Variants>k__BackingField:
-    - {fileID: 8300000, guid: d176f56357b85044a9a784d05e5a090c, type: 3}
-    - {fileID: 8300000, guid: 1cbad69025d22e64385ec624187a37ad, type: 3}
-    - {fileID: 8300000, guid: a31309a43e3ba02429b2bfcb6113b63a, type: 3}
-    <Volume>k__BackingField: 0.5
-    <MinInterval>k__BackingField: 0.05
-    <PitchJitter>k__BackingField: 0.04
+    - {fileID: 8300000, guid: 282544d505c8a466ca0283b1fc917e4a, type: 3}
+    <Volume>k__BackingField: 0.45
+    <MinInterval>k__BackingField: 0.08
+    <PitchJitter>k__BackingField: 0
   - <Cue>k__BackingField: 3
     <Variants>k__BackingField:
-    - {fileID: 8300000, guid: a655b674d8f023a4ca1565a398b38b9d, type: 3}
-    - {fileID: 8300000, guid: 9d11368a591bd4c43b1ea64dd1afa43c, type: 3}
-    - {fileID: 8300000, guid: 05ab76f57e453814b9f942b5d16f48e5, type: 3}
-    <Volume>k__BackingField: 0.65
-    <MinInterval>k__BackingField: 0.05
-    <PitchJitter>k__BackingField: 0.06
+    - {fileID: 8300000, guid: edbce783f7f7445edb74c947c8638018, type: 3}
+    <Volume>k__BackingField: 0.5
+    <MinInterval>k__BackingField: 0.1
+    <PitchJitter>k__BackingField: 0
   - <Cue>k__BackingField: 4
     <Variants>k__BackingField:
-    - {fileID: 8300000, guid: bad801f363f5a6246aa20f000a8a611c, type: 3}
-    - {fileID: 8300000, guid: 7beb96bbfa95e914dac038e011e7c823, type: 3}
-    - {fileID: 8300000, guid: 844f21f3967a05847818e9c995496401, type: 3}
-    <Volume>k__BackingField: 0.65
-    <MinInterval>k__BackingField: 0.05
-    <PitchJitter>k__BackingField: 0.05
+    - {fileID: 8300000, guid: 8e964b715a811464e82529c35987d43b, type: 3}
+    <Volume>k__BackingField: 0.55
+    <MinInterval>k__BackingField: 0.08
+    <PitchJitter>k__BackingField: 0.03
   - <Cue>k__BackingField: 5
     <Variants>k__BackingField:
-    - {fileID: 8300000, guid: 26c6842862aa99e49a498662bec469ac, type: 3}
-    - {fileID: 8300000, guid: b08d0fcc812e06e43a9adf74a8ab1208, type: 3}
-    - {fileID: 8300000, guid: 366b32d073663ee4080d3d7cdea0862b, type: 3}
+    - {fileID: 8300000, guid: 50e5d54a69d6b4543a016c665e9f12c6, type: 3}
     <Volume>k__BackingField: 0.55
-    <MinInterval>k__BackingField: 0.05
-    <PitchJitter>k__BackingField: 0.05
+    <MinInterval>k__BackingField: 0.08
+    <PitchJitter>k__BackingField: 0.03
   - <Cue>k__BackingField: 6
     <Variants>k__BackingField:
     - {fileID: 8300000, guid: b025531f9cebaf345aa6995fb700713c, type: 3}
@@ -159,20 +148,16 @@ MonoBehaviour:
     <PitchJitter>k__BackingField: 0.05
   - <Cue>k__BackingField: 18
     <Variants>k__BackingField:
-    - {fileID: 8300000, guid: 9586af0fd759ed2449bdf06d4e52f729, type: 3}
-    - {fileID: 8300000, guid: dfe940463bb021b4b8ebadf02b2352a7, type: 3}
-    - {fileID: 8300000, guid: 0504ea4c910632a4eac2fd5a4d212b77, type: 3}
-    <Volume>k__BackingField: 0.55
-    <MinInterval>k__BackingField: 0.1
-    <PitchJitter>k__BackingField: 0.04
+    - {fileID: 8300000, guid: 63aaa33e00f12447989b15ba6a803b35, type: 3}
+    <Volume>k__BackingField: 0.5
+    <MinInterval>k__BackingField: 0.15
+    <PitchJitter>k__BackingField: 0
   - <Cue>k__BackingField: 19
     <Variants>k__BackingField:
-    - {fileID: 8300000, guid: 72ee1b396048cc94ead11120f30e9206, type: 3}
-    - {fileID: 8300000, guid: e4677ef5bef5e4743a5d41a80a893d0f, type: 3}
-    - {fileID: 8300000, guid: e5af3d8d08585814c98a475f64012f11, type: 3}
+    - {fileID: 8300000, guid: f69ce68e359d048da8e036feadc9e6dd, type: 3}
     <Volume>k__BackingField: 0.45
     <MinInterval>k__BackingField: 0.08
-    <PitchJitter>k__BackingField: 0.05
+    <PitchJitter>k__BackingField: 0
   - <Cue>k__BackingField: 20
     <Variants>k__BackingField:
     - {fileID: 8300000, guid: 696ab8f1e0d8b53428bc57114dc6165f, type: 3}
@@ -181,3 +166,51 @@ MonoBehaviour:
     <Volume>k__BackingField: 0.4
     <MinInterval>k__BackingField: 0.07
     <PitchJitter>k__BackingField: 0.12
+  - <Cue>k__BackingField: 21
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: d93805cf997574ae7bbb36773a8c8eef, type: 3}
+    <Volume>k__BackingField: 0.6
+    <MinInterval>k__BackingField: 0.5
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 22
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: 4827dd82a6ce74d34b74037ca95666ee, type: 3}
+    <Volume>k__BackingField: 0.65
+    <MinInterval>k__BackingField: 0.5
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 23
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: 3b6c971388bbd4df59bdcb9cc07c2190, type: 3}
+    <Volume>k__BackingField: 0.55
+    <MinInterval>k__BackingField: 0.3
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 24
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: aeae06165de35420487c66033b4fee26, type: 3}
+    <Volume>k__BackingField: 0.6
+    <MinInterval>k__BackingField: 1
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 25
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: 954071c2ac6ee4e1eaae7b6c8e2ffe1e, type: 3}
+    <Volume>k__BackingField: 0.6
+    <MinInterval>k__BackingField: 1
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 26
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: 495ebbcb6c41d424bb9e00d3eddb5fe4, type: 3}
+    <Volume>k__BackingField: 0.55
+    <MinInterval>k__BackingField: 0.1
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 27
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: 5a442b2c692c0410abceac7ba5ad3b7b, type: 3}
+    <Volume>k__BackingField: 0.55
+    <MinInterval>k__BackingField: 0.3
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 28
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: 7279625577cfb4f78adfd5a84b7025fe, type: 3}
+    <Volume>k__BackingField: 0.6
+    <MinInterval>k__BackingField: 0.3
+    <PitchJitter>k__BackingField: 0
