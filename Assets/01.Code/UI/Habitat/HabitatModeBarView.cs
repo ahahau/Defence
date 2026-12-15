@@ -71,7 +71,7 @@ namespace Code.UI.Habitat
             {
                 case HabitatPlayMode.Place:
                     icon.sprite = controller.PlaceKind == HabitatFacilityKind.Ore ? oreIcon : plantIcon;
-                    title.SetText(facility + " 놓기 · {0}", world.Settings.FacilityCost);
+                    title.SetText(facility + " 놓기 · " + HabitatNumberText.Group(world.Settings.FacilityCost));
                     hint.SetText("밝은 칸을 누르면 놓습니다 · 오른쪽 클릭 / ESC 취소");
                     break;
                 case HabitatPlayMode.Move:
@@ -81,13 +81,13 @@ namespace Code.UI.Habitat
                     break;
                 case HabitatPlayMode.HireSlime:
                     icon.sprite = WorkerIcon(controller.HireKind);
-                    title.SetText(HabitatNodeNames.WorkerName(controller.HireKind) + " 들이기 · {0}", hireCost);
+                    title.SetText(HabitatNodeNames.WorkerName(controller.HireKind) + " 들이기 · " + HabitatNumberText.Group(hireCost));
                     hint.SetText("밝은 칸을 누르면 가까운 시설에 붙습니다 · ESC 취소");
                     break;
                 case HabitatPlayMode.PlaceDecoration:
                     int index = (int)controller.DecorationKind;
                     icon.sprite = decorationIcons != null && index < decorationIcons.Length ? decorationIcons[index] : null;
-                    title.SetText(HabitatNodeNames.DecorationName(controller.DecorationKind) + " 놓기 · {0}", HabitatCommands.DecorationCost(world.Settings, controller.DecorationKind));
+                    title.SetText(HabitatNodeNames.DecorationName(controller.DecorationKind) + " 놓기 · " + HabitatNumberText.Group(HabitatCommands.DecorationCost(world.Settings, controller.DecorationKind)));
                     hint.SetText("밝은 칸을 누르면 놓습니다 · 오른쪽 클릭 / ESC 취소");
                     break;
                 case HabitatPlayMode.ClearDecoration:

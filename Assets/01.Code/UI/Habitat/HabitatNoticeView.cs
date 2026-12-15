@@ -111,7 +111,7 @@ namespace Code.UI.Habitat
                             int lap = world.State.Challenge.Lap;
                             string name = e.Value == HabitatChallengeRules.FinalStage ? HabitatNodeNames.ChallengeName(e.Value, lap) : $"도전 {e.Value}단계";
                             int reward = HabitatChallengeRules.RewardMana(settings, e.Value, lap);
-                            Announce($"{name} 승리 · 마력 +{reward} · 등급 +{HabitatChallengeRules.Points(settings, e.Value, lap)}점", $"{name} 승리 · 마력 +{reward}");
+                            Announce($"{name} 승리 · 마력 +{HabitatNumberText.Group(reward)} · 등급 +{HabitatNumberText.Group(HabitatChallengeRules.Points(settings, e.Value, lap))}점", $"{name} 승리 · 마력 +{HabitatNumberText.Group(reward)}");
                             break;
                         }
                         case HabitatEventKind.ChallengeLost:
@@ -146,7 +146,7 @@ namespace Code.UI.Habitat
                             break;
                         }
                         case HabitatEventKind.ChallengeAborted:
-                            Enqueue($"도전을 진행할 수 없어 마력 {e.Value}을 돌려받았습니다");
+                            Enqueue($"도전을 진행할 수 없어 마력 {HabitatNumberText.Group(e.Value)}을 돌려받았습니다");
                             break;
                     }
                 }

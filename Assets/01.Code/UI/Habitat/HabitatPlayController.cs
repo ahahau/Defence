@@ -482,6 +482,8 @@ namespace Code.UI.Habitat
 
             if (node < 0 || !World.Map.IsNodeOpen(node))
             {
+                // 앞 노드가 안 열린 노드는 띠가 없으니 누르면 까닭을 알린다(케주얼 전환 19장).
+                if (node >= 0 && !World.Map.CanOpenNode(node)) Tell("앞 노드를 먼저 여세요");
                 ClearNode();
                 return;
             }

@@ -138,11 +138,11 @@ namespace Code.UI.Habitat
             decorationTab.SetActive(_showDecorations);
             facilityTabButton.SetSelected(!_showDecorations);
             decorationTabButton.SetSelected(_showDecorations);
-            costs[PlantCard].SetText("{0}", facilityCost);
-            costs[OreCard].SetText("{0}", facilityCost);
-            costs[SlimeCard].SetText("{0}", hireCost);
-            costs[GolemCard].SetText("{0}", hireCost);
-            costs[FlowerCard].SetText("{0}", hireCost);
+            costs[PlantCard].SetText(HabitatNumberText.Group(facilityCost));
+            costs[OreCard].SetText(HabitatNumberText.Group(facilityCost));
+            costs[SlimeCard].SetText(HabitatNumberText.Group(hireCost));
+            costs[GolemCard].SetText(HabitatNumberText.Group(hireCost));
+            costs[FlowerCard].SetText(HabitatNumberText.Group(hireCost));
             notes[PlantCard].SetText(plant ? "이 굴에 놓기" : "버섯 굴에만");
             notes[OreCard].SetText(ore ? "이 굴에 놓기" : "수정 동굴에만");
             // 카드 글 칸(176)에 들게 짧게 쓴다(2026-12-14 사용자 "수정 광맥 힘 ×1.5", 목업 habitat-affinity-note-fit-20261214).
@@ -195,7 +195,7 @@ namespace Code.UI.Habitat
                 HabitatDecorationKind kind = kinds[slot];
                 int index = (int)kind;
                 decorationLabels[slot].SetText(HabitatNodeNames.DecorationName(kind));
-                decorationCosts[slot].SetText("{0}", HabitatCommands.DecorationCost(world.Settings, kind));
+                decorationCosts[slot].SetText(HabitatNumberText.Group(HabitatCommands.DecorationCost(world.Settings, kind)));
                 if (decorationIcons != null && index < decorationIcons.Length) decorationCardIcons[slot].sprite = decorationIcons[index];
             }
         }

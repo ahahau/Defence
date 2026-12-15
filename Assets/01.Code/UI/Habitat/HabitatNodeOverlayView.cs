@@ -5,15 +5,15 @@ using UnityEngine;
 namespace Code.UI.Habitat
 {
     /// <summary>
-    /// 필드 위에 노드를 따라다니는 화면 글자(R6 · R9, 목업 habitat-mockup6-node-select): 잠긴 노드 가운데 "열기 · 값" 버튼(이어진 노드가 아직 잠겼으면
-    /// "앞 노드를 먼저 열기"), 고른 노드 옆 설치 쪽지(이름 · 시설 · 일꾼 · 놓을 수 있는 칸, 설치 버튼). 위치만 카메라를 따라 매 프레임 옮긴다.
+    /// 필드 위에 노드를 따라다니는 화면 글자(R6 · R9, 목업 habitat-mockup6-node-select): 잠긴 노드 가운데 "열기 · 값" 버튼(앞 노드가 안 열린 노드는 글자 없이 어둡게만 둔다,
+    /// 2026-12-15 사용자 "띠 없이 어둡게만", 케주얼 전환 19장), 고른 노드 옆 설치 쪽지(이름 · 시설 · 일꾼 · 놓을 수 있는 칸, 설치 버튼). 위치만 카메라를 따라 매 프레임 옮긴다.
     /// </summary>
     public sealed class HabitatNodeOverlayView : MonoBehaviour, IEscapeClosable
     {
         [SerializeField] private HabitatPlayController controller;
         [SerializeField, Tooltip("슬롯 · 쪽지가 놓이는 화면 영역(캔버스 전체).")] private RectTransform area;
         [SerializeField, Tooltip("잠긴 노드 열기 버튼. 노드 번호 순서로 쓴다.")] private UiFrameButton[] openButtons;
-        [SerializeField, Tooltip("앞 노드를 먼저 열어야 하는 노드 글자. openButtons와 같은 순서.")] private RectTransform[] lockedNotes;
+        [SerializeField, Tooltip("앞 노드를 먼저 열어야 하는 노드 글자. openButtons와 같은 순서. 2026-12-15부터 늘 숨긴다(케주얼 전환 19장 \"띠 없이 어둡게만\").")] private RectTransform[] lockedNotes;
         [SerializeField] private RectTransform popup;
         [SerializeField] private TMP_Text popupTitle;
         [SerializeField] private TMP_Text popupBody;
@@ -65,25 +65,23 @@ namespace Code.UI.Habitat
             bool hidden = controller.SettingsOpen;
             for (int i = 0; i < openButtons.Length; i++)
             {
-                // 0 숨김 · 1 열기 버튼 · 2 앞 노드 먼저
-                int state = hidden || i >= world.Map.NodeCount || world.Map.IsNodeOpen(i) ? 0 : world.Map.CanOpenNode(i) ? 1 : 2;
+                // 0 숨김 · 1 열기 버튼. 앞 노드가 안 열린 노드는 글자를 띄우지 않는다(지도에서 어둡게만 보인다).
+                int state = hidden || i >= world.Map.NodeCount || world.Map.IsNodeOpen(i) || !world.Map.CanOpenNode(i) ? 0 : 1;
                 if (state != _shownState[i])
                 {
                     _shownState[i] = state;
                     openButtons[i].SetVisible(state == 1);
-                    lockedNotes[i].gameObject.SetActive(state == 2);
+                    lockedNotes[i].gameObject.SetActive(false);
                 }
 
                 if (state == 0) continue;
-                Vector2 center = ToArea(camera, _bounds[i].center);
-                RectTransform target = state == 1 ? (RectTransform)openButtons[i].transform : lockedNotes[i];
-                target.anchoredPosition = center;
+                ((RectTransform)openButtons[i].transform).anchoredPosition = ToArea(camera, _bounds[i].center);
             }
 
             if (cost != _shownCost)
             {
                 _shownCost = cost;
-                for (int i = 0; i < openButtons.Length; i++) openButtons[i].SetLabel($"열기 · {cost}");
+                for (int i = 0; i < openButtons.Length; i++) openButtons[i].SetLabel($"열기 · {HabitatNumberText.Group(cost)}");
             }
 
             for (int i = 0; i < openButtons.Length; i++)

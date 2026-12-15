@@ -136,7 +136,7 @@ namespace Code.UI.Habitat
                 if (key == _shownStageKeys[i]) continue;
 
                 _shownStageKeys[i] = key;
-                string sub = won ? "승리" : unlocked ? HabitatChallengeRules.Cost(world.Settings, stage, lap).ToString() : $"목표 {stage}";
+                string sub = won ? "승리" : unlocked ? HabitatNumberText.Group(HabitatChallengeRules.Cost(world.Settings, stage, lap)) : $"목표 {stage}";
                 // 단계 버튼은 좁아서 용사 2회차부터 "n회차"만 적는다(마지막 버튼이 용사다).
                 // 세 자리 회차는 "100회차"가 단추 칸을 넘어 "회"만 쓴다(2026-12-14 사용자). 회차 상한(MaxHeroLap 30) 때문에 지금은 나오지 않고, 상한을 100 이상으로 올리면 다시 쓰인다.
                 string name = stage == HabitatChallengeRules.FinalStage && lap > 1 ? (lap >= 100 ? $"{lap}회" : $"{lap}회차") : HabitatNodeNames.ChallengeName(stage);
@@ -185,12 +185,12 @@ namespace Code.UI.Habitat
             else if (lap > 1 && weakestAt > 0) rule.SetText($"{lap}곳 차례로 · 가장 약한 곳 {weakestAt}곳째");
             else if (lap > 1) rule.SetText($"{lap}곳 차례로 · 지면 일꾼 하나 쉼");
             else rule.SetText(enemy == power ? "힘이 같아 반반 · 지면 일꾼 하나 쉼" : "같으면 반반 · 지면 일꾼 하나 쉼");
-            reward.SetText($"이기면 <color=#{Hex(HudPalette.HabitatMint)}>마력 {HabitatChallengeRules.RewardMana(settings, _stage, lap)}</color> · <color=#{Hex(HudPalette.HabitatGold)}>등급 +{HabitatChallengeRules.Points(settings, _stage, lap)}점</color>\n<color=#{Hex(HudPalette.HabitatPeach)}>일꾼 경험 +{settings.ExperiencePerWin} · 승리 +1</color>");
+            reward.SetText($"이기면 <color=#{Hex(HudPalette.HabitatMint)}>마력 {HabitatNumberText.Group(HabitatChallengeRules.RewardMana(settings, _stage, lap))}</color> · <color=#{Hex(HudPalette.HabitatGold)}>등급 +{HabitatNumberText.Group(HabitatChallengeRules.Points(settings, _stage, lap))}점</color>\n<color=#{Hex(HudPalette.HabitatPeach)}>일꾼 경험 +{settings.ExperiencePerWin} · 승리 +1</color>");
 
             callButton.SetInteractable(availability == HabitatChallengeAvailability.Ready);
             if (challenge.IsActive) callButton.SetLabel("도전 진행 중");
             else if (availability == HabitatChallengeAvailability.Cooldown) callButton.SetLabel($"다음 도전까지 {cooldown / 60:00}:{cooldown % 60:00}");
-            else callButton.SetLabel($"도전 부르기 · {cost}");
+            else callButton.SetLabel($"도전 부르기 · {HabitatNumberText.Group(cost)}");
 
             status.SetText(StatusText(world, challenge, availability, cost, mana, cooldown, lap));
             status.color = availability == HabitatChallengeAvailability.Ready ? HudPalette.HabitatMint
@@ -233,7 +233,7 @@ namespace Code.UI.Habitat
                 case HabitatChallengeAvailability.NotEnoughFacilities:
                     return $"일꾼 있는 시설 {lap}곳 필요 · 지금 {HabitatChallengeRules.CountWorkingFacilities(world)}곳";
                 case HabitatChallengeAvailability.NotEnoughMana:
-                    return $"필요 마력 {cost} · 지금 {mana}";
+                    return $"필요 마력 {HabitatNumberText.Group(cost)} · 지금 {HabitatNumberText.Group(mana)}";
                 default:
                     return "지금 부를 수 있음 · 부르면 취소 안 됨";
             }

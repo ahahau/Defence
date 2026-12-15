@@ -110,7 +110,7 @@ namespace Code.Habitat
         public static int HeroLapsWon(HabitatWorldState state) => Math.Max(state.HeroLapsWon, HasWon(state, FinalStage) ? 1 : 0);
 
         /// <summary>
-        /// 용사 회차 상한(2026-12-15 사용자 "30회차", 케주얼 전환 18장). 시설을 빈틈없이 놓아도 36곳이라 끝없는 회차는 닿지 않는다.
+        /// 용사 회차 상한(2026-12-15 사용자 "30회차", 케주얼 전환 18장). 노드를 다 열고 시설을 빈틈없이 놓으면 116곳까지 놓을 수 있어(2026-12-15 다시 셈) 상한이 회차를 묶는다.
         /// 상한을 이긴 뒤에는 상한 회차를 같은 값 · 보상으로 다시 부른다(사용자 "상한 회차를 계속 다시 부르기").
         /// </summary>
         public const int MaxHeroLap = 30;
