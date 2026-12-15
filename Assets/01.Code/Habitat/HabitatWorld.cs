@@ -1034,10 +1034,11 @@ namespace Code.Habitat
         /// </summary>
         private bool TryPickPurpose(int guestId, out HabitatGuestPurpose purpose)
         {
-            HabitatGuestMix mix = HabitatGuestMix.Of(State.Facilities, State.Workers);
+            // 손님 유치 방침 배율은 새로 뽑는 손님에게만 쓴다(이미 들어온 손님은 그대로).
+            HabitatGuestMix mix = HabitatGuestMix.Of(Settings, State);
             purpose = HabitatGuestPurpose.Mine;
-            int total = mix.Total;
-            if (total == 0) return false;
+            double total = mix.Total;
+            if (total <= 0d) return false;
 
             double roll = HabitatRandom.Value(State.Seed, HabitatRandomStream.GuestPurpose, guestId) * total;
             purpose = roll < mix.Ore ? HabitatGuestPurpose.Mine : roll < mix.Ore + mix.Plant ? HabitatGuestPurpose.Gather : HabitatGuestPurpose.Fight;

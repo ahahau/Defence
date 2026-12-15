@@ -7,12 +7,16 @@ using UnityEngine;
 
 /// <summary>
 /// 야영지 패널에 오는 손님 구성 막대 · 비율을 넣는다(2026-12-15 사용자 "막대 + 비율", 개선 기획 5장).
-/// 손님 줄 아래에 52픽셀을 끼우고 손님 부르기 · 일꾼 수 · 목록을 그만큼 내린다. 다시 돌려도 늘지 않는다.
+/// 손님 줄 아래에 막대 · 비율과 손님 유치 방침 세 단추(2026-12-15 사용자 "구성 막대 아래 세 단추")를 끼우고
+/// 손님 부르기 · 일꾼 수 · 목록을 100픽셀 내린다. 다시 돌려도 늘지 않는다.
 /// </summary>
 public static class HabitatOperatingInfoBuilder
 {
     private const float MixTop = 82f;
-    private const float Shift = 52f;
+    private const float Shift = 100f;
+    private const float PolicyTop = 134f;
+    private const float PolicyHeight = 40f;
+    private const float PolicyGap = 8f;
     private const float CallTop = 84f + Shift;
     private const float CountTop = 162f + Shift;
     private const float ListTop = 198f + Shift;
@@ -57,6 +61,8 @@ public static class HabitatOperatingInfoBuilder
         UiKit.TopLeft(count.rectTransform, inner, CountTop, width, 30f);
         UiKit.TopLeft(list, inner, ListTop, width, PanelHeight - ListTop - 40f);
 
+        if (serialized.FindProperty("policyButtons").arraySize == 0) BuildPolicyButtons(camp, panel, inner, width);
+
         TMP_Text text = serialized.FindProperty("mixText").objectReferenceValue as TMP_Text;
         if (text == null) text = Build(camp, panel, inner, width);
         // 손님 줄과 같은 글꼴 · 재질 · 크기로 맞춘다.
@@ -64,6 +70,22 @@ public static class HabitatOperatingInfoBuilder
         text.fontSharedMaterial = guests.fontSharedMaterial;
         text.fontSize = guests.fontSize;
         EditorUtility.SetDirty(text);
+    }
+
+    private static void BuildPolicyButtons(HabitatCampView camp, RectTransform panel, float inner, float width)
+    {
+        string[] labels = { "일반", "채집 유치", "대련 유치" };
+        string[] names = { "PolicyNormal", "PolicyGather", "PolicyFight" };
+        float each = (width - PolicyGap * 2f) / 3f;
+        UiFrameButton[] buttons = new UiFrameButton[labels.Length];
+        for (int i = 0; i < labels.Length; i++)
+        {
+            RectTransform rect = UiKit.TopLeft(UiKit.Rect(names[i], panel), inner + (each + PolicyGap) * i, PolicyTop, each, PolicyHeight);
+            buttons[i] = UiKit.Button(rect, labels[i], UiKit.ButtonKind.Secondary, 20f);
+            HabitatSignSkin.ApplyButtonFaces(rect.gameObject);
+            HabitatSignSkin.ApplyTextOutline(rect.gameObject);
+        }
+        UiKit.WireArray(camp, "policyButtons", buttons);
     }
 
     private static TMP_Text Build(HabitatCampView camp, RectTransform panel, float inner, float width)

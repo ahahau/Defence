@@ -139,7 +139,7 @@ namespace Code.UI.Habitat
             int flags = (HasOpenFacility(world, node) ? 1 : 0) + (world.State.GolemUnlocked ? 2 : 0) + (world.State.FlowerUnlocked ? 4 : 0) + (_showDecorations ? 8 : 0);
             int key = ((((node * 16 + flags) * 16 + openSets) * 4 + _decorationSet) * 8 + _selected + 1) * 4096 + (facilityCost * 31 + hireCost) % 4096;
             // 시설 상세의 전투 비율은 시설 · 일꾼 배정이 바뀌면 다시 쓴다.
-            int mixKey = HabitatGuestMix.Of(world.State.Facilities, world.State.Workers).Key;
+            int mixKey = HabitatGuestMix.Of(world.Settings, world.State).Key;
             if (mixKey != _shownMixKey)
             {
                 _shownMixKey = mixKey;
@@ -227,9 +227,11 @@ namespace Code.UI.Habitat
             if (_selected <= 1)
             {
                 // 일꾼 없는 시설은 전투 표를 늘리지 않아 전투 손님 비율이 내려간다(개선 기획 5장).
-                HabitatGuestMix mix = HabitatGuestMix.Of(world.State.Facilities, world.State.Workers);
-                mix.Percents(out _, out _, out int before);
-                mix.WithFacility(_selected == 0 ? HabitatFacilityKind.Plant : HabitatFacilityKind.Ore).Percents(out _, out _, out int after);
+                HabitatGuestMix table = HabitatGuestMix.Count(world.State.Facilities, world.State.Workers);
+                HabitatGuestPolicy policy = world.State.GuestPolicy;
+                float weight = world.Settings.GuestPolicyWeight;
+                table.Weighted(policy, weight).Percents(out _, out _, out int before);
+                table.WithFacility(_selected == 0 ? HabitatFacilityKind.Plant : HabitatFacilityKind.Ore).Weighted(policy, weight).Percents(out _, out _, out int after);
                 detailText.SetText("전투 손님\n{0}% → {1}%", (float)before, (float)after);
                 detailSize.SetText("{0} × {0}칸", HabitatGridRules.FacilitySize);
                 return;

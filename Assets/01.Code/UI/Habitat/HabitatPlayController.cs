@@ -209,6 +209,9 @@ namespace Code.UI.Habitat
             return result;
         }
 
+        /// <summary>손님 유치 방침을 바꾼다(무료 · 즉시). 단추 소리는 공통 딸깍으로 충분해 따로 내지 않는다.</summary>
+        public HabitatCommandResult SetGuestPolicy(HabitatGuestPolicy policy) => HabitatCommands.SetGuestPolicy(World, policy);
+
         public HabitatCommandResult LevelUp(int workerId)
         {
             HabitatCommandResult result = HabitatCommands.LevelUpWorker(World, workerId);

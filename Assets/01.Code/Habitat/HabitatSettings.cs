@@ -143,6 +143,9 @@ namespace Code.Habitat
         [field: SerializeField, Tooltip("골렘 · 꽃눈이 맞지 않는 시설에서 힘 · 재생에 곱하는 값(2026-12-10 사용자 -25%).")]
         public float AffinityBadMultiplier { get; private set; } = 0.75f;
 
+        [field: SerializeField, Tooltip("손님 유치 방침이 고른 목적 표에 곱하는 값(2026-12-15 사용자 ×2). 표가 0인 목적은 만들지 않는다.")]
+        public float GuestPolicyWeight { get; private set; } = 2f;
+
         [field: Header("등급")]
         [field: SerializeField, Tooltip("만족 한 번의 등급 점수(K10).")]
         public int SatisfiedPoints { get; private set; } = 1;

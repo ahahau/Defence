@@ -3,27 +3,39 @@ using System.Collections.Generic;
 namespace Code.Habitat
 {
     /// <summary>
-    /// 손님 목적 추첨표. 광맥 수 : 버섯밭 수 : 일꾼이 붙은 시설 수다.
-    /// 추첨(<see cref="HabitatWorld"/>)과 화면의 비율 표시가 같은 수를 쓴다(개선 기획 5장).
+    /// 손님 목적 추첨표. 광맥 수 : 버섯밭 수 : 일꾼이 붙은 시설 수에 손님 유치 방침 배율을 곱한 값이다.
+    /// 추첨(<see cref="HabitatWorld"/>)과 화면의 비율 표시가 같은 표를 쓴다(개선 기획 5 · 6장).
     /// </summary>
     public readonly struct HabitatGuestMix
     {
-        public HabitatGuestMix(int ore, int plant, int fight)
+        public HabitatGuestMix(double ore, double plant, double fight)
         {
             Ore = ore;
             Plant = plant;
             Fight = fight;
         }
 
-        public int Ore { get; }
-        public int Plant { get; }
-        public int Fight { get; }
-        public int Total => Ore + Plant + Fight;
+        public double Ore { get; }
+        public double Plant { get; }
+        public double Fight { get; }
+        public double Total => Ore + Plant + Fight;
 
         /// <summary>비교용 한 값(같은 판에서 바뀌었는지만 본다).</summary>
-        public int Key => (Ore * 1000 + Plant) * 1000 + Fight;
+        public int Key
+        {
+            get
+            {
+                Percents(out int ore, out int plant, out int fight);
+                return (ore * 1000 + plant) * 1000 + fight;
+            }
+        }
 
-        public static HabitatGuestMix Of(IReadOnlyList<HabitatFacility> facilities, IReadOnlyList<HabitatWorker> workers)
+        /// <summary>시설 표에 방침 배율을 곱한 표. 일반이면 시설 표 그대로다.</summary>
+        public static HabitatGuestMix Of(HabitatSettings settings, HabitatWorldState state) =>
+            Count(state.Facilities, state.Workers).Weighted(state.GuestPolicy, settings.GuestPolicyWeight);
+
+        /// <summary>시설 표(광맥 수 · 버섯밭 수 · 일꾼이 붙은 시설 수).</summary>
+        public static HabitatGuestMix Count(IReadOnlyList<HabitatFacility> facilities, IReadOnlyList<HabitatWorker> workers)
         {
             int ore = 0;
             int plant = 0;
@@ -37,7 +49,15 @@ namespace Code.Habitat
             return new HabitatGuestMix(ore, plant, fight);
         }
 
-        /// <summary>일꾼 없는 시설 하나를 더 놓은 뒤의 표.</summary>
+        /// <summary>방침이 고른 목적에 배율을 곱한다. 0인 목적은 0으로 남는다(없는 목적을 만들지 않음).</summary>
+        public HabitatGuestMix Weighted(HabitatGuestPolicy policy, double weight)
+        {
+            if (policy == HabitatGuestPolicy.Gather) return new HabitatGuestMix(Ore * weight, Plant * weight, Fight);
+            if (policy == HabitatGuestPolicy.Fight) return new HabitatGuestMix(Ore, Plant, Fight * weight);
+            return this;
+        }
+
+        /// <summary>일꾼 없는 시설 하나를 더 놓은 뒤의 시설 표(배율 전).</summary>
         public HabitatGuestMix WithFacility(HabitatFacilityKind kind) =>
             kind == HabitatFacilityKind.Ore ? new HabitatGuestMix(Ore + 1, Plant, Fight) : new HabitatGuestMix(Ore, Plant + 1, Fight);
 
@@ -46,16 +66,22 @@ namespace Code.Habitat
         /// </summary>
         public void Percents(out int ore, out int plant, out int fight)
         {
-            if (Total == 0)
+            double total = Total;
+            if (total <= 0d)
             {
                 ore = plant = fight = 0;
                 return;
             }
-            ore = (int)System.Math.Round(Ore * 100.0 / Total, System.MidpointRounding.AwayFromZero);
-            plant = (int)System.Math.Round(Plant * 100.0 / Total, System.MidpointRounding.AwayFromZero);
+            ore = (int)System.Math.Round(Ore * 100.0 / total, System.MidpointRounding.AwayFromZero);
+            plant = (int)System.Math.Round(Plant * 100.0 / total, System.MidpointRounding.AwayFromZero);
             if (ore + plant > 100) plant = 100 - ore;
-            fight = Fight == 0 ? 0 : 100 - ore - plant;
-            if (Fight == 0) plant = 100 - ore;
+            if (Fight <= 0d)
+            {
+                plant = 100 - ore;
+                fight = 0;
+                return;
+            }
+            fight = 100 - ore - plant;
         }
     }
 }

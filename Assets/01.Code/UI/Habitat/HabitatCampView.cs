@@ -23,9 +23,13 @@ namespace Code.UI.Habitat
         [SerializeField, Tooltip("오는 손님 구성 막대의 세 칸(채굴 · 채집 · 전투). 가로 앵커로 너비를 정한다.")]
         private RectTransform[] mixParts;
         [SerializeField] private TMP_Text mixText;
+        [SerializeField, Tooltip("손님 유치 방침 단추. 순서는 일반 · 채집 유치 · 대련 유치(HabitatGuestPolicy 값 순서).")]
+        private UiFrameButton[] policyButtons;
 
         private readonly List<HabitatWorkerRowView> _rows = new List<HabitatWorkerRowView>();
         private int _shownMixKey = int.MinValue;
+        private int _shownPolicy = int.MinValue;
+        private UnityEngine.Events.UnityAction[] _policyActions;
         private int _shownCount = int.MinValue;
         private int _shownGuestsKey = int.MinValue;
         private int _shownCallLevel = int.MinValue;
@@ -52,12 +56,17 @@ namespace Code.UI.Habitat
         {
             closeButton.Button.onClick.AddListener(Close);
             callButton.Button.onClick.AddListener(CallGuests);
+            EnsurePolicyActions();
+            for (int i = 0; i < PolicyCount; i++) policyButtons[i].Button.onClick.AddListener(_policyActions[i]);
+            _shownPolicy = int.MinValue;
         }
 
         private void OnDisable()
         {
             if (closeButton != null) closeButton.Button.onClick.RemoveListener(Close);
             if (callButton != null) callButton.Button.onClick.RemoveListener(CallGuests);
+            if (_policyActions != null)
+                for (int i = 0; i < PolicyCount; i++) if (policyButtons[i] != null) policyButtons[i].Button.onClick.RemoveListener(_policyActions[i]);
         }
 
         private void Update()
@@ -69,6 +78,7 @@ namespace Code.UI.Habitat
             HabitatWorld world = controller.World;
             RefreshGuests(world);
             RefreshMix(world);
+            RefreshPolicy(world);
             RefreshCall(world);
 
             List<HabitatWorker> workers = world.State.Workers;
@@ -102,7 +112,7 @@ namespace Code.UI.Habitat
         private void RefreshMix(HabitatWorld world)
         {
             if (mixText == null || mixParts == null || mixParts.Length < 3) return;
-            HabitatGuestMix mix = HabitatGuestMix.Of(world.State.Facilities, world.State.Workers);
+            HabitatGuestMix mix = HabitatGuestMix.Of(world.Settings, world.State);
             if (mix.Key == _shownMixKey) return;
             _shownMixKey = mix.Key;
             mix.Percents(out int ore, out int plant, out int fight);
@@ -149,6 +159,28 @@ namespace Code.UI.Habitat
         }
 
         private void CallGuests() => controller.CallGuests();
+
+        private int PolicyCount => policyButtons == null ? 0 : Mathf.Min(policyButtons.Length, 3);
+
+        // 단추마다 같은 대리자 인스턴스로 구독 · 해제한다.
+        private void EnsurePolicyActions()
+        {
+            if (_policyActions != null) return;
+            _policyActions = new UnityEngine.Events.UnityAction[3];
+            for (int i = 0; i < _policyActions.Length; i++)
+            {
+                HabitatGuestPolicy policy = (HabitatGuestPolicy)i;
+                _policyActions[i] = () => controller.SetGuestPolicy(policy);
+            }
+        }
+
+        private void RefreshPolicy(HabitatWorld world)
+        {
+            int policy = (int)world.State.GuestPolicy;
+            if (policy == _shownPolicy) return;
+            _shownPolicy = policy;
+            for (int i = 0; i < PolicyCount; i++) policyButtons[i].SetSelected(i == policy);
+        }
 
         private HabitatWorkerRowView CreateRow()
         {

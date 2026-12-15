@@ -133,6 +133,14 @@ namespace Code.Habitat
         }
 
         /// <summary>손님 부르기를 한 단계 올린다. 값은 단계마다 300씩 오르고, 끝이 없다(2026-12-09 사용자, 두 배에서 "300씩 더하기"로).</summary>
+        /// <summary>손님 유치 방침을 바꾼다. 무료 · 즉시이며 새로 뽑는 손님부터 적용한다(2026-12-15 사용자).</summary>
+        public static HabitatCommandResult SetGuestPolicy(HabitatWorld world, HabitatGuestPolicy policy)
+        {
+            if (policy < HabitatGuestPolicy.Normal || policy > HabitatGuestPolicy.Fight) return HabitatCommandResult.InvalidChoice;
+            world.State.GuestPolicy = policy;
+            return HabitatCommandResult.Ok;
+        }
+
         public static HabitatCommandResult CallGuests(HabitatWorld world)
         {
             int cost = HabitatGradeRules.CallCost(world.Settings, world.State.CallLevel);
