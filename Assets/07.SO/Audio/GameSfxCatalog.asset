@@ -280,3 +280,15 @@ MonoBehaviour:
     <Volume>k__BackingField: 0.25
     <MinInterval>k__BackingField: 2
     <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 40
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: a25777ac1a3094dc1a8af5aae5eaa768, type: 3}
+    <Volume>k__BackingField: 0.4
+    <MinInterval>k__BackingField: 0.1
+    <PitchJitter>k__BackingField: 0
+  - <Cue>k__BackingField: 41
+    <Variants>k__BackingField:
+    - {fileID: 8300000, guid: cf234d2a1df4943a4bbc8983a75fa3fc, type: 3}
+    <Volume>k__BackingField: 0.4
+    <MinInterval>k__BackingField: 0.1
+    <PitchJitter>k__BackingField: 0

@@ -318,6 +318,7 @@ public static class HabitatScreenBuilder
         HabitatSignSkin.ApplyTextOutline(rootObject);
         HabitatOnboardingBuilder.Configure(rootObject);
         HabitatOperatingInfoBuilder.Configure(rootObject);
+        HabitatSettingsVolumeBuilder.Configure(rootObject);
         PrefabUtility.SaveAsPrefabAsset(rootObject, PrefabPath, out bool saved);
         Object.DestroyImmediate(rootObject);
         if (!saved)

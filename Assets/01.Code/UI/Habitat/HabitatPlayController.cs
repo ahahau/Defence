@@ -284,10 +284,16 @@ namespace Code.UI.Habitat
             return result;
         }
 
-        public void SetSpeed(int speed) => director.SetSpeed(speed);
+        public void SetSpeed(int speed)
+        {
+            int before = director.Speed;
+            director.SetSpeed(speed);
+            int after = director.Speed;
+            if (after != before) GameSfxPlayer.Play(after > before ? GameSfxCue.SpeedUp : GameSfxCue.SpeedDown);
+        }
 
         /// <summary>배속 1 → 2 → 3 → 1(둥근 버튼 하나).</summary>
-        public void CycleSpeed() => director.SetSpeed(director.Speed % HabitatDirector.MaxSpeed + 1);
+        public void CycleSpeed() => SetSpeed(director.Speed % HabitatDirector.MaxSpeed + 1);
 
         /// <summary>설정 창을 열면 시간이 멈춘다(K2-1). 하던 놓기 · 옮기기는 접는다.</summary>
         public void OpenSettings()

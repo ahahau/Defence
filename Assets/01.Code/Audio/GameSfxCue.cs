@@ -99,5 +99,11 @@ namespace Code.Audio
 
         /// <summary>전투 대결에서 일꾼이 졌을 때. 자주 나므로 아주 작게, 간격을 둔다.</summary>
         DuelLost,
+
+        /// <summary>배속을 올렸을 때(2배 · 3배).</summary>
+        SpeedUp,
+
+        /// <summary>배속을 1배로 되돌렸을 때.</summary>
+        SpeedDown,
     }
 }

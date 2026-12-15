@@ -76,6 +76,9 @@ public static class HabitatAudioBuilder
         new Sfx(GameSfxCue.GuestSatisfied, 0.2f, 1f, 0.05f, Ui + "AlertsAndNotifications/Popup4a.wav"),
         new Sfx(GameSfxCue.DuelWon, 0.25f, 2f, 0.05f, Ui + "Buttons/ClickyButton5a.wav"),
         new Sfx(GameSfxCue.DuelLost, 0.25f, 2f, 0f, Ui + "SlidesAndTransitions/Minimize2.wav"),
+        // 배속은 올릴 때 올라가는 소리, 1배로 돌아올 때 내려가는 소리(2026-12-15 사용자 "다르게").
+        new Sfx(GameSfxCue.SpeedUp, 0.4f, 0.1f, 0f, Ui + "SlidesAndTransitions/Maximize2.wav"),
+        new Sfx(GameSfxCue.SpeedDown, 0.4f, 0.1f, 0f, Ui + "SlidesAndTransitions/Minimize3.wav"),
     };
 
     [MenuItem("Tools/Dungeon Keeper/Apply Habitat Audio")]
