@@ -114,10 +114,77 @@ public static class HabitatOnboardingBuilder
         focus.gameObject.SetActive(false);
         UiKit.Wire(tutorial, "highlight", focus);
         UiKit.Wire(tutorial, "highlightGroup", focus.GetComponent<CanvasGroup>());
+        ConfigureFocusShade(tutorial, sign);
+        ConfigureCompletion(tutorial, (RectTransform)tutorialRoot.transform);
         HabitatNoticeView notices = screen.GetComponent<HabitatNoticeView>();
         GameObject news = Optional<GameObject>(notices, "newsRoot");
         if (news != null) news.SetActive(false);
         EditorUtility.SetDirty(tutorial);
+    }
+
+    /// <summary>
+    /// 대상 바깥을 38% 어둡게 덮는 네 조각. 간판·안내 카드·창보다 아래(지도 바로 위)에 놓아
+    /// 그것들은 덮지 않고, 조각은 클릭을 받지 않는다(2026-12-15 사용자 "둘 다").
+    /// </summary>
+    private static void ConfigureFocusShade(HabitatTutorialView tutorial, RectTransform sign)
+    {
+        UiSpotlightDim shade = Optional<UiSpotlightDim>(tutorial, "shade");
+        if (shade == null)
+        {
+            RectTransform area = UiKit.Fill(UiKit.Rect("TutorialShade", sign.parent));
+            shade = area.gameObject.AddComponent<UiSpotlightDim>();
+            Color tint = HudPalette.Scrim;
+            tint.a = 0.38f;
+            string[] names = { "Top", "Bottom", "Left", "Right" };
+            foreach (string name in names)
+            {
+                RectTransform piece = UiKit.Place(UiKit.Rect(name, area), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+                UiKit.Image(piece, null, tint, false);
+                UiKit.Wire(shade, name.ToLowerInvariant(), piece);
+            }
+            UiKit.Wire(shade, "area", area);
+        }
+        int index = sign.GetSiblingIndex();
+        if (shade.transform.GetSiblingIndex() < index) index--;
+        shade.transform.SetSiblingIndex(index);
+        shade.gameObject.SetActive(false);
+        UiKit.Wire(tutorial, "shade", shade);
+    }
+
+    /// <summary>카드 둘레 번쩍 테두리와 금빛 조각 8개(가장자리 점에서 바깥으로 튄다).</summary>
+    private static void ConfigureCompletion(HabitatTutorialView tutorial, RectTransform card)
+    {
+        CanvasGroup flash = Optional<CanvasGroup>(tutorial, "flash");
+        if (flash == null)
+        {
+            RectTransform rect = UiKit.Fill(UiKit.Rect("CompleteFlash", card), -4f);
+            flash = rect.gameObject.AddComponent<CanvasGroup>();
+            flash.blocksRaycasts = false;
+            flash.interactable = false;
+            Border(rect, "Top", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 4f));
+            Border(rect, "Bottom", Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 4f));
+            Border(rect, "Left", Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(4f, 0f));
+            Border(rect, "Right", new Vector2(1f, 0f), Vector2.one, new Vector2(1f, 0.5f), new Vector2(4f, 0f));
+        }
+        flash.alpha = 0f;
+        flash.transform.SetAsLastSibling();
+        UiKit.Wire(tutorial, "flash", flash);
+
+        SerializedProperty existing = new SerializedObject(tutorial).FindProperty("sparks");
+        if (existing.arraySize > 0) return;
+        Vector2[] points =
+        {
+            new Vector2(0.05f, 1f), new Vector2(0.5f, 1f), new Vector2(0.95f, 1f), new Vector2(1f, 0.55f),
+            new Vector2(0.95f, 0f), new Vector2(0.5f, 0f), new Vector2(0.05f, 0f), new Vector2(0f, 0.45f)
+        };
+        UnityEngine.UI.Image[] sparks = new UnityEngine.UI.Image[points.Length];
+        for (int i = 0; i < points.Length; i++)
+        {
+            RectTransform rect = UiKit.Place(UiKit.Rect("Spark", card), points[i], points[i], new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 10f));
+            sparks[i] = UiKit.Image(rect, null, HudPalette.HabitatGold, false);
+            sparks[i].enabled = false;
+        }
+        UiKit.WireArray(tutorial, "sparks", sparks);
     }
 
     private static void Border(RectTransform parent, string name, Vector2 min, Vector2 max, Vector2 pivot, Vector2 size)

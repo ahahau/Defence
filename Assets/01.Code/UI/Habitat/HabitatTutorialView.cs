@@ -48,6 +48,16 @@ namespace Code.UI.Habitat
         [SerializeField] private RectTransform highlight;
         [SerializeField] private CanvasGroup highlightGroup;
         [SerializeField] private RectTransform area;
+        [SerializeField, Tooltip("대상 바깥을 옅게 덮는 네 조각. 클릭은 막지 않는다.")]
+        private UiSpotlightDim shade;
+        [SerializeField, Tooltip("단계 완료 때 카드 둘레가 한 번 번쩍이는 테두리.")]
+        private CanvasGroup flash;
+        [SerializeField, Tooltip("단계 완료 때 카드 둘레에서 튀는 금빛 조각. 앵커가 시작점이다.")]
+        private UnityEngine.UI.Image[] sparks;
+
+        private const float CompletionSeconds = 0.6f;
+        private const float PulsePeriod = 1.1f;
+        private const float SparkDistance = 70f;
 
         private int _shownStep = -1;
         private int _completedStep;
@@ -55,6 +65,7 @@ namespace Code.UI.Habitat
         private float _expansionLeft;
         private bool _sawExpansion;
         private string _shownGoal;
+        private Rect _focusScreen;
         private readonly Vector3[] _corners = new Vector3[4];
 
         private void OnEnable()
@@ -67,6 +78,8 @@ namespace Code.UI.Habitat
             if (closeButton != null && controller != null) closeButton.Button.onClick.RemoveListener(controller.CloseTutorial);
             if (root != null) root.transform.localScale = Vector3.one;
             if (highlight != null) highlight.gameObject.SetActive(false);
+            if (shade != null) shade.Hide();
+            ShowCompletion(-1f);
         }
 
         private void LateUpdate()
@@ -80,7 +93,7 @@ namespace Code.UI.Habitat
                 if (_shownStep >= 0 && step > _shownStep && root.activeSelf && (visible || step >= HabitatTutorialRules.StepCount))
                 {
                     _completedStep = _shownStep;
-                    _completionLeft = 0.6f;
+                    _completionLeft = CompletionSeconds;
                     GameSfxPlayer.Play(GameSfxCue.UiReward);
                 }
                 _shownStep = step;
@@ -98,7 +111,9 @@ namespace Code.UI.Habitat
             if (!showCard)
             {
                 if (highlight != null) highlight.gameObject.SetActive(false);
+                if (shade != null) shade.Hide();
                 root.transform.localScale = Vector3.one;
+                ShowCompletion(-1f);
                 return;
             }
             HabitatCameraController camera = controller.CameraController;
@@ -116,10 +131,42 @@ namespace Code.UI.Habitat
             if (step >= HabitatTutorialRules.StepCount) instruction = "안내를 모두 마쳤어요.";
             if (controller.Mode != HabitatPlayMode.None) instruction = "굴 안의 밝은 칸을 누르세요.";
             if (body.text != instruction) body.SetText(instruction);
-            float age = 0.6f - _completionLeft;
-            float punch = _completionLeft > 0f && age < 0.3f ? Mathf.Sin(age / 0.3f * Mathf.PI) * 0.045f : 0f;
-            root.transform.localScale = Vector3.one * (1f + punch);
+            float age = _completionLeft > 0f ? CompletionSeconds - _completionLeft : -1f;
+            root.transform.localScale = Vector3.one * Beat(age);
+            ShowCompletion(age);
             UpdateHighlight(safeStep);
+        }
+
+        /// <summary>완료 직후 0.12초에 8% 커졌다가 살짝 작아진 뒤 0.35초에 제자리로 온다.</summary>
+        private static float Beat(float age)
+        {
+            if (age < 0f || age >= 0.35f) return 1f;
+            if (age < 0.12f) return Mathf.Lerp(1f, 1.08f, Mathf.SmoothStep(0f, 1f, age / 0.12f));
+            if (age < 0.24f) return Mathf.Lerp(1.08f, 0.99f, Mathf.SmoothStep(0f, 1f, (age - 0.12f) / 0.12f));
+            return Mathf.Lerp(0.99f, 1f, (age - 0.24f) / 0.11f);
+        }
+
+        /// <summary>테두리 번쩍과 금빛 조각. 음수 나이는 모두 숨긴다.</summary>
+        private void ShowCompletion(float age)
+        {
+            bool playing = age >= 0f && age < CompletionSeconds;
+            float t = playing ? age / CompletionSeconds : 1f;
+            if (flash != null) flash.alpha = playing ? Mathf.Clamp01(1f - age / 0.5f) : 0f;
+            if (sparks == null) return;
+            float travel = SparkDistance * (1f - (1f - t) * (1f - t));
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                UnityEngine.UI.Image spark = sparks[i];
+                if (spark == null) continue;
+                if (spark.enabled != playing) spark.enabled = playing;
+                if (!playing) continue;
+                RectTransform rect = spark.rectTransform;
+                Vector2 direction = (rect.anchorMin - new Vector2(0.5f, 0.5f)).normalized;
+                rect.anchoredPosition = direction * travel;
+                Color color = spark.color;
+                color.a = 1f - t;
+                spark.color = color;
+            }
         }
 
         private void UpdateHighlight(int step)
@@ -162,15 +209,24 @@ namespace Code.UI.Habitat
                 SetHighlight(camera.WorldToScreenPoint(new Vector3(bounds.xMin, bounds.yMin)), camera.WorldToScreenPoint(new Vector3(bounds.xMax, bounds.yMax)));
             }
             if (highlight.gameObject.activeSelf != show) highlight.gameObject.SetActive(show);
-            if (show && highlightGroup != null) highlightGroup.alpha = 0.65f + 0.3f * Mathf.Sin(Time.unscaledTime * 3f);
+            if (shade != null)
+            {
+                if (show) shade.Show(_focusScreen, 6f);
+                else shade.Hide();
+            }
+            if (show && highlightGroup != null) highlightGroup.alpha = 0.45f + 0.55f * Pulse();
         }
+
+        /// <summary>테두리가 1.1초마다 빛났다 사그라드는 정도(0 ~ 1).</summary>
+        private static float Pulse() => 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * (2f * Mathf.PI / PulsePeriod));
 
         private void SetHighlight(Vector2 screenMin, Vector2 screenMax)
         {
+            _focusScreen = Rect.MinMaxRect(Mathf.Min(screenMin.x, screenMax.x), Mathf.Min(screenMin.y, screenMax.y), Mathf.Max(screenMin.x, screenMax.x), Mathf.Max(screenMin.y, screenMax.y));
             RectTransformUtility.ScreenPointToLocalPointInRectangle(area, screenMin, null, out Vector2 min);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(area, screenMax, null, out Vector2 max);
             highlight.anchoredPosition = (min + max) * 0.5f;
-            highlight.sizeDelta = max - min + Vector2.one * 12f;
+            highlight.sizeDelta = max - min + Vector2.one * (12f + 8f * Pulse());
         }
     }
 }
