@@ -652,6 +652,7 @@ namespace Code.Habitat
             }
 
             // 만족하면 점수를 받고 자리를 비운 채 근처에서 더 머문다(K7-1 · K10 · P12).
+            State.SatisfiedGuests++;
             State.GradePoints += Settings.SatisfiedPoints;
             AddEvent(new HabitatEvent(HabitatEventKind.Satisfied, facility.Cell, Settings.SatisfiedPoints));
             guest.Phase = HabitatGuestPhase.Staying;
@@ -845,12 +846,14 @@ namespace Code.Habitat
 
             guest.FoughtFacilityIds.Add(facility.Id);
             State.DuelsFought++;
+            State.FightDuels++;
             guest.LastDuelPower = power;
             double coin = HabitatRandom.Value(State.Seed, HabitatRandomStream.DuelCoin, guest.Id, facility.Id);
             bool workersWin = HabitatDuelRules.WorkersWin(power, guest.Strength, coin);
             guest.LastDuelWorkersWon = workersWin;
             if (workersWin)
             {
+                State.FightWins++;
                 RewardWorkers(facility);
                 State.GradePoints += Settings.DuelWinPoints;
                 AddEvent(new HabitatEvent(HabitatEventKind.DuelWon, facility.Cell, Settings.DuelWinPoints));

@@ -101,5 +101,20 @@ namespace Code.Habitat
 
         /// <summary>단골 명부(2026-12-14 사용자 "단골 손님", 최대 12명). 예전 저장은 빈 명부로 읽는다.</summary>
         [field: SerializeField] public List<HabitatRegular> Regulars { get; set; } = new List<HabitatRegular>();
+
+        /// <summary>만족한 손님 수(끝맺음 카드, 2026-12-15 사용자 "만족 손님 · 대결 승리도 새로 세기"). 예전 저장은 0부터 센다.</summary>
+        [field: SerializeField] public int SatisfiedGuests { get; set; }
+
+        /// <summary>전투 모험가와 벌인 대결 수. 도전 대결은 넣지 않는다(같은 날 사용자 "전투 모험가 대결만"). 예전 저장은 0부터 센다.</summary>
+        [field: SerializeField] public int FightDuels { get; set; }
+
+        /// <summary>전투 모험가 대결에서 일꾼이 이긴 수. 예전 저장은 0부터 센다.</summary>
+        [field: SerializeField] public int FightWins { get; set; }
+
+        /// <summary>목표 8 끝맺음 카드를 보여 줬는가.</summary>
+        [field: SerializeField] public bool RecordGoalShown { get; set; }
+
+        /// <summary>용사 상한 회차 끝맺음 카드를 보여 줬는가.</summary>
+        [field: SerializeField] public bool RecordCapShown { get; set; }
     }
 }
